@@ -1090,7 +1090,7 @@ function statusHtml() {
 }
 /* одна строка о личных данных (Михаил 12): что где хранится и что копия — открытый файл */
 function privacyHtml() {
-  return `<p class="p-hint j-private">${LOG.mode === 'cloud' ? 'Пульс и замеры хранятся в вашем аккаунте и на этом устройстве, отметки о суставах — только на этом устройстве.' : 'Пульс, вес и отметки о суставах хранятся только на этом устройстве — приложение их никуда не отправляет.'} ${'Резервная копия — обычный открытый файл: всё это в нём читается без пароля.'}</p>`;
+  return `<p class="p-hint j-private">${LOG.mode === 'cloud' ? 'Пульс и замеры хранятся в вашем аккаунте и на этом устройстве, отметки о суставах и ответы «Здоровье» — только на этом устройстве.' : 'Пульс, вес, отметки о суставах и ответы «Здоровье» хранятся только на этом устройстве — приложение их никуда не отправляет.'} ${'Резервная копия — обычный открытый файл: всё это в нём читается без пароля.'}</p>`;
 }
 function journalDays() { const s = new Set(); for (const ss of Object.values(LOG.data)) for (const x of ss) if (x.s.some(Boolean)) s.add(x.d); return s.size; }
 
@@ -1301,7 +1301,7 @@ function restoreRead(text) {
   restorePending = null;
   if (r.error) { LOG.msg = r.error; renderJournalKeep('#j-msg'); return; }
   const sp = restoreSettingsPlan(r.obj);
-  restorePending = {obj:r.obj, cut:r.cut, log:restoreLogPlan(r.obj), body:restoreBodyPlan(r.obj), settings:sp,
+  restorePending = {obj:r.obj, cut:r.cut, log:restoreLogPlan(r.obj), body:restoreBodyPlan(r.obj), settings:sp, marks:restoreMarksPlan(sp),
     heart:r.obj.heart && typeof r.obj.heart === 'object' && r.obj.heart.days && typeof r.obj.heart.days === 'object' ? Object.keys(r.obj.heart.days).length : 0,
     choice:sp && (sp.fresh || !sp.differs) ? 'copy' : 'mine'};
   renderJournalKeep('#jr-h');
@@ -1315,7 +1315,8 @@ function renderJournalKeep(focusSel) {
 function restorePanelHtml() {
   const p = restorePending; if (!p) return '';
   const L = p.log, made = typeof p.obj.exported === 'string' && realDay(p.obj.exported.slice(0, 10)) ? fmtDay(p.obj.exported.slice(0, 10), true) : '';
-  const inCopy = [L.added + L.joined + L.same ? `записей журнала — ${L.added + L.joined + L.same}` : '', p.body.added ? `замеров — ${p.body.added}` : '', p.heart ? `дней с пульсом — ${p.heart}` : '', p.settings ? 'планы и настройки' : ''].filter(Boolean).join(', ');
+  const inCopy = [L.added + L.joined + L.same ? `записей журнала — ${L.added + L.joined + L.same}` : '', p.body.added ? `замеров — ${p.body.added}` : '', p.heart ? `дней с пульсом — ${p.heart}` : '', p.settings ? 'планы и настройки' : '',
+    p.settings && Array.isArray(p.settings.s.health) && p.settings.s.health.length ? 'ответы «Здоровье»' : ''].filter(Boolean).join(', ');
   const warn = [];
   if (p.cut) warn.push('Файл обрезан или повреждён (например, при пересылке): восстановится уцелевшая часть.');
   const drop = logDropText(L.drops); if (drop) warn.push(`Не годятся и будут пропущены: ${drop}.`);
@@ -1323,10 +1324,15 @@ function restorePanelHtml() {
   if (L.foreign.length) warn.push(`Упражнений, которых нет в этой версии приложения: ${L.foreign.length}. Их записи сохранятся (и попадут в следующую копию), но показываться не будут.`);
   if (p.settings && p.settings.bad.length) warn.push(`В настройках копии испорчено: ${settingsBadText(p.settings.bad)} — их не возьмём, останутся здешние.`);
   const radio = (v, label, sum) => `<label class="po-opt"><input type="radio" name="jr-set" value="${v}"${p.choice === v ? ' checked' : ''}><span><b>${label}</b>${sum ? `<small>${esc(sum)}</small>` : ''}</span></label>`;
-  const choice = p.settings && p.settings.differs ? `<fieldset class="po-set"><legend>${'Планы и настройки'}</legend>${radio('mine', 'Оставить мои', settingsSummary(S))}${radio('copy', 'Взять из копии', settingsSummary(p.settings.s))}</fieldset>` : '';
+  /* что станет с отметками — в каждом варианте (4.113; Михаил 13, Елена 2): они объединяются, восстановление их не снимает */
+  const M = p.marks, keepMarks = 'Отметки «Что беречь», «Здоровье» и «больно» восстановление не снимает: остаются здешние и добавляются из копии.';
+  const choice = p.settings && p.settings.differs ? `<fieldset class="po-set"><legend>${'Планы и настройки'}</legend>${radio('mine', 'Оставить мои', settingsSummary(S, M))}${radio('copy', 'Взять из копии', settingsSummary(p.settings.s, M))}<p class="f-note">${keepMarks}</p></fieldset>` : '';
+  const add = M ? [M.add.protect.length ? `${'«Что беречь»:'} ${marksProtectText(M.add.protect)}` : '', M.add.health.length ? `${'«Здоровье»:'} ${marksHealthText(M.add.health)}` : '',
+    M.add.pain.length ? `${'убранные, потому что было больно, —'} ${M.add.pain.length}` : ''].filter(Boolean) : [];
+  const marksLine = add.length && !choice ? `<p>${esc(`${'Из копии добавятся отметки —'} ${add.join('; ')}. ${'Здешние отметки восстановление не снимает.'}`)}</p>` : '';
   return `<section class="j-restore" aria-labelledby="jr-h"><h2 id="jr-h" tabindex="-1">${made ? `${'Восстановить из копии от'} ${made}` : 'Восстановить из копии'}</h2>
     <p>${inCopy ? `В копии: ${inCopy}.` : 'В копии нет записей.'} ${'Журнал и замеры добавятся к записанным здесь — здешнее не сотрётся.'}</p>
-    ${warn.map(w => `<p class="warn">${esc(w)}</p>`).join('')}${choice}
+    ${warn.map(w => `<p class="warn">${esc(w)}</p>`).join('')}${marksLine}${choice}
     <div class="j-restore-b"><button type="button" class="btn" id="jr-go">${'Восстановить'}</button><button type="button" class="btn btn-2" id="jr-cancel">${'Отмена'}</button></div></section>`;
 }
 function restoreApply() {
@@ -1340,6 +1346,9 @@ function restoreApply() {
   if (r.body > 0) parts.push(`${'замеров —'} ${r.body}`);
   if (r.heart > 0) parts.push(`${'дней с пульсом —'} ${r.heart}`);
   if (r.settings) parts.push('планы и настройки — из копии');
+  if (r.marks.protect.length) parts.push(`${'отметки «Что беречь» из копии —'} ${marksProtectText(r.marks.protect)}`);
+  if (r.marks.health.length) parts.push(`${'отметки «Здоровье» из копии —'} ${marksHealthText(r.marks.health)}`);
+  if (r.marks.pain.length) parts.push(`${'убранных, потому что было больно, —'} ${r.marks.pain.length}`);
   let text = parts.length ? `${'Восстановлено:'} ${parts.join(', ')}.` : 'Нового в копии нет — всё из неё уже есть.';
   if (p.obj.v >= 2 && p.settings && choice === 'mine') text += ' ' + 'Планы и настройки — здешние.';
   if (r.same) text += ` ${'Уже были здесь, без изменений:'} ${r.same}.`;

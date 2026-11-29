@@ -1,0 +1,64 @@
+'use strict';
+/* 4.113 «Защита по отметке, а не по цели» (план qa/qa-plan-4.112.md; отчёты Михаила Аркадьевича, Елены, Игоря, Руслана, Mike,
+   Киры, Андрея Викторовича к сборке 4.112.0). Отметки «Что беречь» и «Здоровье» действуют при любой цели: переживают
+   восстановление из копии, не снимаются одним касанием, закрывают то, что опасно при отмеченном, — а не только в «Бережно».
+   Экран (переспрос, строки над планом, фокус) — tools/ui-check.mjs. */
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {loadApp} = require('./lang-model');
+const plain = x => JSON.parse(JSON.stringify(x));
+const app = (storage = {}, lang = 'ru') => loadApp({lang, storage:storage instanceof Map ? storage : new Map(Object.entries(storage))});
+const BASE = {goal:'mass', format:'classic', level:'mid', count:6, groups:['chest', 'back'], seed:7, mode:'single', days:3, split:'full', week:1, day:0, view:'plan',
+  protect:[], customs:[], custom:null, fav:[], places:[{id:'gym', name:'Зал', auto:'gym', equip:['bb', 'db', 'bench']}], place:'gym', placesV:1, groupsV:1};
+
+/* ---------- 1. копия: «Здоровье», «больно» и «Что беречь» переживают восстановление ---------- */
+test('копия: отметки «Здоровье» и «больно» переносятся; восстановление отметок не снимает; в выборе видно, что с ними станет', () => {
+  /* Михаил 1: копия человека с давлением и лекарствами — на чистом телефоне */
+  const old = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', health:['heart', 'meds'], protect:['kneeOp', 'knees'],
+    pain:{off:['bbrow'], log:[{d:'2026-11-02', id:'bbrow', how:'removed'}], pend:[]}})});
+  const copy = old.json('backupObject()');
+  assert.deepEqual(copy.settings.health, ['heart', 'meds']);
+  const fresh = app();
+  const r = fresh.json(`restoreBackup(${JSON.stringify(copy)}, {settings:'copy'})`);
+  assert.deepEqual(fresh.json('S.health'), ['heart', 'meds'], 'ответы «Здоровье» — из копии');
+  assert.deepEqual(fresh.json('S.pain.off'), ['bbrow'], '«больно» — из копии'); assert.equal(fresh.json('S.pain.log').length, 1);
+  assert.deepEqual(fresh.json('S.protect'), ['knees', 'kneeOp']);
+  assert.deepEqual(r.marks.health, ['heart', 'meds']); assert.match(fresh.get('healthHtml()'), /давление или болезни сердца/, 'плашка «Здоровье» снова над планом');
+  /* «Оставить мои» на новом телефоне — отметки из копии всё равно добавляются, цель — «Бережно», как при первой отметке */
+  const fresh2 = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'strength'})});
+  fresh2.get(`restoreBackup(${JSON.stringify(copy)}, {settings:'mine'})`);
+  assert.deepEqual(fresh2.json('S.health'), ['heart', 'meds']); assert.equal(fresh2.get('S.goal'), 'gentle', 'первая отметка о здоровье здесь — «Бережно»');
+  assert.deepEqual(fresh2.json('S.protect'), ['knees', 'kneeOp']);
+
+  /* Елена 2: у Сергея 4 отметки и «Недавняя операция», копия с телефона без отметок — ничего не снимается ни в одном варианте */
+  const empty = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'strength', customs:[{id:'c1', name:'План', items:[{id:'squat'}]}]})}).json('backupObject()');
+  const mine = {...BASE, goal:'gentle', protect:['knees', 'kneeOp', 'lumbar', 'disc'], health:['surgery'], pain:{off:['cablekickback'], log:[], pend:[]}};
+  for (const choice of ['copy', 'mine']) {
+    const a = app({'podhod.settings.v1':JSON.stringify(mine)});
+    a.get(`restoreBackup(${JSON.stringify(empty)}, {settings:'${choice}'})`);
+    assert.deepEqual(a.json('S.protect'), ['lumbar', 'disc', 'knees', 'kneeOp'], choice + ': «Что беречь» остаются');
+    assert.deepEqual(a.json('S.health'), ['surgery'], choice + ': «Здоровье» остаётся');
+    assert.deepEqual(a.json('S.pain.off'), ['cablekickback'], choice + ': «больно» остаётся');
+    if (choice === 'copy') assert.equal(a.get('S.goal'), 'strength', 'остальные настройки — из копии');
+  }
+  /* окно выбора: у обоих вариантов — что станет с отметками, и почему они не снимаются */
+  const a = app({'podhod.settings.v1':JSON.stringify(mine)});
+  a.get(`S.view = 'plan'; restoreRead(${JSON.stringify(JSON.stringify(empty))})`);
+  const html = a.get('restorePanelHtml()');
+  const opts = [...html.matchAll(/<label class="po-opt">([\s\S]*?)<\/label>/g)].map(m => m[1]);
+  assert.equal(opts.length, 2);
+  for (const o of opts) {
+    assert.match(o, /Что беречь: грыжа диска \(поясница\), после операции на колене/, o);
+    assert.match(o, /Здоровье: недавняя операция или травма/, o);
+  }
+  assert.match(html, /восстановление не снимает/);
+  /* настройки одинаковые, но в копии есть отметки, которых здесь нет, — об этом сказано и без выбора */
+  const same = app({'podhod.settings.v1':JSON.stringify(BASE)});
+  const withHealth = app({'podhod.settings.v1':JSON.stringify({...BASE, health:['pregnant']})}).json('backupObject()');
+  same.get(`S.view = 'plan'; restoreRead(${JSON.stringify(JSON.stringify(withHealth))})`);
+  const h2 = same.get('restorePanelHtml()');
+  assert.match(h2, /Из копии добавятся отметки — «Здоровье»: беременность/, h2);
+  assert.match(h2, /ответы «Здоровье»/, 'в составе копии названы ответы «Здоровье»');
+  /* строка журнала о хранении называет и ответы «Здоровье» */
+  assert.match(a.get('privacyHtml()'), /ответы «Здоровье» хранятся только на этом устройстве/);
+});

@@ -1489,7 +1489,7 @@ await page.close();
   r = await K.evaluate(() => ({ rows: BODY.rows.length, msg: $('#b-msg').textContent }));
   check(r.rows === 1 && /^Замер за сегодня записан: вес 270 кг\.$/.test(r.msg), `«Записать» — замер записан, сказано что (${JSON.stringify(r)})`);
   /* строка о личных данных */
-  check(await K.evaluate(() => /Пульс, вес и отметки о суставах хранятся только на этом устройстве.*открытый файл/.test($('.j-private')?.textContent || '')), 'в журнале сказано, где хранятся пульс, вес и отметки о суставах и что копия — открытый файл');
+  check(await K.evaluate(() => /Пульс, вес, отметки о суставах и ответы «Здоровье» хранятся только на этом устройстве.*открытый файл/.test($('.j-private')?.textContent || '')), 'в журнале сказано, где хранятся пульс, вес, отметки о суставах и ответы «Здоровье» и что копия — открытый файл');
   /* восстановление: сначала что будет и выбор; «оставить мои» — свой план и цель остаются, журнал добавлен */
   await K.evaluate(() => { S.customs = [{ id: 'c9', name: 'Сегодняшний план', items: [{ id: 'squat' }] }]; S.custom = 'c9'; S.goal = 'gentle'; ensureCustoms(S); saveSettings(); });
   const copy = await K.evaluate(() => { const b = backupObject(); b.settings = { ...b.settings, goal: 'strength', customs: [{ id: 'c1', name: 'Из копии', items: [{ id: 'bbbench' }] }], custom: 'c1' }; b.log = { bbbench: [{ d: '2026-11-02', s: [[60, 8]] }] }; return JSON.stringify(b); });

@@ -3880,5 +3880,21 @@
  "Оно будет открываться как обычное приложение, и Safari не сотрёт журнал. В Safari нажмите «Поделиться» (квадрат со стрелкой вверх), затем «На экран „Домой“».": "It will open like a regular app, and Safari won’t clear your log. In Safari, tap Share (the square with an arrow pointing up), then Add to Home Screen.",
  "Установите приложение на телефон.": "Install the app on your phone.",
  "Значок появится на главном экране, приложение работает и без интернета.": "You’ll get an icon on your home screen, and the app works offline too.",
- "Значок появится на главном экране, приложение работает и без интернета. Откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран».": "You’ll get an icon on your home screen, and the app works offline too. Open the browser menu (⋮) and choose Install app or Add to Home screen."
+ "Значок появится на главном экране, приложение работает и без интернета. Откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран».": "You’ll get an icon on your home screen, and the app works offline too. Open the browser menu (⋮) and choose Install app or Add to Home screen.",
+ "Пульс и замеры хранятся в вашем аккаунте и на этом устройстве, отметки о суставах и ответы «Здоровье» — только на этом устройстве.": "Heart rate and measurements are stored in your account and on this device; joint marks and your “Health” answers stay on this device only.",
+ "Пульс, вес, отметки о суставах и ответы «Здоровье» хранятся только на этом устройстве — приложение их никуда не отправляет.": "Heart rate, body weight, joint marks and your “Health” answers are stored on this device only — the app never sends them anywhere.",
+ "ответы «Здоровье»": "“Health” answers",
+ "Отметки «Что беречь», «Здоровье» и «больно» восстановление не снимает: остаются здешние и добавляются из копии.": "Restoring never clears your “Protect”, “Health” and “it hurts” marks: the ones here stay, and the ones from the backup are added.",
+ "«Что беречь»:": "“Protect”:",
+ "«Здоровье»:": "“Health”:",
+ "убранные, потому что было больно, —": "removed because they hurt —",
+ "Из копии добавятся отметки —": "Marks to be added from the backup —",
+ "Здешние отметки восстановление не снимает.": "Restoring never clears the marks set here.",
+ "отметки «Что беречь» из копии —": "“Protect” marks from the backup —",
+ "отметки «Здоровье» из копии —": "“Health” marks from the backup —",
+ "убранных, потому что было больно, —": "removed because they hurt —",
+ "Что беречь:": "Protect:",
+ "ничего": "nothing",
+ "Здоровье:": "Health:",
+ "ничего не отмечено": "nothing marked"
 }
