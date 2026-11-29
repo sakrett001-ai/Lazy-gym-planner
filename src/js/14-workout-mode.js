@@ -222,7 +222,7 @@ function workoutFill(s,sg,prev){
   workoutPairTotal();
   $('#wv-input-hint').textContent=hold?(lt==='extra'?'Дополнительный вес можно оставить пустым. ':'')+'«Стоп» запишет секунды и начнёт отдых. Секунды можно ввести и вручную.'
     :lt==='extra'?(wl.impl==='db'?'Без гантелей оставьте вес пустым. Введите фактический результат.':'Дополнительный вес можно оставить пустым. Введите фактический результат.'):lt==='none'?'Укажите фактический результат подхода.':workoutKgHint(from,it,sg,prev);
-  workoutWarmup(s,from==='stored'||from==='draft'&&stored?null:parseKg($('#wv-kg').value));
+  workoutWarmup(s,from==='stored'||from==='draft'&&stored?null:workoutWarmKg(s));
   $('#wv-error').textContent='';for(const id of ['wv-kg','wv-reps','wv-kg-l','wv-reps-l','wv-kg-r','wv-reps-r'])$('#'+id).removeAttribute('aria-invalid');
 }
 /* что подставить в поля подхода: вес и повторы общие (kg, reps) и по сторонам (l, r), откуда вес (from), подсказка-цель (goal).
@@ -297,6 +297,12 @@ function workoutWarmup(s,work){
   box.innerHTML=html;box.hidden=!html;
   if(open&&html){const d=box.querySelector('details');if(d)d.open=true;}
 }
+/* вес для разминки из поля: только верный и правдоподобный — на «1e308» разминка не считается, на «5000» разминки нет, пока
+   не ответили на вопрос о весе (Ксения 10) */
+function workoutWarmKg(st){
+  const r=readSetInput($('#wv-kg').value,'1',st.it.ex);
+  return r.bad||!(r.kg>0)||kgDoubt(st.it,[r.kg],st.k)?null:r.kg;
+}
 /* «×2 = 40 кг» под весом одной гантели, когда их две */
 function workoutPairTotal(){
   const step=workout?.queue[workout.index];if(!step)return;
@@ -321,7 +327,7 @@ function workoutLrToggle(){
 function paintWorkoutMotion(){if(!workout?.motion)return;const F=workout.motion,m=motionFrame(F,workoutAnatomyLive()?cardClock(F):F.clock);F.f.at(m.t,m);if($('#wv-cue').textContent!==m.cue)$('#wv-cue').textContent=m.cue;paintMusclePanel('wv',F,m);paintStressPanel('wv',F,m);}
 /* вопрос о весе под полями подхода: «Записать» записывает как есть, «Исправить» (и Esc) — фокус в поле веса; пока вопрос
    открыт, «Подход выполнен» скрыта — ответ один из двух; правка веса закрывает вопрос */
-function workoutAsk(q,side){const b=$('#wv-kg-ask');$('#wv-kg-ask-t').textContent=q.text;b.dataset.side=side||'';b.dataset.f=q.f==='reps'?'reps':'kg';b.hidden=false;$('#wv-done').hidden=true;$('#wv-kg-fix').focus();}
+function workoutAsk(q,side){const b=$('#wv-kg-ask'),w=$('#wv-warm');if(w&&q.f!=='reps'){w.hidden=true;w.replaceChildren();}$('#wv-kg-ask-t').textContent=q.text;b.dataset.side=side||'';b.dataset.f=q.f==='reps'?'reps':'kg';b.hidden=false;$('#wv-done').hidden=true;$('#wv-kg-fix').focus();}
 function workoutAskHide(){const b=$('#wv-kg-ask');if(!b||b.hidden)return false;b.hidden=true;$('#wv-done').hidden=false;return true;}
 function workoutAskFix(){const b=$('#wv-kg-ask'),side=b.dataset.side,f=b.dataset.f==='reps'?'reps':'kg';workoutAskHide();const inp=$(side?`#wv-${f}-${side}`:`#wv-${f}`);inp.focus();inp.select();}
 function strictWorkoutNumber(value){const s=String(value).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(s)?Number(s):null;}
@@ -338,7 +344,7 @@ function commitWorkout(e,sure){
   /* неправдоподобный вес («5000» вместо «50») или повторы («1000») — не записывать, переспросить под полями:
      «Записать» / «Исправить» (setDoubt, 13-log.js) */
   const q=!sure&&setDoubt(step.it,got.map(g=>g.kg),got.map(g=>g.reps),step.k);
-  if(q){workout.holdPair=pair;workoutAsk(q,lr?(q.f==='reps'?(got[1].reps>got[0].reps?'r':'l'):got[1].kg>got[0].kg?'r':'l'):'');return;}
+  if(q){workout.holdPair=pair;workoutAsk(q,lr?(q.f==='reps'?(got[1].reps>got[0].reps?'r':'l'):(q.down?got[1].kg<got[0].kg:got[1].kg>got[0].kg)?'r':'l'):'');return;}
   workoutAskHide();
   /* отдых, уже записанный у этого подхода (третье поле), при исправлении сохраняется; правка подхода — в его же дне журнала,
      новый подход — сегодняшним днём */
@@ -358,12 +364,15 @@ function commitWorkout(e,sure){
   if(!rec){rec=[got[0].kg,got[0].reps];if(rest)rec.push(rest);}
   session.s[step.k]=rec;markSession(session,step.it,step.n,step.k);delete workout.drafts[workoutDraftKey(step)];
   logTouch(ex.id);logRefresh([ex.id]);workout.last=workout.index;
+  /* вес, который не набрать блинами, — подсказка после записи, не запрет (Руслан 10) */
+  const plateNote=got.map(g=>kgPlateNote(step.it,g.kg)).find(Boolean)||'';
+  if(plateNote&&!already)workout.sideNote=(workout.sideNote||restNote())+' '+plateNote;
   if(already){
     /* «Исправить последнюю запись» → «Сохранить изменения»: туда, откуда пришли — на отдых с тем же таймером или к подходу
        (Руслан 1, Артём 4); правка подхода, открытого стрелками или номером, — остаётся на нём */
     const f=workout.fix;workout.fix=null;
     if(f&&f.index===workout.index&&workoutFixBack(f))return;
-    workoutShow(workout.index);$('#wv-save-status').textContent='Изменения сохранены.';return;
+    workoutShow(workout.index);$('#wv-save-status').textContent='Изменения сохранены.'+(plateNote?' '+plateNote:'');return;
   }
   Heart.setDone(step);
   const next=workoutFirstOpen(workout.queue,workout.index);
@@ -371,13 +380,13 @@ function commitWorkout(e,sure){
   if(step.rest>0){const now=Date.now();workout.next=next;workout.restTotal=step.rest;workout.restFrom=now;workout.restUntil=now+step.rest*1000;workout.restPaused=0;RestAlarm.unlock();RestAlarm.arm(workout.restUntil,{from:now});workoutShowRest({recorded:true,quick:workout.quick});}
   /* без отдыха (первое упражнение суперсета) — сразу следующий подход: диктору — что записано и что дальше; на экране —
      что записано и «Исправить последнюю запись» (Руслан 16: после быстрой записи A1 сразу открывается A2) */
-  else{workoutShow(next);workoutAnnounceStep(true);workoutJustSaved(step);}
+  else{workout.sideNote='';workoutShow(next);workoutAnnounceStep(true);workoutJustSaved(step,plateNote);}
   saveWorkout();
 }
 /* подход записан без отдыха — строка «Записано: …» и «Исправить последнюю запись» на экране следующего подхода */
-function workoutJustSaved(step){
+function workoutJustSaved(step,note=''){
   const x=workoutValue(step);if(!x)return;
-  $('#wv-save-status').textContent=`${'Записано:'} ${step.it.name} — ${setText(hereSet(x,workoutSession(step)?.u,step.it),step.it.ex)}.`;
+  $('#wv-save-status').textContent=`${'Записано:'} ${step.it.name} — ${setText(hereSet(x,workoutSession(step)?.u,step.it),step.it.ex)}.`+(note?' '+note:'');
   $('#wv-undo-set').hidden=false;
 }
 /* «Исправить последнюю запись»: back — откуда пришли (отдых с его таймером или подход) */
@@ -696,7 +705,7 @@ function setupWorkout(){
     if(id==='wv-kg-l'&&workout?.rFollow)$('#wv-kg-r').value=$('#wv-kg-l').value;
     if(id==='wv-kg-r')workout.rFollow=false;
     workoutCapture();$('#wv-error').textContent='';$('#'+id).removeAttribute('aria-invalid');workoutAskHide();
-    if(id==='wv-kg'){workoutPairTotal();clearTimeout(workout.warmT);workout.warmT=setTimeout(()=>{const st=workout?.queue[workout.index];if(st&&!workoutValue(st))workoutWarmup(st,parseKg($('#wv-kg').value));},400);}
+    if(id==='wv-kg'){workoutPairTotal();clearTimeout(workout.warmT);workout.warmT=setTimeout(()=>{const st=workout?.queue[workout.index];if(st&&!workoutValue(st))workoutWarmup(st,workoutWarmKg(st));},400);}
   });
   $('#wv-exercise').addEventListener('change',e=>{workoutCapture();const i=workout.queue.findIndex(s=>s.it.ex.id===e.target.value&&!workoutValue(s));workoutShow(i>=0?i:workout.queue.findIndex(s=>s.it.ex.id===e.target.value));});
   /* Esc: открыт вопрос о весе — он закрывается («Исправить»), открыт список замен — сворачивается, тренировка остаётся */

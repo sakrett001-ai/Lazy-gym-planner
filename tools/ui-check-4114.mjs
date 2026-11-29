@@ -114,6 +114,39 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await ctx.close();
   }
 
+  /* ---------- п.5: проверка веса и повторов (Руслан 3, 4, 10, 11; Ксения 5, 10) ---------- */
+  {
+    const w = await open(390, 844);
+    await w.evaluate(() => { S.customs = [{ id: 'r', name: 'R', items: [{ id: 'squat', sets: 3, reps: '3' }, { id: 'deadlift', sets: 3, reps: '2' }] }]; S.custom = 'r'; ensureCustoms(S); openCustom('r');
+      const d = new Date(); d.setDate(d.getDate() - 3); LOG.data = { squat: [{ d: dayKey(d), s: [[230, 3], [230, 3], [230, 3]] }] }; regen(); });
+    await w.click('#start-workout'); await w.waitForTimeout(200);
+    const typed = async v => { await w.evaluate(v => { const i = $('#wv-kg'); i.value = v; i.dispatchEvent(new Event('input')); $('#wv-reps').value = '3'; }, v); await w.waitForTimeout(450); };
+    await typed('23'); await w.evaluate(() => $('#wv-done').click()); await w.waitForTimeout(80);
+    const q = await w.evaluate(() => ({ ask: !$('#wv-kg-ask').hidden, t: $('#wv-kg-ask-t').textContent.replace(/\u00a0/g, ' '), warm: $('#wv-warm').hidden }));
+    check(q.ask && /намного меньше, чем в прошлый раз \(230 кг\)\. Записать 23 кг\?/.test(q.t) && q.warm, `«23» вместо «230» — переспрос, разминки к 23 нет (${JSON.stringify(q)})`);
+    await typed('1e308'); await w.evaluate(() => $('#wv-done').click()); await w.waitForTimeout(80);
+    check(await w.evaluate(() => $('#wv-warm').hidden && /Введите вес числом|Вес не принят/.test($('#wv-error').textContent)), '«1e308»: подсказка про число, разминка не считается (ошибок страницы нет)');
+    await typed('5000'); await w.evaluate(() => $('#wv-done').click()); await w.waitForTimeout(80);
+    check(await w.evaluate(() => $('#wv-kg-ask').hidden && /^Вес не принят: в журнале — до 500.кг\.$/.test($('#wv-error').textContent) && $('#wv-warm').hidden), '«5000» — отказ «Вес не принят», без вопроса и без разминки');
+    await typed('200,25'); await w.evaluate(() => $('#wv-done').click()); await w.waitForTimeout(80);
+    const pr = await w.evaluate(() => ({ rest: !$('#wv-rest').hidden, note: $('#wv-rest-note').textContent, kg: LOG.data.squat.find(x => x.d === todayKey())?.s[0]?.[0] }));
+    check(pr.rest && pr.kg === 200.25 && /Блинами такой вес не набрать/.test(pr.note), `«200,25» на штанге — записано, подсказка про блины на отдыхе (${JSON.stringify(pr)})`);
+    /* редактор своего плана: повторы */
+    await w.evaluate(() => closeWorkout()); await w.evaluate(() => { S.fold.cards = 'full'; regen(); document.querySelector('[data-cp-edit="0"]')?.click(); }); await w.waitForTimeout(150);
+    const rp = '[data-cp-reps="0"]';
+    if (await w.evaluate(s => !!document.querySelector(s), rp)) {
+      await w.fill(rp, '0'); await w.dispatchEvent(rp, 'change'); await w.waitForTimeout(80);
+      const e0 = await w.evaluate(() => ({ t: $('#cp-reps-e-0').textContent, shown: !$('#cp-reps-e-0').hidden, inv: document.querySelector('[data-cp-reps="0"]').getAttribute('aria-invalid') }));
+      check(e0.shown && /от 1 до 999/.test(e0.t) && e0.inv === 'true', `редактор: «0» повторов — сообщение под полем (${JSON.stringify(e0)})`);
+      await w.fill(rp, '100'); await w.dispatchEvent(rp, 'change'); await w.waitForTimeout(80);
+      const e1 = await w.evaluate(() => ({ t: $('#cp-reps-e-0').textContent, reps: customOf().items[0].reps }));
+      check(/Оставить 100\?/.test(e1.t) && e1.reps === '3', `редактор: «100» — переспрос, пока не ответили, повторы прежние (${JSON.stringify(e1)})`);
+      await w.evaluate(() => $('[data-cp-reps-yes="0"]').click()); await w.waitForTimeout(120);
+      check(await w.evaluate(() => customOf().items[0].reps === '100'), 'редактор: «Оставить» — записано 100');
+    } else check(false, 'в своём плане открыто поле «Повторов»');
+    await w.close();
+  }
+
   /* ---------- п.4: двойные касания при смене экрана, процессор ×4 (Артём 1, 2, 5, 6, 8, 14) ---------- */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), t = await ctx.newPage();

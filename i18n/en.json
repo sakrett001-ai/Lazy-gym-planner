@@ -3077,7 +3077,6 @@
  ", техника без срывов. Если сон и самочувствие плохие, оставайтесь на нагрузке второй недели.": ", clean technique. If your sleep or well-being is poor, stay at the week 2 load.",
  ", без боли": ", pain-free",
  "<label class=\"cp-f\"><span>Повторов</span><input type=\"text\" inputmode=\"text\" maxlength=\"40\" data-cp-reps=\"": "<label class=\"cp-f\"><span>Reps</span><input type=\"text\" inputmode=\"text\" maxlength=\"40\" data-cp-reps=\"",
- "\" aria-label=\"Повторов: 8–12 или по подходам через «/», например 10/8/6/5\" autocomplete=\"off\"></label>": "\" aria-label=\"Reps: 8–12, or per set separated by “/”, e.g. 10/8/6/5\" autocomplete=\"off\"></label>",
  "<p><b>Бережно.</b> 12–15 повторов лёгким весом,": "<p><b>Easy.</b> 12–15 reps with a light weight,",
  ", медленно и без рывков. Прыжки, рывковые и сложные упражнения не подбираются.": ", slowly and without jerking. Jumps, ballistic and advanced exercises are not picked.",
  "Повторы по плану:": "Planned reps:",
@@ -3884,5 +3883,17 @@
  "Изменения сохранены. Отдых продолжается.": "Changes saved. Your rest continues.",
  "Записан следующий подход:": "Next set logged:",
  "Записать следующий подход:": "Log next set:",
- "Уже сделали следующий подход с этими числами? Запишите его одним нажатием:": "Already did the next set with these numbers? Log it with one tap:"
+ "Уже сделали следующий подход с этими числами? Запишите его одним нажатием:": "Already did the next set with these numbers? Log it with one tap:",
+ "Впишите повторы: число, диапазон «8–12» или по подходам «10/8/6/5».": "Enter reps: a number, a range like “8–12” or per set like “10/8/6/5”.",
+ "Повторов не может быть меньше одного.": "Reps can’t be less than one.",
+ "Повторов — от 1 до 999: число, диапазон «8–12» или по подходам «10/8/6/5».": "Reps go from 1 to 999: a number, a range like “8–12” or per set like “10/8/6/5”.",
+ "Впишите повторы числом, например 8, «8–12» или «10/8/6/5».": "Enter reps as a number, e.g. 8, “8–12” or “10/8/6/5”.",
+ "\" aria-label=\"Повторов: 8–12 или по подходам через «/», например 10/8/6/5\" aria-describedby=\"cp-reps-e-": "\" aria-label=\"Reps: 8–12, or per set separated by “/”, e.g. 10/8/6/5\" aria-describedby=\"cp-reps-e-",
+ "Блинами такой вес не набрать: на штанге вес меняется хотя бы на 0,5": "You can’t load that with plates: a barbell goes up in steps of at least 0.5",
+ "Записано как есть — исправьте, если это опечатка.": "Logged as entered — fix it if it’s a typo.",
+ "Это необычно маленький вес.": "That’s an unusually light weight.",
+ "Это меньше, чем весит гриф штанги.": "That’s less than the bar itself weighs.",
+ "Это намного меньше, чем в плане (": "That’s far less than planned (",
+ "Это намного меньше, чем в прошлый раз (": "That’s far less than last time (",
+ "Вес не принят: в журнале — до": "Weight not accepted: the log takes up to"
 }

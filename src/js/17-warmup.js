@@ -122,7 +122,8 @@ function platesHtml(target) {
 }
 function warmupHtml(it, work) {
   const impl = implementOf(it);
-  if (!impl || !work) return '';
+  /* вес выше потолка («1e308», «5000») — разминки нет: расчёт по нему не нужен и не помещается в память (Ксения 10) */
+  if (!impl || !(work > 0) || work > kgMaxOf(it)) return '';
   const steps = warmupPlan(work, impl, it.rx.reps, it);
   if (!steps.length) return '';
   const g = gearU(), u = wUnit();
