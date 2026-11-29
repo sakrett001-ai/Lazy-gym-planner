@@ -85,7 +85,8 @@ function healthHtml() {
   const tips = [BREATH_MED, 'Если вы принимаете лекарства, которые снижают пульс (например, бета-блокаторы), пульс с часов не показывает нагрузку — ориентируйтесь на дыхание и самочувствие.']
     .concat(list.filter(id => HEALTH_TIPS[id]).map(id => HEALTH_TIPS[id]), HEART_STOP);
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
-    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. Спросите врача, какая нагрузка вам подходит.${S.goal === 'gentle' ? ' Пока выбрана цель «Бережно» — лёгкий вес, медленно.' : ' ' + goalOverLine()}</p>
+    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${medHold() ? 'До осмотра врача не тренируйтесь.' : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? ' Пока выбрана цель «Бережно» — лёгкий вес, медленно.' : ' ' + goalOverLine()}</p>
+    ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
     <ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details>`;
 }
@@ -132,6 +133,40 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && goalAsk && e.target.closest && e.target.closest('#goal-ask')) { e.preventDefault(); goalAskClose(); } });
 }
 
+/* ---------- боль в груди, головокружения и обмороки: до осмотра врача — не тренироваться ----------
+   Решение владельца 29.11.2026 (вопрос 1 плана 4.112; Михаил Аркадьевич 4): при этих отметках не «посоветуйтесь», а «до
+   осмотра врача не тренируйтесь». Сверено с памяткой ACSM «Who needs a stress test before exercising» (Riebe et al., MSSE
+   2015, 47(11):2473–2479; читал текст памятки): боль или давление в груди, головокружение или ощущение, что вот-вот
+   потеряете сознание, — тому, кто ещё не занимается, — показаться врачу до начала занятий; тому, кто занимается, —
+   прекратить и сразу получить разрешение врача. В бланке PAR-Q+ 2024 (версия 01-11-2024; читал текст бланка) это вопросы
+   2 и 3; при «да» бланк ведёт к дополнительным вопросам и к специалисту, а «Delay becoming more active» — при изменении
+   здоровья. План показывается (его можно показать врачу), сверху — «До осмотра врача не тренируйтесь», а тренировка
+   начинается только после «Врач осмотрел и разрешил тренировки». Подтверждение хранится как список отметок «Здоровье»
+   на момент нажатия (S.medOk) и снимается любым их изменением. */
+const HEALTH_HOLD = ['chest', 'dizzy'];
+function medSig() { return ensureHealth(S).join(','); }
+function medHoldIds() { return ensureHealth(S).filter(id => HEALTH_HOLD.includes(id)); }
+function medHold() { return medHoldIds().length > 0 && S.medOk !== medSig(); }
+/* после подтверждения — признаки вернулись или стали сильнее: снова к врачу (та же памятка ACSM) */
+const MED_OK_LINE = 'Вы отметили, что врач осмотрел вас и разрешил тренировки. Если боль в груди, головокружение или обморок повторятся или станут сильнее — прекратите занятия и снова обратитесь к врачу.';
+function medHoldHtml() {
+  if (!medHold()) return '';
+  const marks = medHoldIds().map(id => HEALTH_BY[id].name.toLowerCase()).join('; ');
+  return `<section class="med-hold" id="med-hold" aria-labelledby="med-hold-h"><h2 id="med-hold-h">${'До осмотра врача не тренируйтесь'}</h2>
+    <p>${esc('Вы отметили: {marks}. С такими признаками сначала нужен осмотр врача: он скажет, можно ли вам заниматься и с какой нагрузкой. План можно посмотреть и показать врачу.'.replace('{marks}', marks))}</p>
+    <button type="button" class="btn btn-2" data-med-ok="1">${'Врач осмотрел и разрешил тренировки'}</button><p class="med-msg" id="med-msg" role="status"></p></section>`;
+}
+/* «Начать тренировку» до подтверждения: тренировка не открывается, фокус — на кнопке подтверждения, сказано почему */
+function medHoldStop() {
+  const m = $('#med-msg'); if (m) m.textContent = 'Сначала — осмотр врача. Если врач разрешил тренировки, нажмите кнопку выше.';
+  const b = $('#med-hold [data-med-ok]'); if (b) { b.focus(); if (b.scrollIntoView) b.scrollIntoView({block:'center'}); }
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button'); if (!t || !t.dataset.medOk) return;
+  S.medOk = medSig(); saveSettings(); renderPlan();
+  const b = $('#start-workout'); if (b) b.focus();
+});
+
 /* ---------- параметры: «Здоровье» для тех, кто уже пользуется приложением ---------- */
 function renderHealth() {
   const box = $('#h-chips'); if (!box) return;
@@ -145,6 +180,8 @@ document.addEventListener('click', e => {
   const id = t.dataset.health, was = ensureHealth(S).length;
   S.health = S.health.includes(id) ? S.health.filter(x => x !== id) : S.health.concat(id);
   ensureHealth(S);
+  /* любое изменение отметок снимает «Врач разрешил тренировки» (medHold) */
+  delete S.medOk;
   /* первое «да» — бережная цель (её можно сменить); снятые отметки цель не трогают */
   if (!was && S.health.length && S.mode !== 'custom') S.goal = 'gentle';
   /* давление, сердце, боль в груди — без статодинамики при любой цели (11-planner.js: staticClosed); сказано под планом */

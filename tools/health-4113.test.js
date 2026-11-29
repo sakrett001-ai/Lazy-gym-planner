@@ -159,3 +159,31 @@ test('стоп-сигналы — один раз: при отметке «Зд�
   const b = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle'})});
   assert(b.get('gentleHtml()').includes(stop), 'без отметок «Здоровье» — стоп-сигналы в «Бережном режиме»');
 });
+
+/* ---------- 5. боль в груди, обмороки: план виден, сверху «До осмотра врача не тренируйтесь», тренировка — после «Врач разрешил» ---------- */
+test('боль в груди и обмороки: «До осмотра врача не тренируйтесь», тренировка — после подтверждения; подтверждение снимается при смене отметок', () => {
+  const btn = data => { const b = {dataset:data}; b.closest = sel => /^button/.test(sel) ? b : null; return b; };
+  for (const h of ['chest', 'dizzy']) {
+    const a = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', health:[h]})});
+    a.get('regen = () => {}; renderPlan = () => {}; plan = buildPlan();');
+    assert.equal(a.get('medHold()'), true, h);
+    assert.match(a.get('headButtons()'), /<h2 id="med-hold-h">До осмотра врача не тренируйтесь<\/h2>[\s\S]*data-med-ok[\s\S]*id="start-workout"[^>]*aria-describedby="med-hold-h"/, h + ': сверху, перед кнопкой');
+    assert.match(a.get('healthHtml()'), /До осмотра врача не тренируйтесь\./);
+    /* тренировка не открывается */
+    a.get('var opened = false; workoutFirstOpen = () => { opened = true; return 0; };'); a.get('startWorkout()');
+    assert.equal(a.get('opened'), false, h + ': «Начать тренировку» до подтверждения не открывает тренировку');
+    a.fire('click', btn({medOk:'1'}));
+    assert.equal(a.get('medHold()'), false); assert.equal(a.get('S.medOk'), h);
+    assert.doesNotMatch(a.get('headButtons()'), /med-hold/);
+    assert.match(a.get('healthHtml()'), /врач осмотрел вас и разрешил тренировки\. Если боль в груди, головокружение или обморок повторятся или станут сильнее — прекратите занятия и снова обратитесь к врачу/);
+    /* любое изменение отметок снимает подтверждение — даже если вернуть как было */
+    a.fire('click', btn({health:'meds'})); assert.equal(a.get('medHold()'), true);
+    a.fire('click', btn({health:'meds'})); assert.equal(a.get('medHold()'), true, 'вернули как было — подтверждения всё равно нет');
+  }
+  /* другие отметки — без удержания */
+  for (const h of ['heart', 'chronic', 'meds', 'pregnant', 'surgery', 'doctor']) {
+    const a = app({'podhod.settings.v1':JSON.stringify({...BASE, health:[h]})}); assert.equal(a.get('medHold()'), false, h);
+  }
+  /* испорченное значение в хранилище — как не подтверждено */
+  const z = app({'podhod.settings.v1':JSON.stringify({...BASE, health:['chest'], medOk:{x:1}})}); assert.equal(z.get('medHold()'), true);
+});

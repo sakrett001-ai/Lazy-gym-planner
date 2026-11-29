@@ -135,7 +135,18 @@ await page.keyboard.press('Escape');
 check(await page.evaluate(() => S.goal === 'gentle' && $('#goal-ask').hidden && document.activeElement.dataset.v === 'gentle'), 'Esc — цель прежняя, фокус на её кнопке');
 await page.click('#f-goal [data-v="strength"]'); await page.click('#goal-ask [data-goal-ok]');
 check(await page.evaluate(() => S.goal === 'strength' && $('#goal-ask').hidden && /Выбрана цель «Сила» — только если врач разрешил/.test($('.health-box').textContent)), '«Да, врач разрешил» — цель сменилась, строка в плашке «Здоровье»');
-await page.evaluate(() => { S.health = []; S.goal = 'mass'; regen(); });
+/* 4.113, Михаил 4: боль в груди — сверху «До осмотра врача не тренируйтесь»; «Начать тренировку» — только после «Врач разрешил» */
+await page.evaluate(() => { S.mode = 'single'; S.health = ['chest']; delete S.medOk; regen(); });
+check(await page.evaluate(() => { const h = $('#med-hold'), b = $('#start-workout'); return !!h && !!b && (h.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && b.getAttribute('aria-describedby') === 'med-hold-h'; }),
+  'боль в груди: «До осмотра врача не тренируйтесь» над «Начать тренировку», кнопка им описана');
+await page.click('#start-workout');
+check(await page.evaluate(() => !$('#workout-view').open && document.activeElement.dataset.medOk === '1' && /Сначала — осмотр врача/.test($('#med-msg').textContent)), 'до подтверждения тренировка не открывается, фокус — на «Врач осмотрел и разрешил»');
+await page.keyboard.press('Enter');
+check(await page.evaluate(() => !$('#med-hold') && document.activeElement.id === 'start-workout' && S.medOk === 'chest'), 'подтвердил — плашка ушла, фокус на «Начать тренировку»');
+await page.click('#start-workout'); await page.waitForTimeout(300);
+check(await page.evaluate(() => $('#workout-view').open), 'после подтверждения тренировка открывается');
+await page.evaluate(() => closeWorkout());
+await page.evaluate(() => { S.health = []; delete S.medOk; S.goal = 'mass'; regen(); });
 await page.evaluate(() => { S.mode = 'program'; regen(); });
 check(await page.evaluate(() => { const d = document.querySelector('details.rule'); return !!d && !d.open; }), 'программа: правило прибавки свёрнуто');
 await page.close();

@@ -46,6 +46,8 @@ function firstRunApply(A = {}, s = S) {
     protect:Array.isArray(A.protect) ? A.protect.slice() : FIRST_DEFAULTS.protect.slice(), health, groups:FIRST_GROUPS(), focus:null, day:0});
   s.gen = {...(s.gen || {}), goal, format:'classic', level, groups:s.groups.slice(), place:s.place};
   ensureProtect(s); ensureDur(s); ensureHealth(s);
+  /* ответы о здоровье заново — «Врач разрешил тренировки» снимается, если они изменились (11l-health.js: medHold) */
+  if (s.medOk !== undefined && s.medOk !== s.health.join(',')) delete s.medOk;
   return s;
 }
 

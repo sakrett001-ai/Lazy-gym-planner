@@ -99,6 +99,8 @@ function workoutCapture(){
 /* opts.cont — «Продолжить вчерашнюю» в вопросе плана: тренировка прошлого дня продолжается, новые подходы — сегодняшним днём */
 function startWorkout(id,opts={}){
   if(!plan?.items?.length)return;
+  /* боль в груди, обмороки: до подтверждения «Врач разрешил» тренировка не открывается (11l-health.js: medHold) */
+  if(typeof medHold==='function'&&medHold()){medHoldStop();return;}
   workoutReturn=document.activeElement;
   /* начатая тренировка идёт по своему списку упражнений, даже если план с тех пор собрался иначе (новая версия приложения):
      workoutQueueNow, 18a-data-keep.js (Ксения 12) */

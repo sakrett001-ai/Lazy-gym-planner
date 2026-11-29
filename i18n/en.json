@@ -3906,5 +3906,13 @@
  "Выбрана цель «{goal}» — только если врач разрешил такую нагрузку. Если не уверены, верните «Бережно».": "Goal “{goal}” is selected — only if your doctor has cleared you for this kind of training. If you are not sure, switch back to “Easy”.",
  "Врач разрешил такую нагрузку?": "Has your doctor cleared you for this?",
  "Цель «{goal}»: {about} Вы отметили: {marks}.": "Goal “{goal}”: {about} You marked: {marks}.",
- "Да, врач разрешил — «{goal}»": "Yes, my doctor cleared it — “{goal}”"
+ "Да, врач разрешил — «{goal}»": "Yes, my doctor cleared it — “{goal}”",
+ "«Врач разрешил тренировки»": "“My doctor cleared me to exercise”",
+ "До осмотра врача не тренируйтесь.": "Do not exercise until a doctor has examined you.",
+ "Спросите врача, какая нагрузка вам подходит.": "Ask your doctor what kind of exercise suits you.",
+ "Вы отметили, что врач осмотрел вас и разрешил тренировки. Если боль в груди, головокружение или обморок повторятся или станут сильнее — прекратите занятия и снова обратитесь к врачу.": "You noted that a doctor examined you and cleared you to exercise. If chest pain, dizziness or fainting comes back or gets worse, stop exercising and see your doctor again.",
+ "До осмотра врача не тренируйтесь": "Do not exercise until a doctor has examined you",
+ "Вы отметили: {marks}. С такими признаками сначала нужен осмотр врача: он скажет, можно ли вам заниматься и с какой нагрузкой. План можно посмотреть и показать врачу.": "You marked: {marks}. With these symptoms, see a doctor first: they will tell you whether you can exercise and how hard. You can look through the plan and show it to your doctor.",
+ "Врач осмотрел и разрешил тренировки": "A doctor examined me and cleared me to exercise",
+ "Сначала — осмотр врача. Если врач разрешил тренировки, нажмите кнопку выше.": "See a doctor first. If your doctor has cleared you to exercise, tap the button above."
 }
