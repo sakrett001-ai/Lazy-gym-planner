@@ -2223,6 +2223,10 @@ const fakeBluetooth = () => {
   await w.close();
 }
 
+/* 4.114, тренировка: запись подхода — отдельным модулем (быстрая кнопка на отдыхе, «Исправить последнюю запись», экран
+   подхода, двойные касания, проверка веса, килограммы и фунты, середина тренировки) */
+await (await import('./ui-check-4114.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
 await desk.evaluate(() => { S.fold.setup = true; regen(); });

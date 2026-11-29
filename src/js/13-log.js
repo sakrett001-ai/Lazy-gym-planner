@@ -682,7 +682,7 @@ function logRows(it) {
      выше (carriedKg), иначе свой вес подхода (план, пирамида прошлого раза) или прогрессия; data-ph — она же без переноса
      (к ней поле возвращается, когда вписанный выше вес стёрт — carryKgBox) */
   const fields = (k, side, val, phKg, phR) => `${lt === 'none' ? '' : `<input class="lt-in" id="kg-${ex.id}-${k}${side ? '-' + side : ''}" data-f="kg"${side ? ` data-side="${side}"` : ''} type="text" inputmode="decimal" autocomplete="off" aria-label="${wl.full}${side ? ', ' + SIDE[side] : ''}, подход ${k + 1}" placeholder="${carryPh(carriedKg(it, tset, k, side, own), phKg)}" data-ph="${phKg}" value="${val && val[0] != null ? fmtKg(val[0]) : ''}">`}
-      <input class="lt-in" id="rp-${ex.id}-${k}${side ? '-' + side : ''}" data-f="reps"${side ? ` data-side="${side}"` : ''} type="text" inputmode="numeric" autocomplete="off" aria-label="${repLabel(ex)}${side ? ', ' + SIDE[side] : ''}, подход ${k + 1}" placeholder="${phR}" value="${val ? val[1] : ''}">`;
+      <input class="lt-in" id="rp-${ex.id}-${k}${side ? '-' + side : ''}" data-f="reps"${side ? ` data-side="${side}"` : ''} type="text" inputmode="numeric" autocomplete="off" aria-label="${repLabel(ex)}${side ? ', ' + SIDE[side] : ''}, подход ${k + 1}" placeholder="${carriedReps(it, tset, k, side, own) ?? phR}" data-ph="${phR}" value="${val ? val[1] : ''}">`;
   const prevText = p => (p[0] ? fmtKg(p[0]) + ' × ' : '') + p[1];
   const sideTag = side => `<b class="lt-sd" aria-hidden="true">${side === 'l' ? 'лев.' : 'прав.'}</b><span class="vh">${side === 'l' ? 'Левая:' : 'Правая:'}</span>`;
   let rows = '';
@@ -766,8 +766,8 @@ function firstKg(tset, sg, own) {
 /* ---------- вес на следующие подходы ---------- */
 /* Вписали вес в подход или отметили его — следующие неотмеченные подходы с пустым полем берут этот вес подсказкой,
    и отметка без ввода записывает его; другой вес вписывается как раньше. Переносится вес ближайшего подхода выше,
-   у Л/П — по своей стороне, а вписанный в левую сторону — ещё и в пустую правую того же подхода. Повторы не переносятся
-   (у них подсказка из плана). Свой вес подхода (ownKgs: по плану; без плана — пирамида или сброс прошлого раза)
+   у Л/П — по своей стороне, а вписанный в левую сторону — ещё и в пустую правую того же подхода. С 4.114 так же
+   переносятся и повторы (carriedReps), если ступень плана та же. Свой вес подхода (ownKgs: по плану; без плана — пирамида или сброс прошлого раза)
    не перетирается: свои веса обоих подходов заданы и различаются — переноса нет. То же правило — в режиме тренировки
    (workoutFill в 14-workout-mode.js). */
 /* свой вес подхода k: по плану; без плана — вес подхода k прошлой тренировки (подходов меньше — последний), если веса
@@ -793,6 +793,19 @@ function carriedKg(it, tset, k, side, own) {
   }
   return null;
 }
+/* 4.114 (решение владельца, Руслан 7, Майк 5, Кира 2): повторы (секунды, метры) следующего подхода — как в последнем
+   записанном сегодня подходе выше, если у подхода k та же ступень: вес переносится (kgCarries — свой вес подхода по плану
+   или пирамиде прошлого раза тот же) и задание повторов то же (у пирамиды плана «8/5/3/1» у каждого подхода своё число).
+   Иначе null — повторы по плану и подсказке, как раньше. Удержания — по таймеру, без переноса. */
+function carriedReps(it, tset, k, side, own) {
+  if (it.ex.kind === 'time' && it.ex.g !== 'cardio') return null;
+  for (let i = Math.min(k, tset.length) - 1; i >= 0; i--) {
+    const v = tset[i]; if (!v) continue;
+    const sd = side ? setSides(v, it.ex) : null, r = sd ? sd[side][1] : v[1];
+    return r > 0 && kgCarries(own, i, k) && planReps(it.rx, i) === planReps(it.rx, k) ? r : null;
+  }
+  return null;
+}
 const carryPh = (kg, ph) => kg != null ? fmtKg(kg) : ph;
 /* подсказки веса в таблице карточки по введённому сейчас: неотмеченное пустое поле берёт вес ближайшего выше подхода,
    где вес вписан или подход отмечен (отмеченный без веса — переноса нет), иначе прежнюю подсказку (data-ph). У Л/П левая
@@ -810,6 +823,16 @@ function carryKgBox(box) {
     return {kg:v != null && v >= 0 && !odd ? v : null};
   };
   const hint = (inp, src, k) => { const ph = carryPh(src && kgCarries(own, src.k, k) ? src.kg : null, inp.dataset.ph ?? inp.placeholder); if (inp.placeholder !== ph) inp.placeholder = ph; };
+  /* повторы (4.114, Руслан 7): так же, по своей стороне — вписанные или отмеченные выше, если ступень плана та же (carriedReps) */
+  const hold = !it || (it.ex.kind === 'time' && it.ex.g !== 'cardio');
+  const filledR = (row, inp) => { const t = inp.value.trim(); if (!row.classList.contains('done') && t === '') return null; const n = strictNum(t); return {k:+row.dataset.k, t:n > 0 ? t : null}; };
+  const hintR = (inp, src, k) => { const ok = !hold && src && src.t && kgCarries(own, src.k, k) && planReps(it.rx, src.k) === planReps(it.rx, k); const ph = ok ? src.t : inp.dataset.ph ?? inp.placeholder; if (inp.placeholder !== ph) inp.placeholder = ph; };
+  const repsBy = {l:null, r:null};
+  for (const row of rows) for (const side of lr ? ['l', 'r'] : [null]) {
+    const inp = rowFields(row, side).rIn; if (!inp) continue;
+    const f = filledR(row, inp), key = side || 'l';
+    if (f) repsBy[key] = f; else hintR(inp, repsBy[key], +row.dataset.k);
+  }
   let srcL = null, srcR = null;
   for (const row of rows) {
     const k = +row.dataset.k, L = rowFields(row, lr ? 'l' : null).kgIn; if (!L) return; /* без поля веса */
@@ -1700,6 +1723,7 @@ document.addEventListener('input', e => {
   if (!e.target.classList || !e.target.classList.contains('lt-in')) return;
   if (e.target.getAttribute('aria-invalid')) rowErrClear(e.target.closest('.lt-r')); /* исправляют — сообщение об ошибке уходит */
   if (e.target.dataset.f === 'kg') logKgInput(e.target);
+  else if (e.target.dataset.f === 'reps') carryKgBox(e.target.closest('.c-log')); /* повторы — подсказкой в подходы ниже */
 });
 document.addEventListener('keydown', e => {
   const box = e.key === 'Escape' && e.target.closest && e.target.closest('.c-log');

@@ -3848,7 +3848,6 @@
  "Обновить страницу": "Reload the page",
  "Не хочется разбираться в параметрах?": "Don’t want to dig through the settings?",
  "Пройти вопросы заново": "Answer the questions again",
- "Сделали следующий подход с этими числами — запишите его отсюда. Другой результат — «Перейти к подходу».": "Did the next set with these numbers? Log it right here. For a different result, tap “Start next set”.",
  "фунты": "lb",
  "Продолжить отсюда": "Continue here",
  "— начать тренировку с упражнения": "— start the workout with",
@@ -3880,5 +3879,10 @@
  "Оно будет открываться как обычное приложение, и Safari не сотрёт журнал. В Safari нажмите «Поделиться» (квадрат со стрелкой вверх), затем «На экран „Домой“».": "It will open like a regular app, and Safari won’t clear your log. In Safari, tap Share (the square with an arrow pointing up), then Add to Home Screen.",
  "Установите приложение на телефон.": "Install the app on your phone.",
  "Значок появится на главном экране, приложение работает и без интернета.": "You’ll get an icon on your home screen, and the app works offline too.",
- "Значок появится на главном экране, приложение работает и без интернета. Откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран».": "You’ll get an icon on your home screen, and the app works offline too. Open the browser menu (⋮) and choose Install app or Add to Home screen."
+ "Значок появится на главном экране, приложение работает и без интернета. Откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран».": "You’ll get an icon on your home screen, and the app works offline too. Open the browser menu (⋮) and choose Install app or Add to Home screen.",
+ "Записано:": "Logged:",
+ "Изменения сохранены. Отдых продолжается.": "Changes saved. Your rest continues.",
+ "Записан следующий подход:": "Next set logged:",
+ "Записать следующий подход:": "Log next set:",
+ "Уже сделали следующий подход с этими числами? Запишите его одним нажатием:": "Already did the next set with these numbers? Log it with one tap:"
 }

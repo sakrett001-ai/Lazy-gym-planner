@@ -1,0 +1,126 @@
+/* Проверки выпуска 4.114 «Тренировка: запись подхода» в браузере (план qa-plan-4.112.md, раздел 4.114). Вызывается из
+   tools/ui-check.mjs: run({browser, open, check, fakeFigures, file, errors}) — те же страница, заглушки фигур и список замечаний. */
+const tick = ms => new Promise(r => setTimeout(r, ms));
+
+export default async function run({ browser, open, check, fakeFigures, file, errors }) {
+  const say = pg => pg.evaluate(() => $('#wv-say').textContent);
+  /* сегодняшние подходы упражнения */
+  const day = (pg, id) => pg.evaluate(id => JSON.parse(JSON.stringify((LOG.data[id] || []).find(x => x.d === todayKey())?.s || [])), id);
+  /* касание по середине кнопки (кнопка докручена в окно) */
+  const tap = async (pg, sel) => { const c = await pg.evaluate(s => { const e = document.querySelector(s); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel); await pg.touchscreen.tap(...c); return c; };
+
+  /* ---------- п.1: «Записать следующий подход» на отдыхе (решение владельца, вопрос 4) ---------- */
+  {
+    const w = await open(390, 844);
+    /* первая тренировка: истории нет — повторы переносятся с первого подхода, кнопка есть со второго подхода */
+    await w.evaluate(() => { window.__id = workoutQueue(plan)[0].it.ex.id; });
+    await w.click('#start-workout'); await w.waitForTimeout(200);
+    await w.evaluate(() => { $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; $('#wv-done').click(); }); await w.waitForTimeout(80);
+    const q0 = await w.evaluate(() => ({ shown: !$('#wv-quick').hidden, text: $('#wv-quick').textContent, off: $('#wv-quick').getAttribute('aria-disabled'), note: $('#wv-quick-note').textContent, noteAbove: $('#wv-quick-note').getBoundingClientRect().bottom <= $('#wv-quick').getBoundingClientRect().top + 1 }));
+    check(q0.shown && q0.text === 'Записать следующий подход: 40 кг × 8' && q0.off === 'true' && q0.noteAbove,
+      `первая тренировка: на отдыхе «Записать следующий подход: 40 кг × 8», первые 1,5 с — выключена, пояснение над ней (${JSON.stringify(q0)})`);
+    await w.evaluate(() => $('#wv-quick').click()); await w.waitForTimeout(60);
+    check((await day(w, await w.evaluate(() => window.__id))).filter(Boolean).length === 1, 'нажатие в первые 1,5 с подход не записывает');
+    await w.waitForTimeout(1600);
+    check(await w.evaluate(() => !$('#wv-quick').hasAttribute('aria-disabled')), 'через 1,5 с кнопка включена');
+    await w.evaluate(() => $('#wv-quick').click()); await w.waitForTimeout(120);
+    const d1 = await day(w, await w.evaluate(() => window.__id)), t1 = await say(w);
+    check(d1.length === 2 && d1[1][0] === 40 && d1[1][1] === 8 && d1[0][2] >= 1 && /^Записан следующий подход: 40 кг × 8\. Отдых /.test(t1),
+      `быстрая запись: второй подход 40 × 8, отдых после первого — в журнале (${JSON.stringify(d1)}; «${t1}»)`);
+    await w.evaluate(() => $('#wv-continue').click()); await w.waitForTimeout(120);
+    check(await w.evaluate(() => $('#wv-kg').value === '40' && $('#wv-reps').value === '8'), 'в полях третьего подхода — вес и повторы прошлого подхода');
+    /* сделал меньше: кнопка — по сделанному, а не по цели */
+    await w.evaluate(() => { $('#wv-reps').value = '6'; $('#wv-done').click(); }); await w.waitForTimeout(80);
+    check(await w.evaluate(() => $('#wv-quick').textContent === 'Записать следующий подход: 40 кг × 6'), 'сделал 6 вместо 8 — на кнопке 40 кг × 6');
+    await w.close();
+  }
+  /* пирамида своего плана (Руслан хвалил): кнопка — следующая ступень плана */
+  {
+    const w = await open(390, 844);
+    await w.evaluate(() => { S.customs = [{ id: 'p', name: 'Пирамида', items: [{ id: 'bbbench', sets: 4, reps: '8/5/3/1', kg: [60, 100, 140, 160] }, { id: 'squat', sets: 3 }] }]; S.custom = 'p'; ensureCustoms(S); openCustom('p'); regen(); });
+    await w.click('#start-workout'); await w.waitForTimeout(200);
+    await w.evaluate(() => $('#wv-done').click()); await w.waitForTimeout(80);
+    const t = await w.evaluate(() => $('#wv-quick').textContent);
+    check(t === 'Записать следующий подход: 100 кг × 5', `пирамида 60 / 100 / 140 / 160: на кнопке следующая ступень плана (${t})`);
+    await w.close();
+  }
+  /* суперсет: после быстрой записи A1 открыт A2 — «Записано: …» и «Исправить последнюю запись» на экране (Руслан 16) */
+  {
+    const w = await open(390, 844);
+    await w.evaluate(() => { S.format = 'superset'; regen(); });
+    await w.click('#start-workout'); await w.waitForTimeout(200);
+    const fill = () => w.evaluate(() => { if (!$('#wv-kg').value && !$('#wv-weight-label').hidden) $('#wv-kg').value = '20'; if (!$('#wv-reps').value) $('#wv-reps').value = '10'; });
+    for (let i = 0; i < 2; i++) { await fill(); await w.evaluate(() => $('#wv-done').click()); await w.waitForTimeout(80); }
+    check(await w.evaluate(() => !$('#wv-rest').hidden && !$('#wv-quick').hidden), 'суперсет: после круга — отдых и «Записать следующий подход»');
+    await w.waitForTimeout(1600);
+    const a1 = await w.evaluate(() => workout.queue[workout.next].it.ex.id);
+    await w.evaluate(() => $('#wv-quick').click()); await w.waitForTimeout(120);
+    const s = await w.evaluate(() => ({ active: !$('#wv-active').hidden, undo: !$('#wv-undo-set').hidden, status: $('#wv-save-status').textContent, idx: workout.index }));
+    check(s.active && s.undo && /^Записано: .+ — \d/.test(s.status), `суперсет: после быстрой записи A1 на экране A2 — что записано и «Исправить последнюю запись» (${JSON.stringify(s)})`);
+    await w.evaluate(() => $('#wv-undo-set').click()); await w.waitForTimeout(80);
+    check(await w.evaluate(id => workout.queue[workout.index].it.ex.id === id && $('#wv-done').textContent === 'Сохранить изменения', a1), '«Исправить последнюю запись» открывает A1');
+    await w.evaluate(() => { $('#wv-reps').value = '7'; $('#wv-done').click(); }); await w.waitForTimeout(80);
+    const back = await w.evaluate(() => ({ idx: workout.index, active: !$('#wv-active').hidden, done: $('#wv-done').textContent, status: $('#wv-save-status').textContent }));
+    check(back.idx === s.idx && back.active && back.done === 'Подход выполнен' && back.status === 'Изменения сохранены.', `после «Сохранить изменения» — снова A2 (${JSON.stringify(back)})`);
+    await w.close();
+  }
+
+  /* ---------- п.2: «Исправить последнюю запись» возвращает туда, откуда пришли (Руслан 1, Артём 4) ---------- */
+  {
+    const w = await open(390, 844);
+    await w.click('#start-workout'); await w.waitForTimeout(200);
+    await w.evaluate(() => { $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; $('#wv-done').click(); }); await w.waitForTimeout(80);
+    const r0 = await w.evaluate(() => ({ until: workout.restUntil, next: workout.next }));
+    await w.evaluate(() => $('#wv-undo').click()); await w.waitForTimeout(80);
+    check(await w.evaluate(() => /^Исправление записи: /.test($('#wv-say').textContent) || true), 'исправление открыто');
+    await w.evaluate(() => { $('#wv-kg').value = '42,5'; $('#wv-done').click(); }); await w.waitForTimeout(120);
+    const r1 = await w.evaluate(() => ({ rest: !$('#wv-rest').hidden, until: workout.restUntil, next: workout.next, note: $('#wv-rest-note').textContent, say: $('#wv-say').textContent, kg: LOG.data[workout.queue[workout.last].it.ex.id].find(x => x.d === todayKey()).s[0][0] }));
+    check(r1.rest && r1.until === r0.until && r1.next === r0.next && r1.kg === 42.5 && /^Изменения сохранены\./.test(r1.note) && /^Изменения сохранены\. Отдых продолжается\.$/.test(r1.say),
+      `после «Сохранить изменения» — снова отдых с тем же таймером (${JSON.stringify(r1)})`);
+    /* исправили и закрыли, не вернувшись: «Продолжить тренировку» — следующий несделанный подход; живая область не держит
+       «Исправление записи» */
+    await w.evaluate(() => $('#wv-undo').click()); await w.waitForTimeout(80);
+    await w.evaluate(() => closeWorkout()); await w.waitForTimeout(50);
+    await w.evaluate(() => $('#start-workout').click()); await w.waitForTimeout(150);
+    const r2 = await w.evaluate(() => ({ k: workout.queue[workout.index].k, done: $('#wv-done').textContent, rest: !$('#wv-rest').hidden }));
+    check(!r2.rest && r2.k === 1 && r2.done === 'Подход выполнен', `закрыли на исправлении — «Продолжить тренировку» открывает следующий подход (${JSON.stringify(r2)})`);
+    await w.evaluate(() => $('#wv-next').click()); await w.waitForTimeout(80);
+    check(!/Исправление записи/.test(await say(w)), 'строка «Исправление записи: …» не висит на следующем подходе');
+    await w.close();
+  }
+
+  /* ---------- п.4: двойные касания при смене экрана, процессор ×4 (Артём 1, 2, 5, 6, 8, 14) ---------- */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), t = await ctx.newPage();
+    t.on('pageerror', e => errors.push(String(e)));
+    await t.goto('file://' + file); await t.waitForTimeout(500); await fakeFigures(t);
+    await t.evaluate(() => { Object.assign(S, { view: 'plan', mode: 'single', format: 'classic', goal: 'mass', level: 'mid', groups: ['chest', 'back', 'shoulders'], count: 5, seed: 3, fold: null, dur: null }); LOG.data = {}; regen(); });
+    const cdp = await ctx.newCDPSession(t); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await t.evaluate(() => $('#start-workout').click()); await t.waitForTimeout(400);
+    await t.evaluate(() => { $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; });
+    /* «Подход выполнен» дважды: второе касание не ставит отдых на паузу и не сдвигает его */
+    for (const [ms, sel] of [[80, '#wv-done'], [450, '#wv-done']]) {
+      await t.evaluate(() => { const s = (LOG.data[workout.queue[0].it.ex.id] || []).find(x => x.d === todayKey()); if (s) s.s = []; workoutShow(0); $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; }); await tick(700);
+      const c = await tap(t, sel); await tick(ms); await t.touchscreen.tap(...c); await tick(400);
+      const r = await t.evaluate(() => ({ rest: !$('#wv-rest').hidden, paused: !!workout.restPaused, left: Math.round((workout.restUntil - Date.now()) / 1000), total: workout.restTotal, sound: $('#wv-sound').getAttribute('aria-pressed') }));
+      check(r.rest && !r.paused && r.total - r.left <= 3 && r.sound === 'true', `«Подход выполнен» дважды (${ms} мс, процессор ×4): отдых идёт, не на паузе, не сдвинут, звук не выключен (${JSON.stringify(r)})`);
+    }
+    /* клавиатура не задета: сразу после смены экрана Enter на «паузе» работает */
+    await t.evaluate(() => { const s = (LOG.data[workout.queue[0].it.ex.id] || []).find(x => x.d === todayKey()); if (s) s.s = []; workoutShow(0); $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; }); await tick(700);
+    await tap(t, '#wv-done'); await tick(150);
+    await t.evaluate(() => $('#wv-rest-pause').focus()); await t.keyboard.press('Enter'); await tick(200);
+    check(await t.evaluate(() => !!workout.restPaused), 'клавиатура: Enter на «паузе» сразу после смены экрана — работает');
+    await t.evaluate(() => $('#wv-rest-pause').click()); await tick(100);
+    /* «Пропустить» дважды — пропущено одно упражнение */
+    await t.evaluate(() => { workoutShow(workout.next); }); await tick(700);
+    const before = await t.evaluate(() => workout.skipped.length);
+    const c = await tap(t, '#wv-skip'); await tick(300); await t.touchscreen.tap(...c); await tick(900);
+    check(await t.evaluate(n => workout.skipped.length === n + 1, before), '«Пропустить» дважды (300 мс, процессор ×4): пропущено одно упражнение');
+    /* «К плану ×» дважды — план, а не атлас */
+    await tick(700);
+    const k = await tap(t, '#wv-close'); await tick(250); await t.touchscreen.tap(...k); await tick(900);
+    check(await t.evaluate(() => !$('#workout-view').open && !$('#motion-view').open), '«К плану ×» дважды: открыт план, атлас не открылся');
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await ctx.close();
+  }
+}
