@@ -213,7 +213,15 @@ function renderProtect() {
       + (fromPlan.length ? ' ' + 'Отметки пришли вместе с этим планом: {list}.'.replace('{list}', fromPlan.map(p => '«' + p.name + '»').join(', ')) : '')
     : 'Отметьте суставы, которые болят или восстанавливаются: план обойдёт упражнения с пиковой нагрузкой на них — по тем же правилам, что красные метки на манекене.';
   const box = $('#j-pain'); if (box) box.innerHTML = painListHtml();
+  const held = $('#j-held'); if (held) { held.textContent = ''; held.hidden = true; }
 }
+/* строгая отметка, которая держит обычную id (в списке list), — или null */
+function protectHolder(list, id) { return list.find(x => PROTECT_BY[x] && PROTECT_BY[x].base === id) || null; }
+function protectHeldText(id, holder) {
+  return 'Отметка «{base}» остаётся, пока отмечено «{strict}». Чтобы снять её, сначала снимите «{strict}».'.replace('{base}', PROTECT_BY[id].name).replace(/\{strict\}/g, PROTECT_BY[holder].name);
+}
+/* сказать в строке состояния (role="status": диктор прочтёт), кнопка и фокус остаются на месте */
+function protectHeldSay(el, id, holder) { if (!el) return; el.textContent = protectHeldText(id, holder); el.hidden = false; }
 /* что добавляют строгие отметки — простыми словами */
 const STRICT_NOTE = {
   kneeOp:'После операции на колене — ещё и без поворотов корпуса на опорной ноге; на дорожке — шагом, без бега. Нагрузку и сроки согласуйте с врачом или реабилитологом.',
@@ -257,8 +265,13 @@ document.addEventListener('click', e => {
   if (t.dataset.painBack) { painReturn(t.dataset.painBack); regen(); return; }
   if (!t.dataset.protect) return;
   const id = t.dataset.protect; if (!PROTECT_BY[id]) return;
-  /* снять обычную отметку — снять и строгую, которая её включает; отмеченная планом снимается и в нём */
-  const drop = list => list.filter(x => x !== id && (PROTECT_BY[x].base !== id));
+  /* Обычная отметка под строгой не снимается одним касанием (4.113, Елена 1 — единственное блокирующее): касание «Колени»
+     при «После операции на колене» молча снимало обе, и в плане сразу появлялись приседания. Теперь строгая отметка держит
+     свою обычную: касание оставляет обе и говорит, как снять (сначала — строгую, отдельным касанием). Снять строгую —
+     обычная остаётся. Так же в первых вопросах (11k-first-run.js). */
+  const holder = protectHolder(protectOn(S), id);
+  if (holder) { protectHeldSay($('#j-held'), id, holder); return; }
+  const drop = list => list.filter(x => x !== id);
   if (protectOn(S).includes(id)) {
     S.protect = drop(S.protect);
     const c = S.mode === 'custom' ? customOf() : null;

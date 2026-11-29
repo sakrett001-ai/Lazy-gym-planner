@@ -62,3 +62,23 @@ test('копия: отметки «Здоровье» и «больно» пер
   /* строка журнала о хранении называет и ответы «Здоровье» */
   assert.match(a.get('privacyHtml()'), /ответы «Здоровье» хранятся только на этом устройстве/);
 });
+
+/* ---------- 2. строгая отметка держит обычную: касание «Колени» не снимает «После операции на колене» ---------- */
+test('строгие отметки: касание «Колени» или «Поясница» при строгой не снимает ни одну и говорит, как снять', () => {
+  const a = app({'podhod.settings.v1':JSON.stringify({...BASE, protect:['knees', 'kneeOp', 'lumbar', 'disc']})});
+  /* кнопка-заглушка: closest("button…") — она сама, остального у неё нет */
+  const tap = id => { const b = {dataset:{protect:id}, classList:{contains:() => false}, matches:() => false, getAttribute:() => null}; b.closest = sel => /^button/.test(sel) ? b : null; a.fire('click', b); };
+  tap('knees'); tap('lumbar');
+  assert.deepEqual(a.json('S.protect'), ['lumbar', 'disc', 'knees', 'kneeOp'], 'Елена 1: обе пары на месте');
+  assert.equal(a.get(`protectHolder(S.protect, 'knees')`), 'kneeOp');
+  assert.equal(a.get(`protectHeldText('knees', 'kneeOp')`), 'Отметка «Колени» остаётся, пока отмечено «После операции на колене». Чтобы снять её, сначала снимите «После операции на колене».');
+  /* снять строгую — отдельным касанием; обычная остаётся, и её уже можно снять */
+  tap('kneeOp'); assert.deepEqual(a.json('S.protect'), ['lumbar', 'disc', 'knees']);
+  tap('knees'); assert.deepEqual(a.json('S.protect'), ['lumbar', 'disc']);
+  tap('disc'); tap('lumbar'); assert.deepEqual(a.json('S.protect'), []);
+  /* включить строгую — включается и обычная */
+  tap('kneeOp'); assert.deepEqual(a.json('S.protect'), ['knees', 'kneeOp']);
+  /* английский текст — живой, без кириллицы */
+  const en = app({}, 'en');
+  assert.match(en.get(`protectHeldText('lumbar', 'disc')`), /^“Lower back” stays on while “.+” is marked\. To turn it off, first turn off “.+”\.$/);
+});

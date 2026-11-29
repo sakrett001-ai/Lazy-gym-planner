@@ -29,3 +29,8 @@
 .wv-hr-warn { margin:6px 0 0; padding:8px 10px; border-radius:8px; background:color-mix(in srgb, var(--hot) 14%, var(--surface)); color:var(--ink); font-weight:600; font-size:.875rem; line-height:1.4; }
 .wv-hr-age { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; }
 .wv-hr-age input { width:4.5em; }
+/* 4.113: обычная отметка под строгой не снимается — строка, как снять (11g-gentle.js: protectHeldSay) */
+.j-held { color:var(--ink); }
+.fr-held { display:block; color:var(--ink); }
+.fr-held:empty { display:none; }
+.fr-held:not(:empty) { margin-top:6px; }

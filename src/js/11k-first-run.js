@@ -112,7 +112,7 @@ const FR_STEP = {
         + frQ('fr-q-lvl', 'Ваш опыт', `<div class="fr-opts">${Object.entries(LEVELS).map(([k, l]) => frOpt(`data-fr-level="${k}"`, level === k, l.ask, l.about)).join('')}</div>`)
         + frQ('fr-q-joint', `${'Что беречь?'} <em>${'Необязательно'}</em>`,
           `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
-          'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места.')
+          'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места.' + '<span class="fr-held" id="fr-held" role="status"></span>')
         + frQ('fr-q-health', `${'Здоровье'} <em>${'Необязательно'}</em>`,
           `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${(FR.A.health || []).includes(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${(FR.A.health || []).includes(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>`,
           'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.');
@@ -242,9 +242,12 @@ function setupFirstRun() {
     if (t.dataset.frLevel) { one('level', 'frLevel'); return frDraftSave(); }
     if (t.dataset.frProtect) {
       const id = t.dataset.frProtect, list = A.protect || [], on = !list.includes(id);
-      /* строгая отметка включает обычную, снятая обычная снимает строгую (как в параметрах, 11g-gentle.js) */
-      const base = PROTECT_BY[id].base, strict = PROTECT.filter(p => p.base === id).map(p => p.id);
-      A.protect = on ? [...new Set(list.concat(id, base ? [base] : []))] : list.filter(x => x !== id && !strict.includes(x));
+      /* строгая отметка включает обычную и держит её: касание обычной при строгой не снимает ни одну, а говорит, как снять
+         (как в параметрах, 11g-gentle.js; Елена 1) */
+      const base = PROTECT_BY[id].base, holder = on ? null : protectHolder(list, id);
+      if (holder) { protectHeldSay($('#fr-held'), id, holder); return frDraftSave(); }
+      A.protect = on ? [...new Set(list.concat(id, base ? [base] : []))] : list.filter(x => x !== id);
+      const held = $('#fr-held'); if (held) held.textContent = '';
       d.querySelectorAll('[data-fr-protect]').forEach(b => { const v = A.protect.includes(b.dataset.frProtect); b.classList.toggle('on', v); b.setAttribute('aria-pressed', String(v)); });
     }
     if (t.dataset.frHealth) {

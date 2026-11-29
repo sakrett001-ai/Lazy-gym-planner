@@ -3896,5 +3896,6 @@
  "Что беречь:": "Protect:",
  "ничего": "nothing",
  "Здоровье:": "Health:",
- "ничего не отмечено": "nothing marked"
+ "ничего не отмечено": "nothing marked",
+ "Отметка «{base}» остаётся, пока отмечено «{strict}». Чтобы снять её, сначала снимите «{strict}».": "“{base}” stays on while “{strict}” is marked. To turn it off, first turn off “{strict}”."
 }

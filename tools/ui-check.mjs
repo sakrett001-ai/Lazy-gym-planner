@@ -119,6 +119,13 @@ await page.evaluate(() => regen());
 check(!(await shown(page, '.gentle-box p')), 'и остаётся свёрнутой после пересборки');
 await page.click('[data-protect="knees"]');
 check(await page.evaluate(() => !S.protect.length && !document.querySelector('.gentle-box')), 'снятая отметка убирает плашку');
+/* 4.113, Елена 1: касание «Колени» при «После операции на колене» не снимает ни одну; фокус на кнопке, строка состояния говорит, как снять */
+await page.click('[data-protect="kneeOp"]');
+await page.focus('[data-protect="knees"]'); await page.keyboard.press('Enter');
+check(await page.evaluate(() => S.protect.includes('knees') && S.protect.includes('kneeOp') && document.activeElement && document.activeElement.dataset.protect === 'knees'
+  && /остаётся, пока отмечено «После операции на колене»/.test($('#j-held').textContent) && !$('#j-held').hidden && $('#j-held').getAttribute('role') === 'status'), 'строгая отметка держит обычную: «Колени» не снимаются, сказано, как снять');
+await page.click('[data-protect="kneeOp"]'); await page.click('[data-protect="knees"]');
+check(await page.evaluate(() => !S.protect.length && $('#j-held').hidden), 'строгая снимается своим касанием, потом — обычная');
 await page.evaluate(() => { S.mode = 'program'; regen(); });
 check(await page.evaluate(() => { const d = document.querySelector('details.rule'); return !!d && !d.open; }), 'программа: правило прибавки свёрнуто');
 await page.close();
@@ -351,6 +358,11 @@ await page.close();
     await p.click('[data-fr-goal="cut"]');
     await p.click('[data-fr-dur="short"]'); await p.click('[data-fr-level="mid"]'); await p.click('[data-fr-protect="knees"]'); await p.click('[data-fr-protect="lumbar"]'); await p.click('[data-fr-protect="lumbar"]');
     check(await pressed(p, '[data-fr-dur]') === 'short' && await pressed(p, '[data-fr-level]') === 'mid' && await pressed(p, '[data-fr-protect]') === 'knees', 'время и опыт — один ответ, суставы — отметки');
+    /* 4.113, Елена 1: «Грыжа диска» включает «Поясницу» и держит её — касание «Поясницы» ничего не снимает и говорит, как снять */
+    await p.click('[data-fr-protect="disc"]'); await p.click('[data-fr-protect="lumbar"]');
+    check(await pressed(p, '[data-fr-protect]') === 'disc,knees,lumbar' && /остаётся, пока отмечено «Грыжа диска \(поясница\)»/.test(await p.textContent('#fr-held')), 'первые вопросы: строгая отметка держит обычную, сказано, как снять');
+    await p.click('[data-fr-protect="disc"]'); await p.click('[data-fr-protect="lumbar"]');
+    check(await pressed(p, '[data-fr-protect]') === 'knees' && !(await p.textContent('#fr-held')), 'строгая снимается своим касанием, затем обычная');
     await p.click('#fr-next'); await p.waitForTimeout(400);
     const after = await p.evaluate(() => ({ open: $('#first-run').open, goal: S.goal, level: S.level, dur: S.dur, place: S.place, equip: S.equip.slice().sort().join(), protect: S.protect.join(),
       groups: S.groups.length, fold: S.fold.setup, folded: $('.setup').classList.contains('folded'), planTop: $('#plan').getBoundingClientRect().top, vh: innerHeight, min: plan.minutes,
