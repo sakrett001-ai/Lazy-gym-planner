@@ -3897,5 +3897,7 @@
  "ничего": "nothing",
  "Здоровье:": "Health:",
  "ничего не отмечено": "nothing marked",
- "Отметка «{base}» остаётся, пока отмечено «{strict}». Чтобы снять её, сначала снимите «{strict}».": "“{base}” stays on while “{strict}” is marked. To turn it off, first turn off “{strict}”."
+ "Отметка «{base}» остаётся, пока отмечено «{strict}». Чтобы снять её, сначала снимите «{strict}».": "“{base}” stays on while “{strict}” is marked. To turn it off, first turn off “{strict}”.",
+ "Статодинамики нет в бережном режиме и при отмеченном давлении, болезнях сердца или боли в груди: в ней мышца долго напряжена без расслабления, а при повышенном давлении от такого напряжения давление растёт сильнее, чем у здоровых.": "No static-dynamic format in Easy mode or when high blood pressure, heart disease or chest pain is marked: the muscle stays tense for a long time without relaxing, and with high blood pressure such tension raises blood pressure more than in healthy people.",
+ "Формат заменён на «Классику»: статодинамики нет в бережном режиме и при отмеченном давлении, болезнях сердца или боли в груди — в ней мышца долго напряжена без расслабления.": "The format was changed to Straight sets: there is no static-dynamic format in Easy mode or when high blood pressure, heart disease or chest pain is marked — the muscle stays tense for a long time without relaxing."
 }

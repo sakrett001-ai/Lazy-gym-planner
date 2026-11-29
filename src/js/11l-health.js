@@ -103,6 +103,8 @@ document.addEventListener('click', e => {
   ensureHealth(S);
   /* первое «да» — бережная цель (её можно сменить); снятые отметки цель не трогают */
   if (!was && S.health.length && S.mode !== 'custom') S.goal = 'gentle';
+  /* давление, сердце, боль в груди — без статодинамики при любой цели (11-planner.js: staticClosed); сказано под планом */
+  gentleNoStatic();
   regen();
 });
 document.addEventListener('toggle', e => {

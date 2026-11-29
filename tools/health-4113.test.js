@@ -82,3 +82,27 @@ test('строгие отметки: касание «Колени» или «П
   const en = app({}, 'en');
   assert.match(en.get(`protectHeldText('lumbar', 'disc')`), /^“Lower back” stays on while “.+” is marked\. To turn it off, first turn off “.+”\.$/);
 });
+
+/* ---------- 3. статодинамика закрыта при отметке «давление или сердце» (и «боль в груди») при любой цели ---------- */
+test('статодинамика: при давлении, сердце или боли в груди её нет при любой цели; та же строка под планом, что в «Бережно»', () => {
+  const a = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'strength', format:'static', health:['heart']})});
+  assert.equal(a.get('S.format'), 'classic', 'Михаил 2: сохранённое «Сила + статодинамика» при давлении — «Классика»');
+  assert.equal(a.get('S.fmtNote'), true);
+  assert.match(a.get('warnHtml(buildPlan())'), /Формат заменён на «Классику»: статодинамики нет в бережном режиме и при отмеченном давлении/);
+  /* выбор «Статодинамики» кнопкой при цели «Сила» — не проходит */
+  const b = {dataset:{set:'format', v:'static'}}; b.closest = sel => /^button/.test(sel) ? b : null;
+  a.get('S.fmtNote = false; regen = () => {};'); a.fire('click', b);
+  assert.equal(a.get('S.format'), 'classic'); assert.equal(a.get('S.fmtNote'), true);
+  for (const [health, closed] of [[['heart'], true], [['chest'], true], [['meds'], false], [['pregnant'], false], [[], false]])
+    assert.equal(a.get(`staticClosed({goal:'mass', health:${JSON.stringify(health)}})`), closed, health.join() || 'без отметок');
+  assert.equal(a.get(`staticClosed({goal:'gentle', health:[]})`), true, '«Бережно» — как раньше');
+  /* без отметки статодинамика в «Силе» доступна */
+  const c = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'strength', format:'static'})});
+  assert.equal(c.get('S.format'), 'static');
+  /* отметка «давление или сердце» в параметрах при статодинамике — «Классика» сразу */
+  const h = {dataset:{health:'heart'}}; h.closest = sel => /^button/.test(sel) ? h : null;
+  c.get('regen = () => {};'); c.fire('click', h);
+  assert.equal(c.get('S.format'), 'classic'); assert.equal(c.get('S.goal'), 'gentle');
+  /* фраза без источника («сильнее обычных подходов») убрана: Dora et al. 2021 — при медленных подходах давление ниже, чем при тяжёлых */
+  assert.doesNotMatch(a.get('GENTLE_NO_STATIC') + a.get('GENTLE_STATIC_FIXED'), /сильнее обычных/);
+});

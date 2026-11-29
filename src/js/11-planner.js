@@ -317,15 +317,29 @@ const SETTINGS_LABEL = {goal:'цель', format:'формат', level:'уров�
   gen:'параметры обычных планов', author:'имя автора планов', fold:'свёрнутые блоки', protect:'«Беречь суставы»', cpLast:'последний свой план',
   lr:'«Левая и правая отдельно»', units:'единицы веса', dur:'время на тренировку', weekFrom:'начало цикла', groupsV:'мышцы', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
   swaps:'замены упражнений', logPick:'тренировка по журналу', health:'«Здоровье»', pain:'упражнения с пометкой «больно»'};
-/* «Бережно» — без статодинамики (решение владельца 18.11.2026 по вопросу 3 ревью 4.109): долгое напряжение без расслабления
-   поднимает давление сильнее обычных подходов, а врач этот режим не смотрел. В выборе формата кнопка недоступна, под ней —
-   причина (renderSetup); сохранённое так (настройки, копия, свой план, файл плана) — формат «Классика», и один раз об этом
-   сказано под планом (S.fmtNote, warnHtml; снимается первым же действием — regen). */
-const GENTLE_NO_STATIC = 'В бережном режиме статодинамики нет: долгое напряжение без расслабления поднимает давление.';
-const GENTLE_STATIC_FIXED = 'Формат заменён на «Классику»: в бережном режиме статодинамики больше нет — долгое напряжение без расслабления поднимает давление.';
+/* «Бережно» — без статодинамики (решение владельца 18.11.2026 по вопросу 3 ревью 4.109), а с 4.113 — и при отметке
+   «Повышенное давление или болезни сердца» или «Боль в груди» при любой цели (Михаил Аркадьевич 2: с целью «Сила» человеку
+   с давлением подбиралась статодинамика). Основание — осторожность, а не доказанный вред:
+   · у людей с повышенным давлением при статическом напряжении мышц давление растёт сильнее, чем у здоровых; один из главных
+     вкладов — мышечный метаборефлекс (накопление продуктов обмена в напряжённой мышце) — обзор Greaney J.L., Wenner M.M.,
+     Farquhar W.B., Auton Neurosci 2015, 188:51–57 (аннотация). В статодинамике мышца не расслабляется и «горит» — это тот же
+     метаборефлекс; но она не изометрия, прямых замеров у больных мы не нашли;
+   · прежняя фраза «поднимает давление сильнее обычных подходов» источником не подтверждается (Михаил Аркадьевич 16): у 14
+     здоровых молодых людей при медленных подходах (50 % 1ПМ, 3 с вверх, 3 с вниз, без расслабления) систолическое давление
+     за подходы было в среднем ниже, чем при тяжёлых обычных (80 % 1ПМ): 131,7 против 138,3 мм рт. ст. — Dora K. et al.,
+     J Physiol Sci 2021, 71:22 (текст статьи; давление мерили манометром после каждого подхода, а не непрерывно).
+   Поэтому человеку — без сравнения с обычными подходами. В выборе формата кнопка недоступна, под ней — причина (renderSetup);
+   сохранённое так (настройки, копия, свой план, файл плана) — формат «Классика», и один раз об этом сказано под планом
+   (S.fmtNote, warnHtml; снимается первым же действием — regen). */
+const GENTLE_NO_STATIC = 'Статодинамики нет в бережном режиме и при отмеченном давлении, болезнях сердца или боли в груди: в ней мышца долго напряжена без расслабления, а при повышенном давлении от такого напряжения давление растёт сильнее, чем у здоровых.';
+const GENTLE_STATIC_FIXED = 'Формат заменён на «Классику»: статодинамики нет в бережном режиме и при отмеченном давлении, болезнях сердца или боли в груди — в ней мышца долго напряжена без расслабления.';
+/* отметки «Здоровье», при которых статодинамики нет при любой цели (11l-health.js) */
+const HEALTH_NO_STATIC = ['heart', 'chest'];
+/* статодинамика закрыта: цель «Бережно» или отметка о давлении, сердце, боли в груди */
+function staticClosed(s = S) { return s.goal === 'gentle' || (Array.isArray(s.health) && s.health.some(id => HEALTH_NO_STATIC.includes(id))); }
 let fmtNoteFresh = false;
 function gentleNoStatic(s = S) {
-  if (s.goal !== 'gentle' || s.format !== 'static') return false;
+  if (!staticClosed(s) || s.format !== 'static') return false;
   s.format = 'classic'; s.fmtNote = true; fmtNoteFresh = true;
   if (s === S && typeof storePlanSetting === 'function') storePlanSetting('format');
   return true;
@@ -363,8 +377,8 @@ function cleanSettings(raw) {
   /* «Бережно» со статодинамикой из прежних версий — «Классика», с пометкой для сообщения (gentleNoStatic); то же в
      параметрах обычных планов (gen) */
   if ('fmtNote' in s && s.fmtNote !== true) delete s.fmtNote;
-  if (s.goal === 'gentle' && s.format === 'static') { s.format = 'classic'; s.fmtNote = true; }
-  if (obj(s.gen) && s.gen.goal === 'gentle' && s.gen.format === 'static') { s.gen = {...s.gen, format:'classic'}; s.fmtNote = true; }
+  if (staticClosed(s) && s.format === 'static') { s.format = 'classic'; s.fmtNote = true; }
+  if (obj(s.gen) && staticClosed({goal:s.gen.goal, health:s.health}) && s.gen.format === 'static') { s.gen = {...s.gen, format:'classic'}; s.fmtNote = true; }
   fix('places', Array.isArray); fix('place', v => typeof v === 'string' && v.length <= 40);
   fix('placesV', v => Number.isInteger(v) && v >= 0 && v < 1000); fix('adapt', strOrNull(40));
   fix('swaps', v => obj(v) && Object.values(v).every(x => obj(x) || Array.isArray(x))); fix('logPick', v => v === null || obj(v));
@@ -1568,8 +1582,8 @@ function renderSetup() {
   $('#f-goal').innerHTML = seg('goal', GOALS, S.goal);
   $('#goal-note').textContent = GOALS[S.goal].about;
   $('#f-format').innerHTML = seg('format', FORMATS, S.format);
-  { /* «Бережно»: статодинамика недоступна, причина — под переключателем */
-    const off = S.goal === 'gentle', b = $('#f-format [data-v="static"]'), n = $('#fmt-note');
+  { /* «Бережно», давление или сердце, боль в груди: статодинамика недоступна, причина — под переключателем */
+    const off = staticClosed(S), b = $('#f-format [data-v="static"]'), n = $('#fmt-note');
     if (b) { b.disabled = off; b.classList.toggle('off', off); if (off) b.setAttribute('aria-describedby', 'fmt-note'); }
     if (n) { n.hidden = !off; n.textContent = off ? GENTLE_NO_STATIC : ''; }
   }

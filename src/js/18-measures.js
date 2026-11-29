@@ -387,6 +387,7 @@ function restoreBackup(obj, opts = {}) {
     /* первая отметка о здоровье на этом устройстве при здешних настройках — цель «Бережно», как при отметке в параметрах
        (11l-health.js); настройки из копии уже выбраны при этих отметках — их цель остаётся */
     if (marks.add.health.length && marks.health.length === marks.add.health.length && !out.settings && S.mode !== 'custom') S.goal = 'gentle';
+    if (gentleNoStatic()) { S.fmtNote = true; fmtNoteFresh = true; }
     saveSettings();
   }
   if (obj.v >= 2) { S.view = 'journal'; renderSetup(); }
