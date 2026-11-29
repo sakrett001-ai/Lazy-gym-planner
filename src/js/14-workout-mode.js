@@ -186,6 +186,8 @@ function workoutShow(index){
   $('#wv-equipment').textContent=it.eqLine;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */
   $('#wv-target').textContent=planReps(it.rx,s.k)+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
+  /* на телефоне задание — в строке над названием (как «Далее» на экране отдыха), блок «Задание» скрыт (43-stage-first.css) */
+  $('#wv-set-aim').textContent=' · '+$('#wv-target').textContent;
   const unit=ex.kind==='time'?'с':ex.kind==='dist'?'м':'повт.',psd=prev&&setSides(prev,ex);
   /* прошлых тренировок нет: «Первая запись», пока в тренировке ничего не записано, потом — «—» */
   const todayN=workoutSetsOf(ex.id).filter(Boolean).length;
@@ -621,8 +623,7 @@ function paintExerciseTools(){
   /* «Больно» — у пропущенного, пока оно не отмечено (11g-gentle.js: painMark) */
   const marked=line&&ensurePain(S).log.some(x=>x.id===line.id&&x.d===todayKey());
   if(line){$('#wv-skip-t').textContent=line.text;$('#wv-unskip').dataset.id=line.id;$('#wv-pain').dataset.id=line.id;$('#wv-pain').hidden=!!marked;}
-  /* название целиком над выбором: у <select> текст не переносится */
-  const o=$('#wv-exercise').selectedOptions?.[0];$('#wv-exercise-text').textContent=o?o.textContent:s.it.label+'. '+s.it.name;
+  /* название — заголовок #wv-title, выбор упражнения — прозрачный <select> поверх него (4.114: название один раз, Кира 2) */
 }
 /* «Пропустить» дважды подряд по ошибке (двойное касание, отчёт Артёма п. 4): второе нажатие в течение 0,7 с после первого
    не пропускает следующее упражнение — как «Подход выполнен», которое после записи сразу уводит на экран отдыха */

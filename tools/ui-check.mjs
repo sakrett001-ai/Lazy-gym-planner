@@ -544,10 +544,11 @@ await page.close();
     title: $('#wv-title').textContent, stack: OverlayBack.state().stack.join(), ov: history.state?.lgOverlay || '', motion: $('#motion-view').open }));
   /* длинное название в выборе — целиком, с переносом */
   await f.click('#start-workout'); await f.waitForTimeout(50);
-  const pick = await f.evaluate(() => { const t = $('#wv-exercise-text'), o = $('#wv-exercise').selectedOptions[0], r = t.getBoundingClientRect(), sel = $('#wv-exercise').getBoundingClientRect();
-    return { text: t.textContent, opt: o.textContent, lines: Math.round(r.height / parseFloat(getComputedStyle(t).lineHeight)), clip: t.scrollWidth > t.clientWidth + 1, cover: Math.abs(sel.height - r.height) < 2 && Math.abs(sel.width - r.width) < 2, right: r.right <= 390 }; });
-  check(pick.text === pick.opt && /с ногами на возвышении$/.test(pick.text) && pick.lines >= 2 && !pick.clip && pick.cover && pick.right, `длинное название упражнения в выборе — целиком, переносится; выбор поверх подложки (${JSON.stringify(pick)})`);
-  check(await f.evaluate(() => { const l = $('label[for="wv-exercise"]'); return l.contains($('#wv-exercise')) && $('#wv-exercise-text').getAttribute('aria-hidden') === 'true'; }), 'выбор упражнения остаётся настоящим <select> с подписью; подложка скрыта от диктора');
+  /* 4.114 (Кира 2): название — один раз, заголовком; выбор упражнения — прозрачный <select> поверх него */
+  const pick = await f.evaluate(() => { const t = $('#wv-title'), o = $('#wv-exercise').selectedOptions[0], r = $('.wv-title-pick').getBoundingClientRect(), sel = $('#wv-exercise').getBoundingClientRect();
+    return { text: t.textContent, opt: o.textContent, lines: Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)), clip: t.scrollWidth > t.clientWidth + 1, cover: Math.abs(sel.height - r.height) < 2 && Math.abs(sel.width - r.width) < 2, right: r.right <= 390 }; });
+  check(pick.opt.endsWith(pick.text) && /с ногами на возвышении$/.test(pick.text) && pick.lines >= 2 && !pick.clip && pick.cover && pick.right, `длинное название упражнения — целиком, переносится; выбор упражнения поверх названия (${JSON.stringify(pick)})`);
+  check(await f.evaluate(() => { const l = $('label[for="wv-exercise"]'); return l.contains($('#wv-exercise')) && l.textContent.trim() === 'Упражнение' && !$('#wv-exercise-text'); }), 'выбор упражнения остаётся настоящим <select> с подписью «Упражнение»; название не повторяется второй строкой');
   /* подход, «К плану»: «Продолжить тренировку →» и «1 из 8 подходов»; время в плане не идёт */
   await f.fill('#wv-reps', '8'); await f.click('#wv-done');
   await adv(3 * 60000);
@@ -2148,7 +2149,7 @@ const fakeBluetooth = () => {
     /* масштаб 200 % (окно 195 px): названию упражнения в выборе — вся ширина; заголовок атласа не рвётся */
     const z = await open(195, 422);
     await z.click('#start-workout'); await z.waitForTimeout(200);
-    const zw = await z.evaluate(() => $('#wv-exercise-text').clientWidth);
+    const zw = await z.evaluate(() => $('#wv-title').clientWidth);
     await z.evaluate(() => { closeWorkout(); $('#motion-atlas').click(); }); await z.waitForTimeout(200);
     const za = await z.evaluate(() => { const h = $('#mv-title'), c = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(h); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; return { room: h.clientWidth, word: Math.ceil(Math.max(...h.textContent.split(/\s+/).map(x => c.measureText(x).width))), side: document.documentElement.scrollWidth <= innerWidth }; });
     check(zw >= 110 && za.word <= za.room + 1 && za.side, `масштаб 200 %: названию упражнения ${zw} px (было 32), «Все упражнения» не рвётся (${JSON.stringify(za)})`);

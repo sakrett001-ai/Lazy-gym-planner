@@ -4,8 +4,31 @@
 /* ---------- экран подхода на телефоне: фигура между названием и полями ---------- */
 @media (max-width:700px) {
   /* подсказка фазы под фигурой: место на две строки, чтобы поля под ней не прыгали при смене фазы */
-  .wv-visual .wv-cue { margin:10px 0 0; min-height:calc(3em + 24px); }
+  .wv-visual .wv-cue { margin:6px 0 0; min-height:calc(2.8em + 12px); padding:6px 12px; line-height:1.4; }
   .wv-visual .wv-figure-note { margin-top:8px; }
+  /* 4.114 (Кира 2): «Вес», «Повторы» и «Подход выполнен» — на первом экране 390×844, фигура — над ними (решение 4.112).
+     Ужато то, что съедало место: название — один раз (оно же выбор упражнения), «Заменить» и «Пропустить» — в строке
+     стрелок, «LAZY GYM PLANNER · ТРЕНИРОВКА» над тренировкой не повторяется, «Задание» и «Прошлый раз» — строками;
+     подсказка о весе и разминка — под «Подход выполнен» (у полей они остаются в описании для диктора) */
+  .wv-shell { padding-top:10px; }
+  .wv-head .wv-eyebrow { display:none; }
+  .wv-head .wv-progress-line { margin-top:3px; }
+  #wv-progress { margin-top:6px; }
+  .wv-grid { gap:8px; margin-top:8px; }
+  #wv-form > .wv-primary { margin-top:10px; }
+  .wv-target > div:first-child { display:none; }
+  .wv-headline .wv-eyebrow { margin-bottom:2px; }
+  .wv-headline #wv-title { margin:0; }
+  .wv-headline #wv-equipment { margin:2px 0 0; }
+  .wv-record .wv-set-chips { margin:0 0 8px; }
+  .wv-target { grid-template-columns:minmax(0, 1fr); gap:2px; padding:6px 12px; }
+  .wv-target div { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; }
+  .wv-fields { margin-top:8px; }
+  .wv-fields label { gap:4px; }
+  #wv-form { display:flex; flex-direction:column; }
+  #wv-form > #wv-kg-ask, #wv-form > #wv-done { order:1; }
+  #wv-form > #wv-warm { order:2; margin:12px 0 0; }
+  #wv-form > #wv-input-hint { order:3; }
 }
 
 /* ---------- разбор на телефоне: фигура остаётся на экране, пока листают переключатели (Кира 6) ----------
@@ -24,11 +47,9 @@
    по буквам. В узком окне название — на всю ширину, стрелки — под ним. */
 .wv-shell { container:wvshell / inline-size; }
 @container wvshell (max-width:17rem) {
-  .wv-select { flex-wrap:wrap; }
-  .wv-select > label { order:-1; flex:1 1 100%; }
+  .wv-select > .wv-ex-tools { order:-1; flex:1 1 100%; }
   .wv-select > button { flex:1 1 0; }
 }
-.wv-pick-t { overflow-wrap:break-word; }
 /* Галина 7: «Все упражнения» в шапке атласа — заголовок не уже своего самого длинного слова; «Закрыть» уходит строкой ниже,
    если рядом не помещается */
 @media (max-width:700px) {
@@ -52,6 +73,16 @@
 .wv-rest-top { position:sticky; top:0; z-index:1; background:var(--surface); }
 .wv-rest-top .wv-rest-clock { position:static; }
 .wv-rest-top h2 { margin-bottom:0; padding-top:6px; }
+/* 4.114 (Галина 14): при шрифте 200 % прилипший заголовок с таймером занимал четверть экрана и срезал строку «Результат
+   сохранён…» и кнопки под ним. В узкой (в rem) колонке заголовок и время — одной строкой и мельче: полоса втрое ниже */
+.wv-rest { container:wvrest / inline-size; }
+@container wvrest (max-width:15rem) {
+  .wv-rest-top { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0 .4em; padding-block:4px; }
+  .wv-rest-top h2 { font-size:1.125rem; margin:0; padding-top:0; }
+  .wv-rest-top .wv-rest-clock { margin:0; padding:0; }
+  .wv-rest-top #wv-rest-time { font-size:1.75rem; line-height:1.15; letter-spacing:-.02em; }
+  .wv-rest.is-done .wv-rest-top .wv-rest-clock { margin:0; }
+}
 
 /* ---------- цели нажатия не меньше 44 px на сенсорных экранах (Галина 18, Виктор 21; WCAG 2.5.5) ----------
    Только для пальца (pointer:coarse): на компьютере с мышью раскладка прежняя. Мелкие кнопки растут до 44 px по высоте,

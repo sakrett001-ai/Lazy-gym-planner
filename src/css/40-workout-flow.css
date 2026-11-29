@@ -2,18 +2,26 @@
    «Заменить» и «Пропустить» под ним, спокойный конец отдыха и пауза, «Продолжить тренировку» и вопрос о вчерашней в плане.
    Размеры шрифтов — в rem (следуют настройке шрифта браузера). */
 
-/* выбор упражнения: <select> не переносит текст — название целиком показывает подложка, сам выбор прозрачный поверх неё
-   (нажатие, клавиатура и диктор — у настоящего <select>) */
-.wv-pick { position:relative; display:block; min-width:0; }
-.wv-pick-t { display:block; min-height:44px; padding:11px 30px 11px 10px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--ink);
-  font:500 .875rem/1.35 var(--f-body); white-space:normal; overflow-wrap:anywhere;
-  background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position:calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size:5px 5px, 5px 5px; background-repeat:no-repeat; }
-.wv-select .wv-pick select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; }
-.wv-pick:focus-within .wv-pick-t { outline:2px solid var(--accent); outline-offset:1px; }
+/* выбор упражнения (4.114, Кира 2: название было дважды — в выборе и заголовком): заголовок #wv-title и есть выбор —
+   прозрачный <select> лежит поверх названия (нажатие открывает список упражнений; клавиатура и диктор — у настоящего
+   <select> с подписью «Упражнение»), ▾ — после названия. Название переносится целиком (у <select> текст не переносится,
+   Галина 7). Стрелки подходов, «Заменить» и «Пропустить» — одной строкой под названием */
+.wv-title-pick { position:relative; }
+.wv-title-pick #wv-title { padding-right:24px; background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:calc(100% - 12px) .62em, calc(100% - 7px) .62em; background-size:5px 5px, 5px 5px; background-repeat:no-repeat; overflow-wrap:break-word; }
+.wv-pick { position:absolute; inset:0; margin:0; }
+.wv-pick select { position:absolute; inset:0; width:100%; height:100%; min-height:44px; opacity:0; cursor:pointer; margin:0; }
+.wv-title-pick:has(select:focus-visible) #wv-title { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+.wv-select { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:8px 0 0; }
+/* строка прогресса — в шапке, под «Масса · Классика»; задание подхода в строке над названием — только на телефоне */
+.wv-head .wv-progress-line { gap:12px; margin-top:6px; }
+.wv-set-aim { display:none; }
+.wv-grid { margin-top:20px; }
+@media (max-width:700px) { .wv-set-aim { display:inline; } }
+.wv-select > .wv-ex-tools { flex:1 1 0; justify-content:center; margin:0; }
 
 /* «Заменить», «Пропустить» и «Пропущено: … Вернуть» */
-.wv-ex-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 8px; margin:-10px 0 14px; }
+.wv-ex-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 8px; margin:0; }
 .wv-tool { min-height:36px; padding:6px 12px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--ink); font:500 .8125rem var(--f-body); cursor:pointer; }
 .wv-tool[aria-expanded="true"] { border-color:var(--accent); background:var(--accent-soft); }
 .wv-tool[hidden], .wv-skip-line[hidden], .wv-swap-pick[hidden] { display:none; }

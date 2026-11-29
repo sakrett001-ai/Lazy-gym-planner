@@ -89,6 +89,31 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await w.close();
   }
 
+  /* ---------- п.3: экран подхода помещается (Кира 2, Галина 2, 3, 14) ---------- */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), t = await ctx.newPage();
+    t.on('pageerror', e => errors.push(String(e)));
+    await t.goto('file://' + file); await t.waitForTimeout(500); await fakeFigures(t);
+    /* первое упражнение — гантели с длинным названием в две строки и прошлой записью (строка «×2 = …», «Прошлый раз») */
+    await t.evaluate(() => { Object.assign(S, { view: 'plan', mode: 'single', format: 'classic', goal: 'mass', level: 'mid', groups: ['chest', 'back', 'shoulders'], count: 5, seed: 3, fold: null, dur: null }); LOG.data = {}; regen();
+      const it = workoutQueue(plan)[0].it, d = new Date(); d.setDate(d.getDate() - 3); LOG.data[it.ex.id] = [{ d: dayKey(d), s: Array.from({ length: it.rx.sets }, () => [20, 8]) }]; regen(); });
+    await t.evaluate(() => $('#start-workout').click()); await t.waitForTimeout(250);
+    const L = await t.evaluate(() => { const r = s => $(s).getBoundingClientRect(), name = $('#wv-title').textContent;
+      const twice = [...document.querySelectorAll('#wv-active *')].filter(e => e.children.length === 0 && e.getClientRects().length && e.textContent.includes(name)).length;
+      return { stageB: r('#wv-stage').bottom, title: r('#wv-title').top, kg: r('#wv-kg').bottom, reps: r('#wv-reps').bottom, done: r('#wv-done').bottom, lines: Math.round(r('#wv-title').height / parseFloat(getComputedStyle($('#wv-title')).lineHeight)), twice, h: innerHeight }; });
+    check(L.stageB <= L.title && L.lines >= 2 && L.kg <= L.h && L.reps <= L.h && L.done <= L.h && L.twice === 1,
+      `телефон 390×844: фигура над названием, «Вес», «Повторы» и «Подход выполнен» на первом экране, название один раз (${JSON.stringify(L)})`);
+    /* шрифт 200 %: после «Перейти к подходу» экран — у названия; на отдыхе полоса с таймером невысокая, быстрая кнопка видна */
+    await t.addStyleTag({ content: 'html{font-size:200%}' }); await t.waitForTimeout(100);
+    await t.evaluate(() => $('#wv-done').click()); await t.waitForTimeout(200);
+    const R = await t.evaluate(() => { const top = $('.wv-rest-top').getBoundingClientRect(), q = $('#wv-quick').getBoundingClientRect(), c = $('#wv-continue').getBoundingClientRect(); return { strip: Math.round(top.height), stuck: getComputedStyle($('.wv-rest-top')).position, q: [Math.round(q.top), Math.round(q.bottom)], c: Math.round(c.top), h: innerHeight }; });
+    check(R.strip <= 110 && R.q[1] <= R.h + 1 && R.c >= R.strip, `шрифт 200 %: на отдыхе полоса «Отдых 2:00» ${R.strip} px (было 241), «Перейти к подходу» и «Записать следующий подход» на экране (${JSON.stringify(R)})`);
+    await t.evaluate(() => $('#wv-continue').click()); await t.waitForTimeout(200);
+    const C = await t.evaluate(() => { const r = $('#wv-title').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), scrolled: $('#workout-view').scrollTop, focus: document.activeElement.id, h: innerHeight }; });
+    check(C.scrolled > 0 && C.top >= 0 && C.top < 160 && C.bottom <= C.h && C.focus === 'wv-title', `шрифт 200 %: после «Перейти к подходу» экран открыт у названия упражнения (${JSON.stringify(C)})`);
+    await ctx.close();
+  }
+
   /* ---------- п.4: двойные касания при смене экрана, процессор ×4 (Артём 1, 2, 5, 6, 8, 14) ---------- */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), t = await ctx.newPage();
