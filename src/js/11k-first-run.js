@@ -36,9 +36,12 @@ function firstRunApply(A = {}, s = S) {
     const list = EQUIP.map(e => e.id).filter(id => A.equip.includes(id));
     placeOf(s, place).equip = list.slice(); s.equip = list.slice();
   }
-  /* здоровье: хоть одно «да» — «Бережно», даже если выбрана другая цель (её можно сменить; плашка над планом это говорит) */
+  /* здоровье: хоть одно «да» — «Бережно», даже если выбрана другая цель (её можно сменить; плашка над планом это говорит).
+     Так же строгие отметки «После операции на колене» и «Грыжа диска» (4.113, Елена 3: с целью «Сила» — жим ногами 4 × 6–8
+     через 4 месяца после пластики, а с ответом «Недавняя операция» — «Бережно»); сменить цель потом — через переспрос */
   const health = Array.isArray(A.health) ? A.health.filter(id => HEALTH_BY[id]) : [];
-  const goal = health.length ? 'gentle' : GOALS[A.goal] ? A.goal : FIRST_DEFAULTS.goal, level = LEVELS[A.level] ? A.level : FIRST_DEFAULTS.level;
+  const strict = Array.isArray(A.protect) && A.protect.some(id => PROTECT_BY[id] && PROTECT_BY[id].base);
+  const goal = health.length || strict ? 'gentle' : GOALS[A.goal] ? A.goal : FIRST_DEFAULTS.goal, level = LEVELS[A.level] ? A.level : FIRST_DEFAULTS.level;
   Object.assign(s, {mode:'single', view:'plan', goal, level, format:'classic', dur:DURATIONS[A.dur] ? A.dur : FIRST_DEFAULTS.dur,
     protect:Array.isArray(A.protect) ? A.protect.slice() : FIRST_DEFAULTS.protect.slice(), health, groups:FIRST_GROUPS(), focus:null, day:0});
   s.gen = {...(s.gen || {}), goal, format:'classic', level, groups:s.groups.slice(), place:s.place};
@@ -112,7 +115,7 @@ const FR_STEP = {
         + frQ('fr-q-lvl', 'Ваш опыт', `<div class="fr-opts">${Object.entries(LEVELS).map(([k, l]) => frOpt(`data-fr-level="${k}"`, level === k, l.ask, l.about)).join('')}</div>`)
         + frQ('fr-q-joint', `${'Что беречь?'} <em>${'Необязательно'}</em>`,
           `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
-          'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места.' + '<span class="fr-held" id="fr-held" role="status"></span>')
+          'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.' + '<span class="fr-held" id="fr-held" role="status"></span>')
         + frQ('fr-q-health', `${'Здоровье'} <em>${'Необязательно'}</em>`,
           `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${(FR.A.health || []).includes(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${(FR.A.health || []).includes(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>`,
           'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.');

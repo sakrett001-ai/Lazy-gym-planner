@@ -106,3 +106,56 @@ test('статодинамика: при давлении, сердце или �
   /* фраза без источника («сильнее обычных подходов») убрана: Dora et al. 2021 — при медленных подходах давление ниже, чем при тяжёлых */
   assert.doesNotMatch(a.get('GENTLE_NO_STATIC') + a.get('GENTLE_STATIC_FIXED'), /сильнее обычных/);
 });
+
+/* ---------- 4. смена цели при отметке о здоровье или строгой отметке: один переспрос и строка в плашке ---------- */
+test('смена цели: при отметке о здоровье или строгой — переспрос «Врач разрешил такую нагрузку?», строка в плашке; не запрещено', () => {
+  const btn = data => { const b = {dataset:data}; b.closest = sel => /^button/.test(sel) ? b : null; return b; };
+  const a = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', health:['heart', 'meds']})});
+  a.get('regen = () => {};');
+  assert.equal(a.get(`goalNeedsAsk('strength')`), true); assert.equal(a.get(`goalNeedsAsk('gentle')`), false);
+  a.fire('click', btn({set:'goal', v:'strength'}));
+  assert.equal(a.get('S.goal'), 'gentle', 'Михаил 3: одно касание цель не меняет — сначала вопрос');
+  assert.equal(a.get('goalAsk.to'), 'strength');
+  const ask = a.get('goalAskHtml()');
+  assert.match(ask, /Врач разрешил такую нагрузку\?/); assert.match(ask, /Вы отметили: повышенное давление или болезни сердца; лекарства от хронической болезни/);
+  assert.match(ask, /data-goal-ok="strength" aria-describedby="goal-ask-q"/, 'вопрос — описание кнопки: диктор прочтёт его вместе с ней');
+  a.fire('click', btn({goalNo:'1'}));
+  assert.equal(a.get('goalAsk'), null); assert.equal(a.get('S.goal'), 'gentle', '«Отмена» — цель прежняя');
+  a.fire('click', btn({set:'goal', v:'strength'})); a.fire('click', btn({goalOk:'strength'}));
+  assert.equal(a.get('S.goal'), 'strength', 'подтвердил — цель сменилась (не запрещено)');
+  assert.match(a.get('healthHtml()'), /Выбрана цель «Сила» — только если врач разрешил такую нагрузку\. Если не уверены, верните «Бережно»\./);
+  assert.doesNotMatch(a.get('healthHtml()'), /Пока выбрана цель «Бережно»/);
+  /* между другими целями — тоже переспрос; на «Бережно» — без вопроса */
+  a.fire('click', btn({set:'goal', v:'mass'})); assert.equal(a.get('S.goal'), 'strength'); assert.equal(a.get('goalAsk.to'), 'mass');
+  a.fire('click', btn({set:'goal', v:'gentle'})); assert.equal(a.get('S.goal'), 'gentle'); assert.equal(a.get('goalAsk'), null);
+  /* без отметок — как раньше, сразу */
+  const b = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle'})}); b.get('regen = () => {};');
+  b.fire('click', btn({set:'goal', v:'strength'})); assert.equal(b.get('S.goal'), 'strength');
+  /* строгая отметка без «Здоровья»: тоже переспрос; в плашке «Бережный режим» — что добавляет отметка и строка о цели */
+  const c = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', protect:['knees', 'kneeOp']})}); c.get('regen = () => {};');
+  c.fire('click', btn({set:'goal', v:'strength'})); assert.equal(c.get('S.goal'), 'gentle');
+  assert.match(c.get('goalAskHtml()'), /Вы отметили: после операции на колене/);
+  c.fire('click', btn({goalOk:'strength'}));
+  const box = c.get('gentleHtml()');
+  assert.match(box, /Нагрузку и сроки согласуйте с врачом или реабилитологом/); assert.match(box, /Выбрана цель «Сила» — только если врач разрешил/);
+  /* только «Колени» (не строгая) — переспроса нет */
+  const d = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', protect:['knees']})}); assert.equal(d.get(`goalNeedsAsk('strength')`), false);
+  /* Елена 3: первые вопросы — «Сила» и «После операции на колене» без ответа о здоровье — план бережный */
+  const e = app();
+  e.get(`firstRunApply({place:'gym', goal:'strength', level:'beg', protect:['kneeOp', 'disc']})`);
+  assert.equal(e.get('S.goal'), 'gentle'); assert.match(e.get('gentleHtml()'), /согласуйте с врачом/);
+  e.get(`firstRunApply({place:'gym', goal:'strength', level:'beg', protect:['knees']})`);
+  assert.equal(e.get('S.goal'), 'strength', 'обычная отметка цель не трогает');
+  /* английский — без кириллицы */
+  const en = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', health:['heart']})}, 'en'); en.get('goalAsk = {to:"strength"}');
+  assert.doesNotMatch(en.get('goalAskHtml()') + en.get('goalOverLine()'), /[А-Яа-яЁё]/);
+});
+
+/* ---------- 13. одна плашка — один абзац стоп-сигналов ---------- */
+test('стоп-сигналы — один раз: при отметке «Здоровье» они в её плашке, а в «Бережном режиме» не повторяются', () => {
+  const a = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', health:['heart']})});
+  const stop = a.get('HEART_STOP');
+  assert(a.get('healthHtml()').includes(stop)); assert(!a.get('gentleHtml()').includes(stop), 'Михаил 14: абзац не повторён');
+  const b = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle'})});
+  assert(b.get('gentleHtml()').includes(stop), 'без отметок «Здоровье» — стоп-сигналы в «Бережном режиме»');
+});

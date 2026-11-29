@@ -72,6 +72,8 @@ function breathCaveat(ex) {
 const HEALTH_NO_HEAD_DOWN = ['heart', 'chest', 'dizzy', 'pregnant'];
 function healthOk(ex) { return !((S.goal === 'gentle' || ensureHealth(S).some(id => HEALTH_NO_HEAD_DOWN.includes(id))) && headDown(ex)); }
 
+/* цель не «Бережно» при отметках — строка в плашке (решение владельца, вопрос 3) */
+function goalOverLine() { return 'Выбрана цель «{goal}» — только если врач разрешил такую нагрузку. Если не уверены, верните «Бережно».'.replace('{goal}', GOALS[S.goal].name); }
 /* ---------- плашка в плане при отмеченном здоровье ---------- */
 const HEALTH_TIPS = {
   pregnant:'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.',
@@ -83,9 +85,51 @@ function healthHtml() {
   const tips = [BREATH_MED, 'Если вы принимаете лекарства, которые снижают пульс (например, бета-блокаторы), пульс с часов не показывает нагрузку — ориентируйтесь на дыхание и самочувствие.']
     .concat(list.filter(id => HEALTH_TIPS[id]).map(id => HEALTH_TIPS[id]), HEART_STOP);
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
-    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. Спросите врача, какая нагрузка вам подходит.${S.goal === 'gentle' ? ' Пока выбрана цель «Бережно» — лёгкий вес, медленно.' : ''}</p>
+    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. Спросите врача, какая нагрузка вам подходит.${S.goal === 'gentle' ? ' Пока выбрана цель «Бережно» — лёгкий вес, медленно.' : ' ' + goalOverLine()}</p>
     <ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details>`;
+}
+
+/* ---------- смена цели при отметке о здоровье или строгой отметке: один переспрос ----------
+   Решение владельца 29.11.2026 (вопрос 3 плана 4.112; Михаил Аркадьевич 3, Елена 3, Игорь 12): одно касание по цели
+   снимало «Бережно» у человека с давлением или после операции на колене — и сразу 4 × 3–5 при 81–88 %. Не запрещать:
+   один переспрос «Врач разрешил такую нагрузку?» на каждую смену цели кнопкой в параметрах (с «Бережно» или между
+   другими целями) и строка в плашке «Здоровье» (healthHtml) или «Бережный режим» (gentleHtml), пока цель не «Бережно».
+   Переспрос — в параметрах под кнопками цели: фокус на «Да, врач разрешил», вопрос — его описание (aria-describedby),
+   Esc и «Отмена» — цель прежняя, фокус на её кнопке. Цель, пришедшая со своим планом, копией или ссылкой, переспроса
+   не вызывает — о ней говорит строка в плашке. */
+let goalAsk = null; /* {to: цель, которую выбрали} */
+/* что отмечено — для переспроса: «давление или болезни сердца; после операции на колене» */
+function goalAskMarks() {
+  const strict = protectOn(S).filter(id => PROTECT_BY[id].base).map(id => PROTECT_BY[id].name.toLowerCase());
+  return ensureHealth(S).map(id => HEALTH_BY[id].name.toLowerCase()).concat(strict);
+}
+function goalNeedsAsk(to) { return to !== 'gentle' && to !== S.goal && GOALS[to] && goalAskMarks().length > 0; }
+function goalAskHtml() {
+  if (!goalAsk || !GOALS[goalAsk.to]) return '';
+  const G = GOALS[goalAsk.to];
+  return `<p id="goal-ask-q"><b>${'Врач разрешил такую нагрузку?'}</b> ${esc('Цель «{goal}»: {about} Вы отметили: {marks}.'.replace('{goal}', G.name).replace('{about}', G.about).replace('{marks}', goalAskMarks().join('; ')))}</p>
+    <div class="goal-ask-b"><button type="button" class="btn" data-goal-ok="${goalAsk.to}" aria-describedby="goal-ask-q">${esc('Да, врач разрешил — «{goal}»'.replace('{goal}', G.name))}</button><button type="button" class="btn btn-2" data-goal-no="1">${'Отмена'}</button></div>`;
+}
+function renderGoalAsk() {
+  const box = $('#goal-ask'); if (!box) return;
+  box.innerHTML = goalAskHtml(); box.hidden = !goalAsk;
+}
+function goalAskOpen(to) { goalAsk = {to}; renderGoalAsk(); const b = $('#goal-ask [data-goal-ok]'); if (b) b.focus(); }
+function goalAskClose(focusGoal = true) {
+  goalAsk = null; renderGoalAsk();
+  if (focusGoal) { const b = $(`#f-goal [data-v="${S.goal}"]`); if (b) b.focus(); }
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('button'); if (!t) return;
+    if (t.dataset.goalNo) return goalAskClose();
+    if (!t.dataset.goalOk || !goalAsk || goalAsk.to !== t.dataset.goalOk) return;
+    const to = goalAsk.to; goalAsk = null;
+    S.goal = to; storePlanSetting('goal'); gentleNoStatic(); regen();
+    const b = $(`#f-goal [data-v="${to}"]`); if (b) b.focus();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && goalAsk && e.target.closest && e.target.closest('#goal-ask')) { e.preventDefault(); goalAskClose(); } });
 }
 
 /* ---------- параметры: «Здоровье» для тех, кто уже пользуется приложением ---------- */

@@ -34,3 +34,8 @@
 .fr-held { display:block; color:var(--ink); }
 .fr-held:empty { display:none; }
 .fr-held:not(:empty) { margin-top:6px; }
+/* 4.113: переспрос при смене цели (11l-health.js: goalAsk) */
+.goal-ask { margin:8px 0 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); }
+.goal-ask p { margin:0 0 8px; font-size:.875rem; line-height:1.4; }
+.goal-ask-b { display:flex; flex-wrap:wrap; gap:8px; }
+.goal-ask-b .btn { min-height:44px; }

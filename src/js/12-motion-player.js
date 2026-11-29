@@ -658,6 +658,11 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button, summary');
   if (!t) return;
   if (t.dataset.set) {
+    /* смена цели при отметке о здоровье или строгой отметке — сначала переспрос (11l-health.js: goalAsk) */
+    if (t.dataset.set === 'goal' && typeof goalNeedsAsk === 'function') {
+      if (goalNeedsAsk(t.dataset.v)) return goalAskOpen(t.dataset.v);
+      if (goalAsk) goalAskClose(false);
+    }
     const k = t.dataset.set, prev = S.mode; S[k] = t.dataset.v;
     if (k === 'mode') { S.day = 0; switchModeSettings(prev); } else storePlanSetting(k);
     /* выбрали «Бережно» при статодинамике — формат «Классика», и об этом сказано под планом */

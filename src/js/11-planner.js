@@ -1580,6 +1580,7 @@ function renderSetup() {
     $('#split-note').textContent = SPLITS[sp].note;
   }
   $('#f-goal').innerHTML = seg('goal', GOALS, S.goal);
+  if (typeof renderGoalAsk === 'function') renderGoalAsk();
   $('#goal-note').textContent = GOALS[S.goal].about;
   $('#f-format').innerHTML = seg('format', FORMATS, S.format);
   { /* «Бережно», давление или сердце, боль в груди: статодинамика недоступна, причина — под переключателем */

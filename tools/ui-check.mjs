@@ -126,6 +126,16 @@ check(await page.evaluate(() => S.protect.includes('knees') && S.protect.include
   && /остаётся, пока отмечено «После операции на колене»/.test($('#j-held').textContent) && !$('#j-held').hidden && $('#j-held').getAttribute('role') === 'status'), 'строгая отметка держит обычную: «Колени» не снимаются, сказано, как снять');
 await page.click('[data-protect="kneeOp"]'); await page.click('[data-protect="knees"]');
 check(await page.evaluate(() => !S.protect.length && $('#j-held').hidden), 'строгая снимается своим касанием, потом — обычная');
+/* 4.113, Михаил 3: смена цели при отметке о здоровье — переспрос с клавиатуры: фокус на «Да», Esc — цель прежняя, фокус на ней */
+await page.evaluate(() => { S.health = ['heart']; S.goal = 'gentle'; regen(); });
+await page.focus('#f-goal [data-v="strength"]'); await page.keyboard.press('Enter');
+check(await page.evaluate(() => S.goal === 'gentle' && !$('#goal-ask').hidden && document.activeElement && document.activeElement.dataset.goalOk === 'strength'
+  && /Врач разрешил такую нагрузку\?/.test($('#' + document.activeElement.getAttribute('aria-describedby')).textContent)), 'смена цели при отметке «Здоровье»: переспрос, фокус на «Да», вопрос — описание кнопки');
+await page.keyboard.press('Escape');
+check(await page.evaluate(() => S.goal === 'gentle' && $('#goal-ask').hidden && document.activeElement.dataset.v === 'gentle'), 'Esc — цель прежняя, фокус на её кнопке');
+await page.click('#f-goal [data-v="strength"]'); await page.click('#goal-ask [data-goal-ok]');
+check(await page.evaluate(() => S.goal === 'strength' && $('#goal-ask').hidden && /Выбрана цель «Сила» — только если врач разрешил/.test($('.health-box').textContent)), '«Да, врач разрешил» — цель сменилась, строка в плашке «Здоровье»');
+await page.evaluate(() => { S.health = []; S.goal = 'mass'; regen(); });
 await page.evaluate(() => { S.mode = 'program'; regen(); });
 check(await page.evaluate(() => { const d = document.querySelector('details.rule'); return !!d && !d.open; }), 'программа: правило прибавки свёрнуто');
 await page.close();
