@@ -448,6 +448,45 @@ function stressFlight(ex) {
   for (let i = 0; i <= STRESS_FRAMES; i++) { const t = i / STRESS_FRAMES; if (!K.some(c => stressIn(c, t))) return true; }
   return false;
 }
+/* ---------- признаки положения для отметки «Беременность» (11l-health.js: healthWhy) — не метки нагрузки ----------
+   Решение владельца 29.11.2026 (вопрос 2 плана 4.112; Михаил Аркадьевич 5, 6; Mike 17): при беременности не подбирать
+   упражнения лёжа на животе, прыжки и упражнения на равновесие с весом — ни при какой цели и формате. Признаки — по позам
+   манекена и контактам спецификаций, как stressPivot и stressFlight; порогов меток нагрузки они не меняют.
+   · Лёжа на животе (stressProne): передняя сторона тела (живот, грудь, перёд корпуса, бёдра спереди) опирается на пол,
+     коврик, скамью или подушку тренажёра — не на снаряд в руках — и в это время грудь смотрит вниз: вертикальная
+     составляющая нормали груди (chestN, ось y направлена вниз) не меньше 0,5, то есть корпус отклонён от положения «лицом
+     вниз» не больше чем на 60°. Срабатывает: «Лодочка», «Y-T-W», обратные «снежные ангелы», сгибание ног лёжа, тяга лёжа
+     на наклонной скамье, гиперэкстензия; молчит: грудь у подушки сидя (обратные разведения, рычажная тяга, скамья Скотта,
+     у них нормаль почти горизонтальна), планка и отжимания (животом не опираются).
+   · Прыжок (stressJump): метка «приземление» (STRESS_RULES: landing) — прыжки «ноги врозь», бёрпи, приседания с выпрыгиванием.
+   · Равновесие с весом (stressBalanceLoaded): в руках снаряд (гантель, гиря, штанга, рукоять троса или резинки), и тело
+     стоит на одной и той же ноге хотя бы 5 положений из 41 (⅛ повторения), ничем больше не опираясь; если на одной ноге
+     стоят по очереди обе (ходьба: прогулка фермера, дорожка) — это шаг, а не упражнение на равновесие.
+   Основание для беременности: «избегать занятий с контактом или опасностью падения» — 2019 Canadian Guideline for Physical
+   Activity throughout Pregnancy (Mottola M.F. et al., Br J Sports Med 2018, 52(21):1339; читал текст на bjsm.bmj.com). Прямого запрета
+   на положение лёжа на животе и на прыжки в этом руководстве нет; ACOG Committee Opinion 804 (Obstet Gynecol 2020,
+   135(4):e178–e188) целиком не открылся — по пересказу Lamaze для пациентов: избегать долгого положения на спине,
+   занятий с риском удара в живот и падения. Остальное — осторожность по решению владельца. */
+const STRESS_HELD = /^(bar|barPad|tbar|plate|db[LR]?|kb[LR]?|kb:horn[LR]|cab[LR]?|band:handle[LR])$/, STRESS_FRONT = /^(belly|chest|front|th[LR])$/;
+const STRESS_PRONE_N = 0.5, STRESS_BALANCE_MIN = 5, STRESS_FEATS = new Map();
+function stressFeats(ex) {
+  if (STRESS_FEATS.has(ex.id)) return STRESS_FEATS.get(ex.id);
+  const P = typeof CATALOG_POSES !== 'undefined' && CATALOG_POSES[ex.id], K = P && P.contacts || [], rig = ex.anim && ex.anim.catalogRig;
+  let prone = false; const single = {L:0, R:0};
+  const front = K.filter(c => STRESS_FRONT.test(c.body) && !STRESS_HELD.test(c.prop));
+  const held = K.some(c => /^(grip|palm|hand)[LR]?$/.test(c.body) && STRESS_HELD.test(c.prop));
+  if (P && rig) for (let i = 0; i <= STRESS_FRAMES; i++) {
+    const t = i / STRESS_FRAMES, act = K.filter(c => stressIn(c, t));
+    if (!prone && front.some(c => stressIn(c, t))) { const R = rig(t); if (R.chestN && R.chestN[1] >= STRESS_PRONE_N) prone = true; }
+    const feet = new Set(act.filter(c => /^(sole|foot)[LR]?$/.test(c.body)).map(c => c.body.slice(-1)));
+    if (feet.size === 1 && !act.some(c => !/^(sole|foot)[LR]?$/.test(c.body) && !STRESS_HELD.test(c.prop))) single[[...feet][0]]++;
+  }
+  const v = {prone, balance:held && (single.L >= STRESS_BALANCE_MIN) !== (single.R >= STRESS_BALANCE_MIN)};
+  STRESS_FEATS.set(ex.id, v); return v;
+}
+function stressProne(ex) { return stressFeats(ex).prone; }
+function stressJump(ex) { return jointStress(ex).rules.some(r => r.id === 'landing'); }
+function stressBalanceLoaded(ex) { return stressFeats(ex).balance; }
 function stressExercise(anim) { return anim.catalogId ? (typeof EXI !== 'undefined' ? EXI[anim.catalogId] : EX.find(e => e.id === anim.catalogId)) : null; }
 /* активные правила в положении t; index 2 и 3 — обратный ход (кроме замкнутых циклов) */
 function jointStressAt(ex, t, index = 0) {

@@ -199,3 +199,41 @@ test('стоп-сигналы — по памятке ACSM: «сразу», не
   assert(a.get('healthHtml()').includes(t)); assert(app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle'})}).get('gentleHtml()').includes(t));
   assert.match(app({}, 'en').get('HEART_STOP'), /^Stop exercising right away/);
 });
+
+/* ---------- 6. беременность: без положения лёжа на животе, прыжков и равновесия с весом — при любой цели и формате ---------- */
+test('беременность: признаки из поз — где срабатывают и где молчат; в подборе их нет ни при какой цели и формате; стоп-сигналы и врач', () => {
+  const {loadModel} = require('./biomechanics-audit');
+  const m = loadModel({fullApp:true});
+  m.get('renderSetup=()=>{}; logRefresh=()=>{}; LOG.mode="local";');
+  const f = (fn, id) => m.get(`${fn}(EXI[${JSON.stringify(id)}])`);
+  /* лёжа на животе: живот, грудь или бёдра спереди на опоре и грудь смотрит вниз */
+  for (const id of ['superman', 'ytw', 'reversesnow', 'legcurl', 'chestrowdb', 'hyper']) assert.equal(f('stressProne', id), true, id);
+  for (const id of ['reversefly', 'leverrowm', 'preacher', 'plank', 'pushup', 'birddog', 'bbbench', 'hipthrust', 'seatedcalf', 'dbrow']) assert.equal(f('stressProne', id), false, id);
+  /* прыжки — метка «приземление» */
+  for (const id of ['jumpingjack', 'burpee', 'jumpsquat']) assert.equal(f('stressJump', id), true, id);
+  for (const id of ['mountain', 'treadmill', 'squat', 'kbswing']) assert.equal(f('stressJump', id), false, id);
+  /* равновесие с весом: на одной ноге со снарядом; ходьба (обе ноги по очереди) и без снаряда — нет */
+  for (const id of ['sllift', 'kbsllift', 'stepup', 'revlunge', 'kbtgu']) assert.equal(f('stressBalanceLoaded', id), true, id);
+  for (const id of ['farmer', 'treadmill', 'pistolbox', 'bandabduct', 'squat', 'dblunge', 'bulgarian'].filter(id => m.get(`!!EXI[${JSON.stringify(id)}]`)))
+    assert.equal(f('stressBalanceLoaded', id), false, id);
+  /* подбор: беременность при любой цели и формате */
+  const banned = 'stressProne(ex) || stressJump(ex) || stressBalanceLoaded(ex)';
+  for (const goal of ['gentle', 'cut', 'mass', 'strength']) for (const format of ['classic', 'superset', 'circuit', 'static']) for (const place of ['gym', 'home', 'none']) {
+    m.get(`S.places = PLACE_DEFAULTS.map(p => ({...p, equip:p.equip.slice()})); S.place = ${JSON.stringify(place)}; S.adapt = null; ensurePlaces(S);
+      Object.assign(S, {mode:'single', goal:${JSON.stringify(goal)}, format:${JSON.stringify(format)}, level:'adv', count:8, groups:['quads', 'hams', 'glutes', 'back', 'abs', 'cardio'], protect:[], health:['pregnant'], customs:[], custom:null, gen:null, pain:null}); ensureProtect(S); ensurePain(S); ensureHealth(S);`);
+    for (const seed of [1, 7, 23]) {
+      const bad = m.get(`(S.seed = ${seed}, (buildPlan().items || []).filter(it => { const ex = it.ex; return ${banned}; }).map(it => it.ex.id).join())`);
+      assert.equal(bad, '', `${goal} ${format} ${place} ${seed}`);
+    }
+  }
+  assert.match(m.get(`unfitWhy(EXI.superman)`), /лёжа на животе/); assert.match(m.get(`unfitWhy(EXI.burpee)`), /прыжки/); assert.match(m.get(`unfitWhy(EXI.sllift)`), /равновесие с весом/);
+  /* без отметки — подбираются, как раньше */
+  m.get(`S.health = []; ensureHealth(S); S.goal = 'mass';`); assert.equal(m.get('healthOk(EXI.legcurl) && healthOk(EXI.burpee) && healthOk(EXI.sllift)'), true);
+  /* плашка: врач, который ведёт беременность, стоп-сигналы беременности; срок не спрашиваем */
+  m.get(`S.health = ['pregnant']; ensureHealth(S);`);
+  const box = m.get('healthHtml()');
+  assert.match(box, /Нагрузку согласуйте с врачом, который ведёт беременность\./);
+  assert.match(box, /Упражнения лёжа на животе, прыжки и упражнения на равновесие с весом не подбираются\./);
+  for (const w of ['кровянистые выделения', 'подтекание вод', 'регулярные болезненные схватки', 'не проходят в покое', 'боль или отёк в икре']) assert(box.includes(w), w);
+  assert.doesNotMatch(box, /недел[ьяи] беременности|срок/i);
+});

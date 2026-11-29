@@ -184,7 +184,7 @@ function unfitWhy(ex) {
   if (strict) return `${STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}`;
   if (kneeDeepBlocked(ex)) return 'глубокий сгиб колена';
   if (painOff(ex)) return 'вы отметили «больно»';
-  if (typeof healthOk === 'function' && !healthOk(ex)) return 'положение вниз головой';
+  if (typeof healthWhy === 'function' && healthWhy(ex)) return healthWhy(ex);
   if (!gentleOk(ex)) return ex.lvl > 2 ? 'сложный вариант' : HEAVY_SPINE.has(ex.id) ? 'тяжёлая штанга на спину и поясницу' : 'ударная или рывковая нагрузка';
   return '';
 }
