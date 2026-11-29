@@ -187,3 +187,15 @@ test('боль в груди и обмороки: «До осмотра врач
   /* испорченное значение в хранилище — как не подтверждено */
   const z = app({'podhod.settings.v1':JSON.stringify({...BASE, health:['chest'], medOk:{x:1}})}); assert.equal(z.get('medHold()'), true);
 });
+
+/* ---------- 7. стоп-сигналы: «сразу», «необычная усталость», скорая при боли в груди, которая не проходит ---------- */
+test('стоп-сигналы — по памятке ACSM: «сразу», необычная усталость, головокружение и предобморок; скорая — при боли в груди, которая не проходит', () => {
+  const a = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', health:['heart']})});
+  const t = a.get('HEART_STOP');
+  assert.match(t, /^Сразу прекратите занятие и обратитесь к врачу/);
+  for (const w of ['боль или давление в груди', 'боль в шее, челюсти или руке', 'необычная одышка', 'необычная усталость', 'перебои в сердце', 'вот-вот потеряете сознание'])
+    assert(t.includes(w), w);
+  assert.match(t, /Если боль или давление в груди не проходят, когда вы остановились, — сразу вызывайте скорую\./);
+  assert(a.get('healthHtml()').includes(t)); assert(app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle'})}).get('gentleHtml()').includes(t));
+  assert.match(app({}, 'en').get('HEART_STOP'), /^Stop exercising right away/);
+});

@@ -116,7 +116,7 @@ test('«Easy»: no barbell on the spine, load in words, honest basis, cardiac st
   reset({ goal: 'gentle' });
   assert(!/%/.test(a.GOALS.gentle.load.c) && /после травмы или операции — сначала к врачу/i.test(a.GOALS.gentle.about));
   const box = a.gentleHtml();
-  assert.match(box, /Остановитесь и обратитесь к врачу, если появились боль или давление в груди/);
+  assert.match(box, /Сразу прекратите занятие и обратитесь к врачу, если появились боль или давление в груди/);
   assert.match(box, /ахилловом сухожилии/); assert.match(box, /здоровых взрослых/);
   assert(!/40–60/.test(box + a.prescribe(a.EXI.dbbench, null, a.effEquip(a.S.equip)).load), 'no percent of a one-rep max');
   assert(a.LEGEND.includes(a.DOCTOR_LINE), 'the legend under every plan says it');
