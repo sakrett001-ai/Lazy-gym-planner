@@ -120,7 +120,41 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await tick(700);
     const k = await tap(t, '#wv-close'); await tick(250); await t.touchscreen.tap(...k); await tick(900);
     check(await t.evaluate(() => !$('#workout-view').open && !$('#motion-view').open), '«К плану ×» дважды: открыт план, атлас не открылся');
+    /* в плане: «Заменить» дважды — список открыт, замены нет; «Сохранить как свой план» дважды — один план; «Закончить её»
+       и «Понятно» дважды — второе касание не доходит до того, что подъехало */
+    const reached = () => t.evaluate(() => { window.__n = 0; if (!window.__cnt) { window.__cnt = 1; document.addEventListener('click', e => { if (e.isTrusted) window.__n++; }); } });
+    await t.evaluate(() => { S.view = 'plan'; renderPlan(); }); await tick(700);
+    const ex0 = await t.evaluate(() => document.querySelector('.card[data-slot="0"]').dataset.ex);
+    const sw = await tap(t, '.card[data-slot="0"] [data-swap]'); await tick(300); await t.touchscreen.tap(...sw); await tick(900);
+    check(await t.evaluate(ex => document.querySelector('.card[data-slot="0"]').dataset.ex === ex && document.querySelector('.card[data-slot="0"] [data-swap]').getAttribute('aria-expanded') === 'true', ex0), '«Заменить» в карточке дважды: список открыт, строка списка не выбрана');
+    await t.evaluate(() => { swapToggle(document.querySelector('.card[data-slot="0"] [data-swap]'), false); window.scrollTo(0, 0); }); await tick(700);
+    const sp = await tap(t, '#save-plan'); await tick(250); await t.touchscreen.tap(...sp); await tick(900);
+    const names = await t.evaluate(() => S.customs.map(c => c.name));
+    check(names.length && !names.some(n => / \(2\)$/.test(n)), `«Сохранить как свой план» дважды: один свой план (${names.join(', ')})`);
+    /* вчерашняя тренировка не закончена — «Закончить её» */
+    await t.evaluate(() => { const q = workoutQueue(plan), y = dayKey(new Date(Date.now() - 864e5)); LOG.data[q[0].it.ex.id] = [{ d: y, s: [[40, 8]] }]; localStorage.setItem(WORKOUT_STORE, JSON.stringify({ stamp: workoutStamp(q), day: y, days: [y], index: 1, spent: 6e4, done: 1, total: q.length })); S.view = 'plan'; renderPlan(); window.scrollTo(0, 0); }); await tick(700);
+    if (await t.evaluate(() => !!document.querySelector('[data-wip="end"]'))) {
+      await reached(); const e2 = await tap(t, '[data-wip="end"]'); await tick(250); await t.touchscreen.tap(...e2); await tick(900);
+      check(await t.evaluate(() => window.__n === 1 && !document.querySelector('#wip-ask')), `«Закончить её» дважды: второе касание не нажало то, что подъехало (${await t.evaluate(() => window.__n)})`);
+    } else check(false, 'вопрос о вчерашней тренировке показан');
+    /* подсказка «Установить» (как на Android) — «Понятно» дважды */
+    await t.evaluate(() => { installKind = () => INSTALL.closed ? null : 'android'; INSTALL.closed = false; installPaint(); window.scrollTo(0, 0); }); await tick(700);
+    if (await t.evaluate(() => !!document.querySelector('[data-install="close"]'))) {
+      await reached(); const i2 = await tap(t, '[data-install="close"]'); await tick(250); await t.touchscreen.tap(...i2); await tick(900);
+      check(await t.evaluate(() => window.__n === 1), `«Понятно» дважды: второе касание не нажало то, что подъехало (${await t.evaluate(() => window.__n)})`);
+    } else check(false, 'подсказка «Установить» показана');
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await ctx.close();
+  }
+  /* первые вопросы: «Пропустить» дважды — план, а не «Атлас движений» под тем же местом (Артём 2) */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, firstRun: true }), p = await ctx.newPage();
+    p.on('pageerror', e => errors.push(String(e)));
+    await p.goto('file://' + file); await p.waitForTimeout(500); await fakeFigures(p);
+    const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await p.waitForFunction(() => $('#first-run').open && Date.now() - FR.at >= FR_GUARD);
+    const c = await tap(p, '#fr-skip'); await tick(250); await p.touchscreen.tap(...c); await tick(900);
+    check(await p.evaluate(() => !$('#first-run').open && !$('#motion-view').open), '«Пропустить» в первых вопросах дважды (процессор ×4): открыт план, а не атлас');
     await ctx.close();
   }
 }

@@ -577,6 +577,8 @@ document.addEventListener('click', e => {
     return;
   }
   if (t.id === 'save-plan') {
+    /* второе касание двойного нажатия не сохраняет план ещё раз («Всё тело (2)», Артём 6; 00b-tap-guard.js) */
+    if (typeof TapGuard !== 'undefined') TapGuard.mark();
     const added = savePlansFrom(), msg = $('#save-msg');
     if (msg && added.length) msg.innerHTML = `Сохранено в свои планы: ${esc(added.map(c => c.name).join(', '))}. <button type="button" class="link" data-cp-go="${added[0].id}">Открыть →</button>`;
     return;
