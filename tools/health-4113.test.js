@@ -258,3 +258,18 @@ test('возраст: поле в «Здоровье» — то же значе�
   /* в первых вопросах возраст не спрашиваем */
   assert.doesNotMatch(a.get('FR_STEP.more.body()'), /Возраст|возраст/);
 });
+
+/* ---------- 9. «Пропустить»: план бережный, сверху — почему и «Ответить на вопросы →» ---------- */
+test('«Пропустить»: строка «Вы пропустили вопросы, поэтому план бережный» с кнопкой; уходит, когда сам сменил цель', () => {
+  const btn = data => { const b = {dataset:data}; b.closest = sel => /^button/.test(sel) ? b : null; return b; };
+  const a = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', frSkipped:true})});
+  a.get('regen = () => {};');
+  assert.match(a.get('frSkippedHtml()'), /Вы пропустили вопросы, поэтому план бережный\. <button[^>]*data-fr-answer="1"[^>]*>Ответить на вопросы →<\/button>/);
+  a.fire('click', btn({set:'goal', v:'gentle'})); assert.equal(a.get('S.frSkipped'), true, 'та же цель — не смена');
+  a.fire('click', btn({set:'goal', v:'mass'}));
+  assert.equal(a.get('S.frSkipped'), undefined); assert.equal(a.get('frSkippedHtml()'), '');
+  /* испорченное значение — как не было */
+  assert.equal(app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', frSkipped:'да'})}).get('frSkippedHtml()'), '');
+  /* английский */
+  assert.doesNotMatch(app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', frSkipped:true})}, 'en').get('frSkippedHtml()'), /[А-Яа-яЁё]/);
+});

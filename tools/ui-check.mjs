@@ -424,6 +424,24 @@ await page.close();
       `«Пропустить»: «Бережно», новичок, ≈45 мин, всё тело (${JSON.stringify(s)})`);
     await p.reload(); await p.waitForTimeout(500);
     check(await p.evaluate(() => !$('#first-run').open), '«Пропустить» — при следующем входе мастера нет');
+    /* 4.113 (решение владельца, вопрос 8): сверху — почему план бережный, и «Ответить на вопросы →» */
+    check(await p.evaluate(() => { const l = $('#fr-skipped'), h = $('#plan .p-head'); return !!l && /Вы пропустили вопросы, поэтому план бережный/.test(l.textContent) && !!h && (l.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); }),
+      '«Пропустить»: над планом сказано, почему он бережный');
+    await p.click('[data-fr-answer]'); await p.waitForTimeout(200);
+    check(await p.evaluate(() => $('#first-run').open && FR.again && $('#fr-skip').textContent === 'Отмена'), '«Ответить на вопросы →» открывает вопросы заново');
+    await p.click('#fr-skip'); await p.waitForTimeout(200);
+    check(await p.evaluate(() => !$('#first-run').open && !!$('#fr-skipped') && document.activeElement && document.activeElement.dataset.frAnswer === '1'), '«Отмена» — строка остаётся, фокус на её кнопке');
+    await p.click('[data-fr-answer]'); await p.click('[data-fr-place="gym"]'); await p.click('[data-fr-goal="mass"]'); await p.click('#fr-next'); await p.waitForTimeout(300);
+    check(await p.evaluate(() => !$('#first-run').open && S.goal === 'mass' && !S.frSkipped && !$('#fr-skipped')), 'ответил на вопросы — строки нет');
+    await ctx.close();
+  }
+  {
+    /* «Пропустить», затем сам сменил цель — строка уходит */
+    const { ctx, p } = await fresh();
+    await p.click('#fr-skip'); await p.waitForTimeout(300);
+    await p.evaluate(() => { setSetupFold(false); });
+    await p.click('#f-goal [data-v="cut"]');
+    check(await p.evaluate(() => S.goal === 'cut' && !S.frSkipped && !$('#fr-skipped')), '«Пропустить» и своя цель — строки нет');
     await ctx.close();
   }
   {

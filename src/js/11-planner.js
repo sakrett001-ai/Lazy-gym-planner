@@ -374,6 +374,8 @@ function cleanSettings(raw) {
   fix('health', v => Array.isArray(v) && v.every(x => typeof x === 'string')); fix('pain', v => v === null || obj(v));
   /* 4.113: «Врач осмотрел и разрешил тренировки» — отметки «Здоровье» на момент нажатия (11l-health.js: medHold) */
   fix('medOk', v => v === null || (typeof v === 'string' && v.length <= 200));
+  /* 4.113: первые вопросы пропущены — строка «Вы пропустили вопросы, поэтому план бережный» (11k-first-run.js) */
+  if ('frSkipped' in s && s.frSkipped !== true) delete s.frSkipped;
   fix('cpLast', strOrNull(40)); fix('lr', obj); fix('units', v => v === null || v === 'kg' || v === 'lb'); fix('dur', strOrNull(12));
   fix('weekFrom', v => v === null || (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)));
   /* «Бережно» со статодинамикой из прежних версий — «Классика», с пометкой для сообщения (gentleNoStatic); то же в
@@ -1981,7 +1983,7 @@ function renderPlanView() {
   const G = GOALS[S.goal];
   const setsWord = S.format === 'circuit' ? plural(plan.totalSets, 'подход', 'подхода', 'подходов') + ' за круги' : plural(plan.totalSets, 'подход', 'подхода', 'подходов');
   const lf = ensureFold(S).load, loadRows = Object.entries(plan.gvol).filter(([g, v]) => g !== 'cardio' && v > 0).sort((a, b) => b[1] - a[1]).map(([g, v]) => [GN[g], Math.round(v * 2) / 2]);
-  let html = `<header class="p-head${lf ? ' load-folded' : ''}">
+  let html = (typeof frSkippedHtml === 'function' ? frSkippedHtml() : '') + `<header class="p-head${lf ? ' load-folded' : ''}">
     <div class="p-sum">
       <p class="eyebrow">${plan.custom ? 'Свой план · ' : plan.byLog ? 'По журналу · ' : ''}${G.name} · ${FORMATS[S.format].name} · ${LEVELS[S.level].name.toLowerCase()}</p>
       <h1 class="p-title">${esc(titleFor())}</h1>
@@ -2041,7 +2043,7 @@ function renderProgram() {
   const allGroups = new Set(prog.days.flatMap(d => dayTargets(d.tid)));
   const sp = SPLITS[prog.split];
   const lf = ensureFold(S).load, volRows = Object.entries(prog.gvol).filter(([g, v]) => g !== 'cardio' && v >= 1).sort((a, b) => b[1] - a[1]).map(([g, v]) => [GN[g], Math.round(v * 2) / 2]);
-  let html = `<header class="p-head${lf ? ' load-folded' : ''}">
+  let html = (typeof frSkippedHtml === 'function' ? frSkippedHtml() : '') + `<header class="p-head${lf ? ' load-folded' : ''}">
     <div class="p-sum">
       <p class="eyebrow">${G.name} · ${FORMATS[S.format].name} · ${LEVELS[S.level].name.toLowerCase()}</p>
       <h1 class="p-title">${esc(sp.name)}, ${S.days} ${plural(S.days, 'тренировка', 'тренировки', 'тренировок')} в неделю</h1>

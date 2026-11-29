@@ -663,6 +663,8 @@ document.addEventListener('click', e => {
       if (goalNeedsAsk(t.dataset.v)) return goalAskOpen(t.dataset.v);
       if (goalAsk) goalAskClose(false);
     }
+    /* сам сменил цель — строка «Вы пропустили вопросы» больше не нужна (11k-first-run.js: frSkippedHtml) */
+    if (t.dataset.set === 'goal' && t.dataset.v !== S.goal) delete S.frSkipped;
     const k = t.dataset.set, prev = S.mode; S[k] = t.dataset.v;
     if (k === 'mode') { S.day = 0; switchModeSettings(prev); } else storePlanSetting(k);
     /* выбрали «Бережно» при статодинамике — формат «Классика», и об этом сказано под планом */

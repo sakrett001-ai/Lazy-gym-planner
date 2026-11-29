@@ -164,6 +164,10 @@ function frFinish(skip) {
   if (FR.again && skip) return frCancel();
   FR.done = true; frDraftClear();
   firstRunApply(FR.A);
+  /* «Пропустить» (решение владельца 29.11.2026, вопрос 8; Руслан 9, Mike 4, Кира 4, Елена 13, Михаил Аркадьевич 10): план
+     остаётся бережным, а сверху — почему и «Ответить на вопросы →» (frSkippedHtml). Строка уходит, когда вопросы пройдены
+     или человек сам сменил цель (12-motion-player.js, 11l-health.js) */
+  if (skip && !FR.again) S.frSkipped = true; else delete S.frSkipped;
   for (let k = 1; k <= 3; k++) if (OverlayBack.has('fr:' + k)) { OverlayBack.closed('fr:' + k); break; }
   try { localStorage.setItem(PLAN_SEEN, '1'); } catch (e) {}
   ensureFold(S).setup = setupFoldsHere();
@@ -179,6 +183,11 @@ function frFinish(skip) {
   /* план по ссылке, открытой в первый запуск, — после вопросов */
   if (typeof planLinkShow === 'function') planLinkShow();
 }
+/* строка над планом после «Пропустить»: почему план бережный и кнопка, которая открывает вопросы заново */
+function frSkippedHtml() {
+  if (!S.frSkipped || S.goal !== 'gentle' || S.mode === 'custom') return '';
+  return `<p class="fr-skipped" id="fr-skipped">${'Вы пропустили вопросы, поэтому план бережный.'} <button type="button" class="fr-again" data-fr-answer="1" aria-haspopup="dialog">${'Ответить на вопросы →'}</button></p>`;
+}
 /* «Отмена» повторных вопросов: окно закрывается, параметры прежние, фокус — на кнопку, с которой открыли */
 function frCancel() {
   FR.done = true;
@@ -186,7 +195,7 @@ function frCancel() {
   const d = $('#first-run'); FR.closing = true; if (d.open) d.close(); FR.closing = false;
   document.documentElement.classList.remove('first-run');
   if (S.view === 'plan') renderPlanView();
-  $('#fr-again')?.focus();
+  (FR.from && FR.from.isConnected ? FR.from : $('#fr-again'))?.focus(); FR.from = null;
 }
 /* «Пройти вопросы заново» в параметрах (Галина 6: после «Пропустить» вернуть вопросы было нечем): те же вопросы, отмечены
    нынешние ответы; «Отмена» ничего не меняет */
@@ -263,7 +272,7 @@ function setupFirstRun() {
     frDraftSave();
   });
   /* «Пройти вопросы заново» — внизу параметров */
-  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#fr-again'); if (t) firstRunAgain(); });
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#fr-again, [data-fr-answer]'); if (!t) return; FR.from = t; firstRunAgain(); });
   /* Esc и системная «Назад» там, где она закрывает окно (Chrome на Android), — на предыдущий шаг; с первого — пропустить */
   d.addEventListener('cancel', e => { e.preventDefault(); if (FR.i > 0) frBack(); else frFinish(true); });
   /* окно закрылось само (браузер не дал отменить закрытие) — как «Пропустить» */

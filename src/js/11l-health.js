@@ -148,7 +148,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     if (t.dataset.goalNo) return goalAskClose();
     if (!t.dataset.goalOk || !goalAsk || goalAsk.to !== t.dataset.goalOk) return;
     const to = goalAsk.to; goalAsk = null;
-    S.goal = to; storePlanSetting('goal'); gentleNoStatic(); regen();
+    S.goal = to; delete S.frSkipped; storePlanSetting('goal'); gentleNoStatic(); regen();
     const b = $(`#f-goal [data-v="${to}"]`); if (b) b.focus();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && goalAsk && e.target.closest && e.target.closest('#goal-ask')) { e.preventDefault(); goalAskClose(); } });
