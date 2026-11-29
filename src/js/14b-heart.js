@@ -410,6 +410,7 @@ const Heart = (() => {
       `<button type="button" id="wv-hr-btn" class="wv-hr-btn" aria-describedby="wv-hr-note wv-hr-meta"><span class="wv-hr-heart" aria-hidden="true">♥</span><span id="wv-hr-val" class="wv-hr-val">${'Пульс'}</span><small id="wv-hr-unit" class="wv-hr-unit" hidden>${'уд/мин'}</small></button>`
       + `<div class="wv-hr-text"><p id="wv-hr-note" class="wv-hr-note" role="status"></p><p id="wv-hr-meta" class="wv-hr-meta"></p></div>`
       + `<p id="wv-hr-warn" class="wv-hr-warn" role="alert" hidden></p>`
+      + `<p id="wv-hr-ask" class="wv-hr-safe" hidden>${'Вы отметили давление, болезни сердца или боль в груди: укажите возраст в настройке отдыха или в параметрах, в разделе «Здоровье», — тогда предупреждение о пульсе будет по вашему возрасту.'}</p>`
       + `<p id="wv-hr-safe" class="wv-hr-safe" hidden>${'Нет предупреждения — это ещё не значит, что нагрузка безопасна. При боли в груди, головокружении, необычной одышке — остановитесь.'}</p>`
       + `<p id="wv-hr-help" class="wv-hr-help" hidden>${'Часов нет в списке? Включите на них трансляцию пульса: на Galaxy Watch — приложение, которое транслирует пульс как датчик.'} <button type="button" id="wv-hr-all" class="wv-hr-all">${'Показать все устройства'}</button></p>`);
     prog.after(row);
@@ -475,8 +476,10 @@ const Heart = (() => {
     /* очень высокий пульс — заметная строка (hrTooHigh) */
     const high = view === 'live' && hrTooHigh(bpm, P.age), mx = hrMaxFor(P.age);
     text('#wv-hr-warn', !high ? '' : mx ? 'Пульс выше расчётного максимума для вашего возраста (≈ {n}). Снизьте темп и отдохните; если стало плохо — остановитесь.'.replace('{n}', mx)
-      : 'Очень высокий пульс. Снизьте темп и отдохните; если стало плохо — остановитесь. Укажите возраст в настройке отдыха — предупреждение будет точнее.');
+      : 'Очень высокий пульс. Снизьте темп и отдохните; если стало плохо — остановитесь. Укажите возраст в настройке отдыха или в параметрах, в разделе «Здоровье», — предупреждение будет точнее.');
     show('#wv-hr-warn', high);
+    /* давление, сердце, боль в груди без возраста — просьба сразу, как только пульсометр подключается (Михаил Аркадьевич 8) */
+    show('#wv-hr-ask', on && !(armed && on) && !high && typeof healthAgeAsk === 'function' && healthAgeAsk());
     /* без предупреждения — строка «это ещё не значит, что безопасно» (шапка: формула — средняя, не предел для человека) */
     show('#wv-hr-safe', view === 'live' && !high && !(armed && on));
     paintRest(now, bpm, on);

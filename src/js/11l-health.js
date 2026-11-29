@@ -107,7 +107,7 @@ function healthHtml() {
     .concat(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]), HEART_STOP);
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
     <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${medHold() ? 'До осмотра врача не тренируйтесь.' : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? ' Пока выбрана цель «Бережно» — лёгкий вес, медленно.' : ' ' + goalOverLine()}</p>
-    ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
+    ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}${healthAgeAsk() ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}
     <ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details>`;
 }
@@ -188,9 +188,36 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
   const b = $('#start-workout'); if (b) b.focus();
 });
 
+/* ---------- возраст: в разделе «Здоровье» параметров и в настройке отдыха — одно значение (Heart.prefs().age) ----------
+   4.113 (Михаил Аркадьевич 7, 8): поле было только в настройке «Конец отдыха», а она видна лишь с работающим пульсометром —
+   на iPhone и в Firefox возраст не задать, и ступень снижения веса после перерыва с 65 лет (Bosquet et al. 2013, 15-autoreg.js)
+   не включалась. При отметке о давлении, сердце или боли в груди без возраста — просьба указать его сразу: в плашке
+   «Здоровье» и рядом с живым пульсом, а не после пульса выше 195. В первых вопросах возраст не спрашиваем. */
+const HEALTH_AGE_ASK = ['heart', 'chest'];
+const healthAge = () => typeof Heart !== 'undefined' && Heart.age ? Heart.age() : null;
+function healthAgeAsk() { return !healthAge() && ensureHealth(S).some(id => HEALTH_AGE_ASK.includes(id)); }
+const AGE_ASK_LINE = 'Укажите возраст в параметрах, в разделе «Здоровье»: тогда предупреждение о слишком высоком пульсе будет по вашему возрасту.';
+function healthAgeInput(inp) {
+  const s = inp.value.trim(), n = Number(s);
+  if (!s) { Heart.setPrefs({age:null}); inp.removeAttribute('aria-invalid'); }
+  else if (Number.isInteger(n) && n >= HR_AGE.min && n <= HR_AGE.max) { Heart.setPrefs({age:n}); inp.removeAttribute('aria-invalid'); }
+  else { inp.setAttribute('aria-invalid', 'true'); return; }
+  const note = $('#h-age-note'); if (note) note.textContent = healthAgeNote();
+}
+function healthAgeNote() {
+  return (healthAgeAsk() ? AGE_ASK_LINE + ' ' : '') + 'По желанию. От возраста зависят предупреждение о слишком высоком пульсе (расчётный максимум 208 − 0,7 × возраст) и снижение веса после перерыва — с 65 лет сильнее. То же поле — в настройке отдыха на тренировке.';
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'h-age' && typeof Heart !== 'undefined') healthAgeInput(e.target); });
+  /* поле покинули — план с новым возрастом (строка о возрасте в плашке, снижение после перерыва) */
+  document.addEventListener('change', e => { if (e.target && e.target.id === 'h-age' && typeof renderPlan === 'function') renderPlan(); });
+}
+
 /* ---------- параметры: «Здоровье» для тех, кто уже пользуется приложением ---------- */
 function renderHealth() {
   const box = $('#h-chips'); if (!box) return;
+  const age = $('#h-age'); if (age && document.activeElement !== age) { const v = healthAge(); age.value = v ? String(v) : ''; age.removeAttribute('aria-invalid'); }
+  const an = $('#h-age-note'); if (an) an.textContent = healthAgeNote();
   const on = new Set(ensureHealth(S));
   box.innerHTML = HEALTH.map(h => `<button type="button" class="chip${on.has(h.id) ? ' on' : ''}" data-health="${h.id}" aria-pressed="${on.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('');
   $('#h-note').textContent = on.size ? 'Сначала посоветуйтесь с врачом. Над планом — что важно при отмеченном. Ответы хранятся только на этом устройстве.'

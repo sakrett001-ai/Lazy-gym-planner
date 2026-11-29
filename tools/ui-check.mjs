@@ -146,7 +146,12 @@ check(await page.evaluate(() => !$('#med-hold') && document.activeElement.id ===
 await page.click('#start-workout'); await page.waitForTimeout(300);
 check(await page.evaluate(() => $('#workout-view').open), 'после подтверждения тренировка открывается');
 await page.evaluate(() => closeWorkout());
-await page.evaluate(() => { S.health = []; delete S.medOk; S.goal = 'mass'; regen(); });
+/* 4.113, Михаил 7, 8: возраст — в «Здоровье» параметров, без пульсометра; при отметке о сердце без возраста — просьба сразу */
+await page.evaluate(() => { S.health = ['heart']; delete S.medOk; Heart.setPrefs({ age: null }); regen(); });
+check(await page.evaluate(() => !!$('#h-age') && $('#h-age').offsetParent !== null && /Укажите возраст в параметрах/.test($('.health-box .health-age')?.textContent || '')), 'возраст: поле в «Здоровье», при отметке о сердце без возраста — просьба в плашке');
+await page.fill('#h-age', '67'); await page.press('#h-age', 'Tab');
+check(await page.evaluate(() => Heart.age() === 67 && !$('.health-box .health-age')), 'возраст из параметров — тот же, что у пульса; просьба ушла');
+await page.evaluate(() => { S.health = []; delete S.medOk; Heart.setPrefs({ age: null }); S.goal = 'mass'; regen(); });
 await page.evaluate(() => { S.mode = 'program'; regen(); });
 check(await page.evaluate(() => { const d = document.querySelector('details.rule'); return !!d && !d.open; }), 'программа: правило прибавки свёрнуто');
 await page.close();

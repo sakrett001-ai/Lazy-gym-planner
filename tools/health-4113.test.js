@@ -237,3 +237,24 @@ test('беременность: признаки из поз — где сраб
   for (const w of ['кровянистые выделения', 'подтекание вод', 'регулярные болезненные схватки', 'не проходят в покое', 'боль или отёк в икре']) assert(box.includes(w), w);
   assert.doesNotMatch(box, /недел[ьяи] беременности|срок/i);
 });
+
+/* ---------- 8. возраст — в разделе «Здоровье», без пульсометра; при отметке о сердце — просьба сразу ---------- */
+test('возраст: поле в «Здоровье» — то же значение, что в настройке отдыха; при давлении или сердце без возраста — просьба сразу', () => {
+  const a = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', health:['heart']})});
+  assert.equal(a.get('Heart.age()'), null);
+  assert.equal(a.get('healthAgeAsk()'), true);
+  assert.match(a.get('healthHtml()'), /Укажите возраст в параметрах, в разделе «Здоровье»/, 'Михаил 8: просьба в плашке — до всякого пульса');
+  /* ввод в поле параметров — тот же возраст, что у пульса и у шкалы после перерыва */
+  const inp = {id:'h-age', value:'67', removeAttribute() {}, setAttribute(k, v) { this[k] = v; }};
+  a.fire('input', inp);
+  assert.equal(a.get('Heart.age()'), 67); assert.equal(a.get('Heart.prefs().age'), 67);
+  assert.equal(a.get('healthAgeAsk()'), false); assert.doesNotMatch(a.get('healthHtml()'), /Укажите возраст/);
+  assert.equal(a.get('layoffPct(28, Heart.age())'), 20, 'с 65 лет — ступенью выше и без пульсометра');
+  assert.equal(JSON.parse(a.storage.get('podhod.heart.prefs.v1')).age, 67, 'хранится там же, где возраст настройки отдыха');
+  /* неверное — не принимается */
+  const bad = {...inp, value:'300'}; a.fire('input', bad); assert.equal(a.get('Heart.age()'), 67); assert.equal(bad['aria-invalid'], 'true');
+  /* без отметок о сердце — без просьбы */
+  const b = app({'podhod.settings.v1':JSON.stringify({...BASE, health:['meds']})}); assert.equal(b.get('healthAgeAsk()'), false);
+  /* в первых вопросах возраст не спрашиваем */
+  assert.doesNotMatch(a.get('FR_STEP.more.body()'), /Возраст|возраст/);
+});
