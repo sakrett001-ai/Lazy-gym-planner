@@ -248,6 +248,8 @@ function planInKgText(it) {
 }
 /* окно закрыто без «Добавить» в первый запуск — вопросы; отметки, сделанные в окне, остаются в ответах */
 function planInClosed() {
+  /* блок отметок закрытого окна — убрать: те же id у четвёртого шага вопросов */
+  const marks = document.querySelector('#plan-in .pi-marks'); if (marks) marks.remove();
   if (!planInFirst()) return;
   const m = {protect:(FR.A.protect || []).slice(), health:(FR.A.health || []).slice()};
   if (openFirstRun()) { if (m.protect.length) FR.A.protect = m.protect; if (m.health.length) FR.A.health = m.health; frDraftSave(); }

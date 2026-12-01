@@ -2064,11 +2064,12 @@ const fakeBluetooth = () => {
   check(JSON.stringify(got.names) === JSON.stringify(sent) && got.place === 'Дом' && got.mine === 0, 'по ссылке — те же упражнения, что у тренера, в месте «Дом»; свои отметки не тронуты');
   check(Math.abs(got.top) < 100 && got.folded && got.plans.join() === 'Анна, низ', `после «Добавить»: план вверху (${Math.round(got.top)}), параметры свёрнуты, пустого «Мой план» нет`);
   await R.ctx.close();
-  /* первый запуск со ссылкой: сначала вопросы, потом план */
+  /* первый запуск со ссылкой (4.116, Кира 6; было: сначала вопросы): сначала окно плана, вопросы — если окно закрыли; подробно —
+     ui-check-4116.mjs */
   const F = await phone({ firstRun: true }); await F.pg.goto(base + link.slice(link.indexOf('#'))); await F.pg.waitForTimeout(1200);
-  check(await F.pg.evaluate(() => document.documentElement.classList.contains('first-run') && !document.querySelector('#plan-in[open]') && /откроется план, который вам прислали/.test(document.querySelector('#fr-lead').textContent)), 'первый запуск со ссылкой: сначала вопросы, о плане сказано');
-  await F.pg.click('#fr-skip'); await F.pg.waitForTimeout(300);
-  check(await F.pg.evaluate(() => !!document.querySelector('#plan-in[open]')), 'после вопросов — окно плана по ссылке');
+  check(await F.pg.evaluate(() => !document.documentElement.classList.contains('first-run') && !!document.querySelector('#plan-in[open]')), 'первый запуск со ссылкой: сначала окно плана, без вопросов');
+  await F.pg.click('#pi-close'); await F.pg.waitForTimeout(300);
+  check(await F.pg.evaluate(() => document.querySelector('#first-run').open && document.documentElement.classList.contains('first-run')), 'закрыл окно плана — первые вопросы');
   await F.ctx.close();
   /* обрезанная ссылка; вставленный текст со ссылкой и без */
   const X = await phone(); await X.pg.goto(base + link.slice(link.indexOf('#'), link.length - 40)); await loaded(X.pg); await X.pg.waitForTimeout(500);
@@ -2314,6 +2315,10 @@ const fakeBluetooth = () => {
 /* 4.114, тренировка: запись подхода — отдельным модулем (быстрая кнопка на отдыхе, «Исправить последнюю запись», экран
    подхода, двойные касания, проверка веса, килограммы и фунты, середина тренировки) */
 await (await import('./ui-check-4114.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+
+/* 4.116, первый вход и «Поделиться» — отдельным модулем (сервис-воркер, заставка, «Поделиться планом» наверху, ссылка на план,
+   свой план, системная «Назад» и «Журнал» при запуске, картинка итога); четвёртый шаг вопросов — в блоке мастера выше */
+await (await import('./ui-check-4116.mjs')).default({ browser, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

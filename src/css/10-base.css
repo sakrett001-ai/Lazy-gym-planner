@@ -154,6 +154,15 @@ h1, h2, h3, h4 { text-wrap:balance; margin:0; }
 .stats dd small { font:500 .8125rem var(--f-body); color:var(--muted); margin-left:3px; }
 .p-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
 .p-tail { margin-top:24px; }
+/* 4.116 (вопрос 5): на телефоне наверху — «Начать тренировку» во всю ширину, под ней одной строкой «Другой вариант» и «Поделиться
+   планом» (три кнопки — в две строки, как до «Поделиться»: Кира 5 — первая карточка с фигурой и так ниже первого экрана); в своём
+   плане «Другого варианта» нет — «Поделиться планом» во всю ширину */
+@media (max-width:700px) {
+  .p-sum > .p-btns { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .p-sum > .p-btns > #start-workout { grid-column:1 / -1; justify-content:center; }
+  .p-sum > .p-btns > .btn-2 { justify-content:center; text-align:center; padding-inline:10px; }
+  .p-sum > .p-btns > .btn-2:nth-child(2):last-child { grid-column:1 / -1; }
+}
 .p-tail ~ .p-hint:empty, .p-btns + #copy-msg:empty { display:none; }
 .btn { display:inline-flex; align-items:center; gap:7px; border:0; border-radius:10px; padding:9px 14px; background:var(--ink); color:var(--surface); font-weight:600; font-size:.875rem; }
 .btn svg { width:18px; height:18px; }
