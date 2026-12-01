@@ -54,7 +54,10 @@ const t0 = Date.now(), step = name => { if (process.env.I18N_AUDIT_VERBOSE) cons
    и предупреждения, когда время не уложилось; дальше — как раньше, без времени (число упражнений из «Exercises») */
 step('0. первый запуск');
 /* 4.112: нажатие в первые полсекунды после смены вопроса не считается (двойное касание) — отвечаем после этой паузы */
-{ const click = page.click.bind(page); page.click = async (sel, ...a) => { if (/fr-/.test(sel)) await page.waitForFunction(() => typeof FR === 'undefined' || FR.done || Date.now() - FR.at >= FR_GUARD); return click(sel, ...a); }; }
+/* 4.114: то же после смены экрана от касания (00b-tap-guard.js) — Playwright жмёт в середину кнопки, и следующая кнопка
+   нередко оказывается на месте прошлой: ждём конца защиты, как человек, который не жмёт дважды */
+const tapIdle = () => page.waitForFunction(() => { const z = typeof TapGuard !== 'undefined' && TapGuard.zone(); return !z || !(z.strict || z.moved) || performance.now() > z.until; }, null, { timeout: 3000 }).catch(() => {});
+{ const click = page.click.bind(page); page.click = async (sel, ...a) => { if (/fr-/.test(sel)) await page.waitForFunction(() => typeof FR === 'undefined' || FR.done || Date.now() - FR.at >= FR_GUARD); await tapIdle(); return click(sel, ...a); }; }
 await scan('first run: where');
 await page.click('[data-fr-place="home"]'); await scan('first run: equipment');
 await page.click('[data-fr-eq="db"]'); await page.click('[data-fr-eq="band"]'); await page.click('[data-fr-eq="abwheel"]'); await scan('first run: nothing checked');
@@ -381,7 +384,8 @@ await run(`(()=>{const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return 
   regen();document.querySelectorAll('[data-cfold="log"]').forEach(b=>{if(b.getAttribute('aria-expanded')!=='true')b.click();});document.querySelectorAll('[data-hist]').forEach(b=>b.click());})()`);
 await scan('dumbbell cards with L/R', await run(`[weightLabel({...previewItem('farmer'),eqIds:['kb']}).full,weightLabel({...previewItem('goblet'),eqIds:['kb']}).full,weightLabel({...previewItem('goblet'),eqIds:['kb']}).short,weightLabel({...previewItem('dbrow'),eqIds:['db','bench']}).full].join('\\n')`));
 await page.click('#start-workout'); await page.waitForTimeout(200);
-await page.fill('#wv-kg', '20'); await page.fill('#wv-reps', '10'); await scan('workout: one dumbbell of two');
+/* в прошлый раз — 20 кг (45 фунтов): «20» фунтов теперь вызывает вопрос «намного меньше» (4.114, переспрос вниз) — вписываем 45 */
+await page.fill('#wv-kg', '45'); await page.fill('#wv-reps', '10'); await scan('workout: one dumbbell of two');
 await page.click('#wv-done'); await scan('rest note with total weight');
 await page.click('#wv-continue'); await scan('workout: L/R fields');
 await page.fill('#wv-reps-l', '10'); await page.fill('#wv-reps-r', '8'); await page.click('#wv-done'); await scan('rest note with the weaker side');
@@ -410,13 +414,17 @@ const sugTexts = () => run(`(()=>{const it=plan.items.find(x=>x.ex.id==='squat')
     for(const id of ['squat','dbcurl','assistpull'])out.push(suggest({...previewItem(id),eqIds:id==='assistpull'?['gravitron']:id==='dbcurl'?['db']:['bb','rack']}).text);out.push(WEEKS[week-1].note);}
   Object.assign(S,S0);LOG.data=keep;return out.join('\\n');})()`);
 await scan('pyramid, today, plan reps', await sugTexts());
+/* 4.114: «5000» — уже отказ «Weight not accepted» (потолок веса), вопрос — на «300» */
 await run(`(()=>{const i=document.querySelector('.card[data-ex="dbbench"] .lt-r[data-k="1"] [data-f="kg"]');i.value='5000';logKgInput(i);document.querySelector('.card[data-ex="dbbench"] [data-tick][data-k="1"]').click();})()`);
+await scan('card: weight refused');
+await run(`(()=>{const i=document.querySelector('.card[data-ex="dbbench"] .lt-r[data-k="1"] [data-f="kg"]');i.value='300';logKgInput(i);document.querySelector('.card[data-ex="dbbench"] [data-tick][data-k="1"]').click();})()`);
 await scan('card: weight question');
 await run(`(()=>{document.querySelector('.card[data-ex="dbbench"] [data-kgfix]').click();})()`);
 await page.click('#start-workout'); await page.waitForTimeout(200);
 await run(`(()=>{const i=workout.queue.findIndex(s=>s.it.ex.id==='bbbench');workoutShow(i);})()`);
 await scan('workout: pyramid target');
-await page.fill('#wv-kg', '5000'); await page.fill('#wv-reps', '10'); await page.click('#wv-done'); await scan('workout: weight question');
+await page.fill('#wv-kg', '5000'); await page.fill('#wv-reps', '10'); await page.click('#wv-done'); await scan('workout: weight refused');
+await page.fill('#wv-kg', '300'); await page.click('#wv-done'); await scan('workout: weight question');
 await page.click('#wv-kg-fix');
 await run(`(()=>{const i=workout.queue.findIndex(s=>s.it.ex.id==='dbbench'&&s.k===1);workoutShow(i);})()`); await scan('workout: today, no last time');
 /* подход, который записала другая вкладка (4.107): переход к следующему и строка об этом; записанный поверх — следующим номером */
