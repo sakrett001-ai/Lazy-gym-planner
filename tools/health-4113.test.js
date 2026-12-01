@@ -354,3 +354,17 @@ test('после перерыва: от 4 недель — подходов вд
   assert.equal(m.get('layoffPct(204, 67)'), 40); assert.equal(m.get('layoffPct(204, 40)'), 30); assert.equal(m.get('layoffPct(100, 67)'), 30);
   m.get('LOG.data = {};');
 });
+
+/* ---------- 13. мелочи: «ориентир» вместо запрета, пояснение отдыха до пульса в «Бережно» ---------- */
+test('мелочи: 11 подходов за тренировку — ориентир; в «Бережно» отдых до пульса не «раньше плана — сразу»', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const src = f => fs.readFileSync(path.join(__dirname, '../src/js', f), 'utf8');
+  assert.match(src('11-planner.js'), /'ориентир — до 11 подходов на группу мышц за тренировку: дальше прибавка в росте мышц уже малозаметна\.'/);
+  assert.doesNotMatch(src('11-planner.js') + src('11j-duration.js'), /мышцы растут уже не заметнее/, 'Михаил 19: не «не нужно», а ориентир');
+  assert.match(src('13d-muscle-load.js'), /с числом подходов прирост мышц в среднем растёт/, 'Михаил 16: Schoenfeld 2017 — без «от 10 подходов заметнее»');
+  /* отдых до пульса: в «Бережно» отдых не короче плана (restFloor) — и пояснение такое же */
+  const heart = src('14b-heart.js');
+  assert.match(heart, /gentle \? 'Отдых кончается, когда пульс опустится ниже порога, но не раньше плана/);
+  const a = app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle'})});
+  assert.equal(a.get('restFloor(90, true)'), 90, 'в «Бережно» отдых не короче плана — как и сказано');
+});
