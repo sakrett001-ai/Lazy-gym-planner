@@ -44,9 +44,9 @@ function cleanText(v, max, lines = false) {
 }
 /* вес: одно число на все подходы или по подходам; 0–500 кг, до тысячных килограмма (вписанное в фунтах — тем же числом
    фунтов; прежние версии округляли до 0,25 кг) */
-function cleanKg(v) {
+function cleanKg(v, max = 500) {
   const list = (Array.isArray(v) ? v : [v]).map(x => typeof x === 'string' ? parseFloat(x.replace(',', '.')) : x)
-    .filter(x => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 500).map(x => Math.round(x * 1000) / 1000).slice(0, 10);
+    .filter(x => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= max).map(x => Math.round(x * 1000) / 1000).slice(0, 10);
   return list.length ? list : null;
 }
 /* ввод веса: «60», «62,5», «60 / 62,5 / 65», «60, 62,5, 65» — запятая с пробелом, пробел, «/» и «;» разделяют подходы,
@@ -75,7 +75,7 @@ function cleanCustomItem(it) {
   if (it.ss === false) o.ss = false;
   const reps = cleanReps(it.reps); if (reps) o.reps = reps;
   if (Number.isInteger(it.rest) && it.rest >= 0 && it.rest <= 600) o.rest = it.rest;
-  const kg = it.kg != null ? cleanKg(it.kg) : null; if (kg) o.kg = kg;
+  const kg = it.kg != null ? cleanKg(it.kg, typeof kgMaxOf === 'function' ? kgMaxOf(EXI[it.id]) : 500) : null; if (kg) o.kg = kg;
   /* единица, в которой вписан вес (4.108): 'kg' | 'lb'; без неё (прежние версии и файлы) — килограммы */
   if (kg && (it.ku === 'kg' || it.ku === 'lb')) o.ku = it.ku;
   if (typeof it.tempo === 'string' && CUSTOM_TEMPO.test(it.tempo.trim().toUpperCase())) o.tempo = it.tempo.trim().toUpperCase();
@@ -270,13 +270,32 @@ function customSet(slot, key, value) {
 }
 
 /* повторы из поля «Повторов»: «8–12» или пирамида «10/8/6/5» — она задаёт и число подходов (четыре числа — четыре
-   подхода); неверное — false, прежнее значение остаётся */
+   подхода); неверное — false, прежнее значение остаётся.
+   4.114 (Руслан 11): пирамида «5/4/3/2/1/1/1» дала 7 подходов, а после «2» их оставалось 7 — теперь, если число подходов
+   задала пирамида и его не меняли, одно число повторов возвращает прежнее число подходов (cpSetsBefore) */
+const cpSetsBefore = {};
 function customSetReps(slot, text) {
-  const ok = cleanCustomItem({id:customOf().items[slot]?.id, reps:text});
+  const items = customOf().items, cur = items[slot];
+  const ok = cleanCustomItem({id:cur?.id, reps:text});
   if (!ok || !ok.reps) return false;
+  const was = repsPlanOf(cur.reps), list = ok.reps.includes('/');
+  if (list && !was) cpSetsBefore[slot] = {id:cur.id, sets:cur.sets};
   customSet(slot, 'reps', ok.reps);
-  if (ok.reps.includes('/')) customSet(slot, 'sets', ok.reps.split('/').length);
+  if (list) customSet(slot, 'sets', ok.reps.split('/').length);
+  else if (was && items[slot].sets === was.length && cpSetsBefore[slot] && cpSetsBefore[slot].id === cur.id) customSet(slot, 'sets', cpSetsBefore[slot].sets ?? null);
+  if (!list) delete cpSetsBefore[slot];
   return true;
+}
+/* повторы, вписанные в «Повторов»: что не так ({msg}), о чём переспросить ({ask}) или null — всё в порядке.
+   Пределы — те же, что у журнала (repsDoubt, 13-log.js: с весом больше 50 — переспрос, без веса — больше 150) */
+function cpRepsCheck(slot, text) {
+  const t = String(text || '').trim(), it = plan && plan.items && plan.items.find(x => x.slot === slot);
+  if (!t) return {msg:'Впишите повторы: число, диапазон «8–12» или по подходам «10/8/6/5».'};
+  if (/^[−–-]/.test(t)) return {msg:'Повторов не может быть меньше одного.'};
+  if (!cleanReps(t)) return {msg:/^[\d\s\/;,–-]+$/.test(t) ? 'Повторов — от 1 до 999: число, диапазон «8–12» или по подходам «10/8/6/5».' : 'Впишите повторы числом, например 8, «8–12» или «10/8/6/5».'};
+  const n = Math.max(...(t.match(/\d+/g) || ['0']).map(Number)), heavy = !!it && (loadType(it.ex) === 'kg' || (!!it.rx.kgPlan && loadType(it.ex) !== 'none')); /* доп. вес без веса в плане — как без веса */
+  const lim = heavy ? REPS_LIMIT.kg : REPS_LIMIT.none;
+  return n > lim ? {ask:`${heavy ? 'Для подхода с весом это необычно много повторов.' : 'Это необычно много повторов для одного подхода.'} ${'Оставить'} ${n}?`, n} : null;
 }
 /* Пары суперсетов своего плана (Дмитрий 15: «хочу выбрать пары сам, остальное — классикой»): по порядку плана упражнение
    берёт в пару следующее, если у него нет «не в паре со следующим» (ss: false); такое — отдельное упражнение со своими
@@ -421,7 +440,7 @@ function customToolsHtml(it) {
   const edit = r.static ? `<p class="f-note">В статодинамике серии, темп и отдых заданы методом — меняются цель и уровень.</p>`
     : `${cpPairHtml(it)}<div class="cp-fields">
         ${r.circ ? '' : `<div class="cp-f"><span>Подходов</span><div class="stepper sm"><button type="button" data-cp-step="${slot}" data-d="-1" aria-label="Меньше подходов"${r.sets <= 1 ? ' disabled' : ''}>−</button><output>${r.sets}</output><button type="button" data-cp-step="${slot}" data-d="1" aria-label="Больше подходов"${r.sets >= 10 ? ' disabled' : ''}>+</button></div></div>`}
-        ${it.ex.kind ? '' : `<label class="cp-f"><span>Повторов</span><input type="text" inputmode="text" maxlength="40" data-cp-reps="${slot}" value="${esc(r.reps)}" aria-label="Повторов: 8–12 или по подходам через «/», например 10/8/6/5" autocomplete="off"></label>`}
+        ${it.ex.kind ? '' : `<label class="cp-f"><span>Повторов</span><input type="text" inputmode="text" maxlength="40" data-cp-reps="${slot}" value="${esc(r.reps)}" aria-label="Повторов: 8–12 или по подходам через «/», например 10/8/6/5" aria-describedby="cp-reps-e-${slot}" autocomplete="off"></label><p class="cp-err cp-reps-err" id="cp-reps-e-${slot}" role="alert" hidden></p>`}
         ${r.circ ? '' : `<label class="cp-f"><span>Отдых</span><select data-cp-rest="${slot}">${restOpts.map(s => `<option value="${s}"${s === r.rest ? ' selected' : ''}>${s ? fmtRest(s) : 'без отдыха'}</option>`).join('')}</select></label>`}
         ${it.ex.kind ? '' : `<label class="cp-f"><span>Темп</span><input type="text" maxlength="11" data-cp-tempo="${slot}" value="${esc(o.tempo || '')}" placeholder="${esc(r.tempo || '3-0-1-0')}" aria-label="Темп: опускание, пауза, подъём, пауза — например 3-0-1-0" autocomplete="off"></label>`}
         ${o.sets || o.reps || o.rest !== undefined || o.tempo ? `<button type="button" class="btn-ghost cp-reset" data-cp-reset="${slot}">Как по цели</button>` : ''}
@@ -465,7 +484,8 @@ function cpKgFieldsHtml(it, kgLabel) {
 /* поля веса карточки → {kg:[…] в кг} | {clear:true} | {bad, msg}; пустое поле подхода — вес подхода выше */
 function cpKgRead(slot) {
   const ins = [...document.querySelectorAll(`[data-cp-kg="${slot}"]`)].sort((a, b) => a.dataset.k - b.dataset.k);
-  const it = plan && plan.items && plan.items.find(x => x.slot === slot), lt = it ? loadType(it.ex) : 'kg', max = isLb() ? Math.floor(500 / LB_KG) : 500;
+  /* потолок — одно правило с журналом (kgMaxOf, 13-log.js): 500 кг, у жима ногами и гакк-машины — 1000 */
+  const it = plan && plan.items && plan.items.find(x => x.slot === slot), lt = it ? loadType(it.ex) : 'kg', max = it ? kgMaxShown(it) : isLb() ? Math.floor(500 / LB_KG) : 500;
   if (ins.every(i => i.value.trim() === '')) return {clear:true};
   const out = [];
   for (const inp of ins) {
@@ -576,7 +596,15 @@ document.addEventListener('click', e => {
     if (r && m) { m.hidden = false; m.querySelector('span').textContent = customAddMsg(r); const go = m.querySelector('[data-cp-go]'); go.dataset.cpGo = r.plan.id; cpGoLabel(go, r.created); }
     return;
   }
+  /* «Оставить 100» в переспросе о повторах (cpRepsCheck) */
+  if (t.dataset.cpRepsYes !== undefined) {
+    const inp = document.querySelector(`[data-cp-reps="${t.dataset.cpRepsYes}"]`);
+    if (inp) { inp.dataset.sure = inp.value.trim(); inp.dispatchEvent(new Event('change', {bubbles:true})); }
+    return;
+  }
   if (t.id === 'save-plan') {
+    /* второе касание двойного нажатия не сохраняет план ещё раз («Всё тело (2)», Артём 6; 00b-tap-guard.js) */
+    if (typeof TapGuard !== 'undefined') TapGuard.mark();
     const added = savePlansFrom(), msg = $('#save-msg');
     if (msg && added.length) msg.innerHTML = `Сохранено в свои планы: ${esc(added.map(c => c.name).join(', '))}. <button type="button" class="link" data-cp-go="${added[0].id}">Открыть →</button>`;
     return;
@@ -631,7 +659,15 @@ document.addEventListener('change', e => {
   }
   if (t.id === 'cp-name') { const v = t.value.trim().slice(0, CUSTOM_NAME), c = customOf(); if (v && v !== c.name) { c.name = v; delete c.auto; } saveSettings(); renderSetup(); if (S.mode === 'custom' && S.view === 'plan') renderPlan(); return; }
   if (t.dataset.cpReps !== undefined) {
-    const s = +t.dataset.cpReps;
+    /* 4.114 (Руслан 11): на 0, буквы и минус — сообщение под полем, как у веса; на 100 — переспрос «Оставить 100?» */
+    const s = +t.dataset.cpReps, err = document.getElementById('cp-reps-e-' + s), c = cpRepsCheck(s, t.value);
+    t.removeAttribute('aria-invalid'); if (err) { err.hidden = true; err.replaceChildren(); }
+    if (c && c.msg) { t.setAttribute('aria-invalid', 'true'); if (err) { err.textContent = c.msg; err.hidden = false; } return; }
+    if (c && c.ask && t.dataset.sure !== t.value.trim()) {
+      if (err) { err.innerHTML = `${esc(c.ask)} <button type="button" class="link" data-cp-reps-yes="${s}">${'Оставить'}</button>`; err.hidden = false; }
+      return;
+    }
+    delete t.dataset.sure;
     if (!customSetReps(s, t.value)) { t.value = plan.items.find(x => x.slot === s)?.rx.reps || ''; return; }
     return customRerender(`[data-cp-reps="${s}"]`);
   }

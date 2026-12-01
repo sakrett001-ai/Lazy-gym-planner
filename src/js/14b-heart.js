@@ -410,6 +410,7 @@ const Heart = (() => {
       `<button type="button" id="wv-hr-btn" class="wv-hr-btn" aria-describedby="wv-hr-note wv-hr-meta"><span class="wv-hr-heart" aria-hidden="true">♥</span><span id="wv-hr-val" class="wv-hr-val">${'Пульс'}</span><small id="wv-hr-unit" class="wv-hr-unit" hidden>${'уд/мин'}</small></button>`
       + `<div class="wv-hr-text"><p id="wv-hr-note" class="wv-hr-note" role="status"></p><p id="wv-hr-meta" class="wv-hr-meta"></p></div>`
       + `<p id="wv-hr-warn" class="wv-hr-warn" role="alert" hidden></p>`
+      + `<p id="wv-hr-ask" class="wv-hr-safe" hidden>${'Вы отметили давление, болезни сердца или боль в груди: укажите возраст в настройке отдыха или в параметрах, в разделе «Здоровье», — тогда предупреждение о пульсе будет по вашему возрасту.'}</p>`
       + `<p id="wv-hr-safe" class="wv-hr-safe" hidden>${'Нет предупреждения — это ещё не значит, что нагрузка безопасна. При боли в груди, головокружении, необычной одышке — остановитесь.'}</p>`
       + `<p id="wv-hr-help" class="wv-hr-help" hidden>${'Часов нет в списке? Включите на них трансляцию пульса: на Galaxy Watch — приложение, которое транслирует пульс как датчик.'} <button type="button" id="wv-hr-all" class="wv-hr-all">${'Показать все устройства'}</button></p>`);
     prog.after(row);
@@ -443,7 +444,9 @@ const Heart = (() => {
     const sup = support(), row = q('#wv-hr');
     if (!sup.ok) {
       row.dataset.state = 'unsupported'; row.hidden = true; show('#wv-hr-btn', false); show('.wv-hr-text', false); show('#wv-hr-help', false);
-      text('#wv-hr-line-t', sup.line); show('#wv-hr-line', true); show('#wv-hr-rest', false); show('#wv-hr-set', false); return;
+      /* 4.114 (Майк 11, Кира 7): в браузере без Web Bluetooth (iPhone, Firefox) строки нет — пульсометр там не подключить;
+         строка — только когда браузер умеет, но не даёт это окно (встроенное окно без Bluetooth) */
+      text('#wv-hr-line-t', sup.line); show('#wv-hr-line', sup.why === 'policy'); show('#wv-hr-rest', false); show('#wv-hr-set', false); return;
     }
     row.hidden = false; show('#wv-hr-btn', true); show('.wv-hr-text', true); show('#wv-hr-line', false); show('#wv-hr-set', true);
     const c = C(), st = c ? c.state : 'idle', bpm = live(now), name = c && c.name || 'датчик';
@@ -475,8 +478,10 @@ const Heart = (() => {
     /* очень высокий пульс — заметная строка (hrTooHigh) */
     const high = view === 'live' && hrTooHigh(bpm, P.age), mx = hrMaxFor(P.age);
     text('#wv-hr-warn', !high ? '' : mx ? 'Пульс выше расчётного максимума для вашего возраста (≈ {n}). Снизьте темп и отдохните; если стало плохо — остановитесь.'.replace('{n}', mx)
-      : 'Очень высокий пульс. Снизьте темп и отдохните; если стало плохо — остановитесь. Укажите возраст в настройке отдыха — предупреждение будет точнее.');
+      : 'Очень высокий пульс. Снизьте темп и отдохните; если стало плохо — остановитесь. Укажите возраст в настройке отдыха или в параметрах, в разделе «Здоровье», — предупреждение будет точнее.');
     show('#wv-hr-warn', high);
+    /* давление, сердце, боль в груди без возраста — просьба сразу, как только пульсометр подключается (Михаил Аркадьевич 8) */
+    show('#wv-hr-ask', on && !(armed && on) && !high && typeof healthAgeAsk === 'function' && healthAgeAsk());
     /* без предупреждения — строка «это ещё не значит, что безопасно» (шапка: формула — средняя, не предел для человека) */
     show('#wv-hr-safe', view === 'live' && !high && !(armed && on));
     paintRest(now, bpm, on);
@@ -510,8 +515,10 @@ const Heart = (() => {
     if (inp && document.activeElement !== inp) inp.value = P.thr ? String(P.thr) : '';
     const ag = q('#wv-hr-age');
     if (ag && document.activeElement !== ag) ag.value = P.age ? String(P.age) : '';
-    text('#wv-hr-mode-note', P.rest === 'hr' ? 'Отдых кончается, когда пульс опустится ниже порога: раньше плана — сразу, позже — продлевается по 15 с.'
-      : P.rest === 'first' ? 'Отдых кончается по плану или раньше — как только пульс опустится ниже порога.'
+    /* «Бережно»: отдых не короче плана (restFloor) — пояснение без «раньше плана — сразу» (Михаил Аркадьевич 11) */
+    const gentle = typeof S !== 'undefined' && S.goal === 'gentle';
+    text('#wv-hr-mode-note', P.rest === 'hr' ? (gentle ? 'Отдых кончается, когда пульс опустится ниже порога, но не раньше плана: в бережном режиме отдых не короче; позже — продлевается по 15 с.' : 'Отдых кончается, когда пульс опустится ниже порога: раньше плана — сразу, позже — продлевается по 15 с.')
+      : P.rest === 'first' ? (gentle ? 'В бережном режиме отдых не короче плана: он кончается по плану, пульс его не сокращает.' : 'Отдых кончается по плану или раньше — как только пульс опустится ниже порога.')
       : 'Отдых по плану, пульс только показывается.');
     show('.wv-hr-thr', P.rest !== 'time'); show('#wv-hr-thr-note', P.rest !== 'time');
   }

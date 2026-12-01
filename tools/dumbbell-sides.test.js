@@ -127,7 +127,11 @@ test('общий вес подхода: вес × повторы × снаряд
   assert.equal(A.dayTonnage('2026-10-01', data), 1320);
   assert.deepEqual(plain(A.trainingDays(data)['2026-10-01']), {d:'2026-10-01', ex:3, sets:4, t:1320});
   assert.equal(A.fmtTon(4320), '4 320');
-  assert.equal(A.fmtTon(999.6), '1 000');
+  /* 4.114 (Руслан 14): объём не округляется до целого — «162,5», а не «163»; шум перевода единиц — до сотых. До 4.114 здесь
+     проверялось 999,6 → «1 000» */
+  assert.equal(A.fmtTon(999.6), '999,6');
+  assert.equal(A.fmtTon(162.5), '162,5');
+  assert.equal(A.fmtTon(999.999), '1 000');
 });
 
 /* ---------- слабая сторона ---------- */
@@ -250,9 +254,10 @@ test('таблица для Excel: столбцы «Левая», «Правая
     bulgarian:[{d:'2026-10-03', s:[[12.5, 8, null, {l:[12.5, 10], r:[12.5, 8]}]]}]
   };
   const rows = a.csvText().replace(/^﻿/, '').split('\r\n').map(r => r.split(';'));
-  assert.deepEqual(rows[0].slice(-4), ['Отдых после подхода, с', 'Левая', 'Правая', 'Объём за подход, кг']);
+  /* 4.114 (Руслан 2, Майк 9): в конце — «в чём вписан вес» и вписанное число; прежние столбцы — на своих местах перед ними */
+  assert.deepEqual(rows[0].slice(-6), ['Отдых после подхода, с', 'Левая', 'Правая', 'Объём за подход, кг', 'Вес вписан в', 'Вписанный вес']);
   assert(rows.every(r => r.length === rows[0].length));
-  const by = (ex, k) => rows.find(r => r[1] === a.EXI[ex].name && r[3] === String(k)).slice(-3);
+  const by = (ex, k) => rows.find(r => r[1] === a.EXI[ex].name && r[3] === String(k)).slice(-5, -2);
   assert.deepEqual(by('dbrow', 1), ['', '', '600']);
   assert.deepEqual(by('dbrow', 2), ['30×10', '30×8', '540']);
   assert.deepEqual(by('dbbench', 1), ['', '', '400']);

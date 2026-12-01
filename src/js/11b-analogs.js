@@ -50,7 +50,8 @@ function analogScore(a, b) {
 /* что меняется при замене a → b: коротко, не больше трёх пунктов */
 function analogNote(a, b, E) {
   const out = [], name = m => MUSCLE_NAMES[m].toLowerCase();
-  if (PATTERN[b.id] && PATTERN[a.id] !== PATTERN[b.id]) out.push('другое движение: ' + PATTERN_NAMES[PATTERN[b.id]]);
+  /* дорожка при «Коленях» и «Грыже диска» — шагом (treadmillWalk): «бег» в причине замены неверен (Елена 10) */
+  if (PATTERN[b.id] && PATTERN[a.id] !== PATTERN[b.id]) out.push('другое движение: ' + (PATTERN[b.id] === 'run' && typeof treadmillWalk === 'function' && treadmillWalk(b) ? 'быстрая ходьба' : PATTERN_NAMES[PATTERN[b.id]]));
   const bAll = new Set(b.pri.concat(b.sec)), aAll = new Set(a.pri.concat(a.sec));
   const lost = a.pri.filter(m => !bAll.has(m)), gained = b.pri.filter(m => !aAll.has(m));
   if (lost.length) out.push('меньше нагрузки: ' + lost.slice(0, 2).map(name).join(', '));

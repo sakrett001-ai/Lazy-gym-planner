@@ -19,13 +19,30 @@
    с новичка, «подберите вес заново»).
    С 65 лет (если возраст указан в настройке отдыха) — ступенью выше: у старших сила за перерыв уходит больше (Bosquet 2013,
    см. выше; решение владельца по 4.106, вопрос 4). */
-const LAYOFF_STEPS = [{from:14, pct:10}, {from:28, pct:15}, {from:84, pct:20}, {from:168, pct:30}], LAYOFF_OLD = 65;
+/* 4.113 (Михаил Аркадьевич 12): с 65 лет после полугода — своя ступень, 40 % (раньше ступени выше 30 % не было, и в 67 лет
+   после 204 дней снижение было как у молодого). Число собственное, как и остальные ступени: у старших потеря силы больше
+   (Bosquet 2013), а 30 % у молодых — уже «сила могла вернуться к исходной». */
+const LAYOFF_STEPS = [{from:14, pct:10}, {from:28, pct:15}, {from:84, pct:20}, {from:168, pct:30}], LAYOFF_OLD = 65, LAYOFF_OLD_LONG = 40;
 function layoffPct(gap, age = null) {
   let i = -1;
   LAYOFF_STEPS.forEach((s, j) => { if (gap >= s.from) i = j; });
   if (i < 0) return 0;
-  if (Number.isInteger(age) && age >= LAYOFF_OLD) i = Math.min(i + 1, LAYOFF_STEPS.length - 1);
+  if (Number.isInteger(age) && age >= LAYOFF_OLD) { if (i === LAYOFF_STEPS.length - 1) return LAYOFF_OLD_LONG; i++; }
   return LAYOFF_STEPS[i].pct;
+}
+/* После перерыва от 4 недель — и подходов вдвое меньше (Михаил Аркадьевич 12: через 204 дня вес снижен, а подходов те же 4).
+   Консенсус CSCCa и NSCA о возвращении к тренировкам после бездействия: объём в первую неделю — минимум на 50 % меньше,
+   во вторую — на 30 % (Caterisano A. et al., Strength Cond J 2019, 41(3); читал текст, правило 50/30/20/10 — о кондиционной
+   работе, для силовой там же — ограничение объёма по интенсивности, FIT). До 4 недель сила почти не меняется (Bosquet 2013,
+   см. выше) — подходы прежние. Процент от максимума на 1 повтор рядом со сниженным весом не пишется: прежнего максимума
+   уже нет (подсказка карточки говорит вес словами). */
+const LAYOFF_SETS_FROM = 28;
+function layoffRx(rx, lay) {
+  if (!lay || rx.circ) return rx;
+  if (lay.gap >= LAYOFF_SETS_FROM && !rx.static) rx.sets = Math.max(1, Math.round(rx.sets / 2));
+  if (rx.pctN) { rx.load = String(rx.load).replace(/\s*\(≈[^()]*\)\s*$/, ''); rx.pctN = null; rx.loadAt = null; }
+  rx.layoff = true;
+  return rx;
 }
 const AR = {dismissed:{}, light:false};
 try { Object.assign(AR, JSON.parse(localStorage.getItem('podhod.autoreg.v1') || '{}')); } catch (e) {}
@@ -76,7 +93,7 @@ function layoffCheck() {
   const long = L.gap >= LAYOFF_STEPS[LAYOFF_STEPS.length - 1].from;
   const text = 'Последняя запись {d}, перерыв {g}. Первую тренировку проведите на весах на {p}% ниже прежних — они уже подставлены в карточки и на экран тренировки; дальше возвращайтесь по правилу прибавок.'
     .replace('{d}', fmtDay(L.last, true)).replace('{g}', `${L.gap} ${plural(L.gap, 'день', 'дня', 'дней')}`).replace('{p}', L.pct);
-  return {kind:'layoff', gap:L.gap, pct:L.pct, text:text + (long ? ' ' + 'После полугода сила могла вернуться к той, что была до тренировок: если и этот вес тяжёл, подберите его заново, как в первый раз.' : '')};
+  return {kind:'layoff', gap:L.gap, pct:L.pct, text:text + (L.gap >= LAYOFF_SETS_FROM ? ' ' + 'Подходов в ней вдвое меньше обычного.' : '') + (long ? ' ' + 'После полугода сила могла вернуться к той, что была до тренировок: если и этот вес тяжёл, подберите его заново, как в первый раз.' : '')};
 }
 function autoreg() {
   if (!plan || !plan.items) return [];

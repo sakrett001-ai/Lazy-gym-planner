@@ -119,6 +119,39 @@ await page.evaluate(() => regen());
 check(!(await shown(page, '.gentle-box p')), 'и остаётся свёрнутой после пересборки');
 await page.click('[data-protect="knees"]');
 check(await page.evaluate(() => !S.protect.length && !document.querySelector('.gentle-box')), 'снятая отметка убирает плашку');
+/* 4.113, Елена 1: касание «Колени» при «После операции на колене» не снимает ни одну; фокус на кнопке, строка состояния говорит, как снять */
+await page.click('[data-protect="kneeOp"]');
+await page.focus('[data-protect="knees"]'); await page.keyboard.press('Enter');
+check(await page.evaluate(() => S.protect.includes('knees') && S.protect.includes('kneeOp') && document.activeElement && document.activeElement.dataset.protect === 'knees'
+  && /остаётся, пока отмечено «После операции на колене»/.test($('#j-held').textContent) && !$('#j-held').hidden && $('#j-held').getAttribute('role') === 'status'), 'строгая отметка держит обычную: «Колени» не снимаются, сказано, как снять');
+await page.click('[data-protect="kneeOp"]'); await page.click('[data-protect="knees"]');
+check(await page.evaluate(() => !S.protect.length && $('#j-held').hidden), 'строгая снимается своим касанием, потом — обычная');
+/* 4.113, Михаил 3: смена цели при отметке о здоровье — переспрос с клавиатуры: фокус на «Да», Esc — цель прежняя, фокус на ней */
+await page.evaluate(() => { S.health = ['heart']; S.goal = 'gentle'; regen(); });
+await page.focus('#f-goal [data-v="strength"]'); await page.keyboard.press('Enter');
+check(await page.evaluate(() => S.goal === 'gentle' && !$('#goal-ask').hidden && document.activeElement && document.activeElement.dataset.goalOk === 'strength'
+  && /Врач разрешил такую нагрузку\?/.test($('#' + document.activeElement.getAttribute('aria-describedby')).textContent)), 'смена цели при отметке «Здоровье»: переспрос, фокус на «Да», вопрос — описание кнопки');
+await page.keyboard.press('Escape');
+check(await page.evaluate(() => S.goal === 'gentle' && $('#goal-ask').hidden && document.activeElement.dataset.v === 'gentle'), 'Esc — цель прежняя, фокус на её кнопке');
+await page.click('#f-goal [data-v="strength"]'); await page.click('#goal-ask [data-goal-ok]');
+check(await page.evaluate(() => S.goal === 'strength' && $('#goal-ask').hidden && /Выбрана цель «Сила» — только если врач разрешил/.test($('.health-box').textContent)), '«Да, врач разрешил» — цель сменилась, строка в плашке «Здоровье»');
+/* 4.113, Михаил 4: боль в груди — сверху «До осмотра врача не тренируйтесь»; «Начать тренировку» — только после «Врач разрешил» */
+await page.evaluate(() => { S.mode = 'single'; S.health = ['chest']; delete S.medOk; regen(); });
+check(await page.evaluate(() => { const h = $('#med-hold'), b = $('#start-workout'); return !!h && !!b && (h.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && b.getAttribute('aria-describedby') === 'med-hold-h'; }),
+  'боль в груди: «До осмотра врача не тренируйтесь» над «Начать тренировку», кнопка им описана');
+await page.click('#start-workout');
+check(await page.evaluate(() => !$('#workout-view').open && document.activeElement.dataset.medOk === '1' && /Сначала — осмотр врача/.test($('#med-msg').textContent)), 'до подтверждения тренировка не открывается, фокус — на «Врач осмотрел и разрешил»');
+await page.keyboard.press('Enter');
+check(await page.evaluate(() => !$('#med-hold') && document.activeElement.id === 'start-workout' && S.medOk === 'chest'), 'подтвердил — плашка ушла, фокус на «Начать тренировку»');
+await page.click('#start-workout'); await page.waitForTimeout(300);
+check(await page.evaluate(() => $('#workout-view').open), 'после подтверждения тренировка открывается');
+await page.evaluate(() => closeWorkout());
+/* 4.113, Михаил 7, 8: возраст — в «Здоровье» параметров, без пульсометра; при отметке о сердце без возраста — просьба сразу */
+await page.evaluate(() => { S.health = ['heart']; delete S.medOk; Heart.setPrefs({ age: null }); regen(); });
+check(await page.evaluate(() => !!$('#h-age') && $('#h-age').offsetParent !== null && /Укажите возраст в параметрах/.test($('.health-box .health-age')?.textContent || '')), 'возраст: поле в «Здоровье», при отметке о сердце без возраста — просьба в плашке');
+await page.fill('#h-age', '67'); await page.press('#h-age', 'Tab');
+check(await page.evaluate(() => Heart.age() === 67 && !$('.health-box .health-age')), 'возраст из параметров — тот же, что у пульса; просьба ушла');
+await page.evaluate(() => { S.health = []; delete S.medOk; Heart.setPrefs({ age: null }); S.goal = 'mass'; regen(); });
 await page.evaluate(() => { S.mode = 'program'; regen(); });
 check(await page.evaluate(() => { const d = document.querySelector('details.rule'); return !!d && !d.open; }), 'программа: правило прибавки свёрнуто');
 await page.close();
@@ -351,6 +384,11 @@ await page.close();
     await p.click('[data-fr-goal="cut"]');
     await p.click('[data-fr-dur="short"]'); await p.click('[data-fr-level="mid"]'); await p.click('[data-fr-protect="knees"]'); await p.click('[data-fr-protect="lumbar"]'); await p.click('[data-fr-protect="lumbar"]');
     check(await pressed(p, '[data-fr-dur]') === 'short' && await pressed(p, '[data-fr-level]') === 'mid' && await pressed(p, '[data-fr-protect]') === 'knees', 'время и опыт — один ответ, суставы — отметки');
+    /* 4.113, Елена 1: «Грыжа диска» включает «Поясницу» и держит её — касание «Поясницы» ничего не снимает и говорит, как снять */
+    await p.click('[data-fr-protect="disc"]'); await p.click('[data-fr-protect="lumbar"]');
+    check(await pressed(p, '[data-fr-protect]') === 'disc,knees,lumbar' && /остаётся, пока отмечено «Грыжа диска \(поясница\)»/.test(await p.textContent('#fr-held')), 'первые вопросы: строгая отметка держит обычную, сказано, как снять');
+    await p.click('[data-fr-protect="disc"]'); await p.click('[data-fr-protect="lumbar"]');
+    check(await pressed(p, '[data-fr-protect]') === 'knees' && !(await p.textContent('#fr-held')), 'строгая снимается своим касанием, затем обычная');
     await p.click('#fr-next'); await p.waitForTimeout(400);
     const after = await p.evaluate(() => ({ open: $('#first-run').open, goal: S.goal, level: S.level, dur: S.dur, place: S.place, equip: S.equip.slice().sort().join(), protect: S.protect.join(),
       groups: S.groups.length, fold: S.fold.setup, folded: $('.setup').classList.contains('folded'), planTop: $('#plan').getBoundingClientRect().top, vh: innerHeight, min: plan.minutes,
@@ -386,6 +424,24 @@ await page.close();
       `«Пропустить»: «Бережно», новичок, ≈45 мин, всё тело (${JSON.stringify(s)})`);
     await p.reload(); await p.waitForTimeout(500);
     check(await p.evaluate(() => !$('#first-run').open), '«Пропустить» — при следующем входе мастера нет');
+    /* 4.113 (решение владельца, вопрос 8): сверху — почему план бережный, и «Ответить на вопросы →» */
+    check(await p.evaluate(() => { const l = $('#fr-skipped'), h = $('#plan .p-head'); return !!l && /Вы пропустили вопросы, поэтому план бережный/.test(l.textContent) && !!h && (l.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); }),
+      '«Пропустить»: над планом сказано, почему он бережный');
+    await p.click('[data-fr-answer]'); await p.waitForTimeout(200);
+    check(await p.evaluate(() => $('#first-run').open && FR.again && $('#fr-skip').textContent === 'Отмена'), '«Ответить на вопросы →» открывает вопросы заново');
+    await p.click('#fr-skip'); await p.waitForTimeout(200);
+    check(await p.evaluate(() => !$('#first-run').open && !!$('#fr-skipped') && document.activeElement && document.activeElement.dataset.frAnswer === '1'), '«Отмена» — строка остаётся, фокус на её кнопке');
+    await p.click('[data-fr-answer]'); await p.click('[data-fr-place="gym"]'); await p.click('[data-fr-goal="mass"]'); await p.click('#fr-next'); await p.waitForTimeout(300);
+    check(await p.evaluate(() => !$('#first-run').open && S.goal === 'mass' && !S.frSkipped && !$('#fr-skipped')), 'ответил на вопросы — строки нет');
+    await ctx.close();
+  }
+  {
+    /* «Пропустить», затем сам сменил цель — строка уходит */
+    const { ctx, p } = await fresh();
+    await p.click('#fr-skip'); await p.waitForTimeout(300);
+    await p.evaluate(() => { setSetupFold(false); });
+    await p.click('#f-goal [data-v="cut"]');
+    check(await p.evaluate(() => S.goal === 'cut' && !S.frSkipped && !$('#fr-skipped')), '«Пропустить» и своя цель — строки нет');
     await ctx.close();
   }
   {
@@ -544,10 +600,11 @@ await page.close();
     title: $('#wv-title').textContent, stack: OverlayBack.state().stack.join(), ov: history.state?.lgOverlay || '', motion: $('#motion-view').open }));
   /* длинное название в выборе — целиком, с переносом */
   await f.click('#start-workout'); await f.waitForTimeout(50);
-  const pick = await f.evaluate(() => { const t = $('#wv-exercise-text'), o = $('#wv-exercise').selectedOptions[0], r = t.getBoundingClientRect(), sel = $('#wv-exercise').getBoundingClientRect();
-    return { text: t.textContent, opt: o.textContent, lines: Math.round(r.height / parseFloat(getComputedStyle(t).lineHeight)), clip: t.scrollWidth > t.clientWidth + 1, cover: Math.abs(sel.height - r.height) < 2 && Math.abs(sel.width - r.width) < 2, right: r.right <= 390 }; });
-  check(pick.text === pick.opt && /с ногами на возвышении$/.test(pick.text) && pick.lines >= 2 && !pick.clip && pick.cover && pick.right, `длинное название упражнения в выборе — целиком, переносится; выбор поверх подложки (${JSON.stringify(pick)})`);
-  check(await f.evaluate(() => { const l = $('label[for="wv-exercise"]'); return l.contains($('#wv-exercise')) && $('#wv-exercise-text').getAttribute('aria-hidden') === 'true'; }), 'выбор упражнения остаётся настоящим <select> с подписью; подложка скрыта от диктора');
+  /* 4.114 (Кира 2): название — один раз, заголовком; выбор упражнения — прозрачный <select> поверх него */
+  const pick = await f.evaluate(() => { const t = $('#wv-title'), o = $('#wv-exercise').selectedOptions[0], r = $('.wv-title-pick').getBoundingClientRect(), sel = $('#wv-exercise').getBoundingClientRect();
+    return { text: t.textContent, opt: o.textContent, lines: Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)), clip: t.scrollWidth > t.clientWidth + 1, cover: Math.abs(sel.height - r.height) < 2 && Math.abs(sel.width - r.width) < 2, right: r.right <= 390 }; });
+  check(pick.opt.endsWith(pick.text) && /с ногами на возвышении$/.test(pick.text) && pick.lines >= 2 && !pick.clip && pick.cover && pick.right, `длинное название упражнения — целиком, переносится; выбор упражнения поверх названия (${JSON.stringify(pick)})`);
+  check(await f.evaluate(() => { const l = $('label[for="wv-exercise"]'); return l.contains($('#wv-exercise')) && l.querySelector('.vh')?.textContent === 'Упражнение' && !$('#wv-exercise-text'); }), 'выбор упражнения остаётся настоящим <select> с подписью «Упражнение»; название не повторяется второй строкой');
   /* подход, «К плану»: «Продолжить тренировку →» и «1 из 8 подходов»; время в плане не идёт */
   await f.fill('#wv-reps', '8'); await f.click('#wv-done');
   await adv(3 * 60000);
@@ -686,7 +743,8 @@ await page.close();
   check(await v.evaluate(() => /объём подхода 540 кг/.test($('#wv-rest-note').textContent) && /слабая сторона — правая/i.test($('#wv-rest-note').textContent)), 'после подхода с Л/П: общий вес — сумма сторон, слабая сторона названа');
   await v.click('#wv-continue');
   s = await f();
-  check(s.two && await v.evaluate(() => $('#wv-kg-l').value === '30' && $('#wv-kg-r').value === '30' && $('#wv-reps-l').value === ''), 'второй подход: Л/П остаётся включённым, вес сторон подставлен из первого');
+  /* 4.114 (решение владельца, Руслан 7): повторы сторон переносятся, как вес; до 4.114 поле повторов было пустым */
+  check(s.two && await v.evaluate(() => $('#wv-kg-l').value === '30' && $('#wv-kg-r').value === '30' && $('#wv-reps-l').value === '10' && $('#wv-reps-r').value === '8'), 'второй подход: Л/П остаётся включённым, вес и повторы сторон подставлены из первого');
   await v.fill('#wv-reps-l', '9'); await v.fill('#wv-reps-r', '9');
   await v.click('#wv-lr'); s = await f();
   check(s.one && await v.evaluate(() => $('#wv-kg').value === '30' && $('#wv-reps').value === '9' && !S.lr.dbrow), 'выключили Л/П — введённое переходит в общую пару');
@@ -1274,7 +1332,7 @@ await page.close();
 }
 
 /* вес на следующие подходы (телефон, свой план, новое упражнение без веса): вписали вес в первый подход — во 2–4 он
-   подсказкой; второй и третий отмечены без ввода — в журнале тот же вес; «×2» — по нему; повторы не переносятся */
+   подсказкой; второй и третий отмечены без ввода — в журнале тот же вес; «×2» — по нему; повторы с 4.114 переносятся так же */
 {
   const W = await open(390, 844), c = '.card[data-ex="dbbench"]';
   await W.evaluate(() => {
@@ -1288,7 +1346,8 @@ await page.close();
   await W.fill(`${c} .lt-r[data-k="0"] [data-f="kg"]`, '40');
   check((await hints()).join() === '40,[40],[40],[40]', `вписали 40 в первый подход — во 2–4 подсказка 40 (${await hints()})`);
   await W.fill(`${c} .lt-r[data-k="0"] [data-f="reps"]`, '10');
-  check(await W.evaluate(([s, rp]) => document.querySelector(s + ' .lt-r[data-k="1"] [data-f="reps"]').placeholder === rp && document.querySelector(s + ' .lt-x2 b').textContent === '×2 = 80 кг', [c, rp]), 'повторы не переносятся; «×2 = 80 кг» по вписанному весу');
+  /* 4.114 (решение владельца, Руслан 7): повторы переносятся, как вес; до 4.114 здесь проверялось «не переносятся» */
+  check(await W.evaluate(([s, rp]) => rp !== '10' && document.querySelector(s + ' .lt-r[data-k="1"] [data-f="reps"]').placeholder === '10' && document.querySelector(s + ' .lt-x2 b').textContent === '×2 = 80 кг', [c, rp]), 'повторы первого подхода — подсказкой во втором (4.114); «×2 = 80 кг» по вписанному весу');
   for (const k of [0, 1, 2]) await W.click(`${c} [data-tick][data-k="${k}"]`);
   const day = await W.evaluate(() => JSON.stringify(todaySession('dbbench', false).s.map(x => x[0])));
   check(day === '[40,40,40]', `второй и третий подходы отмечены без ввода — записан тот же вес (${day})`);
@@ -1400,19 +1459,23 @@ await page.close();
       focus: ae?.dataset.kgfix ? 'fix' : ae?.dataset.kgyes ? 'yes' : ae?.dataset.tick ? 'tick' + ae.dataset.k : ae?.dataset.f ? ae.dataset.f + ae.closest('.lt-r').dataset.k : '',
       log: JSON.stringify(todaySession(document.querySelector(s).dataset.ex, false)?.s ?? null), wide: document.documentElement.scrollWidth > innerWidth + 1,
       btn: k ? Math.min(...[...k.querySelectorAll('button')].map(b => b.getBoundingClientRect().height)) : 0 }; }, s);
-  await G.fill(`${sq} .lt-r[data-k="0"] [data-f="kg"]`, '5000'); await G.fill(`${sq} .lt-r[data-k="0"] [data-f="reps"]`, '8');
+  /* 4.114 (Руслан 4): «5000» в журнале теперь — отказ «Вес не принят» (потолок kgMaxOf), а не вопрос; вопрос «намного больше»
+     проверяется на «300» (до 4.114 здесь было «5000») */
+  await G.fill(`${sq} .lt-r[data-k="0"] [data-f="kg"]`, '5000'); await G.fill(`${sq} .lt-r[data-k="0"] [data-f="reps"]`, '8'); await G.click(`${sq} [data-tick][data-k="0"]`);
+  check(await G.evaluate(s => /^Вес не принят: в журнале — до 500.кг\.$/.test(document.querySelector(s + ' .lt-err')?.textContent || '') && !todaySession('squat', false)?.s.some(Boolean), sq), '«5000» в журнале — «Вес не принят», ничего не записано');
+  await G.fill(`${sq} .lt-r[data-k="0"] [data-f="kg"]`, '300'); await G.fill(`${sq} .lt-r[data-k="0"] [data-f="reps"]`, '8');
   await G.click(`${sq} [data-tick][data-k="0"]`);
   let r = await q(sq);
-  check(r.text === 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 5000\u00a0кг?' && r.row === '0' && r.arm && r.focus === 'fix' && r.log === 'null' && !r.wide && r.btn >= 38,
-    `«5000» не записано: вопрос в строке подхода, фокус на «Исправить», кнопки не меньше 38 px, без прокрутки вбок (${JSON.stringify(r)})`);
+  check(r.text === 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 300\u00a0кг?' && r.row === '0' && r.arm && r.focus === 'fix' && r.log === 'null' && !r.wide && r.btn >= 38,
+    `«300» вместо «30» не записано: вопрос в строке подхода, фокус на «Исправить», кнопки не меньше 38 px, без прокрутки вбок (${JSON.stringify(r)})`);
   await G.keyboard.press('Escape'); r = await q(sq);
-  check(r.text === null && r.focus === 'kg0' && r.log === 'null' && await G.evaluate(s => getSelection().toString() === '5000' || document.activeElement.selectionEnd - document.activeElement.selectionStart === 4, sq),
+  check(r.text === null && r.focus === 'kg0' && r.log === 'null' && await G.evaluate(s => getSelection().toString() === '300' || document.activeElement.selectionEnd - document.activeElement.selectionStart === 4, sq),
     `Esc закрывает вопрос, фокус в поле веса, вписанное выделено (${JSON.stringify(r)})`);
   await G.keyboard.type('50'); await G.click(`${sq} [data-tick][data-k="0"]`); r = await q(sq);
   check(r.log === '[[50,8]]' && r.text === null, `исправленный вес записан сразу (${JSON.stringify(r)})`);
-  await G.fill(`${sq} .lt-r[data-k="1"] [data-f="kg"]`, '5000'); await G.fill(`${sq} .lt-r[data-k="1"] [data-f="reps"]`, '8'); await G.click(`${sq} [data-tick][data-k="1"]`);
+  await G.fill(`${sq} .lt-r[data-k="1"] [data-f="kg"]`, '300'); await G.fill(`${sq} .lt-r[data-k="1"] [data-f="reps"]`, '8'); await G.click(`${sq} [data-tick][data-k="1"]`);
   await G.click(`${sq} [data-kgyes]`); r = await q(sq);
-  check(r.log === '[[50,8],[5000,8]]' && r.text === null && r.focus === 'tick1', `«Записать» пишет как вписано, фокус на отметке подхода (${JSON.stringify(r)})`);
+  check(r.log === '[[50,8],[300,8]]' && r.text === null && r.focus === 'tick1', `«Записать» пишет как вписано, фокус на отметке подхода (${JSON.stringify(r)})`);
   /* без истории: после отметки — «Сегодня: 1 из 3» */
   const sug = s => G.evaluate(s => document.querySelector(s + ' .sug span').textContent, s);
   check(/^Первая запись/.test(await sug(db)), 'жим гантелей без истории — «Первая запись…»');
@@ -1435,14 +1498,14 @@ await page.close();
   await G.evaluate(() => workoutShow(workout.queue.findIndex(s => s.it.ex.id === 'dbbench' && s.k === 1)));
   w = await wv();
   check(w.prev === '—' && w.ph === 'цель 6–10', `без прошлых тренировок, но с записью сегодня — «Прошлый раз: —» (${JSON.stringify(w)})`);
-  await G.fill('#wv-kg', '5000'); await G.fill('#wv-reps', '10'); await G.click('#wv-done');
+  await G.fill('#wv-kg', '300'); await G.fill('#wv-reps', '10'); await G.click('#wv-done');
   w = await wv();
-  check(w.ask && !w.done && w.focus === 'wv-kg-fix' && w.askText === 'Это намного больше, чем сегодня в других подходах (20\u00a0кг). Записать 5000\u00a0кг?' && w.log === '[[20,10]]',
+  check(w.ask && !w.done && w.focus === 'wv-kg-fix' && w.askText === 'Это намного больше, чем сегодня в других подходах (20\u00a0кг). Записать 300\u00a0кг?' && w.log === '[[20,10]]',
     `тренировка: вопрос о весе под полями, «Подход выполнен» ждёт, ничего не записано (${JSON.stringify(w)})`);
   await G.keyboard.press('Escape'); w = await wv();
   check(w.open && !w.ask && w.done && w.focus === 'wv-kg', `Esc закрывает вопрос, а не тренировку; фокус в поле веса (${JSON.stringify(w)})`);
   await G.click('#wv-done'); await G.click('#wv-kg-yes');
-  check(await G.evaluate(() => JSON.stringify(todaySession('dbbench', false).s) === '[[20,10],[5000,10]]' && !$('#wv-rest').hidden), '«Записать» в тренировке пишет подход и начинает отдых');
+  check(await G.evaluate(() => JSON.stringify(todaySession('dbbench', false).s) === '[[20,10],[300,10]]' && !$('#wv-rest').hidden), '«Записать» в тренировке пишет подход и начинает отдых');
   await G.click('#wv-close');
   /* журнал: рабочий вес и повторы крупно, расчётный максимум мелко */
   await G.evaluate(() => { const d = n => dayKey(new Date(Date.now() - n * 864e5)); LOG.data = { dbcurl: [{ d: d(9), s: [[5, 12], [5, 12]] }, { d: d(5), s: [[5, 13]] }, { d: d(2), s: [[5, 15], [5, 14]] }] }; S.view = 'journal'; renderSetup(); renderPlan(); });
@@ -1489,7 +1552,7 @@ await page.close();
   r = await K.evaluate(() => ({ rows: BODY.rows.length, msg: $('#b-msg').textContent }));
   check(r.rows === 1 && /^Замер за сегодня записан: вес 270 кг\.$/.test(r.msg), `«Записать» — замер записан, сказано что (${JSON.stringify(r)})`);
   /* строка о личных данных */
-  check(await K.evaluate(() => /Пульс, вес и отметки о суставах хранятся только на этом устройстве.*открытый файл/.test($('.j-private')?.textContent || '')), 'в журнале сказано, где хранятся пульс, вес и отметки о суставах и что копия — открытый файл');
+  check(await K.evaluate(() => /Пульс, вес, отметки о суставах и ответы «Здоровье» хранятся только на этом устройстве.*открытый файл/.test($('.j-private')?.textContent || '')), 'в журнале сказано, где хранятся пульс, вес, отметки о суставах и ответы «Здоровье» и что копия — открытый файл');
   /* восстановление: сначала что будет и выбор; «оставить мои» — свой план и цель остаются, журнал добавлен */
   await K.evaluate(() => { S.customs = [{ id: 'c9', name: 'Сегодняшний план', items: [{ id: 'squat' }] }]; S.custom = 'c9'; S.goal = 'gentle'; ensureCustoms(S); saveSettings(); });
   const copy = await K.evaluate(() => { const b = backupObject(); b.settings = { ...b.settings, goal: 'strength', customs: [{ id: 'c1', name: 'Из копии', items: [{ id: 'bbbench' }] }], custom: 'c1' }; b.log = { bbbench: [{ d: '2026-11-02', s: [[60, 8]] }] }; return JSON.stringify(b); });
@@ -1829,7 +1892,10 @@ const fakeBluetooth = () => {
   await n.goto('file://' + file); await n.waitForTimeout(500); await fakeFigures(n);
   await n.evaluate(() => { S.mode = 'single'; regen(); }); await n.click('#start-workout'); await n.waitForTimeout(50);
   const u = await n.evaluate(() => ({ line: $('#wv-hr-line-t').textContent, shown: !$('#wv-hr-line').hidden, btn: !$('#wv-hr-btn').hidden, set: !$('#wv-hr-set').hidden, st: $('#wv-hr').dataset.state }));
-  check(u.shown && !u.btn && !u.set && u.st === 'unsupported' && u.line === 'Пульсометр работает в Chrome и Edge на Android и компьютере.', `без Web Bluetooth — честная строка вместо кнопки (${JSON.stringify(u)})`);
+  /* 4.114 (Майк 11, Кира 7): на iPhone строка «Пульсометр работает в Chrome…» на каждом отдыхе только мешала — её нет;
+     строка остаётся там, где браузер умеет, но окно не даёт Bluetooth (why: 'policy') */
+  check(!u.shown && !u.btn && !u.set && u.st === 'unsupported', `без Web Bluetooth — ни кнопки, ни строки о пульсометре (${JSON.stringify(u)})`);
+  check(await n.evaluate(() => hrSupport({ bluetooth: { requestDevice() {} }, secure: true, policy: false }).why === 'policy'), 'окно без разрешения Bluetooth — причина «policy», для неё строка остаётся');
   await n.close();
 }
 
@@ -2025,7 +2091,8 @@ const fakeBluetooth = () => {
     let t = await say(w);
     check(/^Подход записан\. Отдых \d.* Далее: .+, подход 2 из \d\.$/.test(t) && await focusId(w) === 'wv-continue', `после подхода диктору — «Подход записан. Отдых … Далее: …», фокус на «Перейти к подходу» (${t})`);
     const q = await w.evaluate(() => ({ shown: !$('#wv-quick').hidden, text: $('#wv-quick').textContent, note: !$('#wv-quick-note').hidden, below: $('#wv-quick').getBoundingClientRect().top >= $('#wv-continue').getBoundingClientRect().bottom, h: $('#wv-quick').getBoundingClientRect().height }));
-    check(q.shown && /^Подход выполнен: 60 кг × \d+$/.test(q.text) && q.note && q.below && q.h >= 44, `отдых: «Подход выполнен: вес × повторы» под «Перейти к подходу» (${JSON.stringify(q)})`);
+    /* 4.114 (решение владельца, вопрос 4): «Записать следующий подход: …» вместо «Подход выполнен: …» */
+    check(q.shown && /^Записать следующий подход: 60 кг × \d+$/.test(q.text) && q.note && q.below && q.h >= 44, `отдых: «Записать следующий подход: вес × повторы» под «Перейти к подходу» (${JSON.stringify(q)})`);
     /* двойное касание: нажатие в первые 1,5 с отдыха подход не записывает */
     await w.evaluate(() => $('#wv-quick').click()); await w.waitForTimeout(100);
     check(await w.evaluate(() => (LOG.data[window.__id].find(x => x.d === todayKey())?.s || []).filter(Boolean).length === 1 && !$('#wv-rest').hidden), '«Подход выполнен» сразу после начала отдыха (двойное касание) подход не записывает');
@@ -2033,8 +2100,9 @@ const fakeBluetooth = () => {
     await w.evaluate(() => $('#wv-quick').click()); await w.waitForTimeout(150);
     t = await say(w);
     const q2 = await w.evaluate(() => { const s = LOG.data[window.__id].find(x => x.d === todayKey()).s; return { n: s.filter(Boolean).length, first: s[0].length, rest: !$('#wv-rest').hidden, focus: document.activeElement.id, next: $('#wv-next-detail').textContent }; });
-    check(q2.n === 2 && q2.first === 2 && q2.rest && q2.focus === 'wv-quick' && /подход 3 из/.test(q2.next) && /^Подход записан: 60 кг × \d+\. Отдых /.test(t),
-      `«Подход выполнен» на отдыхе: подход записан, снова отдых, фокус на кнопке, фактический отдых не пишется (${JSON.stringify(q2)}; ${t})`);
+    /* 4.114 (Руслан 5): отдых после быстрой записи пишется в журнал — у первого подхода третье поле (до 4.114 — не писался) */
+    check(q2.n === 2 && q2.first === 3 && q2.rest && q2.focus === 'wv-quick' && /подход 3 из/.test(q2.next) && /^Записан следующий подход: 60 кг × \d+\. Отдых /.test(t),
+      `«Записать следующий подход» на отдыхе: подход записан, снова отдых, фокус на кнопке, фактический отдых записан (${JSON.stringify(q2)}; ${t})`);
     /* «Перейти к подходу»: фокус на названии, диктору — «Следующее: …» */
     await w.evaluate(() => $('#wv-continue').click()); await w.waitForTimeout(150);
     t = await say(w);
@@ -2082,7 +2150,8 @@ const fakeBluetooth = () => {
     /* пульсометр недоступен (в проверке нет Web Bluetooth): над подходом строки нет, она — в настройках конца отдыха */
     await w.evaluate(() => { S.view = 'plan'; renderSetup(); renderPlan(); }); await w.click('#start-workout'); await w.waitForTimeout(200);
     const hr = await w.evaluate(() => ({ row: $('#wv-hr').hidden, line: !$('#wv-hr-line').hidden, inRest: $('#wv-rest').contains($('#wv-hr-line')), inFinish: $('#wv-finish').contains($('#wv-hr-line')), safe: !!$('#wv-hr-safe') }));
-    check(hr.row && hr.line && hr.inRest && !hr.inFinish && hr.safe, `пульсометр недоступен: над подходом строки нет, одна строка — в настройках конца отдыха; строка о безопасности на месте (${JSON.stringify(hr)})`);
+    /* 4.114 (Майк 11, Кира 7): в браузере без Web Bluetooth строки о пульсометре нет и на отдыхе (до 4.114 — одна строка там) */
+    check(hr.row && !hr.line && hr.inRest && !hr.inFinish && hr.safe, `пульсометр недоступен: над подходом строки нет, на отдыхе строки нет (браузер без Web Bluetooth); строка о безопасности на месте (${JSON.stringify(hr)})`);
     check(await w.evaluate(() => !$('#boot-splash') && !$('.wrap').hasAttribute('inert')), 'после запуска заставки загрузки нет, страница доступна');
     const html = fs.readFileSync(file, 'utf8');
     check(/<div id="boot-splash"[^>]*>.*Загружаем приложение…/s.test(html) && /<div class="wrap" inert>/.test(html) && html.indexOf('id="boot-splash"') < html.indexOf('class="wrap"'), 'в документе: заставка «Загружаем приложение…» перед каркасом, каркас недоступен до запуска');
@@ -2148,7 +2217,7 @@ const fakeBluetooth = () => {
     /* масштаб 200 % (окно 195 px): названию упражнения в выборе — вся ширина; заголовок атласа не рвётся */
     const z = await open(195, 422);
     await z.click('#start-workout'); await z.waitForTimeout(200);
-    const zw = await z.evaluate(() => $('#wv-exercise-text').clientWidth);
+    const zw = await z.evaluate(() => $('#wv-title').clientWidth);
     await z.evaluate(() => { closeWorkout(); $('#motion-atlas').click(); }); await z.waitForTimeout(200);
     const za = await z.evaluate(() => { const h = $('#mv-title'), c = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(h); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; return { room: h.clientWidth, word: Math.ceil(Math.max(...h.textContent.split(/\s+/).map(x => c.measureText(x).width))), side: document.documentElement.scrollWidth <= innerWidth }; });
     check(zw >= 110 && za.word <= za.room + 1 && za.side, `масштаб 200 %: названию упражнения ${zw} px (было 32), «Все упражнения» не рвётся (${JSON.stringify(za)})`);
@@ -2222,6 +2291,10 @@ const fakeBluetooth = () => {
   check(await w.evaluate(() => [...document.querySelectorAll('.card [data-workout]')].every(b => /^Продолжить отсюда — продолжить тренировку с упражнения: /.test(b.textContent.replace(/\s+/g, ' ').trim()))), 'идёт тренировка: кнопки карточек — «Продолжить отсюда →»');
   await w.close();
 }
+
+/* 4.114, тренировка: запись подхода — отдельным модулем (быстрая кнопка на отдыхе, «Исправить последнюю запись», экран
+   подхода, двойные касания, проверка веса, килограммы и фунты, середина тренировки) */
+await (await import('./ui-check-4114.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
