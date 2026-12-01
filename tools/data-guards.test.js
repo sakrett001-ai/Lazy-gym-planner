@@ -99,54 +99,56 @@ test('a quarter more than last time (and at least 5 kg more) asks; without histo
   assert.equal(lim('bandrow', ['band'], 5000), null, 'nothing to weigh — never asks');
 });
 
-test('card: «5000» is not logged, the row asks «Записать / Исправить»; the answer decides', () => {
+/* 4.114 (Руслан 4): «5000» теперь — отказ «Вес не принят» (потолок kgMaxOf, проверка — workout-4114.test.js); вопрос
+   «намного больше» здесь проверяется на «300» (до 4.114 — на «5000») */
+test('card: «300» after 52,5 is not logged, the row asks «Записать / Исправить»; the answer decides', () => {
   const a = app({ past: { squat: [[52.5, 8], [52.5, 8], [52.5, 8], [52.5, 8]] } }), t = mount(a, 'squat');
-  t.type(0, '5000', '8');
-  assert.deepEqual(t.phKg().slice(1), ['52,5', '52,5', '52,5'], 'the doubtful «5000» is not carried to the next sets');
+  t.type(0, '300', '8');
+  assert.deepEqual(t.phKg().slice(1), ['52,5', '52,5', '52,5'], 'the doubtful «300» is not carried to the next sets');
   assert.equal(a.workWeightOf(a.item('squat'), t.box.closest('.card')), 52.5, 'nor does the warm-up lead to it');
   t.tick(0);
   assert.equal(a.logged('squat'), null, 'nothing is logged, no empty day entry');
-  assert.deepEqual(t.ask(), { k: 0, text: 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 5000\u00a0кг?', buttons: ['Записать', 'Исправить'] });
+  assert.deepEqual(t.ask(), { k: 0, text: 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 300\u00a0кг?', buttons: ['Записать', 'Исправить'] });
   assert.match(t.box.querySelector('.lt-r[data-k="0"]').className, /lt-arm/, 'the row is highlighted, as when removing a set');
   assert.equal(t.d.activeElement?.dataset.kgfix, 'squat', 'focus on «Исправить»');
   a.renderLogBox(t.box, a.item('squat'));
-  assert.equal(t.ask()?.k, 0, 'the question survives re-rendering'); assert.equal(t.kg(0).value, '5000', 'and so does the typed weight');
+  assert.equal(t.ask()?.k, 0, 'the question survives re-rendering'); assert.equal(t.kg(0).value, '300', 'and so does the typed weight');
   /* «Исправить»: вопрос закрыт, фокус в поле веса */
   a.kgFix('squat', t.box);
   assert.equal(t.ask(), null); assert.equal(t.d.activeElement, t.kg(0));
   t.type(0, '50'); t.tick(0);
   assert.deepEqual(a.logged('squat'), [[50, 8]], 'the corrected weight is logged at once');
   /* правка веса закрывает вопрос */
-  t.type(1, '5000', '8'); t.tick(1); assert.equal(t.ask()?.k, 1);
+  t.type(1, '300', '8'); t.tick(1); assert.equal(t.ask()?.k, 1);
   t.type(1, '500'); assert.equal(t.ask(), null, 'typing in the weight closes the question');
   /* «Записать»: записывается как вписано */
-  t.type(1, '5000'); t.tick(1); a.kgYes('squat', t.box);
-  assert.deepEqual(a.logged('squat'), [[50, 8], [5000, 8]]); assert.equal(t.ask(), null);
+  t.type(1, '300'); t.tick(1); a.kgYes('squat', t.box);
+  assert.deepEqual(a.logged('squat'), [[50, 8], [300, 8]]); assert.equal(t.ask(), null);
   assert.equal(t.d.activeElement?.dataset.tick, 'squat', 'focus on the row’s tick');
 });
 
 test('card: editing a logged set to an implausible weight keeps the old record until «Записать»', () => {
   const a = app({ past: { squat: [[52.5, 8]] }, today: { squat: [[50, 8]] } }), t = mount(a, 'squat');
-  t.kg(0).value = '5000'; a.editSet(t.kg(0));
+  t.kg(0).value = '300'; a.editSet(t.kg(0));
   assert.deepEqual(a.logged('squat'), [[50, 8]], 'the record is unchanged');
-  assert.equal(t.ask().text, 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 5000\u00a0кг?');
+  assert.equal(t.ask().text, 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 300\u00a0кг?');
   a.kgYes('squat', t.box);
-  assert.deepEqual(a.logged('squat'), [[5000, 8]]);
+  assert.deepEqual(a.logged('squat'), [[300, 8]]);
   t.kg(0).value = '55'; a.editSet(t.kg(0));
   assert.deepEqual(a.logged('squat'), [[55, 8]], 'a plausible edit is saved at once');
   a.renderLogBox(t.box, a.item('squat'));
-  t.kg(0).value = '5000'; a.editSet(t.kg(0)); a.renderLogBox(t.box, a.item('squat'));
+  t.kg(0).value = '300'; a.editSet(t.kg(0)); a.renderLogBox(t.box, a.item('squat'));
   assert.equal(t.ask(), null, 'after re-rendering the field shows the record again — the edit question is gone');
 });
 
 test('workout screen: the same question under the fields, «Подход выполнен» waits', () => {
   const a = app({ past: { squat: [[52.5, 8]] } }), d = workoutDoc(a);
   showStep(a, d, 'squat', 0);
-  d.querySelector('#wv-kg').value = '5000'; d.querySelector('#wv-reps').value = '8';
+  d.querySelector('#wv-kg').value = '300'; d.querySelector('#wv-reps').value = '8';
   a.commitWorkout(null);
   const ask = d.querySelector('#wv-kg-ask');
   assert.equal(ask.hidden, false); assert.equal(d.querySelector('#wv-done').hidden, true, 'one of the two answers, not «Подход выполнен»');
-  assert.equal(d.querySelector('#wv-kg-ask-t').textContent, 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 5000\u00a0кг?');
+  assert.equal(d.querySelector('#wv-kg-ask-t').textContent, 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 300\u00a0кг?');
   assert.deepEqual([...ask.querySelectorAll('button')].map(b => b.textContent), ['Записать', 'Исправить']);
   assert.equal(d.activeElement.id, 'wv-kg-fix');
   assert.equal(a.logged('squat'), null, 'nothing logged');
@@ -184,13 +186,14 @@ test('reps per set «10/8/6/5»: parsed like the weight, kept, shown, and the py
   assert.deepEqual([0, 1, 2, 3, 4].map(k => a.planReps(it.rx, k)), ['10', '8', '6', '5', '5'], 'more sets than numbers — the last repeats');
   assert.match(a.rxHtml(it), /<span class="rx-big">4 × 10\/8\/6\/5 <small>повт\.<\/small>/);
   /* поле «Повторов»: пирамида задаёт число подходов; неверное не стирает прежнее */
-  const slot = a.customOf().items.findIndex(x => x.id === 'dbbench');
+  const slot = a.customOf().items.findIndex(x => x.id === 'dbbench'), sets0 = a.customOf().items[slot].sets;
   assert.equal(a.customSetReps(slot, '12 / 10 / 8 / 6 / 4'), true);
   assert.deepEqual(plain(a.customOf().items[slot]), { id: 'dbbench', sets: 5, reps: '12/10/8/6/4' });
   assert.equal(a.customSetReps(slot, '10/8/'), true, 'a trailing «/» is ignored');
   assert.equal(a.customOf().items[slot].sets, 2);
   assert.equal(a.customSetReps(slot, '8/x'), false); assert.equal(a.customOf().items[slot].reps, '10/8');
-  assert.equal(a.customSetReps(slot, '8–12'), true); assert.equal(a.customOf().items[slot].sets, 2, 'a range keeps the number of sets');
+  /* 4.114 (Руслан 11): после пирамиды диапазон возвращает число подходов, что было до неё; до 4.114 оставалось число пирамиды (2) */
+  assert.equal(a.customSetReps(slot, '8–12'), true); assert.equal(a.customOf().items[slot].sets, sets0, 'a range after a pyramid gives back the sets the plan had before it');
 });
 
 test('reps pyramid in the log, the workout screen and the plan file', () => {
