@@ -213,8 +213,8 @@ test('беременность: признаки из поз — где сраб
   for (const id of ['jumpingjack', 'burpee', 'jumpsquat']) assert.equal(f('stressJump', id), true, id);
   for (const id of ['mountain', 'treadmill', 'squat', 'kbswing']) assert.equal(f('stressJump', id), false, id);
   /* равновесие с весом: на одной ноге со снарядом; ходьба (обе ноги по очереди) и без снаряда — нет */
-  for (const id of ['sllift', 'kbsllift', 'stepup', 'revlunge', 'kbtgu']) assert.equal(f('stressBalanceLoaded', id), true, id);
-  for (const id of ['farmer', 'treadmill', 'pistolbox', 'bandabduct', 'squat', 'dblunge', 'bulgarian'].filter(id => m.get(`!!EXI[${JSON.stringify(id)}]`)))
+  for (const id of ['sllift', 'kbsllift', 'stepup', 'revlunge', 'kbtgu', 'bulgarian']) assert.equal(f('stressBalanceLoaded', id), true, id);
+  for (const id of ['farmer', 'treadmill', 'pistolbox', 'bandabduct', 'squat', 'lunge'].filter(id => m.get(`!!EXI[${JSON.stringify(id)}]`)))
     assert.equal(f('stressBalanceLoaded', id), false, id);
   /* подбор: беременность при любой цели и формате */
   const banned = 'stressProne(ex) || stressJump(ex) || stressBalanceLoaded(ex)';
@@ -272,4 +272,62 @@ test('«Пропустить»: строка «Вы пропустили воп�
   assert.equal(app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', frSkipped:'да'})}).get('frSkippedHtml()'), '');
   /* английский */
   assert.doesNotMatch(app({'podhod.settings.v1':JSON.stringify({...BASE, goal:'gentle', frSkipped:true})}, 'en').get('frSkippedHtml()'), /[А-Яа-яЁё]/);
+});
+
+/* ---------- 10–11. подбор и советы при отметках ---------- */
+test('подбор при отметках: двойник «больно», опора коленом, кардио, советы, дорожка, болгарские выпады, неделя «Пик», план тренера', () => {
+  const {loadModel} = require('./biomechanics-audit');
+  const m = loadModel({fullApp:true});
+  m.get('renderSetup=()=>{}; logRefresh=()=>{}; LOG.mode="local";');
+  const reset = (extra = {}) => m.get(`S.places = PLACE_DEFAULTS.map(p => ({...p, equip:p.equip.slice()})); S.place = 'gym'; S.adapt = null; ensurePlaces(S);
+    Object.assign(S, {mode:'single', goal:'gentle', format:'classic', level:'beg', count:8, groups:['glutes', 'hams', 'quads', 'adductors', 'cardio'], protect:[], health:[], customs:[], custom:null, gen:null, pain:null, seed:7}, ${JSON.stringify(extra)});
+    ensureProtect(S); ensurePain(S); ensureHealth(S);`);
+  /* Елена 4: «больно» в одном — двойник тоже не подбирается */
+  reset({pain:{off:['cablekickback'], log:[], pend:[]}});
+  assert.equal(m.get('painOff(EXI.glutekick)'), true); assert.match(m.get('unfitWhy(EXI.glutekick)'), /больно/);
+  for (const seed of [1, 7, 23, 51]) assert(!m.get(`(S.seed = ${seed}, (buildPlan().items || []).some(it => ['cablekickback', 'glutekick'].includes(it.ex.id)))`), 'seed ' + seed);
+  /* Елена 5: «После операции на колене» — без опоры коленом (копенгагенская планка с опорой коленом); «Колени» — как раньше */
+  for (const id of ['copenhagenknee', 'dbrow', 'birddog', 'kneepush']) assert.equal(m.get(`stressKneeSupport(EXI.${id})`), true, id);
+  for (const id of ['adduction', 'abduction', 'assistpull', 'declinecrunch', 'copenhagen', 'legcurl']) assert.equal(m.get(`stressKneeSupport(EXI.${id})`), false, id);
+  reset({protect:['kneeOp']});
+  assert.equal(m.get('fitsBody(EXI.copenhagenknee)'), false); assert.match(m.get('unfitWhy(EXI.copenhagenknee)'), /опора коленом — после операции на колене/);
+  for (const seed of [1, 7, 23, 51]) assert(!m.get(`(S.seed = ${seed}, (buildPlan().items || []).some(it => it.ex.id === 'copenhagenknee'))`), 'seed ' + seed);
+  reset({protect:['knees']}); assert.equal(m.get('strictHit(EXI.copenhagenknee)'), null, 'обычные «Колени» — без нового правила');
+  /* Елена 6: кардио в «Бережно» — одним отрезком 10 минут; при операции на колене и сердце — ровный темп; интервалы — с оговоркой */
+  reset();
+  const E = 'effEquip(EQUIP.map(e => e.id))';
+  for (const id of ['bike', 'treadmill', 'elliptical', 'stairs', 'rower']) {
+    const r = m.get(`(r => [r.sets, r.reps, repsShown(r.reps), r.load])(prescribe(EXI.${id}, null, ${E}))`);
+    assert.deepEqual(plain(r), [1, '600 с', '10 мин', 'умеренный темп: можно говорить, не задыхаясь'], id);
+    assert.equal(m.get(`prescribe(EXI.${id}, WEEKS[2], ${E}).sets`), 1, id + ': и в «Пик»');
+  }
+  assert.equal(m.get('repsShown("20–30 с")'), '20–30 с'); assert.equal(m.get('repsShown("300–600 с")'), '5–10 мин'); assert.equal(m.get('repsShown("12–15")'), '12–15');
+  reset({goal:'mass', protect:['kneeOp']}); assert.match(m.get(`prescribe(EXI.bike, null, ${E}).load`), /умеренный темп/, 'после операции на колене — без «высокого темпа»');
+  reset({goal:'mass'}); assert.match(m.get(`prescribe(EXI.bike, null, ${E}).load`), /высокий темп/, 'без отметок — как раньше');
+  reset({goal:'cut', health:['heart']});
+  assert.match(m.get(`prescribe(EXI.bike, null, ${E}).load`), /умеренный темп/);
+  assert.match(m.get(`prescribe(EXI.bike, null, ${E}).notes.join(' ')`), /без интервалов с высокой нагрузкой, пока их не разрешил врач/);
+  /* Елена 8: совет «птица-собака» — только если она подходит */
+  const lumbarExt = 'STRESS_RULES.find(r => r.id === "lumbarExt")', lumbarFlex = 'STRESS_RULES.find(r => r.id === "lumbarFlex")';
+  reset({protect:['knees', 'kneeOp', 'lumbar', 'disc']});
+  assert.doesNotMatch(m.get(`stressTipHere(${lumbarExt}) + stressTipHere(${lumbarFlex})`), /птица-собака/);
+  assert.match(m.get(`stressTipHere(${lumbarFlex})`), /планка или боковая планка/);
+  reset({goal:'mass'}); assert.match(m.get(`stressTipHere(${lumbarExt})`), /птица-собака/, 'без отметок совет прежний');
+  /* Елена 10: дорожка шагом — причина замены и техника не про бег */
+  reset({goal:'mass', protect:['knees']});
+  assert.match(m.get('analogNote(EXI.jumpsquat, EXI.treadmill, effEquip(EQUIP.map(e => e.id)))'), /другое движение: быстрая ходьба/);
+  assert.match(m.get(`prescribe(EXI.treadmill, null, ${E}).notes.join(' ')`), /только шаг/);
+  /* Игорь 18: болгарские выпады в «Бережно» не подбираются; текст недели «Пик» — без «самой тяжёлой» */
+  reset(); assert.equal(m.get('gentleOk(EXI.bulgarian)'), false); assert.match(m.get('unfitWhy(EXI.bulgarian)'), /задняя нога на скамье/);
+  assert.equal(m.get('gentleOk(EXI.lunge)'), true, 'сплит-приседания с двумя ногами на полу остаются');
+  assert.doesNotMatch(m.get('WEEKS[2].note'), /Самая тяжёлая/); reset({goal:'mass'}); assert.match(m.get('WEEKS[2].note'), /Самая тяжёлая/);
+  /* Елена 11: план тренера с целью «Масса» у человека с отметками — сказано, что нагрузка автора */
+  reset({goal:'mass', mode:'custom', health:['surgery']});
+  assert.match(m.get('goalOverLine()'), /Нагрузка этого плана — как задал его автор \(цель «Масса»\)/);
+  /* Андрей Викторович 11: свои советы у тяги гантели одной рукой, разгибания в наклоне, рывка гири, гакк-машины, тяг в наклоне */
+  const tip = (id, rule) => m.get(`(jointStress(EXI.${id}).rules.find(r => r.id === '${rule}') || {}).tip || ''`);
+  assert.doesNotMatch(tip('dbrow', 'kneel') + tip('kickback', 'kneel'), /коврик|стоя или сидя/);
+  assert.doesNotMatch(tip('kbsnatch', 'axial') + tip('hacksquat', 'axial'), /сидя с опорой спины или лёжа/);
+  assert.doesNotMatch(tip('bbrow', 'hams') + tip('tbarrow', 'hams'), /из нижней точки/);
+  assert.match(tip('bbrow', 'hams'), /наклон — от таза/);
 });

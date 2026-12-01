@@ -53,7 +53,9 @@ const GENTLE_SKIP_PATTERNS = new Set(['jump', 'burpee', 'climb']), GENTLE_SKIP =
      0,5 стоя (Wilke et al. 1999, Spine 24(8):755–762). Сгибание, скручивание, разгибание корпуса на весу, длинный рычаг
      и осевая нагрузка стоя — уже в «Пояснице». На беговой дорожке при обеих отметках — шаг без бега (treadmillWalk). */
 const STRICT = {
-  kneeOp:{why:'поворот корпуса на опорной ноге', test:ex => typeof stressPivot === 'function' && stressPivot(ex) >= STRESS_PIVOT},
+  /* 4.113 (Елена 5): и без опоры коленом о коврик или скамью — хирург запрещает упор на колено (stressKneeSupport) */
+  kneeOp:{why:ex => typeof stressKneeSupport === 'function' && stressKneeSupport(ex) ? 'опора коленом' : 'поворот корпуса на опорной ноге',
+    test:ex => (typeof stressPivot === 'function' && stressPivot(ex) >= STRESS_PIVOT) || (typeof stressKneeSupport === 'function' && stressKneeSupport(ex))},
   disc:{why:'ударная нагрузка на позвоночник', test:ex => stressIdsOf(ex).includes('landing')}
 };
 
@@ -89,7 +91,12 @@ function ensurePain(s) {
   s.pain = {off, log, pend};
   return s.pain;
 }
-function painOff(ex) { return ensurePain(S).off.includes(ex.id); }
+/* Двойники — одно и то же движение под двумя названиями (Елена 4: «больно» в «Отведении ноги назад на блоке», а через два
+   дня в плане «Отведение ноги назад на нижнем блоке»). Полное объединение дублей — отдельная задача; здесь «больно»
+   убирает и двойника. */
+const PAIN_TWINS = [['cablekickback', 'glutekick']];
+const painTwins = id => PAIN_TWINS.filter(p => p.includes(id)).flat().filter(x => x !== id);
+function painOff(ex) { const off = ensurePain(S).off; return off.includes(ex.id) || painTwins(ex.id).some(id => off.includes(id)); }
 /* отметить «больно»: убрать из подбора (посреди тренировки — после её закрытия), записать в журнал дня d */
 function painMark(id, how, d, to, pending = false) {
   const p = ensurePain(S);
@@ -160,7 +167,10 @@ function protectHits(ex) {
 /* строгая отметка, правило которой нарушает упражнение (первая) */
 function strictHit(ex) { for (const id of protectOn(S)) if (STRICT[id] && STRICT[id].test(ex)) return id; return null; }
 function jointOk(ex) { return !protectHits(ex).length && !strictHit(ex); }
-function gentleOk(ex) { return S.goal !== 'gentle' || (ex.lvl <= 2 && !GENTLE_SKIP.has(ex.id) && !GENTLE_SKIP_PATTERNS.has(PATTERN[ex.id]) && !HEAVY_SPINE.has(ex.id)); }
+/* в «Бережно» — и без болгарских выпадов: задняя нога на скамье, равновесие на передней ноге и пик на её колено (Игорь 18;
+   в шапке плашки — «сложные упражнения не подбираются») */
+const gentleRear = ex => typeof stressRearFoot === 'function' && stressRearFoot(ex);
+function gentleOk(ex) { return S.goal !== 'gentle' || (ex.lvl <= 2 && !GENTLE_SKIP.has(ex.id) && !GENTLE_SKIP_PATTERNS.has(PATTERN[ex.id]) && !HEAVY_SPINE.has(ex.id) && !gentleRear(ex)); }
 /* «Беречь колени»: кроме меток — никакого приседа и выпада стоя глубже порога правила колен (85°, на одной ноге 80°;
    Fry et al. 2003, Lorenzetti et al. 2012 — 09f-joint-stress.js), даже с весом тела и с коленями за носками: ни в подборе,
    ни в замене, ни в своём плане. Решение владельца 12.11.2026: «по коленям надо максимально застраховаться от того, что
@@ -181,14 +191,25 @@ function unfitWhy(ex) {
   const hits = protectHits(ex);
   if (hits.length) return `нагружает ${hitsText(hits)}`;
   const strict = strictHit(ex);
-  if (strict) return `${STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}`;
+  if (strict) return `${typeof STRICT[strict].why === 'function' ? STRICT[strict].why(ex) : STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}`;
   if (kneeDeepBlocked(ex)) return 'глубокий сгиб колена';
   if (painOff(ex)) return 'вы отметили «больно»';
   if (typeof healthWhy === 'function' && healthWhy(ex)) return healthWhy(ex);
-  if (!gentleOk(ex)) return ex.lvl > 2 ? 'сложный вариант' : HEAVY_SPINE.has(ex.id) ? 'тяжёлая штанга на спину и поясницу' : 'ударная или рывковая нагрузка';
+  if (!gentleOk(ex)) return ex.lvl > 2 ? 'сложный вариант' : HEAVY_SPINE.has(ex.id) ? 'тяжёлая штанга на спину и поясницу' : gentleRear(ex) ? 'равновесие: задняя нога на скамье' : 'ударная или рывковая нагрузка';
   return '';
 }
 
+/* Совет метки — для этого человека (Елена 8): «птица-собака» в советах «Поясницы» — упор на колени; если она при отметках не
+   подбирается, совет называет то, что подходит (планка, боковая планка). */
+const STRESS_TIP_NO_BIRDDOG = {
+  lumbarExt:'При боли в спине — планка или боковая планка: корпус ровный, поясница не прогибается.',
+  lumbarFlex:'При боли в спине или грыже диска — планка или боковая планка: корпус ровный, поясница не прогибается.'
+};
+function stressTipHere(r) {
+  const t = r && r.tip || '';
+  if (!r || !STRESS_TIP_NO_BIRDDOG[r.id] || typeof EXI === 'undefined' || !EXI.birddog || fitsBody(EXI.birddog)) return t;
+  return STRESS_TIP_NO_BIRDDOG[r.id];
+}
 /* пометка в списках атласа и «Добавить упражнение»: чем упражнение не подходит бережному режиму */
 function unfitHtml(ex, willSwap = false) {
   const why = unfitWhy(ex);
