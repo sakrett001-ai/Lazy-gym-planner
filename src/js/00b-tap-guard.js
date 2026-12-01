@@ -67,7 +67,8 @@ const TapGuard = (() => {
     if (how === 'moved') z.moved = true; else z.strict = true;
   }
   /* окна (<dialog>) открылись или закрылись — смена экрана: под пальцем теперь другое */
-  const watch = () => new MutationObserver(ms => { if (ms.some(m => m.target.tagName === 'DIALOG')) mark(); })
+  /* окно сменилось не от этого касания (закрыто программой, таймером) — прежняя зона к новому экрану не относится */
+  const watch = () => new MutationObserver(ms => { if (!ms.some(m => m.target.tagName === 'DIALOG')) return; if (zone && zone.until !== Infinity) zone = null; else mark(); })
     .observe(document.documentElement, {attributes:true, attributeFilter:['open'], subtree:true});
   if (document.documentElement) watch(); else addEventListener('DOMContentLoaded', watch);
   return {mark, zone:() => zone};

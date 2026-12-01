@@ -548,7 +548,7 @@ await page.close();
   const pick = await f.evaluate(() => { const t = $('#wv-title'), o = $('#wv-exercise').selectedOptions[0], r = $('.wv-title-pick').getBoundingClientRect(), sel = $('#wv-exercise').getBoundingClientRect();
     return { text: t.textContent, opt: o.textContent, lines: Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)), clip: t.scrollWidth > t.clientWidth + 1, cover: Math.abs(sel.height - r.height) < 2 && Math.abs(sel.width - r.width) < 2, right: r.right <= 390 }; });
   check(pick.opt.endsWith(pick.text) && /с ногами на возвышении$/.test(pick.text) && pick.lines >= 2 && !pick.clip && pick.cover && pick.right, `длинное название упражнения — целиком, переносится; выбор упражнения поверх названия (${JSON.stringify(pick)})`);
-  check(await f.evaluate(() => { const l = $('label[for="wv-exercise"]'); return l.contains($('#wv-exercise')) && l.textContent.trim() === 'Упражнение' && !$('#wv-exercise-text'); }), 'выбор упражнения остаётся настоящим <select> с подписью «Упражнение»; название не повторяется второй строкой');
+  check(await f.evaluate(() => { const l = $('label[for="wv-exercise"]'); return l.contains($('#wv-exercise')) && l.querySelector('.vh')?.textContent === 'Упражнение' && !$('#wv-exercise-text'); }), 'выбор упражнения остаётся настоящим <select> с подписью «Упражнение»; название не повторяется второй строкой');
   /* подход, «К плану»: «Продолжить тренировку →» и «1 из 8 подходов»; время в плане не идёт */
   await f.fill('#wv-reps', '8'); await f.click('#wv-done');
   await adv(3 * 60000);
@@ -687,7 +687,8 @@ await page.close();
   check(await v.evaluate(() => /объём подхода 540 кг/.test($('#wv-rest-note').textContent) && /слабая сторона — правая/i.test($('#wv-rest-note').textContent)), 'после подхода с Л/П: общий вес — сумма сторон, слабая сторона названа');
   await v.click('#wv-continue');
   s = await f();
-  check(s.two && await v.evaluate(() => $('#wv-kg-l').value === '30' && $('#wv-kg-r').value === '30' && $('#wv-reps-l').value === ''), 'второй подход: Л/П остаётся включённым, вес сторон подставлен из первого');
+  /* 4.114 (решение владельца, Руслан 7): повторы сторон переносятся, как вес; до 4.114 поле повторов было пустым */
+  check(s.two && await v.evaluate(() => $('#wv-kg-l').value === '30' && $('#wv-kg-r').value === '30' && $('#wv-reps-l').value === '10' && $('#wv-reps-r').value === '8'), 'второй подход: Л/П остаётся включённым, вес и повторы сторон подставлены из первого');
   await v.fill('#wv-reps-l', '9'); await v.fill('#wv-reps-r', '9');
   await v.click('#wv-lr'); s = await f();
   check(s.one && await v.evaluate(() => $('#wv-kg').value === '30' && $('#wv-reps').value === '9' && !S.lr.dbrow), 'выключили Л/П — введённое переходит в общую пару');
