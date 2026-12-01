@@ -79,3 +79,31 @@ test('plan editor reps: a message on 0, letters and minus; a question on 100; «
   a.get(`customSetReps(0,'5/3/1');customSet(0,'sets',5);customSetReps(0,'3')`);
   assert.equal(a.json(`customOf().items[0].sets`), 5);
 });
+
+/* ---------- п.6: килограммы и фунты ---------- */
+test('kg ↔ lb: the e1RM, volume and the Excel file use the numbers on the screen; the file says what was typed (Руслан 2, Майк 9)', () => {
+  const a = loadApp({lang:'ru'});
+  /* жим вписан в фунтах: 135×8, 225×5, 315×3, 355×1; потом единица — килограммы */
+  a.get(`S.units='lb';LOG.data={bbbench:[{d:'${day(2)}',u:'lb',s:[[parseKg('135'),8],[parseKg('225'),5],[parseKg('315'),3],[parseKg('355'),1]]}]};S.units='kg'`);
+  const j = sp(a.get(`journalVal(EXI.bbbench, LOG.data.bbbench)`)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(j, /160 кг × 1/);
+  assert.match(j, /расч\. максимум 160 кг/, 'the e1RM of the shown 160 × 1, not of 161,03');
+  assert.equal(sp(a.get(`fmtTon(sessionTonnage(EXI.bbbench, LOG.data.bbbench[0]))`)), '1 580', '60×8 + 102,5×5 + 142,5×3 + 160×1');
+  const rows = a.get('csvText()').replace(/^﻿/, '').split('\r\n').map(r => r.split(';'));
+  assert.deepEqual(rows[0].slice(-2), ['Вес вписан в', 'Вписанный вес']);
+  const last = rows.find(r => r[3] === '4');
+  assert.deepEqual([last[4], last[10], last[11], last[12]], ['160', '160', 'фунт', '355']);
+  /* и обратно: вписано в килограммах, показ в фунтах */
+  const en = loadApp({lang:'en', nav:['en-US']});
+  en.get(`S.units='kg';LOG.data={squat:[{d:'${day(2)}',u:'kg',s:[[200,3]]}]};S.units='lb'`);
+  const r = en.get('csvText()').replace(/^﻿/, '').split('\r\n')[1].split(',');
+  assert.deepEqual([r[4], r.slice(-2)].flat(), ['440', 'kg', '200'], 'the screen says 440 lb, the file too; typed: 200 kg');
+});
+
+test('the last warm-up set in pounds stops at the same share as in kilograms (Руслан 12)', () => {
+  const ru = loadApp({lang:'ru'}), en = loadApp({lang:'en', nav:['en-US']});
+  const top = (a, w) => { const st = a.json(`warmupPlan(${w}, 'bb', '3', ${item('squat', ['bb', 'rack'])}).map(s=>s.kg)`); return st[st.length - 1]; };
+  const kg = top(ru, 200) / 200, lb = en.get(`toU(${top(en, 'parseKg("440")')})`) / 440;
+  assert.ok(kg <= 0.9 && lb <= 0.9, `the top warm-up set is not above 90 %: ${kg} in kg, ${lb} in lb (was 405 lb — 92 %)`);
+  assert.ok(Math.abs(kg - lb) < 0.05, `the same share: ${kg} and ${lb}`);
+});

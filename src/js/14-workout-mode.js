@@ -488,7 +488,8 @@ function workoutQuick(){
 function restNote(){
   const step=workout.queue[workout.last],x=step&&workoutValue(step);
   if(!x)return 'Результат сохранён. Переходите дальше, когда будете готовы.';
-  const ex=step.it.ex,t=setTonnage(ex,x,sessionImpl(ex,workoutSession(step))),w=weakSideNote(ex,{s:[x]});
+  /* объём — по числам, что на экране (вписанное в другой единице — шагом снаряда в выбранной, Руслан 2) */
+  const ex=step.it.ex,ses=workoutSession(step),impl=sessionImpl(ex,ses),t=setTonnage(ex,hereSet(x,ses&&ses.u,{ex,impl}),impl),w=weakSideNote(ex,{s:[x]});
   return (t>0?`Результат сохранён: объём подхода ${fmtTon(t)} ${wUnit()}.`:'Результат сохранён.')+(w?' '+w:'')+' Переходите дальше, когда будете готовы.';
 }
 /* общий вес упражнения за тренировку (продолженной — за все её дни) */

@@ -997,7 +997,9 @@ function kgFix(id, box) {
 /* ---------- история упражнения ---------- */
 function metricOf(ex) {
   /* расчётный максимум по медленным подходам без расслабления занижен — статодинамика в него не входит */
-  if (loadType(ex) === 'kg' && ex.kind !== 'dist') return {name:'Расчётный максимум', unit:wUnit(), w:true, f:s => { if (s.fmt === 'static') return null; const v = s.s.filter(x => x && x[0] > 0).map(x => e1rm(x[0], x[1])); return v.length ? Math.max(...v) : null; }};
+  /* по тем же числам, что на экране (hereSession: вписанное в другой единице — шагом снаряда в выбранной; Руслан 2: «160 кг × 1 —
+     расч. максимум 161 кг») */
+  if (loadType(ex) === 'kg' && ex.kind !== 'dist') return {name:'Расчётный максимум', unit:wUnit(), w:true, f:s => { if (s.fmt === 'static') return null; const v = hereSession(s, {ex}).s.filter(x => x && x[0] > 0).map(x => e1rm(x[0], x[1])); return v.length ? Math.max(...v) : null; }};
   if (ex.kind === 'time') return {name:'Лучший подход', unit:'с', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
   if (ex.kind === 'dist') return {name:'Лучшая дистанция', unit:'м', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
   return {name:'Лучший подход', unit:'повт.', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
@@ -1318,17 +1320,21 @@ const csvSep = () => DEC === ',' ? ';' : ',';
 function csvLine(r, sep = csvSep()) { return r.map(v => { const t = String(v); return t.includes(sep) || /["\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }).join(sep); }
 function csvText() {
   /* вес и общий вес — в выбранных единицах, единица — в заголовке столбца */
-  const rows = [['Дата', 'Упражнение', 'Группа мышц', 'Подход', `Вес, ${wUnit()}`, 'Повторы / секунды / метры', 'Неделя цикла', 'Отдых после подхода, с', 'Левая', 'Правая', `Объём за подход, ${wUnit()}`]];
+  /* 4.114 (Руслан 2, Майк 9): вес, стороны и объём — теми же числами, что на экране (вписанное в другой единице — шагом
+     снаряда в выбранной), а вписанное — в двух последних столбцах: в чём и каким числом (столбцы прежних версий на местах) */
+  const rows = [['Дата', 'Упражнение', 'Группа мышц', 'Подход', `Вес, ${wUnit()}`, 'Повторы / секунды / метры', 'Неделя цикла', 'Отдых после подхода, с', 'Левая', 'Правая', `Объём за подход, ${wUnit()}`, 'Вес вписан в', 'Вписанный вес']];
   const all = [], side = p => (p[0] != null ? fmtKgRaw(p[0]) + '×' : '') + p[1];
+  const own = (v, u) => { const uu = unitOfKg(v, u); return [uu === 'lb' ? 'фунт' : 'кг', fmtU(Math.round((uu === 'lb' ? v / LB_KG : v) * 100) / 100)]; };
   let order = 0;
   for (const [id, ss] of Object.entries(LOG.data)) {
     const ex = EXI[id]; order++; if (!ex) continue;
     for (const s of ss) {
       const impl = sessionImpl(ex, s), at = Number.isFinite(s.at) ? s.at : -Infinity;
-      s.s.forEach((x, k) => {
-        if (!x) return;
-        const sd = setSides(x, ex), t = setTonnage(ex, x, impl);
-        all.push({key:[s.d, at, order, k], row:[s.d, ex.name, GN[ex.g], k + 1, x[0] != null ? fmtKgRaw(x[0]) : '', x[1], s.wk || '', restField(x[2]) ?? '', sd ? side(sd.l) : '', sd ? side(sd.r) : '', t > 0 ? fmtKgRaw(t) : '']});
+      const shown = hereSession(s, {ex}).s;
+      s.s.forEach((x0, k) => {
+        if (!x0) return;
+        const x = shown[k] || x0, sd = setSides(x, ex), t = setTonnage(ex, x, impl), o = x0[0] > 0 ? own(x0[0], s.u) : ['', ''];
+        all.push({key:[s.d, at, order, k], row:[s.d, ex.name, GN[ex.g], k + 1, x[0] != null ? fmtKgRaw(x[0]) : '', x[1], s.wk || '', restField(x[2]) ?? '', sd ? side(sd.l) : '', sd ? side(sd.r) : '', t > 0 ? fmtKgRaw(t) : '', o[0], o[1]]});
       });
     }
   }

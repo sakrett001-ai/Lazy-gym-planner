@@ -221,10 +221,12 @@ function setTonnage(ex, x, impl = defaultImpl(ex)) {
   if (sd) return part(sd.l) + part(sd.r);
   return part([x[0], x[1]]) * (perSide(ex) ? 2 : 1);
 }
+/* 4.114 (Руслан 2, Майк 9): объём — по тем же числам, что на экране: вписанное в другой единице — шагом снаряда в выбранной
+   (hereSession, 13-log.js: 355 фунтов в килограммах — 160, и объём 160 × 1, а не 161,03 × 1) */
 function sessionTonnage(ex, s) {
   if (!s || !Array.isArray(s.s)) return 0;
-  const impl = sessionImpl(ex, s);
-  return s.s.reduce((a, x) => a + (x ? setTonnage(ex, x, impl) : 0), 0);
+  const impl = sessionImpl(ex, s), h = typeof hereSession === 'function' ? hereSession(s, {ex}) : s;
+  return h.s.reduce((a, x) => a + (x ? setTonnage(ex, x, impl) : 0), 0);
 }
 /* общий вес за день по всему журналу */
 function dayTonnage(d, data = LOG.data) {
@@ -233,7 +235,12 @@ function dayTonnage(d, data = LOG.data) {
   return t;
 }
 /* общий вес (кг) — в выбранных единицах: 4320 → «4 320»; в английской сборке — «4,320» */
-function fmtTon(v) { return String(Math.round(toU(v))).replace(/\B(?=(\d{3})+(?!\d))/g, DEC === ',' ? ' ' : ','); }
+/* 4.114 (Руслан 14): без округления до целого — 162,5 × 1 даёт «162,5», за тренировку «1 562,5»; до сотых (шум перевода
+   единиц — «4 050», а не «4 049,99») */
+function fmtTon(v) {
+  const r = Math.round(toU(v) * 100) / 100, i = Math.trunc(r), f = Math.round(Math.abs(r - i) * 100);
+  return String(i).replace(/\B(?=(\d{3})+(?!\d))/g, DEC === ',' ? ' ' : ',') + (f ? DEC + String(f).padStart(2, '0').replace(/0$/, '') : '');
+}
 
 /* ---------- текст подхода ---------- */
 const pairText = p => (p[0] ? fmtKg(p[0]) + '×' : '') + p[1];

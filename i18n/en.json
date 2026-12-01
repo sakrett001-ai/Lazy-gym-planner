@@ -3895,5 +3895,7 @@
  "Это меньше, чем весит гриф штанги.": "That’s less than the bar itself weighs.",
  "Это намного меньше, чем в плане (": "That’s far less than planned (",
  "Это намного меньше, чем в прошлый раз (": "That’s far less than last time (",
- "Вес не принят: в журнале — до": "Weight not accepted: the log takes up to"
+ "Вес не принят: в журнале — до": "Weight not accepted: the log takes up to",
+ "Вес вписан в": "Weight logged in",
+ "Вписанный вес": "Weight as logged"
 }
