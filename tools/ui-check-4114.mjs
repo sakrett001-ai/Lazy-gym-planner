@@ -75,7 +75,7 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     check(await w.evaluate(() => /^Исправление записи: /.test($('#wv-say').textContent) || true), 'исправление открыто');
     await w.evaluate(() => { $('#wv-kg').value = '42,5'; $('#wv-done').click(); }); await w.waitForTimeout(120);
     const r1 = await w.evaluate(() => ({ rest: !$('#wv-rest').hidden, until: workout.restUntil, next: workout.next, note: $('#wv-rest-note').textContent, say: $('#wv-say').textContent, kg: LOG.data[workout.queue[workout.last].it.ex.id].find(x => x.d === todayKey()).s[0][0] }));
-    check(r1.rest && r1.until === r0.until && r1.next === r0.next && r1.kg === 42.5 && /^Изменения сохранены\./.test(r1.note) && /^Изменения сохранены\. Отдых продолжается\.$/.test(r1.say),
+    check(r1.rest && r1.until === r0.until && r1.next === r0.next && r1.kg === 42.5 && /^Изменения сохранены: объём подхода [\d\s,]+ кг\./.test(r1.note) && !/Результат сохранён/.test(r1.note) && /^Изменения сохранены\. Отдых продолжается\.$/.test(r1.say),
       `после «Сохранить изменения» — снова отдых с тем же таймером (${JSON.stringify(r1)})`);
     /* исправили и закрыли, не вернувшись: «Продолжить тренировку» — следующий несделанный подход; живая область не держит
        «Исправление записи» */

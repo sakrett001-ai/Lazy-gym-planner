@@ -424,7 +424,7 @@ function workoutFixBack(f){
   if(r&&r.next>=0&&r.next<workout.queue.length&&!workoutValue(workout.queue[r.next])&&r.until>0){
     Object.assign(workout,{next:r.next,restUntil:r.until,restTotal:r.total,restFrom:r.from,restPaused:r.paused||0});
     if(!workout.restPaused)RestAlarm.arm(workout.restUntil,{from:workout.restFrom||undefined});
-    workout.sideNote='Изменения сохранены. '+restNote();workoutShowRest();wvSay('Изменения сохранены. Отдых продолжается.');saveWorkout();return true;
+    workout.sideNote=restNote(true);workoutShowRest();wvSay('Изменения сохранены. Отдых продолжается.');saveWorkout();return true;
   }
   const at=Number.isInteger(f.at)&&workout.queue[f.at]&&!workoutValue(workout.queue[f.at])?f.at:workoutFirstOpen(workout.queue,workout.index);
   if(at<0){workoutFinish();return true;}
@@ -520,13 +520,15 @@ function workoutRestOther(){
   $('#wv-rest-note').textContent=`${'Подход'} ${was.k+1} ${'записан в другой вкладке.'} ${'Далее:'} ${stepSay(next)}.`;
   paintQuick();saveWorkout();
 }
-/* после подхода: общий вес подхода, если он считается (внешний вес), и слабая сторона, если стороны отличались */
-function restNote(){
+/* после подхода: общий вес подхода, если он считается (внешний вес), и слабая сторона, если стороны отличались.
+   fixed — запись исправили и вернулись на отдых: «Изменения сохранены: объём …», а не «Изменения сохранены. Результат
+   сохранён: …» (два «сохранено» подряд, в английской версии — «Changes saved. Saved · …») */
+function restNote(fixed){
   const step=workout.queue[workout.last],x=step&&workoutValue(step);
-  if(!x)return 'Результат сохранён. Переходите дальше, когда будете готовы.';
+  if(!x)return fixed?'Изменения сохранены. Переходите дальше, когда будете готовы.':'Результат сохранён. Переходите дальше, когда будете готовы.';
   /* объём — по числам, что на экране (вписанное в другой единице — шагом снаряда в выбранной, Руслан 2) */
   const ex=step.it.ex,ses=workoutSession(step),impl=sessionImpl(ex,ses),t=setTonnage(ex,hereSet(x,ses&&ses.u,{ex,impl}),impl),w=weakSideNote(ex,{s:[x]});
-  return (t>0?`Результат сохранён: объём подхода ${fmtTon(t)} ${wUnit()}.`:'Результат сохранён.')+(w?' '+w:'')+' Переходите дальше, когда будете готовы.';
+  return (t>0?`${fixed?'Изменения сохранены: объём подхода':'Результат сохранён: объём подхода'} ${fmtTon(t)} ${wUnit()}.`:fixed?'Изменения сохранены.':'Результат сохранён.')+(w?' '+w:'')+' Переходите дальше, когда будете готовы.';
 }
 /* общий вес упражнения за тренировку (продолженной — за все её дни) */
 function workoutTonnage(ex){return workoutDays().reduce((a,d)=>a+sessionTonnage(ex,(LOG.data[ex.id]||[]).find(x=>x.d===d)),0);}
