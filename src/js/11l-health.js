@@ -208,8 +208,11 @@ function healthAgeInput(inp) {
   else { inp.setAttribute('aria-invalid', 'true'); return; }
   const note = $('#h-age-note'); if (note) note.textContent = healthAgeNote();
 }
+/* Под самим полем «в параметрах, в разделе «Здоровье»» не повторяем (человек уже здесь), а «по желанию» не спорит
+   с просьбой: при отметке о сердце — просьба, без неё — «по желанию». */
 function healthAgeNote() {
-  return (healthAgeAsk() ? AGE_ASK_LINE + ' ' : '') + 'По желанию. От возраста зависят предупреждение о слишком высоком пульсе (расчётный максимум 208 − 0,7 × возраст) и снижение веса после перерыва — с 65 лет сильнее. То же поле — в настройке отдыха на тренировке.';
+  return (healthAgeAsk() ? 'Вы отметили давление, болезни сердца или боль в груди — укажите возраст.' : 'По желанию.') + ' '
+    + 'От возраста зависят предупреждение о слишком высоком пульсе (расчётный максимум 208 − 0,7 × возраст) и снижение веса после перерыва — с 65 лет сильнее. То же поле — в настройке отдыха на тренировке.';
 }
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('input', e => { if (e.target && e.target.id === 'h-age' && typeof Heart !== 'undefined') healthAgeInput(e.target); });

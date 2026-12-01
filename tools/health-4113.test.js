@@ -244,11 +244,16 @@ test('возраст: поле в «Здоровье» — то же значе�
   assert.equal(a.get('Heart.age()'), null);
   assert.equal(a.get('healthAgeAsk()'), true);
   assert.match(a.get('healthHtml()'), /Укажите возраст в параметрах, в разделе «Здоровье»/, 'Михаил 8: просьба в плашке — до всякого пульса');
+  /* под самим полем — просьба без «в параметрах» (человек уже там) и без «по желанию», которое спорило бы с ней */
+  assert.match(a.get('healthAgeNote()'), /^Вы отметили давление, болезни сердца или боль в груди — укажите возраст\./);
+  assert.doesNotMatch(a.get('healthAgeNote()'), /в параметрах|По желанию/);
+  assert.equal((a.get('healthAgeNote()').match(/слишком высоком пульсе/g) || []).length, 1, 'одно и то же не повторяется');
   /* ввод в поле параметров — тот же возраст, что у пульса и у шкалы после перерыва */
   const inp = {id:'h-age', value:'67', removeAttribute() {}, setAttribute(k, v) { this[k] = v; }};
   a.fire('input', inp);
   assert.equal(a.get('Heart.age()'), 67); assert.equal(a.get('Heart.prefs().age'), 67);
   assert.equal(a.get('healthAgeAsk()'), false); assert.doesNotMatch(a.get('healthHtml()'), /Укажите возраст/);
+  assert.match(a.get('healthAgeNote()'), /^По желанию\. От возраста зависят/);
   assert.equal(a.get('layoffPct(28, Heart.age())'), 20, 'с 65 лет — ступенью выше и без пульсометра');
   assert.equal(JSON.parse(a.storage.get('podhod.heart.prefs.v1')).age, 67, 'хранится там же, где возраст настройки отдыха');
   /* неверное — не принимается */
