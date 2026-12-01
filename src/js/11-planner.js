@@ -1128,6 +1128,8 @@ function buildPlanAt(ctx = {}) {
   const dem = custom ? new Set() : heavySwap(picked, picks.map(id => EXI[id]), demPick);
   const dlNorm = week && week.deload && !custom && S.format !== 'circuit' && S.format !== 'static'
     ? picked.map((ex, k) => applyDose(prescribe(ex, WEEKS[0], E, extra[k], {assist:dem.has(ex)}), dose).sets) : null, dl = dlNorm && deloadSets(dlNorm);
+  /* после перерыва — подходов меньше и без процента от прежнего максимума (15-autoreg.js: layoffRx); свой план — как задан */
+  const layNow = !base && !custom && typeof layoffInfo === 'function' ? layoffInfo() : null;
   const items = picked.map((ex, k) => {
     const slot = slots[k]; let dosed = applyDose(prescribe(ex, week, E, extra[k], {assist:dem.has(ex)}), dose);
     /* sets0 — подходы обычной недели (без нагрузки, пика и разгрузки): по ним потолок тренировки и недели (capTrim, weekTrim,
@@ -1137,7 +1139,7 @@ function buildPlanAt(ctx = {}) {
        (deloadRefit) */
     if (dl && !dosed.static) dosed = {...dosed, sets:dl[k], setsW1:dlNorm[k]};
     dosed = {...dosed, sets0};
-    const rx = base ? dosed : applyLight(dosed, ex);
+    const rx = base ? dosed : layoffRx(applyLight(dosed, ex), layNow);
     if (lp && lp.light.has(ex.g) && !base) easeRx(rx);
     return {ex, slot, rx:custom ? customRx(rx, custom.items[slot], ex) : rx, name:exName(ex, E), eqLine:equipLine(ex, E), eqIds:chosenEquip(ex, E), has:propHas(ex, E), sub:subs.get(ex) || null};
   });

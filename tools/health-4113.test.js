@@ -331,3 +331,26 @@ test('подбор при отметках: двойник «больно», о�
   assert.doesNotMatch(tip('bbrow', 'hams') + tip('tbarrow', 'hams'), /из нижней точки/);
   assert.match(tip('bbrow', 'hams'), /наклон — от таза/);
 });
+
+/* ---------- 12. после перерыва: меньше подходов, без процента от прежнего максимума; 65+ на полугоде ---------- */
+test('после перерыва: от 4 недель — подходов вдвое меньше и без процента от максимума; с 65 лет после полугода — 40 %', () => {
+  const {loadModel} = require('./biomechanics-audit');
+  const m = loadModel({fullApp:true});
+  m.get('renderSetup=()=>{}; logRefresh=()=>{}; LOG.mode="local";');
+  const dayAgo = n => { const d = new Date(Date.now() - n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const setup = gap => m.get(`S.places = PLACE_DEFAULTS.map(p => ({...p, equip:p.equip.slice()})); S.place = 'gym'; S.adapt = null; ensurePlaces(S);
+    Object.assign(S, {mode:'single', goal:'mass', format:'classic', level:'mid', count:6, groups:['quads', 'chest', 'back'], protect:[], health:[], customs:[], custom:null, gen:null, pain:null, seed:7});
+    ensureProtect(S); ensurePain(S); ensureHealth(S); AR.light = false; LOG.data = {legpress:[{d:'${dayAgo(gap)}', s:[[60, 10], [60, 10]]}]};`);
+  const legpress = () => m.get(`(p => { const it = p.items.find(i => i.ex.id === 'legpress' || i.ex.g === 'quads'); return JSON.stringify({sets:it.rx.sets, sets0:it.rx.sets0, load:it.rx.load, pct:it.rx.pctN}); })(buildPlan())`);
+  setup(3); const base = JSON.parse(legpress());
+  assert.match(base.load, /от максимума на 1 повтор/, 'без перерыва — процент на месте');
+  setup(16); const short = JSON.parse(legpress());
+  assert.equal(short.sets, base.sets, 'до 4 недель подходы прежние'); assert.doesNotMatch(short.load, /от максимума/, 'процента от прежнего максимума нет');
+  setup(204); const long = JSON.parse(legpress());
+  assert.equal(long.sets, Math.max(1, Math.round(base.sets / 2)), 'Михаил 12: после 204 дней подходов вдвое меньше');
+  assert.doesNotMatch(long.load, /от максимума/); assert.equal(long.pct, null);
+  assert.match(m.get('layoffCheck().text'), /Подходов в ней вдвое меньше обычного/);
+  /* 65+ на полугоде — своя ступень */
+  assert.equal(m.get('layoffPct(204, 67)'), 40); assert.equal(m.get('layoffPct(204, 40)'), 30); assert.equal(m.get('layoffPct(100, 67)'), 30);
+  m.get('LOG.data = {};');
+});
