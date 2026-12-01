@@ -3897,5 +3897,17 @@
  "Это намного меньше, чем в прошлый раз (": "That’s far less than last time (",
  "Вес не принят: в журнале — до": "Weight not accepted: the log takes up to",
  "Вес вписан в": "Weight logged in",
- "Вписанный вес": "Weight as logged"
+ "Вписанный вес": "Weight as logged",
+ "Добавлено в свои планы:": "Added to your plans:",
+ "Тренировка продолжается; новый план откройте в своих планах после неё.": "Your workout goes on; open the new plan from your plans afterwards.",
+ "{top} — в неделю «{w}» повторите его, оставляя силы ещё на {n}. {rest}": "{top} — in the “{w}” week, repeat it and leave {n} in the tank. {rest}",
+ "{top} — в неделю «{w}» повторите их, оставляя силы ещё на {n}. {rest}": "{top} — in the “{w}” week, repeat them and leave {n} in the tank. {rest}",
+ "Записано в план.": "Saved to the plan.",
+ "Сегодня тренировка сделана ✓": "Today’s workout is done ✓",
+ "итог и записи →": "summary and entries →",
+ "Начатая тренировка не продолжится": "The workout you started can’t be continued",
+ "Она шла в формате «Статодинамика», а в бережном режиме его больше нет.": "It used the Static-dynamic format, which Easy mode no longer has.",
+ "План с тех пор собран иначе, и её упражнений в нём нет.": "The plan has changed since then and no longer has its exercises.",
+ "— они уже в журнале. «Начать тренировку» начнёт новую по плану ниже.": "— they’re already in the log. “Start workout” starts a new one from the plan below.",
+ "записан в другой вкладке.": "was logged in another tab."
 }

@@ -1830,7 +1830,10 @@ const fakeBluetooth = () => {
   await n.goto('file://' + file); await n.waitForTimeout(500); await fakeFigures(n);
   await n.evaluate(() => { S.mode = 'single'; regen(); }); await n.click('#start-workout'); await n.waitForTimeout(50);
   const u = await n.evaluate(() => ({ line: $('#wv-hr-line-t').textContent, shown: !$('#wv-hr-line').hidden, btn: !$('#wv-hr-btn').hidden, set: !$('#wv-hr-set').hidden, st: $('#wv-hr').dataset.state }));
-  check(u.shown && !u.btn && !u.set && u.st === 'unsupported' && u.line === 'Пульсометр работает в Chrome и Edge на Android и компьютере.', `без Web Bluetooth — честная строка вместо кнопки (${JSON.stringify(u)})`);
+  /* 4.114 (Майк 11, Кира 7): на iPhone строка «Пульсометр работает в Chrome…» на каждом отдыхе только мешала — её нет;
+     строка остаётся там, где браузер умеет, но окно не даёт Bluetooth (why: 'policy') */
+  check(!u.shown && !u.btn && !u.set && u.st === 'unsupported', `без Web Bluetooth — ни кнопки, ни строки о пульсометре (${JSON.stringify(u)})`);
+  check(await n.evaluate(() => hrSupport({ bluetooth: { requestDevice() {} }, secure: true, policy: false }).why === 'policy'), 'окно без разрешения Bluetooth — причина «policy», для неё строка остаётся');
   await n.close();
 }
 
@@ -2083,7 +2086,8 @@ const fakeBluetooth = () => {
     /* пульсометр недоступен (в проверке нет Web Bluetooth): над подходом строки нет, она — в настройках конца отдыха */
     await w.evaluate(() => { S.view = 'plan'; renderSetup(); renderPlan(); }); await w.click('#start-workout'); await w.waitForTimeout(200);
     const hr = await w.evaluate(() => ({ row: $('#wv-hr').hidden, line: !$('#wv-hr-line').hidden, inRest: $('#wv-rest').contains($('#wv-hr-line')), inFinish: $('#wv-finish').contains($('#wv-hr-line')), safe: !!$('#wv-hr-safe') }));
-    check(hr.row && hr.line && hr.inRest && !hr.inFinish && hr.safe, `пульсометр недоступен: над подходом строки нет, одна строка — в настройках конца отдыха; строка о безопасности на месте (${JSON.stringify(hr)})`);
+    /* 4.114 (Майк 11, Кира 7): в браузере без Web Bluetooth строки о пульсометре нет и на отдыхе (до 4.114 — одна строка там) */
+    check(hr.row && !hr.line && hr.inRest && !hr.inFinish && hr.safe, `пульсометр недоступен: над подходом строки нет, на отдыхе строки нет (браузер без Web Bluetooth); строка о безопасности на месте (${JSON.stringify(hr)})`);
     check(await w.evaluate(() => !$('#boot-splash') && !$('.wrap').hasAttribute('inert')), 'после запуска заставки загрузки нет, страница доступна');
     const html = fs.readFileSync(file, 'utf8');
     check(/<div id="boot-splash"[^>]*>.*Загружаем приложение…/s.test(html) && /<div class="wrap" inert>/.test(html) && html.indexOf('id="boot-splash"') < html.indexOf('class="wrap"'), 'в документе: заставка «Загружаем приложение…» перед каркасом, каркас недоступен до запуска');

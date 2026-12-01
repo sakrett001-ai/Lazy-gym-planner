@@ -147,6 +147,80 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await w.close();
   }
 
+  /* ---------- п.7: середина тренировки (Ксения 2, 3; Артём 12, 13; Галина 11; Майк 11, Кира 7) ---------- */
+  {
+    /* тренировка 4.105 «Бережно · статодинамика», после обновления формат — «Классика»: честная строка, а не молча «Начать» */
+    const w = await open(390, 844);
+    await w.evaluate(() => { Object.assign(S, { goal: 'gentle', format: 'classic', level: 'beg' }); regen();
+      /* упражнение той тренировки в нынешнем плане не встречается */
+      const id = Object.keys(EXI).find(x => EXI[x].g === 'chest' && !plan.items.some(it => it.ex.id === x)), t = todayKey(); LOG.data[id] = [{ d: t, s: [[10, 12], [10, 12]] }];
+      localStorage.setItem(WORKOUT_STORE, JSON.stringify({ stamp: JSON.stringify([t, 'single', 0, 1, 'static', 'gentle', [[id, 0, 6, 0, '12'], [id, 1, 6, 0, '12'], [id, 2, 6, 0, '12']]]), index: 2, started: Date.now() - 6e5, done: 2, total: 24 })); regen(); });
+    const lost = await w.evaluate(() => ({ ask: $('#wip-ask')?.textContent || '', btn: $('#start-workout').textContent }));
+    check(/Начатая тренировка не продолжится/.test(lost.ask) && /Статодинамика/.test(lost.ask) && /2 из 24 подходов/.test(lost.ask) && /^Начать тренировку/.test(lost.btn), `тренировка в формате, которого больше нет: честная строка (${JSON.stringify(lost)})`);
+    await w.evaluate(() => $('[data-wip="ok"]').click()); await w.waitForTimeout(80);
+    check(await w.evaluate(() => !$('#wip-ask') && workoutLoad().ended), '«Понятно» — строка ушла, прежняя тренировка закончена');
+    await w.close();
+  }
+  {
+    /* ссылка на план посреди тренировки: окно плана поверх тренировки; «Закрыть» — снова тренировка; «Добавить» — план в своих,
+       тренировка продолжается, в плане — «Продолжить тренировку» */
+    const w = await open(390, 844);
+    await w.click('#start-workout'); await w.waitForTimeout(200);
+    await w.evaluate(() => { $('#wv-kg').value = '20'; $('#wv-reps').value = '8'; $('#wv-done').click(); }); await w.waitForTimeout(80);
+    const link = () => w.evaluate(async () => { const u = await planLinkUrl(currentLinkObject()); location.hash = u.slice(u.indexOf('#')); });
+    await link(); await w.waitForTimeout(600);
+    const l1 = await w.evaluate(() => ({ wv: $('#workout-view').open, pi: !!$('#plan-in')?.open }));
+    check(l1.wv && l1.pi, `ссылка на план во время тренировки: окно плана поверх, тренировка открыта (${JSON.stringify(l1)})`);
+    await w.evaluate(() => $('#pi-close').click()); await w.waitForTimeout(100);
+    check(await w.evaluate(() => $('#workout-view').open && !$('#plan-in').open), '«Закрыть» — снова тренировка');
+    await link(); await w.waitForTimeout(600);
+    const before = await w.evaluate(() => [S.mode, S.custom, S.customs.length]);
+    await w.evaluate(() => $('#pi-add').click()); await w.waitForTimeout(150);
+    const l2 = await w.evaluate(() => ({ wv: $('#workout-view').open, mode: S.mode, names: S.customs.map(c => c.name), st: $('#wv-save-status').textContent }));
+    check(l2.wv && l2.mode === before[0] && l2.names.some(n => l2.st.includes('«' + n + '»')) && /^Добавлено в свои планы:/.test(l2.st), `«Добавить в свои планы» во время тренировки: план добавлен, не открыт, тренировка идёт (${JSON.stringify(l2)})`);
+    /* подсказка «Установить» ждёт конца тренировки; строки о пульсометре без Web Bluetooth нет */
+    check(await w.evaluate(() => workoutGoingOn() && $('#wv-hr-line').hidden), 'во время тренировки подсказки «Установить» нет; строки про пульсометр в браузере без Web Bluetooth нет');
+    await w.evaluate(() => closeWorkout()); await w.waitForTimeout(80);
+    check(await w.evaluate(() => /^Продолжить тренировку/.test($('#start-workout').textContent)), 'после тренировки в плане — «Продолжить тренировку»');
+    /* две вкладки: на отдыхе подход «Далее» записали в другой — «Далее» и «Перейти к подходу» ведут к следующему несделанному */
+    await w.evaluate(() => $('#start-workout').click()); await w.waitForTimeout(200);
+    await w.evaluate(() => { $('#wv-kg').value = '20'; $('#wv-reps').value = '8'; $('#wv-done').click(); }); await w.waitForTimeout(80);
+    const nx = await w.evaluate(() => { const s = workout.queue[workout.next], ses = todaySession(s.it.ex.id, true); ses.s[s.k] = [20, 9]; workoutOtherTab(); return { k: s.k, next: workout.queue[workout.next].k, note: $('#wv-rest-note').textContent }; });
+    await w.evaluate(() => $('#wv-continue').click()); await w.waitForTimeout(80);
+    const tb = await w.evaluate(() => ({ k: workout.queue[workout.index].k, done: $('#wv-done').textContent }));
+    check(nx.next === nx.k + 1 && /записан в другой вкладке/.test(nx.note) && tb.k === nx.k + 1 && tb.done === 'Подход выполнен', `две вкладки: открыт следующий незаписанный подход (${JSON.stringify({ nx, tb })})`);
+    /* «Пропустить»: диктору — что пропущено и что дальше, не «Следующее: …» про пропущенное (Елена 12) */
+    const skipped = await w.evaluate(() => workout.queue[workout.index].it.name);
+    await w.evaluate(() => $('#wv-skip').click()); await w.waitForTimeout(150);
+    const sy = await w.evaluate(() => $('#wv-say').textContent);
+    check(sy.startsWith('Пропущено: ' + skipped + '. Следующее: ') && !sy.slice(('Пропущено: ' + skipped).length).includes(skipped + ','), `после «Пропустить» диктору — «Пропущено: …. Следующее: …» (${sy})`);
+    await w.close();
+  }
+  /* ---------- п.8: мелочи (Руслан 18, Галина 13) ---------- */
+  {
+    const w = await open(390, 844);
+    await w.evaluate(() => { S.customs = [{ id: 'p', name: 'Пирамида', items: [{ id: 'bbbench', sets: 4, reps: '8/5/3/1', kg: [60, 100, 140, 160] }] }]; S.custom = 'p'; ensureCustoms(S); openCustom('p');
+      const d = new Date(); d.setDate(d.getDate() - 3); LOG.data = { bbbench: [{ d: dayKey(d), s: [[60, 8], [100, 5], [140, 3], [165, 1]] }] }; regen(); });
+    await w.click('#start-workout'); await w.waitForTimeout(200);
+    const h1 = await w.evaluate(() => $('#wv-input-hint').textContent);
+    await w.evaluate(() => workoutShow(3)); const h4 = await w.evaluate(() => $('#wv-input-hint').textContent);
+    check(!/тяжелее плана/.test(h1) && /тяжелее плана/.test(h4), `«В прошлый раз было тяжелее плана» — только у подхода, где было тяжелее (1: «${h1}»; 4: «${h4}»)`);
+    await w.evaluate(() => closeWorkout()); await w.waitForTimeout(50);
+    await w.evaluate(() => document.querySelector('[data-kgplan="bbbench"]')?.click()); await w.waitForTimeout(100);
+    const ph = await w.evaluate(() => [...document.querySelectorAll('.card[data-ex="bbbench"] .p-hint, .card[data-ex="bbbench"] .sug')].map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+    check(ph.filter(t => /60 \/ 100 \/ 140 \/ 165/.test(t)).length === 1 && ph.includes('Записано в план.'), `после «Записать в план» веса — одной строкой (${JSON.stringify(ph)})`);
+    /* сегодня всё сделано — кнопка не зовёт «Начать тренировку» */
+    await w.evaluate(() => { S.customs = [{ id: 'q', name: 'Один', items: [{ id: 'squat', sets: 1, reps: '5' }] }]; S.custom = 'q'; ensureCustoms(S); openCustom('q'); regen(); });
+    await w.evaluate(() => $('#start-workout').click()); await w.waitForTimeout(150);
+    await w.evaluate(() => { $('#wv-kg').value = '60'; $('#wv-reps').value = '5'; $('#wv-done').click(); }); await w.waitForTimeout(80);
+    await w.evaluate(() => closeWorkout()); await w.waitForTimeout(80);
+    const sb = await w.evaluate(() => $('#start-workout').textContent);
+    check(/^Сегодня тренировка сделана ✓итог и записи →$/.test(sb), `после завершённой сегодня тренировки — «Сегодня тренировка сделана ✓ · итог и записи →» (${sb})`);
+    await w.evaluate(() => $('#start-workout').click()); await w.waitForTimeout(150);
+    check(await w.evaluate(() => !$('#wv-finish').hidden), 'нажатие открывает итог');
+    await w.close();
+  }
+
   /* ---------- п.4: двойные касания при смене экрана, процессор ×4 (Артём 1, 2, 5, 6, 8, 14) ---------- */
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), t = await ctx.newPage();

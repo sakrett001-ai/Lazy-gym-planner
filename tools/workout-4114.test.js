@@ -107,3 +107,34 @@ test('the last warm-up set in pounds stops at the same share as in kilograms (Р
   assert.ok(kg <= 0.9 && lb <= 0.9, `the top warm-up set is not above 90 %: ${kg} in kg, ${lb} in lb (was 405 lb — 92 %)`);
   assert.ok(Math.abs(kg - lb) < 0.05, `the same share: ${kg} and ${lb}`);
 });
+
+/* ---------- п.8: мелочи ---------- */
+test('«Записать в план» does not take the weight of a failed set; weights in the tip — no more than the sets (Руслан 6, 13)', () => {
+  const a = loadApp({lang:'ru'});
+  a.get(`S.customs=[{id:'s',name:'S',items:[{id:'squat',sets:5,reps:'3',kg:[200]}]}];S.custom='s';ensureCustoms(S);openCustom('s');S.mode='custom';
+    LOG.data={squat:[{d:'${day(3)}',s:[[200,3],[205,2],[205,3],[205,3],[205,3]]}]};plan=buildPlan()`);
+  assert.deepEqual(a.json(`planUpOf(plan.items[0], suggest(plan.items[0]))`), [200, 200, 205, 205, 205], 'set 2 (205 × 2 at a task of 3) keeps the plan’s 200');
+  /* 4 подхода, а в плане пять весов */
+  a.get(`customOf().items[0]={id:'squat',sets:4,reps:'3',kg:[190,185,185,185,185]};plan=buildPlan()`);
+  assert.match(sp(a.get(`suggest(plan.items[0]).text`)), /^Вес по плану: 190 \/ 185 \/ 185 \/ 185 кг\./);
+});
+
+test('the «Intro» week does not say «get to 4» while it asks to keep 3 reps in reserve (Руслан, previous 11)', () => {
+  const a = loadApp({lang:'ru'});
+  const out = a.json(`(()=>{const it=${item('squat', ['bb', 'rack'], {reps:'3–5', rir:{lo:3, hi:3}})};const sets=[[150,3],[180,3],[210,3]];const res={reps:[],text:''};
+    pyramidAdvice(it,res,sets,[{s:sets}],k=>[3,5],2.5,WEEKS[0],null);return {text:res.text,reps:res.reps,kgs:res.kgs};})()`);
+  assert.doesNotMatch(out.text, /доберите/);
+  assert.match(sp(out.text), /Верхний подход: 210 кг × 3 — в неделю «Вход» повторите его, оставляя силы ещё на 3 повтора\./);
+  assert.deepEqual(out.reps, [3, 3, 3]);
+});
+
+/* ---------- п.7: середина тренировки ---------- */
+test('the «Install» hint waits while today’s workout is going on (Артём 12, Галина 11)', () => {
+  const a = loadApp({lang:'ru'});
+  a.get(`localStorage.setItem(WORKOUT_STORE, JSON.stringify({stamp:'[]',day:todayKey(),days:[todayKey()],index:1,done:1,total:8}))`);
+  assert.equal(a.get('workoutGoingOn()'), true);
+  a.get(`localStorage.setItem(WORKOUT_STORE, JSON.stringify({stamp:'[]',day:todayKey(),days:[todayKey()],index:1,done:8,total:8,ended:true}))`);
+  assert.equal(a.get('workoutGoingOn()'), false, 'finished — the hint may show');
+  a.get(`localStorage.setItem(WORKOUT_STORE, JSON.stringify({stamp:'[]',day:'${day(2)}',days:['${day(2)}'],index:1,done:1,total:8}))`);
+  assert.equal(a.get('workoutGoingOn()'), false, 'an old unfinished one — the plan asks about it, the hint may show');
+});

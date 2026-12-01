@@ -104,7 +104,9 @@ function workoutCommitTaken(step, got, taken) {
 /* журнал изменила другая вкладка: экран тренировки — по журналу. Подход на экране записан там, а здесь в полях ничего
    не вписано — переход к следующему несделанному */
 function workoutOtherTab() {
-  if (!workout || !$('#workout-view') || !$('#workout-view').open || $('#wv-active').hidden) return;
+  if (!workout || !$('#workout-view') || !$('#workout-view').open) return;
+  /* на отдыхе: подход «Далее» записан там — «Далее» по журналу (4.114, Артём 13; 14-workout-mode.js) */
+  if ($('#wv-active').hidden) { if (typeof workoutRestOther === 'function') workoutRestOther(); return; }
   const step = workout.queue[workout.index]; if (!step) return;
   const v = workoutTaken(step), d = workout.drafts[workoutDraftKey(step)], typed = d && Object.values(d).some(x => String(x || '').trim());
   if (v && !typed) {

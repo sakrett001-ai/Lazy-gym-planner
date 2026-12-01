@@ -63,15 +63,34 @@ function workoutPlanState(){
   const w=wkPlanState(saved,{today:todayKey(),queue:q,data:LOG.data});
   /* тренировка продолжается по своему списку, а карточки показывают уже новый план (решение владельца по 4.107, вопрос 7) */
   if(w.kind==='continue'&&workoutStamp(q)!==workoutStamp(workoutQueue(plan)||[]))w.own=true;
+  /* 4.114 (Ксения 2): начатая сегодня тренировка по нынешнему плану не продолжается (формат, которого больше нет, —
+     «Бережно · статодинамика» из 4.105, или план собран иначе), а её подходы в журнале — сказать честно, а не молча
+     показать «Начать тренировку» */
+  if(w.kind==='start'&&saved&&!saved.ended&&saved.days[saved.days.length-1]===todayKey()&&saved.done>0&&saved.done<(saved.total||Infinity))
+    return{kind:'lost',done:saved.done,total:saved.total,fmt:workoutSavedStatic(saved)};
+  /* сегодня тренировка по этому плану сделана целиком — кнопка не зовёт «Начать тренировку» (4.114, Галина 13): она
+     открывает итог, где можно посмотреть и исправить записи */
+  if(w.kind==='start'&&saved&&saved.ended&&saved.days[saved.days.length-1]===todayKey()){
+    const days=wkDaysWith(saved.days,todayKey()),c=wkCount(q,s=>wkSet(LOG.data,s.it.ex.id,s.k,days),saved,(id,k)=>wkSet(LOG.data,id,k,days));
+    if(c.total>0&&c.done>=c.total)return{kind:'done',...c};
+  }
   return w;
+}
+/* сохранённая тренировка шла статодинамикой: в её списке (4.107+) или в отметке плана прежних версий */
+function workoutSavedStatic(o){
+  if(o.snap)return o.snap.items.some(it=>it.rx&&it.rx.static);
+  try{const a=JSON.parse(o.stamp);return Array.isArray(a)&&a[3]==='static';}catch(e){return false;}
 }
 function yesterdayKey(){const d=new Date();d.setDate(d.getDate()-1);return dayKey(d);}
 const doneOfText=(n,total)=>`${n} ${'из'} ${total} ${plural(total,'подхода','подходов','подходов')}`;
 function workoutStartHtml(w=workoutPlanState()){
-  return w.kind==='continue'?`${'Продолжить тренировку →'}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`:'Начать тренировку →';
+  return w.kind==='continue'?`${'Продолжить тренировку →'}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
+    :w.kind==='done'?`${'Сегодня тренировка сделана ✓'}<small class="wip-n">${'итог и записи →'}</small>`:'Начать тренировку →';
 }
 /* вопрос в плане: тренировка прошлого дня не закончена — её подходы уже в журнале */
 function workoutAskHtml(w=workoutPlanState()){
+  if(w.kind==='lost')return `<section class="wip-ask" id="wip-ask" aria-labelledby="wip-ask-h"><h2 id="wip-ask-h">${'Начатая тренировка не продолжится'}</h2><p>${w.fmt?'Она шла в формате «Статодинамика», а в бережном режиме его больше нет.':'План с тех пор собран иначе, и её упражнений в нём нет.'} ${doneOfText(w.done,w.total)} ${'— они уже в журнале. «Начать тренировку» начнёт новую по плану ниже.'}</p>`
+    +`<div class="wip-ask-b"><button type="button" class="btn btn-2" data-wip="ok">${'Понятно'}</button></div></section>`;
   if(w.kind!=='ask')return '';
   const y=yesterdayKey()===w.day,when=y?'Вчерашняя тренировка не закончена':`${'Тренировка'} ${fmtDay(w.day,true)} ${'не закончена'}`;
   return `<section class="wip-ask" id="wip-ask" aria-labelledby="wip-ask-h"><h2 id="wip-ask-h">${when}</h2><p>${doneOfText(w.done,w.total)} ${'— они уже в журнале.'}${w.can?'':` ${'В нынешнем плане этих упражнений нет — продолжить её здесь нельзя.'}`}</p>`
@@ -142,7 +161,8 @@ function closeWorkout(fromBack){
   /* кнопка, с которой открыли, могла пересобраться вместе с планом (замена в тренировке) — тогда фокус на «Продолжить тренировку» */
   /* «Больно» посреди тренировки — теперь вне подбора: план пересобирается без этих упражнений */
   if(painFlush())renderPlan();
-  logRefresh(null);paintStartButtons();(workoutReturn?.isConnected?workoutReturn:$('#start-workout'))?.focus();workoutReturn=null;
+  logRefresh(null);paintStartButtons();if(typeof installPaint==='function')installPaint(); /* подсказка «Установить» — после тренировки */
+  (workoutReturn?.isConnected?workoutReturn:$('#start-workout'))?.focus();workoutReturn=null;
   /* вид фигуры мог смениться на экране тренировки — карточки плана берут его же */
   if(figs.some(F=>F.card))applyCardsView();
 }
@@ -221,7 +241,7 @@ function workoutFill(s,sg,prev){
   workout.rFollow=$('#wv-kg-r').value===$('#wv-kg-l').value;
   workoutPairTotal();
   $('#wv-input-hint').textContent=hold?(lt==='extra'?'Дополнительный вес можно оставить пустым. ':'')+'«Стоп» запишет секунды и начнёт отдых. Секунды можно ввести и вручную.'
-    :lt==='extra'?(wl.impl==='db'?'Без гантелей оставьте вес пустым. Введите фактический результат.':'Дополнительный вес можно оставить пустым. Введите фактический результат.'):lt==='none'?'Укажите фактический результат подхода.':workoutKgHint(from,it,sg,prev);
+    :lt==='extra'?(wl.impl==='db'?'Без гантелей оставьте вес пустым. Введите фактический результат.':'Дополнительный вес можно оставить пустым. Введите фактический результат.'):lt==='none'?'Укажите фактический результат подхода.':workoutKgHint(from,it,sg,prev,s.k);
   workoutWarmup(s,from==='stored'||from==='draft'&&stored?null:workoutWarmKg(s));
   $('#wv-error').textContent='';for(const id of ['wv-kg','wv-reps','wv-kg-l','wv-reps-l','wv-kg-r','wv-reps-r'])$('#'+id).removeAttribute('aria-invalid');
 }
@@ -267,11 +287,12 @@ function workoutRepsAim(it,sg,k){
 }
 /* подпись под весом — откуда он в поле (Руслан 16): по плану, как в прошлом подходе, с прибавкой по подсказке, снижен после
    перерыва (как в 4.107), как в прошлый раз; прошлая запись в другой единице — сказано, что вес пересчитан */
-function workoutKgHint(from,it,sg,prev){
+function workoutKgHint(from,it,sg,prev,k=-1){
   /* откуда вес — первым предложением, пояснения (план, другая единица) — за ним, «Уточните…» — в конце */
   const tail=' '+'Уточните его и введите результат.',notes=[];
   /* в своём плане вес задан, а в прошлый раз работали тяжелее — где его обновить (Руслан 10) */
-  if(from==='plan'&&typeof planUpOf==='function'&&planUpOf(it,sg))notes.push('В прошлый раз было тяжелее плана — вес плана можно обновить в карточке упражнения.');
+  /* только у подхода, где в прошлый раз было тяжелее плана (4.114, Руслан 18: в пирамиде 60 при плане 60 — «было тяжелее») */
+  if(from==='plan'&&typeof planUpOf==='function'&&planUpOf(it,sg)&&prev&&prev[0]>0&&k>=0&&prev[0]>planKgsHere(it)[Math.min(k,it.rx.kgPlan.length-1)]+1e-6)notes.push('В прошлый раз было тяжелее плана — вес плана можно обновить в карточке упражнения.');
   if(sg.prev&&sg.prev.conv&&!['stored','draft','carried'].includes(from))notes.push(isLb()?'Прошлая запись — в килограммах: вес пересчитан в фунты до шага снаряда.':'Прошлая запись — в фунтах: вес пересчитан в килограммы до шага снаряда.');
   const add=notes.length?' '+notes.join(' '):'';
   if(from==='stored')return 'Подход уже записан: исправьте вес или повторы и сохраните.';
@@ -484,6 +505,21 @@ function workoutQuick(){
   /* запись не прошла (вопрос, ошибка) — человек на экране подхода: фокус уже на вопросе или поле; иначе — на названии */
   if(!$('#wv-active').hidden&&$('#wv-kg-ask').hidden&&!$('#wv-error').textContent)workoutAnnounceStep();
 }
+/* подход «Далее» уже записан другой вкладкой (Артём 13) — следующий несделанный после него; -1 — несделанных нет */
+function workoutNextOpen(){
+  const n=workout.next;if(n>=0&&workout.queue[n]&&!workoutValue(workout.queue[n]))return n;
+  return workoutFirstOpen(workout.queue,n>=0?n:workout.index);
+}
+/* журнал изменила другая вкладка, а здесь — отдых: «Далее» и быстрая кнопка — по журналу (18a-data-keep.js: workoutOtherTab) */
+function workoutRestOther(){
+  if(!workout||$('#wv-rest').hidden||!(workout.next>=0))return;
+  const n=workoutNextOpen();if(n===workout.next)return;
+  if(n<0){workoutFinish();return;}
+  const was=workout.queue[workout.next];workout.next=n;const next=workout.queue[n];
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · подход ${next.k+1} из ${next.n} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-rest-note').textContent=`${'Подход'} ${was.k+1} ${'записан в другой вкладке.'} ${'Далее:'} ${stepSay(next)}.`;
+  paintQuick();saveWorkout();
+}
 /* после подхода: общий вес подхода, если он считается (внешний вес), и слабая сторона, если стороны отличались */
 function restNote(){
   const step=workout.queue[workout.last],x=step&&workoutValue(step);
@@ -647,6 +683,8 @@ function workoutSkip(){
   const next=workoutFirstOpen(workout.queue,workout.index);
   if(next<0){workoutFinish();$('#wv-finish-close').focus();return;}
   workout.skipUndo={id,name:s.it.name};workoutShow(next);$('#wv-unskip').focus();
+  /* диктору — что пропущено и что теперь на экране (Елена 12: в живой области оставалось «Следующее: …» про пропущенное) */
+  wvSay(`${'Пропущено:'} ${s.it.name}. ${'Следующее:'} ${stepSay(workout.queue[next])}.`);
 }
 /* «Пропустить → больно» (отчёт Елены п. 12): выбор «Заменить» или «Убрать из плана»; пометка в журнале дня, упражнение
    само в план не возвращается (S.pain, 11g-gentle.js), вернуть — в параметрах, «Беречь суставы» */
@@ -715,6 +753,7 @@ function setupWorkout(){
   document.addEventListener('click',e=>{
     const t=e.target.closest&&e.target.closest('[data-wip]');if(!t)return;
     if(t.dataset.wip==='go'){startWorkout(null,{cont:true});return;}
+    if(t.dataset.wip==='ok'){workoutEndSaved();paintStartButtons();$('#start-workout')?.focus();return;}
     const w=workoutPlanState(),y=w.day&&yesterdayKey()===w.day;workoutEndSaved();paintStartButtons();
     const msg=$('#save-msg');if(msg&&w.day)msg.textContent=(y?'Вчерашняя тренировка закончена.':`${'Тренировка'} ${fmtDay(w.day,true)} ${'закончена.'}`)+' '+'Её подходы — в журнале.';
     $('#start-workout')?.focus();
@@ -730,7 +769,7 @@ function setupWorkout(){
     if(t.dataset.wvIndex!==undefined){workoutCapture();workoutShow(Number(t.dataset.wvIndex));$('#wv-set-chips [aria-current="step"]')?.focus();return;}
     if(t.id==='wv-review'){workoutShow(0);workoutAnnounceStep();return;}
     if(t.id==='wv-undo'||t.id==='wv-undo-set'){workoutUndo(t.id==='wv-undo-set');return;}
-    if(t.id==='wv-continue'){workoutRestTaken();workoutShow(workout.next);workoutAnnounceStep();return;}
+    if(t.id==='wv-continue'){workoutRestTaken();const n=workoutNextOpen();if(n<0){workoutFinish();return;}workoutShow(n);workoutAnnounceStep();return;}
     if(t.id==='wv-quick'){workoutQuick();return;}
     if(t.id==='wv-lr'){workoutLrToggle();return;}
     if(t.id==='wv-kg-yes'){commitWorkout(null,true);return;}

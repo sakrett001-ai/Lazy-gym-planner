@@ -310,6 +310,14 @@ document.addEventListener('click', e => {
     const pick = [...document.querySelectorAll('[data-pi]')].filter(x => x.checked).flatMap(x => { const p = planIn.plans[+x.dataset.pi]; if (split.has(+x.dataset.pi)) return splitPlan(p); const c = {...p}; delete c.all; return [c]; });
     if (!pick.length) { $('#pi-msg').textContent = 'Отметьте хотя бы один план.'; return; }
     const added = addPlans(pick); $('#plan-in').close(); planIn = null;
+    /* идёт тренировка (4.114, Ксения 3): план по ссылке добавлен, но не открыт — тренировка продолжается по своему плану,
+       после неё в плане — «Продолжить тренировку»; новый план — в своих планах */
+    const wv = $('#workout-view');
+    if (wv && wv.open && typeof workout !== 'undefined' && workout) {
+      if (typeof renderSetup === 'function') renderSetup();
+      const m = $('#wv-save-status'); if (m) m.textContent = `${'Добавлено в свои планы:'} «${added.map(c => c.name).join('», «')}». ${'Тренировка продолжается; новый план откройте в своих планах после неё.'}`;
+      return;
+    }
     showAddedPlan(added[0].id);
     return;
   }

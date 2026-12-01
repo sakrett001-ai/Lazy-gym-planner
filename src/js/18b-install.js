@@ -21,8 +21,14 @@ function installPlace() {
 }
 /* какая подсказка нужна: 'ios', 'android' или null (не нужна). days — тренировок в журнале */
 function installKind(days = typeof journalDays === 'function' ? journalDays() : 0) {
-  if (INSTALL.closed || !installPlace() || isStandalone() || days < 1) return null;
+  if (INSTALL.closed || !installPlace() || isStandalone() || days < 1 || workoutGoingOn()) return null;
   return isIOS() ? 'ios' : isAndroid() ? 'android' : null;
+}
+/* идёт тренировка (сегодняшняя, не законченная) — подсказка «Установить» ждёт её конца (4.114: Артём 12, Галина 11 — после
+   первого подхода она занимала полэкрана над «Продолжить тренировку») */
+function workoutGoingOn() {
+  if (typeof workoutLoad !== 'function' || typeof todayKey !== 'function') return false;
+  const w = workoutLoad(); return !!w && !w.ended && w.days[w.days.length - 1] === todayKey();
 }
 function installHintHtml(kind = installKind(), canPrompt = !!INSTALL.evt) {
   if (!kind) return '';

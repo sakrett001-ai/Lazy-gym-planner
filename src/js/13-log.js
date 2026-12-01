@@ -419,15 +419,18 @@ function suggestBase(it) {
   /* вес по плану (свой план, план тренера) — цель вместо подсказки по прогрессии */
   if (it.rx.kgPlan && lt !== 'none') {
     const prev = past[past.length - 1] || null, ps = prev ? prev.s.filter(Boolean) : [], plan = planKgsHere(it);
+    /* в тексте — не больше весов, чем подходов (4.114, Руслан 13: «4 × 3–5», а в подсказке пять весов из своего плана);
+       весов меньше, чем подходов, — последний повторяется, как и в плане */
+    const nSets = Math.max(1, it.rx.sets || 1), fitN = l => l.length > nSets ? l.slice(0, nSets) : l;
     res.tone = 'plan'; res.kgs = plan; res.kg = plan[0]; res.prev = prev;
     const what = lt === 'assist' ? 'Противовес по плану' : lt === 'extra' ? 'Дополнительный вес по плану' : 'Вес по плану';
-    res.text = `${what}: ${planKgText(plan)} ${wUnit()}.` + (rp ? ` Повторы по плану: ${rp.join(' / ')}.` : '') + (ps.length ? ` В прошлый раз: ${ps.map(x => (x[0] ? fmtKg(x[0]) + '×' : '') + x[1]).join(', ')}.` : '');
+    res.text = `${what}: ${planKgText(fitN(plan))} ${wUnit()}.` + (rp ? ` Повторы по плану: ${rp.join(' / ')}.` : '') + (ps.length ? ` В прошлый раз: ${ps.map(x => (x[0] ? fmtKg(x[0]) + '×' : '') + x[1]).join(', ')}.` : '');
     /* после перерыва — и вес по плану ниже, на то же число (layoffInfo, 15-autoreg.js); противовес — не трогаем */
     const lay = past.length && lt === 'kg' && typeof layoffInfo === 'function' ? layoffInfo() : null;
     if (lay) {
       const fine = isLb() ? 5 * LB_KG : (it.eqIds || []).includes('kb') ? 4 : (it.eqIds || []).includes('db') ? 2 : 2.5;
       res.tone = 'deload'; res.layoff = true; res.kgs = plan.map(v => roundTo(v * (1 - lay.pct / 100), fine)); res.kg = res.kgs[0];
-      res.text = 'После перерыва в {g}: {kg} вместо {was} по плану (примерно на {p}% меньше), не до предела.'.replace(/\{(\w+)\}/g, (_, k) => ({g:`${lay.gap} ${plural(lay.gap, 'день', 'дня', 'дней')}`, kg:planKgText(res.kgs) + ' ' + wUnit(), was:planKgText(plan), p:lay.pct})[k]);
+      res.text = 'После перерыва в {g}: {kg} вместо {was} по плану (примерно на {p}% меньше), не до предела.'.replace(/\{(\w+)\}/g, (_, k) => ({g:`${lay.gap} ${plural(lay.gap, 'день', 'дня', 'дней')}`, kg:planKgText(fitN(res.kgs)) + ' ' + wUnit(), was:planKgText(fitN(plan)), p:lay.pct})[k]);
     }
     return res;
   }
@@ -623,6 +626,15 @@ function pyramidAdvice(it, res, sets, past, tgt, step, week, rp) {
       : `Две тренировки подряд в подходах с ${fmtKg(W)} ${wUnit()} не хватило повторов — в следующий раз возьмите в них ${fmtKg(nw)} ${wUnit()} и наберите повторы. ${rest}`;
     return res;
   }
+  /* неделя с запасом повторов («Вход»): не «доберите до 4» — это спорило бы с «оставляйте силы ещё на 3» (Руслан, прошлое 11):
+     верхний подход — как в прошлый раз, с запасом */
+  if (week && week === WEEKS[0] && it.rx.rir && !it.ex.kind) {
+    for (const i of top) res.reps[i] = Math.max(tgt(i)[0], Math.min(sets[i][1], tgt(i)[1]));
+    res.tone = 'same'; res.kg = res.kgs[0];
+    res.text = (one ? '{top} — в неделю «{w}» повторите его, оставляя силы ещё на {n}. {rest}' : '{top} — в неделю «{w}» повторите их, оставляя силы ещё на {n}. {rest}')
+      .replace(/\{(\w+)\}/g, (_, k) => ({top:topText, w:week.name, n:reserveReps(it.rx.rir), rest})[k] ?? '');
+    return res;
+  }
   const goal = top.map(i => { const [a, b] = tgt(i), r = sets[i][1]; return r < a ? a : Math.min(r >= b ? REPS_CAP : b, r + 1); });
   top.forEach((i, j) => { res.reps[i] = goal[j]; });
   const same = goal.every(v => v === goal[0]);
@@ -737,7 +749,10 @@ function planUpOf(it, sg) {
   const plan = planKgsHere(it), sets = sg.prev.s.filter(Boolean), n = Math.min(10, Math.max(1, it.rx.sets)), at = (l, k) => l[Math.min(k, l.length - 1)];
   if (!sets.length || sets.some(x => !(x[0] > 0))) return null;
   if (sets.some((x, k) => k < n && x[0] < at(plan, k) - 1e-6)) return null;
-  const next = Array.from({length:n}, (_, k) => k < sets.length ? Math.max(at(plan, k), sets[k][0]) : at(plan, k));
+  /* подход, где задание сорвано (повторов меньше нижней границы плана), вес плана не поднимает (4.114, Руслан 6: 205×2
+     при задании 3) */
+  const held = k => sets[k][1] >= parseRange(planReps(it.rx, k))[0];
+  const next = Array.from({length:n}, (_, k) => k < sets.length && held(k) ? Math.max(at(plan, k), sets[k][0]) : at(plan, k));
   if (!next.some((v, k) => v > at(plan, k) + 1e-6)) return null;
   return next.every(v => v === next[0]) ? [next[0]] : next;
 }
@@ -753,7 +768,8 @@ function planUpApply(id) {
   const c = customOf(), o = c.items[it.slot]; if (!o) return;
   o.kg = next.map(v => Math.round(v * 1e5) / 1e5); o.ku = wu();
   customRerender(`.card[data-ex="${id}"] [data-hist]`);
-  const m = document.querySelector(`.card[data-ex="${id}"] .sug`); if (m) m.insertAdjacentHTML('afterend', `<p class="p-hint" role="status">${esc('Вес в плане:')} ${planKgText(next)} ${wUnit()}.</p>`);
+  /* веса — в строке «Вес по плану: …» над этой; здесь — только что сделано (4.114, Руслан 18: две строки с одними числами) */
+  const m = document.querySelector(`.card[data-ex="${id}"] .sug`); if (m) m.insertAdjacentHTML('afterend', `<p class="p-hint" role="status">${esc('Записано в план.')}</p>`);
 }
 /* вес для подсказки «×2»: записанный или введённый в первом подходе, иначе подсказка по весу первого подхода */
 function firstKg(tset, sg, own) {
