@@ -324,7 +324,9 @@ for (const cfg of [{ width: 390 }, { width: 390, font: 200 }, { width: 390, them
 /* 7. Первый запуск (11k-first-run.js): каждый шаг мастера — при шрифте 150 и 200 % (390 и 320 px) и масштабе 150 и 200 %
    без прокрутки вбок, наложений и обрезки; в светлой и тёмной теме — контраст текста; имена кнопок содержат видимую надпись;
    после смены шага фокус — на заголовке шага, у заголовка описание «Шаг N из M»; кнопки-варианты не ниже 44 px */
-const FR_WALK = [['где', async () => {}], ['что есть', p => p.click('[data-fr-place="home"]')], ['цель', p => p.click('#fr-next')], ['время и опыт', p => p.click('[data-fr-goal="cut"]')]];
+/* 4.116: на шаге «Время и опыт» «Что беречь» и «Здоровье» свёрнуты (вопрос 7) — тот же шаг проверяется ещё раз раскрытым */
+const FR_WALK = [['где', async () => {}], ['что есть', p => p.click('[data-fr-place="home"]')], ['цель', p => p.click('#fr-next')], ['время и опыт', p => p.click('[data-fr-goal="cut"]')],
+  ['время и опыт, раскрыто', async p => { await p.click('[data-fr-fold="joint"]'); await p.click('[data-fr-fold="health"]'); await p.click('[data-fr-protect="kneeOp"]'); await p.evaluate(() => $('#fr-title').focus()); }]];
 for (const cfg of [{ width: 390 }, { width: 390, font: 150 }, { width: 390, font: 200 }, { width: 320, font: 150 }, { width: 320, font: 200 }, { width: 260 }, { width: 195 }, { width: 390, theme: 'dark' }, { width: 320, font: 200, theme: 'dark' }]) {
   const tag = `мастер (${cfg.font ? 'шрифт ' + cfg.font + ' %, ' + cfg.width + ' px' : cfg.width < 320 ? 'масштаб ' + Math.round(390 / cfg.width * 100) + ' %' : cfg.width + ' px'}${cfg.theme === 'dark' ? ', тёмная тема' : ''})`;
   const { ctx, page } = await open({ ...cfg, firstRun: true });
@@ -341,7 +343,7 @@ for (const cfg of [{ width: 390 }, { width: 390, font: 150 }, { width: 390, font
     check(!names.length, `${tag}, ${name}: имя кнопки содержит её видимую надпись: ${names.join('; ')}`);
     check(!low.length, `${tag}, ${name}: контраст текста: ${low.join('; ')}`);
     const f = await page.evaluate(() => ({ open: document.querySelector('#first-run').open, focus: document.activeElement.id, desc: document.activeElement.getAttribute('aria-describedby'),
-      count: document.querySelector('#fr-count').textContent, small: [...document.querySelectorAll('#first-run .fr-opt, #first-run .fr-seg button, #first-run .fr-primary, #first-run .fr-link')].filter(b => b.offsetHeight && b.getBoundingClientRect().height < 44).length }));
+      count: document.querySelector('#fr-count').textContent, small: [...document.querySelectorAll('#first-run .fr-opt, #first-run .fr-seg button, #first-run .fr-primary, #first-run .fr-link, #first-run .fr-fold')].filter(b => b.offsetHeight && b.getBoundingClientRect().height < 44).length }));
     check(f.open && f.focus === 'fr-title' && f.desc === 'fr-count' && /^Шаг \d из \d$/.test(f.count) && !f.small, `${tag}, ${name}: фокус на заголовке шага с «Шаг N из M», цели не ниже 44 px (${JSON.stringify(f)})`);
   }
   await ctx.close();

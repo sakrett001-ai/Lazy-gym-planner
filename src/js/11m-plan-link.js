@@ -12,11 +12,13 @@
      текст — не больше предела файла плана (PLAN_FILE_MAX), ссылка — не длиннее PLAN_LINK_MAX знаков.
    · Открыли ссылку — то же окно, что у загрузки файла: что в плане, «Добавить в свои планы»; планы добавляются новыми,
      свои планы и журнал не меняются, свои отметки «Что беречь» действуют и в пришедшем плане (protectOn). Адрес сразу
-     очищается от плана (перезагрузка не спросит снова). Самый первый запуск — сначала короткие вопросы (там и вопрос
-     о здоровье), план — после них. Битая, обрезанная или чужая ссылка — понятное сообщение.
-   · «Скопировать план» и «Выгрузить» → «Скопировать текст» дают читаемый текст плана и ссылку в конце; этот текст целиком
-     (или одна ссылка) вставляется в «Загрузить план» (readPlanAny). «Поделиться» — тот же текст со ссылкой через меню
-     системы. Тесты — tools/plan-link.test.js, в браузере — tools/ui-check.mjs. */
+     очищается от плана (перезагрузка не спросит снова). Самый первый запуск — сначала план, в его окне «Что беречь» и
+     «Здоровье» (4.116, Кира 6, Елена 13; было: сначала вопросы); окно закрыли без плана — вопросы. Битая, обрезанная или
+     чужая ссылка — понятное сообщение.
+   · «Поделиться планом» над планом (4.116, решение владельца — вопрос 5) — текст плана и ссылка через меню «Поделиться»
+     телефона, где его нет — копированием; «Выгрузить» → «Скопировать текст» и «Поделиться» — то же для своих планов. Текст
+     целиком (или одна ссылка) вставляется в «Загрузить план» (readPlanAny). Тесты — tools/plan-link.test.js,
+     tools/share-4116.test.js, в браузере — tools/ui-check.mjs. */
 const SITE_URL = 'https://sakrett001-ai.github.io/Lazy-gym-planner/';
 const PLAN_HASH = '#plan=', PLAN_LINK_MAX = 100000;
 const LINK_BAD = 'Ссылка на план повреждена: возможно, её обрезали при пересылке. Попросите прислать её ещё раз — целиком или файлом.';
@@ -162,13 +164,38 @@ function clipFallback(msg, text) {
   msg.innerHTML = 'Скопировать автоматически не удалось. Выделите текст:<textarea readonly rows="6"></textarea>';
   const ta = msg.querySelector('textarea'); ta.value = text; ta.focus(); ta.select();
 }
-/* «Скопировать план» над планом: текст и ссылка */
+/* копирование текста плана со ссылкой — «Поделиться планом» там, где нет меню «Поделиться» (компьютер) */
 async function planCopy() {
   const msg = $('#copy-msg'); if (!plan && !prog) return;
   const text = planText(), r = await clipText(planLinkUrl(currentLinkObject()).then(url => text + '\n\n' + linkLine(url)));
   if (r === true) msg.textContent = 'Скопировано: текст плана и ссылка на него. По ссылке план откроется сразу — можно вставить в заметки или мессенджер.';
   else clipFallback(msg, r);
 }
+/* «Поделиться планом» над планом: меню «Поделиться» телефона — текст плана и ссылка; нет меню — копирование (planCopy).
+   Отказ меню (не отмена человеком) — тоже копирование. Ссылка сжимается асинхронно: её начинают готовить при касании
+   кнопки (pointerdown — раньше click), чтобы меню открылось сразу после нажатия — Safari иначе его не открывает */
+const canSharePlan = () => typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+let shareWarm = null;
+function planShareWarm() {
+  if (!canSharePlan() || (!plan && !prog)) return null;
+  const obj = currentLinkObject(), key = JSON.stringify(obj);
+  if (!shareWarm || shareWarm.key !== key) shareWarm = {key, url:planLinkUrl(obj)};
+  return shareWarm;
+}
+async function planShare() {
+  const msg = $('#copy-msg'); if (!plan && !prog) return;
+  if (!canSharePlan()) return planCopy();
+  const w = planShareWarm(), text = planText();
+  const title = S.mode === 'program' && prog ? SPLITS[prog.split].name : titleFor();
+  try {
+    await navigator.share({title, text, url:await w.url});
+    if (msg) msg.textContent = '';
+  } catch (e) {
+    if (e && e.name === 'AbortError') { if (msg) msg.textContent = 'Отправка отменена.'; return; }
+    planCopy();
+  }
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => { if (e.target && e.target.closest && e.target.closest('#plan-share')) planShareWarm(); }, true);
 
 /* ---------- вставленный текст: файл .json, текст со ссылкой или одна ссылка ---------- */
 async function readPlanAny(text) {
@@ -176,7 +203,73 @@ async function readPlanAny(text) {
   if (!t || t[0] === '{' || t[0] === '[') return readPlanFile(text);
   const m = t.match(/#plan=([A-Za-z0-9_-]+)/);
   if (m) return readPlanLink(m[1]);
-  return {error:'В тексте нет ссылки на план. Скопируйте план заново («Скопировать план» или «Выгрузить» → «Скопировать текст»): в конце текста будет ссылка. Или выберите файл .json.'};
+  return {error:'В тексте нет ссылки на план. Скопируйте план заново («Поделиться планом» или «Выгрузить» → «Скопировать текст»): в конце текста будет ссылка. Или выберите файл .json.'};
+}
+
+/* ---------- окно плана по ссылке и из файла (4.116) ----------
+   Помощники для окна загрузки (11e-plan-files.js: planInHtml):
+   · первый запуск по ссылке (Кира 6: подписчик сначала попадал в анкету) — окно плана сразу, а в нём «Что беречь» и
+     «Здоровье» теми же двумя кнопками, что на четвёртом шаге вопросов (Елена 13: чужой план открывался без вопроса о суставах,
+     а окно говорило «Ваши отметки действуют», хотя отметок не было). Добавил план — вопросы не нужны (firstRunFromLink,
+     11k-first-run.js); закрыл окно — вопросы, отметки из окна остаются;
+   · тот же план уже есть (Кира 11, Ксения 15: та же ссылка или файл второй раз давали «План (2)», «План (3)») — сказано, какой,
+     флажок снят, кнопка открывает свой; добавить ещё раз — отметить флажок;
+   · веса по плану — в списке упражнений (Руслан 20);
+   · ссылка повреждена — только сообщение, без «Вам прислали план…» (Кира 12). */
+const planInFirst = () => typeof FIRST_RUN !== 'undefined' && FIRST_RUN && typeof FR !== 'undefined' && !FR.done;
+const PI_FOLD = {};
+function planInHint(r, link) {
+  if (link && r && r.error) return '';
+  if (!link) return 'Выберите файл .json, который выгрузили из Lazy Gym Planner, — свой или от тренера, или вставьте текст плана со ссылкой. Планы добавятся к вашим, ничего не перезапишется.';
+  if (planInFirst()) return 'Вам прислали план. Добавьте его — и можно начинать тренировку. Если что-то болит или врач ограничил нагрузку, отметьте ниже: упражнения, которые это нагружают, заменятся.';
+  return 'Вам прислали план. Он добавится к вашим планам: ваши планы и журнал не изменятся.' + (ensureProtect(S).length ? ' ' + 'Ваши отметки «Что беречь» действуют и в нём.' : '');
+}
+/* отметки «Что беречь» из окна первого запуска — для пометки «нужна замена» (planInSwap) */
+function planInMarks() { return planInFirst() ? (FR.A.protect || []) : []; }
+function planInMarksHtml(r) { return planInFirst() && r && r.plans ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD)}</div>` : ''; }
+/* тот же план: упражнения с дозировкой, весом, темпом и заметками, цель, формат, уровень, неделя, программа, мышцы — имя и
+   место не в счёт (имя у второго получило бы «(2)», место подбирается то же) */
+function planKey(c) {
+  return JSON.stringify([(c.items || []).map(cleanCustomItem).filter(Boolean), ...PLAN_KEYS.map(k => c[k] || ''), c.week || 0, c.group || '', (c.groups || []).slice().sort().join()]);
+}
+function planHave(p) { if (!p || p.all) return null; const k = planKey(p); return S.customs.find(c => c.items.length && planKey(c) === k) || null; }
+function planInHaveHtml(have) { return have ? `<small class="pi-have">${esc('Такой план у вас уже есть: «{name}»'.replace('{name}', have.name))}</small>` : ''; }
+/* кнопка окна: ничего не отмечено, а такой план уже есть — она открывает свой. live — по флажкам в окне, иначе — как окно
+   откроется (флажки сняты у тех, что уже есть) */
+function planInAddLabel(r = planIn, live = false) {
+  const checked = live ? [...document.querySelectorAll('#plan-in [data-pi]')].some(x => x.checked) : r.plans.some(p => !planHave(p));
+  return !checked && r.plans.some(planHave) ? 'Открыть мой план' : 'Добавить в свои планы';
+}
+/* вес по плану в списке упражнений: «· 100 кг», по подходам — «· 80 / 90 / 100 кг»; в единице человека (hereKg) */
+function planInKgText(it) {
+  if (!it.kg || !it.kg.length) return '';
+  const ex = EXI[it.id], list = it.kg.map(v => typeof hereKg === 'function' ? hereKg(v, it.ku || 'kg', {ex}) : v);
+  return ` · ${planKgText(list)} ${wUnit()}`;
+}
+/* окно закрыто без «Добавить» в первый запуск — вопросы; отметки, сделанные в окне, остаются в ответах */
+function planInClosed() {
+  if (!planInFirst()) return;
+  const m = {protect:(FR.A.protect || []).slice(), health:(FR.A.health || []).slice()};
+  if (openFirstRun()) { if (m.protect.length) FR.A.protect = m.protect; if (m.health.length) FR.A.health = m.health; frDraftSave(); }
+}
+/* в окне: «Что беречь» и «Здоровье» первого запуска — пометки «нужна замена» пересчитываются; флажки планов — подпись кнопки */
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target.closest('button') : null, d = t && t.closest('#plan-in');
+    if (!d || !planIn || !planIn.plans || !planInFirst() || !frMarksTap(t, FR.A, PI_FOLD, d) || !t.dataset.frProtect) return;
+    d.querySelectorAll('.pi-row').forEach(row => { const b = row.querySelector('[data-pi]'), ol = row.querySelector('.pi-items ol'); if (b && ol) ol.innerHTML = planInItems(planIn.plans[+b.dataset.pi]); });
+  });
+  document.addEventListener('change', e => {
+    if (!e.target || !e.target.matches || !e.target.matches('#plan-in [data-pi]') || !planIn || !planIn.plans) return;
+    const b = document.querySelector('#pi-add'); if (b) b.textContent = planInAddLabel(planIn, true);
+  });
+}
+/* открыта ссылка на план (синхронно, до чтения): в первый запуск окно плана — вместо вопросов (99-boot.js) */
+function planHashPeek() {
+  const has = w => { try { return String(w.location.hash || '').startsWith(PLAN_HASH); } catch (e) { return false; } };
+  if (typeof window === 'undefined') return false;
+  if (has(window)) return true;
+  try { return !!(window.parent && window.parent !== window && location.protocol === 'about:' && has(window.parent)); } catch (e) { return false; }
 }
 
 /* ---------- открыли ссылку ---------- */

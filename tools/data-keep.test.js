@@ -314,19 +314,25 @@ test('Excel: в русской версии — точка с запятой, в
 });
 
 /* ---------- 9. сервис-воркер: оболочка — из сети, мимо HTTP-кеша браузера (Ксения 2) ---------- */
-test('сервис-воркер скачивает оболочку с cache: reload — при установке и при докачке языка', async () => {
+/* 4.116 (Кира 1): ожидание изменено осознанно — файлы с «?v=» (адрес меняется с содержимым) берутся из кеша браузера: страница
+   их только что скачала, второй раз качать нечего. Без «?v=» («/», index.html, манифест, шрифты) — по-прежнему cache: reload */
+test('сервис-воркер: оболочка без «?v=» — с cache: reload, файлы с «?v=» — из кеша браузера (не качаются второй раз)', async () => {
   const src = fs.readFileSync(path.join(root, 'src/sw.js'), 'utf8');
   assert.match(src, /new Request\(.*\{cache:'reload'\}\)/);
   assert.match(src, /await c\.addAll\(fresh\(net\)\)/); assert.match(src, /await c\.addAll\(fresh\(missing\)\)/);
-  assert(!/c\.addAll\((net|missing)\)/.test(src), 'нигде не осталось addAll без cache: reload');
+  assert(!/c\.addAll\((net|missing)\)/.test(src), 'нигде не осталось addAll мимо fresh');
   const SCOPE = 'https://test.invalid/app/', added = [], handlers = {};
   class Request { constructor(url, init) { this.url = url; this.cache = init && init.cache; } }
   const caches = {open:async () => ({addAll:async list => { added.push(...list); }, match:async () => undefined, put:async () => {}}), keys:async () => [], delete:async () => true};
   const self = {addEventListener:(n, f) => handlers[n] = f, skipWaiting() {}, location:{origin:'https://test.invalid'}, registration:{scope:SCOPE}, clients:{claim() {}, matchAll:async () => [{url:SCOPE}]}};
-  vm.runInNewContext(src.replace(/__VERSION__/g, '1.0.0'), {self, caches, Request, URL, Response:class {}});
+  vm.runInNewContext(src.replace(/__VERSION__/g, '1.0.0-abc123'), {self, caches, Request, URL, Response:class {}});
   let p; handlers.install({waitUntil:x => p = x}); await p;
-  assert(added.length > 10 && added.every(r => r instanceof Request && r.cache === 'reload' && r.url.startsWith(SCOPE)), 'все файлы оболочки — с cache: reload');
-  assert(added.some(r => r.url === SCOPE) && added.some(r => r.url === SCOPE + 'index.html'), 'страница и index.html — тоже');
+  const url = r => typeof r === 'string' ? r : r.url, plain = added.filter(r => !/[?&]v=/.test(url(r))), ver = added.filter(r => /[?&]v=/.test(url(r)));
+  assert(added.length > 10 && added.every(r => url(r).startsWith(SCOPE)), 'все файлы оболочки — с адресом приложения');
+  assert(plain.length > 5 && plain.every(r => r instanceof Request && r.cache === 'reload'), 'без «?v=» — с cache: reload');
+  assert(plain.some(r => r.url === SCOPE) && plain.some(r => r.url === SCOPE + 'index.html') && plain.some(r => r.url === SCOPE + 'manifest.webmanifest'), 'страница, index.html и манифест — тоже');
+  assert(['app.js?v=', 'app.css?v=', 'volume.js?v=', 'pwa.js?v='].every(f => ver.some(r => url(r) === SCOPE + f + '1.0.0-abc123')), 'app.js, app.css, volume.js, pwa.js — с «?v=»');
+  assert(ver.every(r => !(r instanceof Request && r.cache === 'reload')), 'файлы с «?v=» — без cache: reload: из кеша браузера, если страница их уже скачала');
 });
 
 /* копия → чистый браузер → копия: то же самое (кроме времени выгрузки и открытого раздела) — новые проверки ничего не теряют */

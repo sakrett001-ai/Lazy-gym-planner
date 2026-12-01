@@ -709,8 +709,8 @@ document.addEventListener('click', e => {
     const f = document.querySelector('[data-reroll-undo]') || document.getElementById('reroll'); if (f) f.focus({preventScroll:true});
     return;
   }
-  /* текст плана и ссылка на него (11m-plan-link.js) */
-  if (t.id === 'copy') { planCopy(); return; }
+  /* «Поделиться планом»: текст плана и ссылка на него (11m-plan-link.js) */
+  if (t.id === 'plan-share') { planShare(); return; }
   /* «Заменить» — список замен под кнопкой и «Вернуть»: 12c-swap.js */
   /* порядок упражнений: ↑ ↓ на карточке (в своём плане — свои кнопки, 11d-custom.js) */
   if (t.dataset.move !== undefined) {

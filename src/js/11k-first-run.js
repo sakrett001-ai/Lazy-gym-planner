@@ -51,7 +51,7 @@ function firstRunApply(A = {}, s = S) {
   return s;
 }
 
-const FR = {A:{}, i:0, done:false, closing:false, again:false, at:0};
+const FR = {A:{}, i:0, done:false, closing:false, again:false, at:0, fold:{}};
 /* шаги для текущих ответов: в зале вопроса об инвентаре нет */
 function frSteps() {
   const p = FR.A.place ? placeOf(S, FR.A.place) : null;
@@ -110,21 +110,66 @@ const FR_STEP = {
     body:() => {
       /* время и опыт: ничего не выбрано — отмечено то, с чем соберётся план (Артём 9: план собирался на «45 мин · Новичок»,
          а на экране ничего не было выделено) */
-      const on = new Set(FR.A.protect || []), dur = FR.A.dur || FIRST_DEFAULTS.dur, level = FR.A.level || FIRST_DEFAULTS.level;
+      const dur = FR.A.dur || FIRST_DEFAULTS.dur, level = FR.A.level || FIRST_DEFAULTS.level;
       return frQ('fr-q-dur', 'Сколько времени на одну тренировку?',
           `<div class="fr-seg">${Object.entries(DURATIONS).map(([k, d]) => `<button type="button" data-fr-dur="${k}"${frPressed(dur === k)}><b>${d.name}</b><small>${d.hint}</small></button>`).join('')}</div>`,
           'Без разминки и заминки — на них ещё 10–15 минут.')
         + frQ('fr-q-lvl', 'Ваш опыт', `<div class="fr-opts">${Object.entries(LEVELS).map(([k, l]) => frOpt(`data-fr-level="${k}"`, level === k, l.ask, l.about)).join('')}</div>`)
-        + frQ('fr-q-joint', `${'Что беречь?'} <em>${'Необязательно'}</em>`,
-          `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
-          'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.' + '<span class="fr-held" id="fr-held" role="status"></span>')
-        + frQ('fr-q-health', `${'Здоровье'} <em>${'Необязательно'}</em>`,
-          `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${(FR.A.health || []).includes(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${(FR.A.health || []).includes(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>`,
-          'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.');
+        + frMarksHtml(FR.A, FR.fold);
     }}
 };
 /* вопрос последнего шага: заголовок, варианты, пояснение под ними */
 const frQ = (id, title, inner, note = '') => `<section class="fr-q" role="group" aria-labelledby="${id}"><h3 id="${id}">${title}</h3>${inner}${note ? `<p class="fr-note">${note}</p>` : ''}</section>`;
+
+/* «Что беречь» и «Здоровье» — две кнопки, раскрываются по касанию (решение владельца 29.11.2026, вопрос 7; Кира 3, Галина 17,
+   Михаил Аркадьевич 10: на четвёртом шаге было 26 кнопок, «Показать план» — на 1473 px, ниже вопросов о боли в груди и
+   обмороках). Свернуть — не спрятать: на кнопке видно, что отмечено, и что план будет бережным. Те же две кнопки — в окне
+   плана по ссылке при первом запуске (11e-plan-files.js: Елена 13 — чужой план открывался без вопроса «Что беречь?»).
+   Отметки работают как прежде (4.113): строгая держит обычную (protectHolder), «Здоровье» — «Бережно» (firstRunApply).
+   A — ответы ({protect, health}), open — раскрытые ({joint, health}) */
+const FR_MARKS = {joint:{q:'fr-q-joint', title:'Что беречь?'}, health:{q:'fr-q-health', title:'Здоровье'}};
+function frMarksSum(kind, A) {
+  const ids = kind === 'joint' ? FIRST_PROTECT.filter(id => (A.protect || []).includes(id)) : HEALTH.map(h => h.id).filter(id => (A.health || []).includes(id));
+  if (!ids.length) return 'Ничего не отмечено';
+  const names = ids.map(id => lowFirst(kind === 'joint' ? PROTECT_BY[id].name : HEALTH_BY[id].name)).join(', ');
+  const gentle = kind === 'health' || ids.some(id => PROTECT_BY[id].base);
+  return `${'Отмечено:'} ${names}${gentle ? '. ' + 'План будет бережным.' : ''}`;
+}
+function frMarksHtml(A = {}, open = {}) {
+  const on = new Set(A.protect || []), hl = new Set(A.health || []);
+  const fold = (kind, inner, note) => { const m = FR_MARKS[kind], o = !!open[kind];
+    return `<section class="fr-q fr-fq" role="group" aria-labelledby="${m.q}"><h3 class="fr-fh"><button type="button" class="fr-fold" data-fr-fold="${kind}" aria-expanded="${o}" aria-controls="fr-fp-${kind}"><span class="fr-fold-t"><span id="${m.q}">${m.title}</span> <em>${'Необязательно'}</em></span><small class="fr-fold-s" id="fr-fs-${kind}">${esc(frMarksSum(kind, A))}</small>${chev}</button></h3>`
+      + `<div class="fr-fp" id="fr-fp-${kind}"${o ? '' : ' hidden'}>${inner}<p class="fr-note">${note}</p></div></section>`; };
+  return fold('joint', `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
+      'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.' + '<span class="fr-held" id="fr-held" role="status"></span>')
+    + fold('health', `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${hl.has(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${hl.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>`,
+      'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.');
+}
+/* касание в блоке отметок (root — окно вопросов или окно плана по ссылке): раскрыть или свернуть, отметить сустав или ответ
+   о здоровье. Вернёт true, если касание было о них */
+function frMarksTap(t, A, open, root) {
+  if (t.dataset.frFold) {
+    const k = t.dataset.frFold, o = !open[k]; open[k] = o;
+    t.setAttribute('aria-expanded', String(o)); const p = root.querySelector('#fr-fp-' + k); if (p) p.hidden = !o;
+    return true;
+  }
+  if (t.dataset.frProtect) {
+    const id = t.dataset.frProtect, list = A.protect || [], on = !list.includes(id);
+    /* строгая отметка включает обычную и держит её: касание обычной при строгой не снимает ни одну, а говорит, как снять
+       (как в параметрах, 11g-gentle.js; Елена 1) */
+    const base = PROTECT_BY[id].base, holder = on ? null : protectHolder(list, id);
+    if (holder) { protectHeldSay(root.querySelector('#fr-held'), id, holder); return true; }
+    A.protect = on ? [...new Set(list.concat(id, base ? [base] : []))] : list.filter(x => x !== id);
+    const held = root.querySelector('#fr-held'); if (held) held.textContent = '';
+    root.querySelectorAll('[data-fr-protect]').forEach(b => { const v = A.protect.includes(b.dataset.frProtect); b.classList.toggle('on', v); b.setAttribute('aria-pressed', String(v)); });
+  } else if (t.dataset.frHealth) {
+    const id = t.dataset.frHealth, list = A.health || [], on = !list.includes(id);
+    A.health = on ? list.concat(id) : list.filter(x => x !== id);
+    t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on));
+  } else return false;
+  for (const k of Object.keys(FR_MARKS)) { const s = root.querySelector('#fr-fs-' + k); if (s) s.textContent = frMarksSum(k, A); }
+  return true;
+}
 
 function frRender(focus = true) {
   const steps = frSteps(); FR.i = Math.min(FR.i, steps.length - 1);
@@ -137,6 +182,7 @@ function frRender(focus = true) {
   const lead = FR.again && FR.i === 0 ? 'Ответы заменят место, цель, время, опыт и мышцы в параметрах. Журнал и свои планы останутся.'
     : id === 'goal' && !steps.includes('equip') ? 'В зале есть всё оборудование — вопрос об инвентаре пропущен. Цель можно сменить в любой момент.' : st.lead;
   $('#fr-lead').textContent = lead + (note ? ' ' + note : ''); $('#fr-lead').hidden = !lead && !note;
+  FR.fold = {}; /* «Что беречь» и «Здоровье» на новом шаге — свёрнуты */
   $('#fr-body').innerHTML = st.body();
   $('#fr-back').hidden = FR.i === 0; $('#fr-skip').hidden = last && !FR.again; $('#fr-skip').textContent = FR.again ? 'Отмена' : 'Пропустить';
   FR.at = Date.now(); frDraftSave();
@@ -158,6 +204,15 @@ function frBack(fromHistory) {
   if (fromHistory !== true) OverlayBack.closed('fr:' + FR.i);
   FR.i--; frRender();
 }
+/* записи шагов в истории — убрать (вопросы закрыты): с нижней, вместе с теми, что над ней */
+function frHistoryDrop() { for (let k = 0; k <= 3; k++) if (OverlayBack.has('fr:' + k)) { OverlayBack.closed('fr:' + k); break; } }
+/* 4.116 (Артём 10б): вопросы открылись с середины (вкладку закрыли на шаге 4 — продолжение с него, frDraftLoad), а записей
+   прежних шагов в истории нет — системная «Назад» уводила со страницы. Записи кладутся при первом касании в окне: браузер
+   принимает их только от касания человека (OverlayBack), при открытии страницы — нет */
+function frHistoryFill() {
+  if (FR.again || FR.done || FR.i < 1 || OverlayBack.has('fr:' + FR.i)) return;
+  for (let k = 1; k <= FR.i; k++) if (!OverlayBack.has('fr:' + k)) OverlayBack.open('fr:' + k, () => frBack(true));
+}
 function frFinish(skip) {
   if (FR.done) return;
   /* «Пройти вопросы заново» → «Отмена» (и Esc с первого вопроса): ничего не меняется */
@@ -168,7 +223,7 @@ function frFinish(skip) {
      остаётся бережным, а сверху — почему и «Ответить на вопросы →» (frSkippedHtml). Строка уходит, когда вопросы пройдены
      или человек сам сменил цель (12-motion-player.js, 11l-health.js) */
   if (skip && !FR.again) S.frSkipped = true; else delete S.frSkipped;
-  for (let k = 1; k <= 3; k++) if (OverlayBack.has('fr:' + k)) { OverlayBack.closed('fr:' + k); break; }
+  frHistoryDrop();
   try { localStorage.setItem(PLAN_SEEN, '1'); } catch (e) {}
   ensureFold(S).setup = setupFoldsHere();
   /* телефон: «Подходов на группу мышц» после первых вопросов свёрнуто — первая карточка с фигурой ближе к началу плана
@@ -183,6 +238,20 @@ function frFinish(skip) {
   /* план по ссылке, открытой в первый запуск, — после вопросов */
   if (typeof planLinkShow === 'function') planLinkShow();
 }
+/* Первый запуск по ссылке на план (4.116, Кира 6: подписчик сначала попадал в анкету): окно плана — сразу (99-boot.js), вопросы
+   не нужны, когда план добавлен: место, цель и упражнения — у плана. Отметки «Что беречь» и «Здоровье» из окна плана — в
+   параметры (firstRunApply: «Здоровье» и строгие отметки — «Бережно»); остальное — как после «Пропустить» (FIRST_DEFAULTS,
+   у обычных планов строка «Вы пропустили вопросы…» с «Ответить на вопросы →»). Окно закрыли без плана — вопросы
+   (11m-plan-link.js: planInClosed) */
+function firstRunFromLink() {
+  if (!FIRST_RUN || FR.done) return false;
+  FR.done = true; frDraftClear();
+  firstRunApply({protect:(FR.A.protect || []).slice(), health:(FR.A.health || []).slice()});
+  S.frSkipped = true;
+  try { localStorage.setItem(PLAN_SEEN, '1'); } catch (e) {}
+  if (setupFoldsHere()) ensureFold(S).load = true;
+  return true;
+}
 /* строка над планом после «Пропустить»: почему план бережный и кнопка, которая открывает вопросы заново */
 function frSkippedHtml() {
   if (!S.frSkipped || S.goal !== 'gentle' || S.mode === 'custom') return '';
@@ -191,7 +260,7 @@ function frSkippedHtml() {
 /* «Отмена» повторных вопросов: окно закрывается, параметры прежние, фокус — на кнопку, с которой открыли */
 function frCancel() {
   FR.done = true;
-  for (let k = 1; k <= 3; k++) if (OverlayBack.has('fr:' + k)) { OverlayBack.closed('fr:' + k); break; }
+  frHistoryDrop();
   const d = $('#first-run'); FR.closing = true; if (d.open) d.close(); FR.closing = false;
   document.documentElement.classList.remove('first-run');
   if (S.view === 'plan') renderPlanView();
@@ -209,6 +278,8 @@ function firstRunAgain() {
   FR.i = 0; FR.done = false; FR.again = true;
   stopFigures(); document.documentElement.classList.add('first-run');
   d.showModal(); frRender();
+  /* 4.116 (Артём 10а): системная «Назад» на первом вопросе повторных вопросов — «Отмена», а не уход со страницы */
+  OverlayBack.open('fr:0', () => frCancel());
   return true;
 }
 function openFirstRun() {
@@ -231,9 +302,21 @@ function firstRunClose() {
   if (S.view === 'plan') renderPlanView();
   if (typeof planLinkShow === 'function') planLinkShow();
 }
+/* 4.116 (Артём 15): новый запуск — на плане, даже если в прошлый раз приложение закрыли на «Журнале» или в атласе (на
+   следующий день открывался журнал со статистикой и копиями). Перезагрузка той же вкладки (обновление версии, «Обновить») —
+   там же, где был: отметка запуска — в sessionStorage, она живёт, пока открыта вкладка или окно установленного приложения.
+   Хранилище недоступно — как раньше. Вернёт true, если раздел сменился (99-boot.js) */
+const START_MARK = 'podhod.started.v1';
+function startView(s = S, ss = typeof sessionStorage !== 'undefined' ? sessionStorage : null) {
+  let fresh = false;
+  try { fresh = !ss.getItem(START_MARK); ss.setItem(START_MARK, '1'); } catch (e) { return false; }
+  if (!fresh || s.view === 'plan') return false;
+  s.view = 'plan'; return true;
+}
 function setupFirstRun() {
   const d = $('#first-run'); if (!d) return;
   d.addEventListener('click', e => {
+    frHistoryFill();
     const t = e.target.closest('button'); if (!t || !d.contains(t)) return;
     /* двойное касание: нажатие сразу после смены вопроса — не ответ на новый вопрос */
     if (Date.now() - FR.at < FR_GUARD) return;
@@ -256,22 +339,8 @@ function setupFirstRun() {
     const one = (key, attr) => { A[key] = t.dataset[attr]; d.querySelectorAll(`[data-${attr.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}]`).forEach(b => { const on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
     if (t.dataset.frDur) { one('dur', 'frDur'); return frDraftSave(); }
     if (t.dataset.frLevel) { one('level', 'frLevel'); return frDraftSave(); }
-    if (t.dataset.frProtect) {
-      const id = t.dataset.frProtect, list = A.protect || [], on = !list.includes(id);
-      /* строгая отметка включает обычную и держит её: касание обычной при строгой не снимает ни одну, а говорит, как снять
-         (как в параметрах, 11g-gentle.js; Елена 1) */
-      const base = PROTECT_BY[id].base, holder = on ? null : protectHolder(list, id);
-      if (holder) { protectHeldSay($('#fr-held'), id, holder); return frDraftSave(); }
-      A.protect = on ? [...new Set(list.concat(id, base ? [base] : []))] : list.filter(x => x !== id);
-      const held = $('#fr-held'); if (held) held.textContent = '';
-      d.querySelectorAll('[data-fr-protect]').forEach(b => { const v = A.protect.includes(b.dataset.frProtect); b.classList.toggle('on', v); b.setAttribute('aria-pressed', String(v)); });
-    }
-    if (t.dataset.frHealth) {
-      const id = t.dataset.frHealth, list = A.health || [], on = !list.includes(id);
-      A.health = on ? list.concat(id) : list.filter(x => x !== id);
-      t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on));
-    }
-    frDraftSave();
+    /* «Что беречь» и «Здоровье»: раскрыть, отметить (frMarksTap) */
+    if (frMarksTap(t, A, FR.fold, d)) frDraftSave();
   });
   /* «Пройти вопросы заново» — внизу параметров */
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#fr-again, [data-fr-answer]'); if (!t) return; FR.from = t; firstRunAgain(); });

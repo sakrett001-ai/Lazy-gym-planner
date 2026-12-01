@@ -155,7 +155,9 @@ for (const [lang, L] of Object.entries(LANGS)) {
   fs.writeFileSync(path.join(out, 'pwa.js'), pwa.replace(/__SW__/g, up + 'sw.js'));
   fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2));
   /* Объёмная графика (volume.js, ≈140 КБ в сжатом виде) нужна только в разборе и в тренировке: она грузится после
-     первого экрана и не отнимает у плана ни канал, ни процессор. Пришла — событие gym-volume (12-motion-player.js). */
+     первого экрана и не отнимает у плана ни канал, ни процессор. Пришла — событие gym-volume (12-motion-player.js).
+     Шрифт логотипа и заголовков (Russo One, 4–7 КБ) — заранее, вместе со стилями (4.116, Кира 13: на заставке логотип был
+     тонким запасным шрифтом, пока свой не пришёл); кириллица — только русской странице: в английской её не видно. */
   fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html>
 <html lang="${L.html}">
 <head>
@@ -173,6 +175,7 @@ ${ogMeta(L)}
 ${langSrc}</script>
 <style>${reset}</style>
 <link rel="stylesheet" href="app.css?v=${ASSET_VERSION}">
+${L.dir ? '' : `<link rel="preload" href="${up}fonts/russo-one-cyrillic-400.woff2" as="font" type="font/woff2" crossorigin>\n`}<link rel="preload" href="${up}fonts/russo-one-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 ${body}
