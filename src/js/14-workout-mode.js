@@ -716,7 +716,7 @@ function workoutSwapToggle(open){
   if(open===undefined)open=b.getAttribute('aria-expanded')!=='true';
   b.setAttribute('aria-expanded',String(open));
   if(!open){if(!box.hidden){box.hidden=true;box.replaceChildren();}return;}
-  box.innerHTML=swapPickHtml(workout.queue[workout.index].it,{attr:'data-wv-swap',hid:'wv-swap-pick-h'});box.hidden=false;
+  box.innerHTML=swapPickHtml(workout.queue[workout.index].it,{attr:'data-wv-swap',hid:'wv-swap-pick-h'});box.hidden=false;TapGuard.mark();
   const first=box.querySelector('[data-wv-swap]');if(first)first.focus({preventScroll:true});
   box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
 }

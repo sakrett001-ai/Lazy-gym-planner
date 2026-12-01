@@ -14,16 +14,20 @@ const { tapBlocked, TapGuard, TAP_GUARD, TAP_R, afterPaint } = ctx.__t;
 const A = { id: 'done' }, B = { id: 'pause' };
 
 test('a second tap in the same place on what slid under the finger is ignored until the guard after the repaint ends', () => {
-  const z = { x: 195, y: 700, el: A, until: Infinity, strict: false };
+  const z = { x: 195, y: 700, el: A, until: Infinity, strict: false, shifted: null };
   assert.equal(tapBlocked(z, { x: 200, y: 705, el: B, t: 10 }), true, 'before the repaint: blocked');
-  z.until = 1000 + TAP_GUARD;
+  z.until = 1000 + TAP_GUARD; z.shifted = true;
   assert.equal(tapBlocked(z, { x: 200, y: 705, el: B, t: 1000 + TAP_GUARD - 1 }), true, 'within the guard after the repaint: blocked');
   assert.equal(tapBlocked(z, { x: 200, y: 705, el: B, t: 1000 + TAP_GUARD + 1 }), false, 'after the guard: counted');
   assert.equal(tapBlocked(z, { x: 195 + TAP_R + 5, y: 700, el: B, t: 1001 }), false, 'another place on the screen: counted');
+  /* под пальцем после перерисовки то же, что было (экран не сдвинулся): соседняя кнопка рядом — считается */
+  z.shifted = false;
+  assert.equal(tapBlocked(z, { x: 200, y: 705, el: B, t: 1001 }), false, 'nothing moved: a neighbouring button counts');
+  assert.ok(TAP_R < 46, 'the ✓ of the next row in the card table (46 px below) is not «the same place»');
 });
 
 test('the same button without a screen change works as before (+15 s twice); with a marked screen change it is ignored too', () => {
-  const z = { x: 300, y: 400, el: A, until: 2000, strict: false };
+  const z = { x: 300, y: 400, el: A, until: 2000, strict: false, shifted: true };
   assert.equal(tapBlocked(z, { x: 300, y: 400, el: A, t: 1500 }), false, 'same button, no mark: counted');
   z.strict = true;
   assert.equal(tapBlocked(z, { x: 300, y: 400, el: A, t: 1500 }), true, '«Пропустить» on the next exercise: blocked');

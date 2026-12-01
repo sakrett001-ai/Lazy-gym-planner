@@ -1275,7 +1275,7 @@ await page.close();
 }
 
 /* вес на следующие подходы (телефон, свой план, новое упражнение без веса): вписали вес в первый подход — во 2–4 он
-   подсказкой; второй и третий отмечены без ввода — в журнале тот же вес; «×2» — по нему; повторы не переносятся */
+   подсказкой; второй и третий отмечены без ввода — в журнале тот же вес; «×2» — по нему; повторы с 4.114 переносятся так же */
 {
   const W = await open(390, 844), c = '.card[data-ex="dbbench"]';
   await W.evaluate(() => {
@@ -1289,7 +1289,8 @@ await page.close();
   await W.fill(`${c} .lt-r[data-k="0"] [data-f="kg"]`, '40');
   check((await hints()).join() === '40,[40],[40],[40]', `вписали 40 в первый подход — во 2–4 подсказка 40 (${await hints()})`);
   await W.fill(`${c} .lt-r[data-k="0"] [data-f="reps"]`, '10');
-  check(await W.evaluate(([s, rp]) => document.querySelector(s + ' .lt-r[data-k="1"] [data-f="reps"]').placeholder === rp && document.querySelector(s + ' .lt-x2 b').textContent === '×2 = 80 кг', [c, rp]), 'повторы не переносятся; «×2 = 80 кг» по вписанному весу');
+  /* 4.114 (решение владельца, Руслан 7): повторы переносятся, как вес; до 4.114 здесь проверялось «не переносятся» */
+  check(await W.evaluate(([s, rp]) => rp !== '10' && document.querySelector(s + ' .lt-r[data-k="1"] [data-f="reps"]').placeholder === '10' && document.querySelector(s + ' .lt-x2 b').textContent === '×2 = 80 кг', [c, rp]), 'повторы первого подхода — подсказкой во втором (4.114); «×2 = 80 кг» по вписанному весу');
   for (const k of [0, 1, 2]) await W.click(`${c} [data-tick][data-k="${k}"]`);
   const day = await W.evaluate(() => JSON.stringify(todaySession('dbbench', false).s.map(x => x[0])));
   check(day === '[40,40,40]', `второй и третий подходы отмечены без ввода — записан тот же вес (${day})`);
