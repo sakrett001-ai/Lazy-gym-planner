@@ -716,7 +716,7 @@ function workoutSwapToggle(open){
   if(open===undefined)open=b.getAttribute('aria-expanded')!=='true';
   b.setAttribute('aria-expanded',String(open));
   if(!open){if(!box.hidden){box.hidden=true;box.replaceChildren();}return;}
-  box.innerHTML=swapPickHtml(workout.queue[workout.index].it,{attr:'data-wv-swap',hid:'wv-swap-pick-h'});box.hidden=false;TapGuard.mark();
+  box.innerHTML=swapPickHtml(workout.queue[workout.index].it,{attr:'data-wv-swap',hid:'wv-swap-pick-h'});box.hidden=false;TapGuard.mark('moved');
   const first=box.querySelector('[data-wv-swap]');if(first)first.focus({preventScroll:true});
   box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
 }
@@ -753,8 +753,8 @@ function setupWorkout(){
   document.addEventListener('click',e=>{
     const t=e.target.closest&&e.target.closest('[data-wip]');if(!t)return;
     if(t.dataset.wip==='go'){startWorkout(null,{cont:true});return;}
-    if(t.dataset.wip==='ok'){workoutEndSaved();paintStartButtons();$('#start-workout')?.focus();return;}
-    const w=workoutPlanState(),y=w.day&&yesterdayKey()===w.day;workoutEndSaved();paintStartButtons();
+    if(t.dataset.wip==='ok'){TapGuard.mark('moved');workoutEndSaved();paintStartButtons();$('#start-workout')?.focus();return;}
+    const w=workoutPlanState(),y=w.day&&yesterdayKey()===w.day;TapGuard.mark('moved');workoutEndSaved();paintStartButtons(); /* вопрос исчезает — под палец подъезжает план (Артём 8) */
     const msg=$('#save-msg');if(msg&&w.day)msg.textContent=(y?'Вчерашняя тренировка закончена.':`${'Тренировка'} ${fmtDay(w.day,true)} ${'закончена.'}`)+' '+'Её подходы — в журнале.';
     $('#start-workout')?.focus();
   });

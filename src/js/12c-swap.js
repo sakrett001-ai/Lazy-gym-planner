@@ -130,7 +130,7 @@ function swapToggle(btn, open = btn.getAttribute('aria-expanded') !== 'true') {
   box.innerHTML = swapPickHtml(it); box.hidden = false;
   /* список подъезжает под палец плавной прокруткой — второе касание двойного нажатия строку не выбирает (4.114, Артём 5;
      00b-tap-guard.js) */
-  if (typeof TapGuard !== 'undefined') TapGuard.mark();
+  if (typeof TapGuard !== 'undefined') TapGuard.mark('moved');
   const first = box.querySelector('[data-swap-to]');
   if (first) first.focus({preventScroll:true});
   box.scrollIntoView({block:'nearest', behavior:reduceMotion ? 'auto' : 'smooth'});

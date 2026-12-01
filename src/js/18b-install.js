@@ -45,6 +45,8 @@ function installPaint() {
   if (box.innerHTML !== html) box.innerHTML = html;
 }
 function installClose() {
+  /* плашка исчезает — под палец подъезжает то, что было ниже (4.114, Артём 8; 00b-tap-guard.js) */
+  if (typeof TapGuard !== 'undefined') TapGuard.mark('moved');
   INSTALL.closed = true;
   try { localStorage.setItem(INSTALL_KEY, JSON.stringify({closed:true})); } catch (e) {}
   installPaint();
