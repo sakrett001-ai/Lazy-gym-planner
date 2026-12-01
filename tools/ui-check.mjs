@@ -1402,19 +1402,23 @@ await page.close();
       focus: ae?.dataset.kgfix ? 'fix' : ae?.dataset.kgyes ? 'yes' : ae?.dataset.tick ? 'tick' + ae.dataset.k : ae?.dataset.f ? ae.dataset.f + ae.closest('.lt-r').dataset.k : '',
       log: JSON.stringify(todaySession(document.querySelector(s).dataset.ex, false)?.s ?? null), wide: document.documentElement.scrollWidth > innerWidth + 1,
       btn: k ? Math.min(...[...k.querySelectorAll('button')].map(b => b.getBoundingClientRect().height)) : 0 }; }, s);
-  await G.fill(`${sq} .lt-r[data-k="0"] [data-f="kg"]`, '5000'); await G.fill(`${sq} .lt-r[data-k="0"] [data-f="reps"]`, '8');
+  /* 4.114 (Руслан 4): «5000» в журнале теперь — отказ «Вес не принят» (потолок kgMaxOf), а не вопрос; вопрос «намного больше»
+     проверяется на «300» (до 4.114 здесь было «5000») */
+  await G.fill(`${sq} .lt-r[data-k="0"] [data-f="kg"]`, '5000'); await G.fill(`${sq} .lt-r[data-k="0"] [data-f="reps"]`, '8'); await G.click(`${sq} [data-tick][data-k="0"]`);
+  check(await G.evaluate(s => /^Вес не принят: в журнале — до 500.кг\.$/.test(document.querySelector(s + ' .lt-err')?.textContent || '') && !todaySession('squat', false)?.s.some(Boolean), sq), '«5000» в журнале — «Вес не принят», ничего не записано');
+  await G.fill(`${sq} .lt-r[data-k="0"] [data-f="kg"]`, '300'); await G.fill(`${sq} .lt-r[data-k="0"] [data-f="reps"]`, '8');
   await G.click(`${sq} [data-tick][data-k="0"]`);
   let r = await q(sq);
-  check(r.text === 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 5000\u00a0кг?' && r.row === '0' && r.arm && r.focus === 'fix' && r.log === 'null' && !r.wide && r.btn >= 38,
-    `«5000» не записано: вопрос в строке подхода, фокус на «Исправить», кнопки не меньше 38 px, без прокрутки вбок (${JSON.stringify(r)})`);
+  check(r.text === 'Это намного больше, чем в прошлый раз (52,5\u00a0кг). Записать 300\u00a0кг?' && r.row === '0' && r.arm && r.focus === 'fix' && r.log === 'null' && !r.wide && r.btn >= 38,
+    `«300» вместо «30» не записано: вопрос в строке подхода, фокус на «Исправить», кнопки не меньше 38 px, без прокрутки вбок (${JSON.stringify(r)})`);
   await G.keyboard.press('Escape'); r = await q(sq);
-  check(r.text === null && r.focus === 'kg0' && r.log === 'null' && await G.evaluate(s => getSelection().toString() === '5000' || document.activeElement.selectionEnd - document.activeElement.selectionStart === 4, sq),
+  check(r.text === null && r.focus === 'kg0' && r.log === 'null' && await G.evaluate(s => getSelection().toString() === '300' || document.activeElement.selectionEnd - document.activeElement.selectionStart === 4, sq),
     `Esc закрывает вопрос, фокус в поле веса, вписанное выделено (${JSON.stringify(r)})`);
   await G.keyboard.type('50'); await G.click(`${sq} [data-tick][data-k="0"]`); r = await q(sq);
   check(r.log === '[[50,8]]' && r.text === null, `исправленный вес записан сразу (${JSON.stringify(r)})`);
-  await G.fill(`${sq} .lt-r[data-k="1"] [data-f="kg"]`, '5000'); await G.fill(`${sq} .lt-r[data-k="1"] [data-f="reps"]`, '8'); await G.click(`${sq} [data-tick][data-k="1"]`);
+  await G.fill(`${sq} .lt-r[data-k="1"] [data-f="kg"]`, '300'); await G.fill(`${sq} .lt-r[data-k="1"] [data-f="reps"]`, '8'); await G.click(`${sq} [data-tick][data-k="1"]`);
   await G.click(`${sq} [data-kgyes]`); r = await q(sq);
-  check(r.log === '[[50,8],[5000,8]]' && r.text === null && r.focus === 'tick1', `«Записать» пишет как вписано, фокус на отметке подхода (${JSON.stringify(r)})`);
+  check(r.log === '[[50,8],[300,8]]' && r.text === null && r.focus === 'tick1', `«Записать» пишет как вписано, фокус на отметке подхода (${JSON.stringify(r)})`);
   /* без истории: после отметки — «Сегодня: 1 из 3» */
   const sug = s => G.evaluate(s => document.querySelector(s + ' .sug span').textContent, s);
   check(/^Первая запись/.test(await sug(db)), 'жим гантелей без истории — «Первая запись…»');
@@ -1437,14 +1441,14 @@ await page.close();
   await G.evaluate(() => workoutShow(workout.queue.findIndex(s => s.it.ex.id === 'dbbench' && s.k === 1)));
   w = await wv();
   check(w.prev === '—' && w.ph === 'цель 6–10', `без прошлых тренировок, но с записью сегодня — «Прошлый раз: —» (${JSON.stringify(w)})`);
-  await G.fill('#wv-kg', '5000'); await G.fill('#wv-reps', '10'); await G.click('#wv-done');
+  await G.fill('#wv-kg', '300'); await G.fill('#wv-reps', '10'); await G.click('#wv-done');
   w = await wv();
-  check(w.ask && !w.done && w.focus === 'wv-kg-fix' && w.askText === 'Это намного больше, чем сегодня в других подходах (20\u00a0кг). Записать 5000\u00a0кг?' && w.log === '[[20,10]]',
+  check(w.ask && !w.done && w.focus === 'wv-kg-fix' && w.askText === 'Это намного больше, чем сегодня в других подходах (20\u00a0кг). Записать 300\u00a0кг?' && w.log === '[[20,10]]',
     `тренировка: вопрос о весе под полями, «Подход выполнен» ждёт, ничего не записано (${JSON.stringify(w)})`);
   await G.keyboard.press('Escape'); w = await wv();
   check(w.open && !w.ask && w.done && w.focus === 'wv-kg', `Esc закрывает вопрос, а не тренировку; фокус в поле веса (${JSON.stringify(w)})`);
   await G.click('#wv-done'); await G.click('#wv-kg-yes');
-  check(await G.evaluate(() => JSON.stringify(todaySession('dbbench', false).s) === '[[20,10],[5000,10]]' && !$('#wv-rest').hidden), '«Записать» в тренировке пишет подход и начинает отдых');
+  check(await G.evaluate(() => JSON.stringify(todaySession('dbbench', false).s) === '[[20,10],[300,10]]' && !$('#wv-rest').hidden), '«Записать» в тренировке пишет подход и начинает отдых');
   await G.click('#wv-close');
   /* журнал: рабочий вес и повторы крупно, расчётный максимум мелко */
   await G.evaluate(() => { const d = n => dayKey(new Date(Date.now() - n * 864e5)); LOG.data = { dbcurl: [{ d: d(9), s: [[5, 12], [5, 12]] }, { d: d(5), s: [[5, 13]] }, { d: d(2), s: [[5, 15], [5, 14]] }] }; S.view = 'journal'; renderSetup(); renderPlan(); });
@@ -2030,7 +2034,8 @@ const fakeBluetooth = () => {
     let t = await say(w);
     check(/^Подход записан\. Отдых \d.* Далее: .+, подход 2 из \d\.$/.test(t) && await focusId(w) === 'wv-continue', `после подхода диктору — «Подход записан. Отдых … Далее: …», фокус на «Перейти к подходу» (${t})`);
     const q = await w.evaluate(() => ({ shown: !$('#wv-quick').hidden, text: $('#wv-quick').textContent, note: !$('#wv-quick-note').hidden, below: $('#wv-quick').getBoundingClientRect().top >= $('#wv-continue').getBoundingClientRect().bottom, h: $('#wv-quick').getBoundingClientRect().height }));
-    check(q.shown && /^Подход выполнен: 60 кг × \d+$/.test(q.text) && q.note && q.below && q.h >= 44, `отдых: «Подход выполнен: вес × повторы» под «Перейти к подходу» (${JSON.stringify(q)})`);
+    /* 4.114 (решение владельца, вопрос 4): «Записать следующий подход: …» вместо «Подход выполнен: …» */
+    check(q.shown && /^Записать следующий подход: 60 кг × \d+$/.test(q.text) && q.note && q.below && q.h >= 44, `отдых: «Записать следующий подход: вес × повторы» под «Перейти к подходу» (${JSON.stringify(q)})`);
     /* двойное касание: нажатие в первые 1,5 с отдыха подход не записывает */
     await w.evaluate(() => $('#wv-quick').click()); await w.waitForTimeout(100);
     check(await w.evaluate(() => (LOG.data[window.__id].find(x => x.d === todayKey())?.s || []).filter(Boolean).length === 1 && !$('#wv-rest').hidden), '«Подход выполнен» сразу после начала отдыха (двойное касание) подход не записывает');
@@ -2038,8 +2043,9 @@ const fakeBluetooth = () => {
     await w.evaluate(() => $('#wv-quick').click()); await w.waitForTimeout(150);
     t = await say(w);
     const q2 = await w.evaluate(() => { const s = LOG.data[window.__id].find(x => x.d === todayKey()).s; return { n: s.filter(Boolean).length, first: s[0].length, rest: !$('#wv-rest').hidden, focus: document.activeElement.id, next: $('#wv-next-detail').textContent }; });
-    check(q2.n === 2 && q2.first === 2 && q2.rest && q2.focus === 'wv-quick' && /подход 3 из/.test(q2.next) && /^Подход записан: 60 кг × \d+\. Отдых /.test(t),
-      `«Подход выполнен» на отдыхе: подход записан, снова отдых, фокус на кнопке, фактический отдых не пишется (${JSON.stringify(q2)}; ${t})`);
+    /* 4.114 (Руслан 5): отдых после быстрой записи пишется в журнал — у первого подхода третье поле (до 4.114 — не писался) */
+    check(q2.n === 2 && q2.first === 3 && q2.rest && q2.focus === 'wv-quick' && /подход 3 из/.test(q2.next) && /^Записан следующий подход: 60 кг × \d+\. Отдых /.test(t),
+      `«Записать следующий подход» на отдыхе: подход записан, снова отдых, фокус на кнопке, фактический отдых записан (${JSON.stringify(q2)}; ${t})`);
     /* «Перейти к подходу»: фокус на названии, диктору — «Следующее: …» */
     await w.evaluate(() => $('#wv-continue').click()); await w.waitForTimeout(150);
     t = await say(w);
