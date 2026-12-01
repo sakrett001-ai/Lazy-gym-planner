@@ -195,7 +195,9 @@ function frCancel() {
   const d = $('#first-run'); FR.closing = true; if (d.open) d.close(); FR.closing = false;
   document.documentElement.classList.remove('first-run');
   if (S.view === 'plan') renderPlanView();
-  (FR.from && FR.from.isConnected ? FR.from : $('#fr-again'))?.focus(); FR.from = null;
+  /* план перерисован — кнопка «Ответить на вопросы →» над ним уже новая: фокус на неё, иначе — на «Пройти вопросы заново» */
+  const back = FR.from && FR.from.isConnected ? FR.from : FR.from && FR.from.dataset && FR.from.dataset.frAnswer ? $('[data-fr-answer]') : null;
+  (back || $('#fr-again'))?.focus(); FR.from = null;
 }
 /* «Пройти вопросы заново» в параметрах (Галина 6: после «Пропустить» вернуть вопросы было нечем): те же вопросы, отмечены
    нынешние ответы; «Отмена» ничего не меняет */
