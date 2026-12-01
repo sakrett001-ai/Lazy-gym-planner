@@ -205,8 +205,9 @@ const FRONT_RAISE = new Set(['frontraise']);
 /* Шкала «мало / в норме / много» подходов на группу за неделю — по уровню (один расчёт для недели в плане и журнала):
    · новичок и «Бережно»: 4–12 — ACSM, Garber et al., MSSE 2011; 43(7):1334–1359: каждая крупная группа 2–3 раза
      в неделю по 2–4 подхода (у новичков прирост даёт и один подход);
-   · уже тренируюсь и опытный: 10–20 — Schoenfeld, Ogborn, Krieger, J Sports Sci 2017; 35(11):1073–1082: от 10 подходов
-     в неделю прирост больше; Baz-Valle et al., J Hum Kinet 2022; 81:199–210: у тренированных 12–20 (больше 20 для
+   · уже тренируюсь и опытный: 10–20 — Schoenfeld, Ogborn, Krieger, J Sports Sci 2017; 35(11):1073–1082: прирост мышц растёт
+     с числом подходов в неделю (≈0,37 % на подход — по пересказу в диссертации Heaselgrave, Univ. Birmingham 2018); различие
+     групп «до 5», «5–9» и «10 и больше» статистически незначимо (Михаил Аркадьевич 16; сам текст не открывал); Baz-Valle et al., J Hum Kinet 2022; 81:199–210: у тренированных 12–20 (больше 20 для
      квадрицепса и бицепса прибавки не дало, для трицепса — дало).
    Программа на неделю сама попадает в эту шкалу (buildProgram): цель недели — 40% коридора от нижней границы
    (10–20 → 14, 4–12 → 7), выше «много» — штраф в подборе. */
@@ -266,7 +267,9 @@ const WEEKS = [
        первая неделя на подход короче, чтобы со второй уложиться в таблицу Прилепина (prescribe) */
     get note() { return `В упражнениях на несколько мышц добавляется подход. Сначала доводите повторы до верхней границы, потом прибавляйте вес; ${reserveDo(reserveOf(this))}.`; }},
   {name:'Пик', rir:1, add:1,
-    get note() { return `Самая тяжёлая неделя цикла: ${reserveDo(reserveOf(this))}, техника без срывов. Если сон и самочувствие плохие, оставайтесь на нагрузке второй недели.`; }},
+    /* в «Бережно» — без «самой тяжёлой недели» (Игорь 18): нагрузка та же лёгкая, запас не меньше 3 (reserveOf) */
+    get note() { return S.goal === 'gentle' ? `В бережном режиме нагрузка остаётся лёгкой: ${reserveDo(reserveOf(this))}, без боли. Если сон и самочувствие плохие, оставайтесь на нагрузке второй недели.`
+      : `Самая тяжёлая неделя цикла: ${reserveDo(reserveOf(this))}, техника без срывов. Если сон и самочувствие плохие, оставайтесь на нагрузке второй недели.`; }},
   /* разгрузка: подходов — 60% от первой недели (deloadSets, buildPlanAt), процент — на 10–15% ниже первой недели
      (было: «на 40% меньше», а выходило от 0 до 50%, в «Бережно» — без изменений; Игорь 18) */
   {name:'Разгрузка', rir:4, deload:true,
@@ -316,16 +319,30 @@ const SETTINGS_LABEL = {goal:'цель', format:'формат', level:'уров�
   view:'раздел', atlasM:'мышца в атласе', focus:'акцент', fav:'избранное', customs:'свои планы', custom:'открытый свой план',
   gen:'параметры обычных планов', author:'имя автора планов', fold:'свёрнутые блоки', protect:'«Беречь суставы»', cpLast:'последний свой план',
   lr:'«Левая и правая отдельно»', units:'единицы веса', dur:'время на тренировку', weekFrom:'начало цикла', groupsV:'мышцы', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
-  swaps:'замены упражнений', logPick:'тренировка по журналу', health:'«Здоровье»', pain:'упражнения с пометкой «больно»'};
-/* «Бережно» — без статодинамики (решение владельца 18.11.2026 по вопросу 3 ревью 4.109): долгое напряжение без расслабления
-   поднимает давление сильнее обычных подходов, а врач этот режим не смотрел. В выборе формата кнопка недоступна, под ней —
-   причина (renderSetup); сохранённое так (настройки, копия, свой план, файл плана) — формат «Классика», и один раз об этом
-   сказано под планом (S.fmtNote, warnHtml; снимается первым же действием — regen). */
-const GENTLE_NO_STATIC = 'В бережном режиме статодинамики нет: долгое напряжение без расслабления поднимает давление.';
-const GENTLE_STATIC_FIXED = 'Формат заменён на «Классику»: в бережном режиме статодинамики больше нет — долгое напряжение без расслабления поднимает давление.';
+  swaps:'замены упражнений', logPick:'тренировка по журналу', health:'«Здоровье»', pain:'упражнения с пометкой «больно»', medOk:'«Врач разрешил тренировки»'};
+/* «Бережно» — без статодинамики (решение владельца 18.11.2026 по вопросу 3 ревью 4.109), а с 4.113 — и при отметке
+   «Повышенное давление или болезни сердца» или «Боль в груди» при любой цели (Михаил Аркадьевич 2: с целью «Сила» человеку
+   с давлением подбиралась статодинамика). Основание — осторожность, а не доказанный вред:
+   · у людей с повышенным давлением при статическом напряжении мышц давление растёт сильнее, чем у здоровых; один из главных
+     вкладов — мышечный метаборефлекс (накопление продуктов обмена в напряжённой мышце) — обзор Greaney J.L., Wenner M.M.,
+     Farquhar W.B., Auton Neurosci 2015, 188:51–57 (аннотация). В статодинамике мышца не расслабляется и «горит» — это тот же
+     метаборефлекс; но она не изометрия, прямых замеров у больных мы не нашли;
+   · прежняя фраза «поднимает давление сильнее обычных подходов» источником не подтверждается (Михаил Аркадьевич 16): у 14
+     здоровых молодых людей при медленных подходах (50 % 1ПМ, 3 с вверх, 3 с вниз, без расслабления) систолическое давление
+     за подходы было в среднем ниже, чем при тяжёлых обычных (80 % 1ПМ): 131,7 против 138,3 мм рт. ст. — Dora K. et al.,
+     J Physiol Sci 2021, 71:22 (текст статьи; давление мерили манометром после каждого подхода, а не непрерывно).
+   Поэтому человеку — без сравнения с обычными подходами. В выборе формата кнопка недоступна, под ней — причина (renderSetup);
+   сохранённое так (настройки, копия, свой план, файл плана) — формат «Классика», и один раз об этом сказано под планом
+   (S.fmtNote, warnHtml; снимается первым же действием — regen). */
+const GENTLE_NO_STATIC = 'Статодинамики нет в бережном режиме и при отмеченном давлении, болезнях сердца или боли в груди: в ней мышца долго напряжена без расслабления, а при повышенном давлении от такого напряжения давление растёт сильнее, чем у здоровых.';
+const GENTLE_STATIC_FIXED = 'Формат заменён на «Классику»: статодинамики нет в бережном режиме и при отмеченном давлении, болезнях сердца или боли в груди — в ней мышца долго напряжена без расслабления.';
+/* отметки «Здоровье», при которых статодинамики нет при любой цели (11l-health.js) */
+const HEALTH_NO_STATIC = ['heart', 'chest'];
+/* статодинамика закрыта: цель «Бережно» или отметка о давлении, сердце, боли в груди */
+function staticClosed(s = S) { return s.goal === 'gentle' || (Array.isArray(s.health) && s.health.some(id => HEALTH_NO_STATIC.includes(id))); }
 let fmtNoteFresh = false;
 function gentleNoStatic(s = S) {
-  if (s.goal !== 'gentle' || s.format !== 'static') return false;
+  if (!staticClosed(s) || s.format !== 'static') return false;
   s.format = 'classic'; s.fmtNote = true; fmtNoteFresh = true;
   if (s === S && typeof storePlanSetting === 'function') storePlanSetting('format');
   return true;
@@ -358,13 +375,17 @@ function cleanSettings(raw) {
   fix('author', v => typeof v === 'string'); fix('fold', v => v === null || obj(v)); fix('protect', v => Array.isArray(v) && v.every(x => typeof x === 'string'));
   /* 4.106: ответы о здоровье и пометки «больно» (11l-health.js, 11g-gentle.js — ensureHealth, ensurePain дочищают по спискам) */
   fix('health', v => Array.isArray(v) && v.every(x => typeof x === 'string')); fix('pain', v => v === null || obj(v));
+  /* 4.113: «Врач осмотрел и разрешил тренировки» — отметки «Здоровье» на момент нажатия (11l-health.js: medHold) */
+  fix('medOk', v => v === null || (typeof v === 'string' && v.length <= 200));
+  /* 4.113: первые вопросы пропущены — строка «Вы пропустили вопросы, поэтому план бережный» (11k-first-run.js) */
+  if ('frSkipped' in s && s.frSkipped !== true) delete s.frSkipped;
   fix('cpLast', strOrNull(40)); fix('lr', obj); fix('units', v => v === null || v === 'kg' || v === 'lb'); fix('dur', strOrNull(12));
   fix('weekFrom', v => v === null || (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)));
   /* «Бережно» со статодинамикой из прежних версий — «Классика», с пометкой для сообщения (gentleNoStatic); то же в
      параметрах обычных планов (gen) */
   if ('fmtNote' in s && s.fmtNote !== true) delete s.fmtNote;
-  if (s.goal === 'gentle' && s.format === 'static') { s.format = 'classic'; s.fmtNote = true; }
-  if (obj(s.gen) && s.gen.goal === 'gentle' && s.gen.format === 'static') { s.gen = {...s.gen, format:'classic'}; s.fmtNote = true; }
+  if (staticClosed(s) && s.format === 'static') { s.format = 'classic'; s.fmtNote = true; }
+  if (obj(s.gen) && staticClosed({goal:s.gen.goal, health:s.health}) && s.gen.format === 'static') { s.gen = {...s.gen, format:'classic'}; s.fmtNote = true; }
   fix('places', Array.isArray); fix('place', v => typeof v === 'string' && v.length <= 40);
   fix('placesV', v => Number.isInteger(v) && v >= 0 && v < 1000); fix('adapt', strOrNull(40));
   fix('swaps', v => obj(v) && Object.values(v).every(x => obj(x) || Array.isArray(x))); fix('logPick', v => v === null || obj(v));
@@ -847,6 +868,15 @@ function orderCircuit(list) {
    держится до конца, время растёт постепенно; короткие удержания с повторами — McGill S., Strength Cond J 2010;
    32(3):33–46 */
 const BEG_HOLD = '20–30 с';
+/* кардио-тренажёр в «Бережно» — одним отрезком (prescribe); в журнале — секунды, на карточке — минуты (repsShown) */
+const CARDIO_GENTLE = '600 с';
+/* «600 с» → «10 мин», «300–600 с» → «5–10 мин»: время от двух минут, кратное минуте, — в минутах */
+function repsShown(r) {
+  const m = String(r).match(/^(\d+)(?:[–-](\d+))?\s*(с|s)$/); if (!m) return r;
+  const a = +m[1], b = m[2] ? +m[2] : null;
+  if (a < 120 || a % 60 || (b !== null && b % 60)) return r;
+  return `${a / 60}${b !== null ? '–' + b / 60 : ''} ${'мин'}`;
+}
 /* Новичку в «Силе» тяжёлая база — 6–8 повторов при ≈70–80% от максимума (запас — как у новичка, 2–3 повтора), а не 3–5:
    ACSM, Ratamess N.A. et al., MSSE 2009; 41(3):687–708 — новичкам 60–70% и 8–12 повторов, к тяжёлым 80–100% и 1–6 — постепенно,
    с опытом. В цикле — проценты недель «Массы» (65–70 → 75–80%). Прицельные и остальные схемы — как у всех в «Силе» */
@@ -855,8 +885,9 @@ const begStrength = sch => S.goal === 'strength' && S.level === 'beg' && sch ===
 const CTRL_LOAD = 'медленно и под контролем, без рывков, не до предела', BALL_LOAD = 'взрывно, от бёдер, спина ровная; подход заканчивайте, пока мах не замедлился';
 /* Скандинавские сгибания — уступающее движение на пределе силы задней поверхности бедра: мало повторов при любой цели
    (было: «Рельеф» 4×12–15 «до последнего чистого повтора», Игорь 8). Mjølsnes R., Arnason A., Østhagen T., Raastad T.,
-   Bahr R., Scand J Med Sci Sports 2004; 14(5):311–317 (аннотация): хорошо тренированные футболисты начинали с 2 подходов
-   по 6 повторов и за 4 недели дошли до 3 по 8–12. В плане без истории — начало: 2 подхода (опытному 3) по 4–6, повтор ≈5 с */
+   Bahr R., Scand J Med Sci Sports 2004; 14(5):311–317 (аннотация, перечитал в 4.113): хорошо тренированные футболисты
+   постепенно шли от 2 подходов по 6 повторов к 3 по 8–12 за 4 недели, затем 6 недель росла нагрузка. В таблице протокола
+   (по пересказу — тезисы тех же авторов и BMC Res Notes 2017; Михаил Аркадьевич 16) первая неделя — 2 × 5, вторая — 2 × 6. В плане без истории — начало: 2 подхода (опытному 3) по 4–6, повтор ≈5 с */
 const ECC = {nordic:{sets:2, reps:'4–6', rest:120, sec:5}};
 const ECC_LOAD = 'опускайтесь как можно медленнее; когда уже не удерживаете — подхватите себя руками, не до предела';
 /* Прицельные с длинным рычагом у плеча — разведения, сведения, пуловер, махи — в «Силе» не в тяжёлом диапазоне: 10–12
@@ -881,6 +912,12 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
   const bs = begStrength(sch), lever = S.goal === 'strength' && t === 'i' && sch === 'iso' && LEVER_ISO.has(PATTERN[ex.id]);
   let reps = ecc ? ecc.reps : sch === 'ctrl' ? ex.doseReps || G.ctrl : sch === 'ballistic' ? G.ball : strongMod ? G.mod.reps : bs ? BEG_STRENGTH.reps : lever ? GOALS.mass.reps.i : G.reps[t], unit = 'повт.';
   if (ex.kind === 'time') { reps = S.level === 'beg' && ex.g !== 'cardio' ? BEG_HOLD : G.time; unit = ''; }
+  /* «Бережно»: кардио-тренажёр — одним отрезком 10 минут в ровном темпе, а не 2–3 × 20–30 с с отдыхом по две минуты
+     (Елена 6: «20 секунд шага и две минуты стоять», а техника той же карточки — «начните с 2–3 минут ходьбы»). ACSM: аэробную
+     нагрузку можно делать одним отрезком или несколькими по 10 минут и больше (Garber et al., MSSE 2011, табл. 1 — по
+     пересказу Kravitz L., unm.edu; сам текст не открылся). В круговой — по-прежнему время станции. */
+  const cardioRun = ex.g === 'cardio' && ex.kind === 'time' && ex.eq.length && S.goal === 'gentle' && S.format !== 'circuit';
+  if (cardioRun) { sets = 1; reps = CARDIO_GENTLE; }
   if (ex.kind === 'dist') { reps = G.dist; unit = ''; }
   const bodyweight = !ex.eq.length && !(ex.opt || []).length;
   /* процент от 1ПМ — только у тяжёлой базы (schemeOf: heavy): штанга, гантели, тренажёр, блок обеими руками или ногами.
@@ -912,13 +949,23 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
       if (!fixed) load = pct ? withPct(reserve, pctStr(pctN)) : sch === 'mod' ? how + reserve : lever ? 'умеренный вес, ' + reserve : reserve;
     }
   }
-  if (ex.kind === 'time') load = ex.g === 'cardio' ? (S.goal === 'gentle' ? 'умеренный темп: можно говорить, не задыхаясь' : 'высокий темп без потери техники') : S.goal === 'strength' ? 'с отягощением или в усложнённом варианте' : 'ровно, без потери формы';
-  else if (ex.g === 'cardio') load = S.goal === 'gentle' ? 'плавно, в ровном темпе' : 'взрывно и в ровном темпе';
+  /* кардио ровно, а не «высокий темп» — и при отметках, а не только в «Бережно» (Елена 6: «После операции на колене» темп не
+     смягчала; Михаил Аркадьевич 15: интервалы с высокой нагрузкой при отметке о сердце без оговорки). ACSM («Who needs a
+     stress test before exercising», читал текст памятки): при болезни сердца без симптомов — умеренная нагрузка, к высокой —
+     после разрешения врача */
+  if (cardioRun) sets = 1; /* одним отрезком и на неделях цикла с добавочным подходом */
+  const heartOn = typeof ensureHealth === 'function' && ensureHealth(S).some(id => ['heart', 'chest', 'dizzy'].includes(id));
+  const calm = S.goal === 'gentle' || heartOn || (typeof protectOn === 'function' && protectOn(S).some(id => id === 'kneeOp' || id === 'disc'));
+  if (ex.kind === 'time') load = ex.g === 'cardio' ? (calm ? 'умеренный темп: можно говорить, не задыхаясь' : 'высокий темп без потери техники') : S.goal === 'strength' ? 'с отягощением или в усложнённом варианте' : 'ровно, без потери формы';
+  else if (ex.g === 'cardio') load = calm ? 'плавно, в ровном темпе' : 'взрывно и в ровном темпе';
   /* дорожка при «Коленях» и «Грыже диска» — шаг без бега (treadmillWalk, 11g-gentle.js) */
   if (typeof treadmillWalk === 'function' && treadmillWalk(ex)) load = 'быстрым шагом, без бега: можно говорить, не задыхаясь';
   if (ex.kind === 'dist') load = S.goal === 'strength' ? 'максимально тяжёлые снаряды' : S.goal === 'gentle' ? 'умеренный вес, ровным шагом' : 'тяжёлые снаряды, без остановок';
   const notes = [];
   if (bodyweight && sch === 'mod' && S.goal === 'strength') notes.push('Если диапазон даётся легко, добавьте отягощение или замедлите опускание до 4 с.');
+  if (ex.g === 'cardio' && heartOn) notes.push('Вы отметили давление, болезни сердца, боль в груди или обмороки: ровный умеренный темп, без интервалов с высокой нагрузкой, пока их не разрешил врач.');
+  /* дорожка шагом (Елена 10): техника карточки — общая, «быстро» в интервалах здесь — быстрый шаг */
+  if (typeof treadmillWalk === 'function' && treadmillWalk(ex)) notes.push('При ваших отметках — только шаг: и разминка, и интервалы — быстрым и спокойным шагом, без бега.');
   /* махи гирей — отдых не дольше 2 мин: вес средний, подход короткий */
   const rest = ecc ? Math.max(ecc.rest, G.rest.i) : strongMod ? G.mod.rest : sch === 'ballistic' ? Math.min(120, G.rest[t]) : G.rest[t];
   /* время подхода: повтор махов ≈2 с, турецкого подъёма ≈25 с (repSec в каталоге), скандинавских — ≈5 с, остальное — по цели */
@@ -1083,6 +1130,8 @@ function buildPlanAt(ctx = {}) {
   const dem = custom ? new Set() : heavySwap(picked, picks.map(id => EXI[id]), demPick);
   const dlNorm = week && week.deload && !custom && S.format !== 'circuit' && S.format !== 'static'
     ? picked.map((ex, k) => applyDose(prescribe(ex, WEEKS[0], E, extra[k], {assist:dem.has(ex)}), dose).sets) : null, dl = dlNorm && deloadSets(dlNorm);
+  /* после перерыва — подходов меньше и без процента от прежнего максимума (15-autoreg.js: layoffRx); свой план — как задан */
+  const layNow = !base && !custom && typeof layoffInfo === 'function' ? layoffInfo() : null;
   const items = picked.map((ex, k) => {
     const slot = slots[k]; let dosed = applyDose(prescribe(ex, week, E, extra[k], {assist:dem.has(ex)}), dose);
     /* sets0 — подходы обычной недели (без нагрузки, пика и разгрузки): по ним потолок тренировки и недели (capTrim, weekTrim,
@@ -1092,7 +1141,7 @@ function buildPlanAt(ctx = {}) {
        (deloadRefit) */
     if (dl && !dosed.static) dosed = {...dosed, sets:dl[k], setsW1:dlNorm[k]};
     dosed = {...dosed, sets0};
-    const rx = base ? dosed : applyLight(dosed, ex);
+    const rx = base ? dosed : layoffRx(applyLight(dosed, ex), layNow);
     if (lp && lp.light.has(ex.g) && !base) easeRx(rx);
     return {ex, slot, rx:custom ? customRx(rx, custom.items[slot], ex) : rx, name:exName(ex, E), eqLine:equipLine(ex, E), eqIds:chosenEquip(ex, E), has:propHas(ex, E), sub:subs.get(ex) || null};
   });
@@ -1566,10 +1615,11 @@ function renderSetup() {
     $('#split-note').textContent = SPLITS[sp].note;
   }
   $('#f-goal').innerHTML = seg('goal', GOALS, S.goal);
+  if (typeof renderGoalAsk === 'function') renderGoalAsk();
   $('#goal-note').textContent = GOALS[S.goal].about;
   $('#f-format').innerHTML = seg('format', FORMATS, S.format);
-  { /* «Бережно»: статодинамика недоступна, причина — под переключателем */
-    const off = S.goal === 'gentle', b = $('#f-format [data-v="static"]'), n = $('#fmt-note');
+  { /* «Бережно», давление или сердце, боль в груди: статодинамика недоступна, причина — под переключателем */
+    const off = staticClosed(S), b = $('#f-format [data-v="static"]'), n = $('#fmt-note');
     if (b) { b.disabled = off; b.classList.toggle('off', off); if (off) b.setAttribute('aria-describedby', 'fmt-note'); }
     if (n) { n.hidden = !off; n.textContent = off ? GENTLE_NO_STATIC : ''; }
   }
@@ -1700,7 +1750,7 @@ function rxHtml(it) {
   if (r.static) return `<div class="rx"><span class="rx-big">${r.series} × 3 × ${r.reps}${unit}${side}</span><span class="rx-rest">${r.series} ${plural(r.series, 'серия', 'серии', 'серий')} по 3 подхода · отдых ${fmtRest(r.rest)}${r.series > 1 ? `, между сериями ${fmtRest(r.seriesRest)}` : ''}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
   if (r.circ) return `<div class="rx"><span class="rx-big">${r.reps}${unit}${side}</span>${rxKgHtml(it)}</div>`;
   const rest = r.restShown !== undefined ? (r.restShown ? `отдых ${fmtRest(r.restShown)}` : 'сразу к следующему') : `отдых ${fmtRest(r.rest)}`;
-  return `<div class="rx"><span class="rx-big">${r.sets} × ${r.reps}${unit}${side}</span><span class="rx-rest">${rest}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
+  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${side}</span><span class="rx-rest">${rest}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
 }
 
 /* суставы под пиковой нагрузкой — короткая строка в карточке. Пояснение раскрывается нажатием на строку (касанием и
@@ -1724,7 +1774,7 @@ function jointsLine(ex, idx) {
   const rules = typeof jointStress === 'function' ? jointStress(ex).rules : [];
   const lead = stressLead(ex);
   return `<div class="c-joints"${on ? '' : ' hidden'}><button type="button" class="c-joints-b" data-peak="${ex.id}" aria-expanded="${open}" aria-controls="peak-${idx}"><span class="stress-dot" aria-hidden="true"></span><span>Пиковая нагрузка: ${esc(zones.join(', '))}</span><i class="cg-chev" aria-hidden="true"></i></button>`
-    + `<div class="c-joints-x" id="peak-${idx}"${open ? '' : ' hidden'}><p class="stress-explanation">${esc(lead)}</p><ul class="stress-list">${rules.map(r => `<li><span class="stress-dot" aria-hidden="true"></span><span><b>${esc(r.zone)}.</b> ${esc(r.what)} <em>${esc(r.tip)}</em></span></li>`).join('')}</ul></div></div>`;
+    + `<div class="c-joints-x" id="peak-${idx}"${open ? '' : ' hidden'}><p class="stress-explanation">${esc(lead)}</p><ul class="stress-list">${rules.map(r => `<li><span class="stress-dot" aria-hidden="true"></span><span><b>${esc(r.zone)}.</b> ${esc(r.what)} <em>${esc(typeof stressTipHere === 'function' ? stressTipHere(r) : r.tip)}</em></span></li>`).join('')}</ul></div></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-peak]'); if (!b) return;
@@ -1860,7 +1910,7 @@ function warnHtml(p) {
   const warn = [];
   const gentle = S.goal === 'gentle' || protectOn(S).length > 0;
   /* меньше упражнений из-за потолка подходов на группу за тренировку (sessionCap) — так и сказано */
-  if (p.items.length < p.count) warn.push(`Подобрано ${p.items.length} ${plural(p.items.length, 'упражнение', 'упражнения', 'упражнений')} из ${p.count}: ${p.capped ? (S.format === 'static' ? 'в статодинамике — одно упражнение на группу мышц.' : sessionCap() < 11 ? 'новичку и в бережном режиме — до 6 подходов на группу мышц за тренировку.' : 'больше 11 подходов на группу мышц за тренировку не нужно — дальше мышцы растут уже не заметнее.') : gentle ? 'других вариантов для этих мышц и оборудования в бережном режиме нет.' : 'других вариантов для этих мышц и оборудования нет.'}`);
+  if (p.items.length < p.count) warn.push(`Подобрано ${p.items.length} ${plural(p.items.length, 'упражнение', 'упражнения', 'упражнений')} из ${p.count}: ${p.capped ? (S.format === 'static' ? 'в статодинамике — одно упражнение на группу мышц.' : sessionCap() < 11 ? 'новичку и в бережном режиме — до 6 подходов на группу мышц за тренировку.' : 'ориентир — до 11 подходов на группу мышц за тренировку: дальше прибавка в росте мышц уже малозаметна.') : gentle ? 'других вариантов для этих мышц и оборудования в бережном режиме нет.' : 'других вариантов для этих мышц и оборудования нет.'}`);
   if (p.lost && p.lost.length) warn.push(`Здесь нечем заменить: ${p.lost.map(ex => ex.name).join(', ')}. ${p.lost.length > 1 ? 'Их' : 'Его'} можно сделать здесь: ${placeOf(S, S.adapt).name}.`);
   /* мышца без упражнений: не хватает инвентаря — или всё, что есть, нагружает суставы, которые бережём */
   /* группа без своего упражнения здесь, но с работой попутно в этом плане (от подхода и больше, дробный счёт) — не «без
@@ -1879,8 +1929,10 @@ function headButtons() {
      Под «Начать тренировку» — только «Другой вариант»; «Скопировать», «Сохранить», «Выгрузить», «В календарь» — под карточками
      (tailButtons): на телефоне три строки кнопок отодвигали первую карточку с фигурой за первый экран (4.112, вопрос 3, Кира 5) */
   const w = workoutPlanState();
-  return `${workoutAskHtml(w)}<div class="p-btns">
-        <button type="button" class="btn" id="start-workout" aria-haspopup="dialog" aria-controls="workout-view">${workoutStartHtml(w)}</button>
+  /* боль в груди, обмороки — сверху «До осмотра врача не тренируйтесь», тренировка — после подтверждения (11l-health.js) */
+  const hold = typeof medHold === 'function' && medHold();
+  return `${hold ? medHoldHtml() : ''}${workoutAskHtml(w)}<div class="p-btns">
+        <button type="button" class="btn" id="start-workout" aria-haspopup="dialog" aria-controls="workout-view"${hold ? ' aria-describedby="med-hold-h"' : ''}>${workoutStartHtml(w)}</button>
         ${S.mode === 'custom' ? '' : `<button type="button" class="btn btn-2" id="reroll">${ICON.dice}<span>Другой вариант</span></button>`}
       </div>
       ${w.own ? `<p class="p-hint wk-own">${'Тренировка идёт по списку, с которого её начали.'}</p>` : ''}
@@ -1962,7 +2014,7 @@ function renderPlanView() {
   const G = GOALS[S.goal];
   const setsWord = S.format === 'circuit' ? plural(plan.totalSets, 'подход', 'подхода', 'подходов') + ' за круги' : plural(plan.totalSets, 'подход', 'подхода', 'подходов');
   const lf = ensureFold(S).load, loadRows = Object.entries(plan.gvol).filter(([g, v]) => g !== 'cardio' && v > 0).sort((a, b) => b[1] - a[1]).map(([g, v]) => [GN[g], Math.round(v * 2) / 2]);
-  let html = `<header class="p-head${lf ? ' load-folded' : ''}">
+  let html = (typeof frSkippedHtml === 'function' ? frSkippedHtml() : '') + `<header class="p-head${lf ? ' load-folded' : ''}">
     <div class="p-sum">
       <p class="eyebrow">${plan.custom ? 'Свой план · ' : plan.byLog ? 'По журналу · ' : ''}${G.name} · ${FORMATS[S.format].name} · ${LEVELS[S.level].name.toLowerCase()}</p>
       <h1 class="p-title">${esc(titleFor())}</h1>
@@ -2022,7 +2074,7 @@ function renderProgram() {
   const allGroups = new Set(prog.days.flatMap(d => dayTargets(d.tid)));
   const sp = SPLITS[prog.split];
   const lf = ensureFold(S).load, volRows = Object.entries(prog.gvol).filter(([g, v]) => g !== 'cardio' && v >= 1).sort((a, b) => b[1] - a[1]).map(([g, v]) => [GN[g], Math.round(v * 2) / 2]);
-  let html = `<header class="p-head${lf ? ' load-folded' : ''}">
+  let html = (typeof frSkippedHtml === 'function' ? frSkippedHtml() : '') + `<header class="p-head${lf ? ' load-folded' : ''}">
     <div class="p-sum">
       <p class="eyebrow">${G.name} · ${FORMATS[S.format].name} · ${LEVELS[S.level].name.toLowerCase()}</p>
       <h1 class="p-title">${esc(sp.name)}, ${S.days} ${plural(S.days, 'тренировка', 'тренировки', 'тренировок')} в неделю</h1>

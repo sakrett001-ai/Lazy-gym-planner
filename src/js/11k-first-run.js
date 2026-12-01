@@ -36,13 +36,18 @@ function firstRunApply(A = {}, s = S) {
     const list = EQUIP.map(e => e.id).filter(id => A.equip.includes(id));
     placeOf(s, place).equip = list.slice(); s.equip = list.slice();
   }
-  /* здоровье: хоть одно «да» — «Бережно», даже если выбрана другая цель (её можно сменить; плашка над планом это говорит) */
+  /* здоровье: хоть одно «да» — «Бережно», даже если выбрана другая цель (её можно сменить; плашка над планом это говорит).
+     Так же строгие отметки «После операции на колене» и «Грыжа диска» (4.113, Елена 3: с целью «Сила» — жим ногами 4 × 6–8
+     через 4 месяца после пластики, а с ответом «Недавняя операция» — «Бережно»); сменить цель потом — через переспрос */
   const health = Array.isArray(A.health) ? A.health.filter(id => HEALTH_BY[id]) : [];
-  const goal = health.length ? 'gentle' : GOALS[A.goal] ? A.goal : FIRST_DEFAULTS.goal, level = LEVELS[A.level] ? A.level : FIRST_DEFAULTS.level;
+  const strict = Array.isArray(A.protect) && A.protect.some(id => PROTECT_BY[id] && PROTECT_BY[id].base);
+  const goal = health.length || strict ? 'gentle' : GOALS[A.goal] ? A.goal : FIRST_DEFAULTS.goal, level = LEVELS[A.level] ? A.level : FIRST_DEFAULTS.level;
   Object.assign(s, {mode:'single', view:'plan', goal, level, format:'classic', dur:DURATIONS[A.dur] ? A.dur : FIRST_DEFAULTS.dur,
     protect:Array.isArray(A.protect) ? A.protect.slice() : FIRST_DEFAULTS.protect.slice(), health, groups:FIRST_GROUPS(), focus:null, day:0});
   s.gen = {...(s.gen || {}), goal, format:'classic', level, groups:s.groups.slice(), place:s.place};
   ensureProtect(s); ensureDur(s); ensureHealth(s);
+  /* ответы о здоровье заново — «Врач разрешил тренировки» снимается, если они изменились (11l-health.js: medHold) */
+  if (s.medOk !== undefined && s.medOk !== s.health.join(',')) delete s.medOk;
   return s;
 }
 
@@ -112,7 +117,7 @@ const FR_STEP = {
         + frQ('fr-q-lvl', 'Ваш опыт', `<div class="fr-opts">${Object.entries(LEVELS).map(([k, l]) => frOpt(`data-fr-level="${k}"`, level === k, l.ask, l.about)).join('')}</div>`)
         + frQ('fr-q-joint', `${'Что беречь?'} <em>${'Необязательно'}</em>`,
           `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
-          'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места.')
+          'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.' + '<span class="fr-held" id="fr-held" role="status"></span>')
         + frQ('fr-q-health', `${'Здоровье'} <em>${'Необязательно'}</em>`,
           `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${(FR.A.health || []).includes(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${(FR.A.health || []).includes(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>`,
           'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.');
@@ -159,6 +164,10 @@ function frFinish(skip) {
   if (FR.again && skip) return frCancel();
   FR.done = true; frDraftClear();
   firstRunApply(FR.A);
+  /* «Пропустить» (решение владельца 29.11.2026, вопрос 8; Руслан 9, Mike 4, Кира 4, Елена 13, Михаил Аркадьевич 10): план
+     остаётся бережным, а сверху — почему и «Ответить на вопросы →» (frSkippedHtml). Строка уходит, когда вопросы пройдены
+     или человек сам сменил цель (12-motion-player.js, 11l-health.js) */
+  if (skip && !FR.again) S.frSkipped = true; else delete S.frSkipped;
   for (let k = 1; k <= 3; k++) if (OverlayBack.has('fr:' + k)) { OverlayBack.closed('fr:' + k); break; }
   try { localStorage.setItem(PLAN_SEEN, '1'); } catch (e) {}
   ensureFold(S).setup = setupFoldsHere();
@@ -174,6 +183,11 @@ function frFinish(skip) {
   /* план по ссылке, открытой в первый запуск, — после вопросов */
   if (typeof planLinkShow === 'function') planLinkShow();
 }
+/* строка над планом после «Пропустить»: почему план бережный и кнопка, которая открывает вопросы заново */
+function frSkippedHtml() {
+  if (!S.frSkipped || S.goal !== 'gentle' || S.mode === 'custom') return '';
+  return `<p class="fr-skipped" id="fr-skipped">${'Вы пропустили вопросы, поэтому план бережный.'} <button type="button" class="fr-again" data-fr-answer="1" aria-haspopup="dialog">${'Ответить на вопросы →'}</button></p>`;
+}
 /* «Отмена» повторных вопросов: окно закрывается, параметры прежние, фокус — на кнопку, с которой открыли */
 function frCancel() {
   FR.done = true;
@@ -181,7 +195,9 @@ function frCancel() {
   const d = $('#first-run'); FR.closing = true; if (d.open) d.close(); FR.closing = false;
   document.documentElement.classList.remove('first-run');
   if (S.view === 'plan') renderPlanView();
-  $('#fr-again')?.focus();
+  /* план перерисован — кнопка «Ответить на вопросы →» над ним уже новая: фокус на неё, иначе — на «Пройти вопросы заново» */
+  const back = FR.from && FR.from.isConnected ? FR.from : FR.from && FR.from.dataset && FR.from.dataset.frAnswer ? $('[data-fr-answer]') : null;
+  (back || $('#fr-again'))?.focus(); FR.from = null;
 }
 /* «Пройти вопросы заново» в параметрах (Галина 6: после «Пропустить» вернуть вопросы было нечем): те же вопросы, отмечены
    нынешние ответы; «Отмена» ничего не меняет */
@@ -242,9 +258,12 @@ function setupFirstRun() {
     if (t.dataset.frLevel) { one('level', 'frLevel'); return frDraftSave(); }
     if (t.dataset.frProtect) {
       const id = t.dataset.frProtect, list = A.protect || [], on = !list.includes(id);
-      /* строгая отметка включает обычную, снятая обычная снимает строгую (как в параметрах, 11g-gentle.js) */
-      const base = PROTECT_BY[id].base, strict = PROTECT.filter(p => p.base === id).map(p => p.id);
-      A.protect = on ? [...new Set(list.concat(id, base ? [base] : []))] : list.filter(x => x !== id && !strict.includes(x));
+      /* строгая отметка включает обычную и держит её: касание обычной при строгой не снимает ни одну, а говорит, как снять
+         (как в параметрах, 11g-gentle.js; Елена 1) */
+      const base = PROTECT_BY[id].base, holder = on ? null : protectHolder(list, id);
+      if (holder) { protectHeldSay($('#fr-held'), id, holder); return frDraftSave(); }
+      A.protect = on ? [...new Set(list.concat(id, base ? [base] : []))] : list.filter(x => x !== id);
+      const held = $('#fr-held'); if (held) held.textContent = '';
       d.querySelectorAll('[data-fr-protect]').forEach(b => { const v = A.protect.includes(b.dataset.frProtect); b.classList.toggle('on', v); b.setAttribute('aria-pressed', String(v)); });
     }
     if (t.dataset.frHealth) {
@@ -255,7 +274,7 @@ function setupFirstRun() {
     frDraftSave();
   });
   /* «Пройти вопросы заново» — внизу параметров */
-  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#fr-again'); if (t) firstRunAgain(); });
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#fr-again, [data-fr-answer]'); if (!t) return; FR.from = t; firstRunAgain(); });
   /* Esc и системная «Назад» там, где она закрывает окно (Chrome на Android), — на предыдущий шаг; с первого — пропустить */
   d.addEventListener('cancel', e => { e.preventDefault(); if (FR.i > 0) frBack(); else frFinish(true); });
   /* окно закрылось само (браузер не дал отменить закрытие) — как «Пропустить» */

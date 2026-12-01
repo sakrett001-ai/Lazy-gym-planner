@@ -54,3 +54,6 @@ html.first-run { overflow:hidden; }
   .setup.folded > .fr-again-row { display:none; }
   .setup-bar + .fr-again-row { border-top:1px solid var(--line); margin-top:12px; padding-top:6px; }
 }
+/* 4.113: после «Пропустить» — почему план бережный и «Ответить на вопросы →» (11k-first-run.js: frSkippedHtml) */
+.fr-skipped { margin:0 0 12px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); font-size:.875rem; line-height:1.4; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+.fr-skipped .fr-again { min-height:44px; }

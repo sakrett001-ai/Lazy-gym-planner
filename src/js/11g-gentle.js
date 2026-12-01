@@ -18,7 +18,8 @@
      от недели к неделе не нарастают. Проверено на ахилле — в плашке это сказано прямо.
    • Стоп-сигналы сердца: при боли или давлении в груди, боли в шее, челюсти или руке, одышке, необычной усталости,
      перебоях в сердце, головокружении «прекратите занятие и сразу обратитесь к врачу» — памятка ACSM «Who needs a stress
-     test before exercising» (acsm.org; источник в ней — Riebe et al., MSSE 2015, 47(11):2473–2479).
+     test before exercising» (acsm.org; источник в ней — Riebe et al., MSSE 2015, 47(11):2473–2479); при боли в груди,
+     которая не проходит, — скорая (NHS, «Chest pain»). Текст — HEART_STOP ниже.
    • Тяжёлая база со штангой (HEAVY_SPINE: присед, становая, наклоны и тяги в наклоне со штангой) в «Бережно» не
      подбирается (отчёт Mike, п. 8: «Бережно» + колени — первой стояла становая 2 × 12–15). Наклон с весом нагружает диски
      поясницы сильнее всего: давление в диске стоя 0,5 МПа, подъём 20 кг с согнутой спиной — 2,3 МПа, с согнутыми коленями —
@@ -52,7 +53,9 @@ const GENTLE_SKIP_PATTERNS = new Set(['jump', 'burpee', 'climb']), GENTLE_SKIP =
      0,5 стоя (Wilke et al. 1999, Spine 24(8):755–762). Сгибание, скручивание, разгибание корпуса на весу, длинный рычаг
      и осевая нагрузка стоя — уже в «Пояснице». На беговой дорожке при обеих отметках — шаг без бега (treadmillWalk). */
 const STRICT = {
-  kneeOp:{why:'поворот корпуса на опорной ноге', test:ex => typeof stressPivot === 'function' && stressPivot(ex) >= STRESS_PIVOT},
+  /* 4.113 (Елена 5): и без опоры коленом о коврик или скамью — хирург запрещает упор на колено (stressKneeSupport) */
+  kneeOp:{why:ex => typeof stressKneeSupport === 'function' && stressKneeSupport(ex) ? 'опора коленом' : 'поворот корпуса на опорной ноге',
+    test:ex => (typeof stressPivot === 'function' && stressPivot(ex) >= STRESS_PIVOT) || (typeof stressKneeSupport === 'function' && stressKneeSupport(ex))},
   disc:{why:'ударная нагрузка на позвоночник', test:ex => stressIdsOf(ex).includes('landing')}
 };
 
@@ -88,7 +91,12 @@ function ensurePain(s) {
   s.pain = {off, log, pend};
   return s.pain;
 }
-function painOff(ex) { return ensurePain(S).off.includes(ex.id); }
+/* Двойники — одно и то же движение под двумя названиями (Елена 4: «больно» в «Отведении ноги назад на блоке», а через два
+   дня в плане «Отведение ноги назад на нижнем блоке»). Полное объединение дублей — отдельная задача; здесь «больно»
+   убирает и двойника. */
+const PAIN_TWINS = [['cablekickback', 'glutekick']];
+const painTwins = id => PAIN_TWINS.filter(p => p.includes(id)).flat().filter(x => x !== id);
+function painOff(ex) { const off = ensurePain(S).off; return off.includes(ex.id) || painTwins(ex.id).some(id => off.includes(id)); }
 /* отметить «больно»: убрать из подбора (посреди тренировки — после её закрытия), записать в журнал дня d */
 function painMark(id, how, d, to, pending = false) {
   const p = ensurePain(S);
@@ -159,7 +167,10 @@ function protectHits(ex) {
 /* строгая отметка, правило которой нарушает упражнение (первая) */
 function strictHit(ex) { for (const id of protectOn(S)) if (STRICT[id] && STRICT[id].test(ex)) return id; return null; }
 function jointOk(ex) { return !protectHits(ex).length && !strictHit(ex); }
-function gentleOk(ex) { return S.goal !== 'gentle' || (ex.lvl <= 2 && !GENTLE_SKIP.has(ex.id) && !GENTLE_SKIP_PATTERNS.has(PATTERN[ex.id]) && !HEAVY_SPINE.has(ex.id)); }
+/* в «Бережно» — и без болгарских выпадов: задняя нога на скамье, равновесие на передней ноге и пик на её колено (Игорь 18;
+   в шапке плашки — «сложные упражнения не подбираются») */
+const gentleRear = ex => typeof stressRearFoot === 'function' && stressRearFoot(ex);
+function gentleOk(ex) { return S.goal !== 'gentle' || (ex.lvl <= 2 && !GENTLE_SKIP.has(ex.id) && !GENTLE_SKIP_PATTERNS.has(PATTERN[ex.id]) && !HEAVY_SPINE.has(ex.id) && !gentleRear(ex)); }
 /* «Беречь колени»: кроме меток — никакого приседа и выпада стоя глубже порога правила колен (85°, на одной ноге 80°;
    Fry et al. 2003, Lorenzetti et al. 2012 — 09f-joint-stress.js), даже с весом тела и с коленями за носками: ни в подборе,
    ни в замене, ни в своём плане. Решение владельца 12.11.2026: «по коленям надо максимально застраховаться от того, что
@@ -180,14 +191,25 @@ function unfitWhy(ex) {
   const hits = protectHits(ex);
   if (hits.length) return `нагружает ${hitsText(hits)}`;
   const strict = strictHit(ex);
-  if (strict) return `${STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}`;
+  if (strict) return `${typeof STRICT[strict].why === 'function' ? STRICT[strict].why(ex) : STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}`;
   if (kneeDeepBlocked(ex)) return 'глубокий сгиб колена';
   if (painOff(ex)) return 'вы отметили «больно»';
-  if (typeof healthOk === 'function' && !healthOk(ex)) return 'положение вниз головой';
-  if (!gentleOk(ex)) return ex.lvl > 2 ? 'сложный вариант' : HEAVY_SPINE.has(ex.id) ? 'тяжёлая штанга на спину и поясницу' : 'ударная или рывковая нагрузка';
+  if (typeof healthWhy === 'function' && healthWhy(ex)) return healthWhy(ex);
+  if (!gentleOk(ex)) return ex.lvl > 2 ? 'сложный вариант' : HEAVY_SPINE.has(ex.id) ? 'тяжёлая штанга на спину и поясницу' : gentleRear(ex) ? 'равновесие: задняя нога на скамье' : 'ударная или рывковая нагрузка';
   return '';
 }
 
+/* Совет метки — для этого человека (Елена 8): «птица-собака» в советах «Поясницы» — упор на колени; если она при отметках не
+   подбирается, совет называет то, что подходит (планка, боковая планка). */
+const STRESS_TIP_NO_BIRDDOG = {
+  lumbarExt:'При боли в спине — планка или боковая планка: корпус ровный, поясница не прогибается.',
+  lumbarFlex:'При боли в спине или грыже диска — планка или боковая планка: корпус ровный, поясница не прогибается.'
+};
+function stressTipHere(r) {
+  const t = r && r.tip || '';
+  if (!r || !STRESS_TIP_NO_BIRDDOG[r.id] || typeof EXI === 'undefined' || !EXI.birddog || fitsBody(EXI.birddog)) return t;
+  return STRESS_TIP_NO_BIRDDOG[r.id];
+}
 /* пометка в списках атласа и «Добавить упражнение»: чем упражнение не подходит бережному режиму */
 function unfitHtml(ex, willSwap = false) {
   const why = unfitWhy(ex);
@@ -213,7 +235,15 @@ function renderProtect() {
       + (fromPlan.length ? ' ' + 'Отметки пришли вместе с этим планом: {list}.'.replace('{list}', fromPlan.map(p => '«' + p.name + '»').join(', ')) : '')
     : 'Отметьте суставы, которые болят или восстанавливаются: план обойдёт упражнения с пиковой нагрузкой на них — по тем же правилам, что красные метки на манекене.';
   const box = $('#j-pain'); if (box) box.innerHTML = painListHtml();
+  const held = $('#j-held'); if (held) { held.textContent = ''; held.hidden = true; }
 }
+/* строгая отметка, которая держит обычную id (в списке list), — или null */
+function protectHolder(list, id) { return list.find(x => PROTECT_BY[x] && PROTECT_BY[x].base === id) || null; }
+function protectHeldText(id, holder) {
+  return 'Отметка «{base}» остаётся, пока отмечено «{strict}». Чтобы снять её, сначала снимите «{strict}».'.replace('{base}', PROTECT_BY[id].name).replace(/\{strict\}/g, PROTECT_BY[holder].name);
+}
+/* сказать в строке состояния (role="status": диктор прочтёт), кнопка и фокус остаются на месте */
+function protectHeldSay(el, id, holder) { if (!el) return; el.textContent = protectHeldText(id, holder); el.hidden = false; }
 /* что добавляют строгие отметки — простыми словами */
 const STRICT_NOTE = {
   kneeOp:'После операции на колене — ещё и без поворотов корпуса на опорной ноге; на дорожке — шагом, без бега. Нагрузку и сроки согласуйте с врачом или реабилитологом.',
@@ -227,8 +257,14 @@ function painListHtml() {
 }
 
 /* ---------- плашка в плане: дозировка, правило боли, стоп-сигналы, когда к врачу ---------- */
-/* стоп-сигналы сердца — одна строка для плашки и вопроса о здоровье (11k-first-run.js; памятка ACSM, см. шапку) */
-const HEART_STOP = 'Остановитесь и обратитесь к врачу, если появились боль или давление в груди, боль в шее, челюсти или руке, необычная одышка, головокружение, перебои в сердце.';
+/* Стоп-сигналы сердца — одна строка для плашек, настройки отдыха и строки пульса. 4.113 (Михаил Аркадьевич 9): вернули
+   срочность и пропущенное по памятке ACSM «Who needs a stress test before exercising» (Riebe et al., MSSE 2015; читал текст
+   памятки): боль или давление в груди; боль в шее, челюсти или руке; одышка; необычная усталость; перебои в сердце;
+   головокружение или ощущение, что вот-вот потеряете сознание — «discontinue exercise and seek a doctor's clearance right
+   away». Отёк лодыжек и одышка ночью из той же памятки — не сигнал остановить подход, их здесь нет. Скорая: NHS, «Chest
+   pain» (nhs.uk, проверено 08.08.2023; читал страницу) — боль или давление в груди, которые не проходят, отдают в руку,
+   шею, челюсть, живот или спину, с потом, тошнотой, дурнотой или одышкой — «Call 999 straight away»: возможен инфаркт. */
+const HEART_STOP = 'Сразу прекратите занятие и обратитесь к врачу, если появились боль или давление в груди, боль в шее, челюсти или руке, необычная одышка, необычная усталость, перебои в сердце, головокружение или ощущение, что вот-вот потеряете сознание. Если боль или давление в груди не проходят, когда вы остановились, — сразу вызывайте скорую.';
 function gentleHtml() {
   const gentle = S.goal === 'gentle', prot = protectShown();
   if (!gentle && !prot.length) return '';
@@ -242,9 +278,15 @@ function gentleHtml() {
     : gentle
     ? `<p><b>Бережно.</b> 12–15 повторов лёгким весом — таким, с которым все повторы даются спокойно${rir ? ' и ' + 'остаются силы ещё на {n}'.replace('{n}', reserveReps(rir)) : `, ${NOT_LIMIT}`}; медленно и без рывков. Прыжки, рывковые, сложные упражнения, тяжёлая штанга на спину и упражнения вниз головой не подбираются.${prot.length ? ` Без пиковой нагрузки на ${hitsText(prot)}.` : ''}</p>`
     : `<p><b>Без пиковой нагрузки на ${hitsText(prot)}.</b> Такие упражнения не подбираются, а в своём плане заменяются похожими.</p>`;
-  return `<details class="gentle-box"${ensureFold(S).gentle ? '' : ' open'}><summary>Бережный режим: правило боли и когда остановиться</summary>${lead}
+  /* строгие отметки — что они добавляют и «согласуйте с врачом» прямо в плашке (Елена 3: с целью «Сила» и отметкой «После
+     операции на колене» о враче не было ни слова); цель не «Бережно» — строка из переспроса (11l-health.js), если её
+     не сказала плашка «Здоровье» */
+  const strict = protectOn(S).filter(id => STRICT_NOTE[id]), health = typeof ensureHealth === 'function' && ensureHealth(S).length > 0;
+  const strictHtml = strict.length ? `<p>${esc(strict.map(id => STRICT_NOTE[id]).join(' '))}${!gentle && !health && typeof goalOverLine === 'function' ? ' ' + esc(goalOverLine()) : ''}</p>` : '';
+  /* стоп-сигналы — один раз: при отметке «Здоровье» они в её плашке прямо над этой (Михаил Аркадьевич 14) */
+  return `<details class="gentle-box"${ensureFold(S).gentle ? '' : ' open'}><summary>Бережный режим: правило боли и когда остановиться</summary>${lead}${strictHtml}
     <p><b>Боль в суставах во время упражнения</b> по шкале от 0 до 10: до 2 — продолжайте; 3–5 — можно, если к утру боль проходит и от недели к неделе не нарастает; больше 5 — остановитесь, уменьшите вес или амплитуду либо замените упражнение.</p>
-    <p class="gentle-stop">${HEART_STOP}</p>
+    ${health ? '' : `<p class="gentle-stop">${HEART_STOP}</p>`}
     <p class="gentle-warn">Правило боли взято из лечения боли в ахилловом сухожилии, нагрузка — из рекомендаций для здоровых взрослых: это ориентир, а не лечение. После травмы или операции, при острой боли, отёке, онемении, ощущении нестабильности сустава — сначала к врачу или реабилитологу.</p></details>`;
 }
 /* беговая дорожка при «Коленях» и «Грыже диска»: шаг без бега (отчёт Елены, п. 14) — у бега есть фаза полёта и удар стопы:
@@ -257,8 +299,13 @@ document.addEventListener('click', e => {
   if (t.dataset.painBack) { painReturn(t.dataset.painBack); regen(); return; }
   if (!t.dataset.protect) return;
   const id = t.dataset.protect; if (!PROTECT_BY[id]) return;
-  /* снять обычную отметку — снять и строгую, которая её включает; отмеченная планом снимается и в нём */
-  const drop = list => list.filter(x => x !== id && (PROTECT_BY[x].base !== id));
+  /* Обычная отметка под строгой не снимается одним касанием (4.113, Елена 1 — единственное блокирующее): касание «Колени»
+     при «После операции на колене» молча снимало обе, и в плане сразу появлялись приседания. Теперь строгая отметка держит
+     свою обычную: касание оставляет обе и говорит, как снять (сначала — строгую, отдельным касанием). Снять строгую —
+     обычная остаётся. Так же в первых вопросах (11k-first-run.js). */
+  const holder = protectHolder(protectOn(S), id);
+  if (holder) { protectHeldSay($('#j-held'), id, holder); return; }
+  const drop = list => list.filter(x => x !== id);
   if (protectOn(S).includes(id)) {
     S.protect = drop(S.protect);
     const c = S.mode === 'custom' ? customOf() : null;

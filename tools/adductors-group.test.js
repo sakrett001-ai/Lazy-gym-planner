@@ -178,7 +178,7 @@ test('«Бережно» без статодинамики: сохранённо
   a.reset({ goal: 'gentle', format: 'static' });
   assert.equal(a.m.get('gentleNoStatic()'), true);
   assert.equal(a.S.format, 'classic');
-  assert.match(a.warnHtml(a.buildPlan()), /Формат заменён на «Классику»: в бережном режиме статодинамики больше нет/);
+  assert.match(a.warnHtml(a.buildPlan()), /Формат заменён на «Классику»: статодинамики нет в бережном режиме/);
   a.m.get('renderPlan = () => {}; regen(); regen();');
   assert(!a.S.fmtNote); assert.doesNotMatch(a.warnHtml(a.buildPlan()), /Формат заменён/);
   /* свой план и план из файла: «Бережно» + статодинамика — при открытии «Классика», в плане тоже */

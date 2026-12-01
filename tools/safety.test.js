@@ -58,7 +58,7 @@ test('breathing caveat: heavy basics, breath-hold advice, overhead presses and h
 test('after a break: one stepped number everywhere — plan box, card hint, warm-up weight; 14 and 200 days differ', () => {
   assert.deepEqual([13, 14, 27, 28, 83, 84, 167, 168, 400].map(g => a.layoffPct(g)), [0, 10, 10, 15, 15, 20, 20, 30, 30]);
   /* с 65 лет (возраст из настройки отдыха) — ступенью выше (решение владельца по 4.106, вопрос 4) */
-  assert.deepEqual([13, 14, 28, 84, 168].map(g => a.layoffPct(g, 70)), [0, 15, 20, 30, 30]);
+  assert.deepEqual([13, 14, 28, 84, 168].map(g => a.layoffPct(g, 70)), [0, 15, 20, 30, 40]); /* 4.113: с 65 лет после полугода — 40 % (Михаил Аркадьевич 12) */
   assert.deepEqual([14, 28].map(g => a.layoffPct(g, 64)), [10, 15]);
   for (const [gap, pct] of [[16, 10], [40, 15], [100, 20], [200, 30]]) {
     reset({ goal: 'mass' });
@@ -116,7 +116,7 @@ test('«Easy»: no barbell on the spine, load in words, honest basis, cardiac st
   reset({ goal: 'gentle' });
   assert(!/%/.test(a.GOALS.gentle.load.c) && /после травмы или операции — сначала к врачу/i.test(a.GOALS.gentle.about));
   const box = a.gentleHtml();
-  assert.match(box, /Остановитесь и обратитесь к врачу, если появились боль или давление в груди/);
+  assert.match(box, /Сразу прекратите занятие и обратитесь к врачу, если появились боль или давление в груди/);
   assert.match(box, /ахилловом сухожилии/); assert.match(box, /здоровых взрослых/);
   assert(!/40–60/.test(box + a.prescribe(a.EXI.dbbench, null, a.effEquip(a.S.equip)).load), 'no percent of a one-rep max');
   assert(a.LEGEND.includes(a.DOCTOR_LINE), 'the legend under every plan says it');

@@ -119,6 +119,39 @@ await page.evaluate(() => regen());
 check(!(await shown(page, '.gentle-box p')), 'и остаётся свёрнутой после пересборки');
 await page.click('[data-protect="knees"]');
 check(await page.evaluate(() => !S.protect.length && !document.querySelector('.gentle-box')), 'снятая отметка убирает плашку');
+/* 4.113, Елена 1: касание «Колени» при «После операции на колене» не снимает ни одну; фокус на кнопке, строка состояния говорит, как снять */
+await page.click('[data-protect="kneeOp"]');
+await page.focus('[data-protect="knees"]'); await page.keyboard.press('Enter');
+check(await page.evaluate(() => S.protect.includes('knees') && S.protect.includes('kneeOp') && document.activeElement && document.activeElement.dataset.protect === 'knees'
+  && /остаётся, пока отмечено «После операции на колене»/.test($('#j-held').textContent) && !$('#j-held').hidden && $('#j-held').getAttribute('role') === 'status'), 'строгая отметка держит обычную: «Колени» не снимаются, сказано, как снять');
+await page.click('[data-protect="kneeOp"]'); await page.click('[data-protect="knees"]');
+check(await page.evaluate(() => !S.protect.length && $('#j-held').hidden), 'строгая снимается своим касанием, потом — обычная');
+/* 4.113, Михаил 3: смена цели при отметке о здоровье — переспрос с клавиатуры: фокус на «Да», Esc — цель прежняя, фокус на ней */
+await page.evaluate(() => { S.health = ['heart']; S.goal = 'gentle'; regen(); });
+await page.focus('#f-goal [data-v="strength"]'); await page.keyboard.press('Enter');
+check(await page.evaluate(() => S.goal === 'gentle' && !$('#goal-ask').hidden && document.activeElement && document.activeElement.dataset.goalOk === 'strength'
+  && /Врач разрешил такую нагрузку\?/.test($('#' + document.activeElement.getAttribute('aria-describedby')).textContent)), 'смена цели при отметке «Здоровье»: переспрос, фокус на «Да», вопрос — описание кнопки');
+await page.keyboard.press('Escape');
+check(await page.evaluate(() => S.goal === 'gentle' && $('#goal-ask').hidden && document.activeElement.dataset.v === 'gentle'), 'Esc — цель прежняя, фокус на её кнопке');
+await page.click('#f-goal [data-v="strength"]'); await page.click('#goal-ask [data-goal-ok]');
+check(await page.evaluate(() => S.goal === 'strength' && $('#goal-ask').hidden && /Выбрана цель «Сила» — только если врач разрешил/.test($('.health-box').textContent)), '«Да, врач разрешил» — цель сменилась, строка в плашке «Здоровье»');
+/* 4.113, Михаил 4: боль в груди — сверху «До осмотра врача не тренируйтесь»; «Начать тренировку» — только после «Врач разрешил» */
+await page.evaluate(() => { S.mode = 'single'; S.health = ['chest']; delete S.medOk; regen(); });
+check(await page.evaluate(() => { const h = $('#med-hold'), b = $('#start-workout'); return !!h && !!b && (h.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && b.getAttribute('aria-describedby') === 'med-hold-h'; }),
+  'боль в груди: «До осмотра врача не тренируйтесь» над «Начать тренировку», кнопка им описана');
+await page.click('#start-workout');
+check(await page.evaluate(() => !$('#workout-view').open && document.activeElement.dataset.medOk === '1' && /Сначала — осмотр врача/.test($('#med-msg').textContent)), 'до подтверждения тренировка не открывается, фокус — на «Врач осмотрел и разрешил»');
+await page.keyboard.press('Enter');
+check(await page.evaluate(() => !$('#med-hold') && document.activeElement.id === 'start-workout' && S.medOk === 'chest'), 'подтвердил — плашка ушла, фокус на «Начать тренировку»');
+await page.click('#start-workout'); await page.waitForTimeout(300);
+check(await page.evaluate(() => $('#workout-view').open), 'после подтверждения тренировка открывается');
+await page.evaluate(() => closeWorkout());
+/* 4.113, Михаил 7, 8: возраст — в «Здоровье» параметров, без пульсометра; при отметке о сердце без возраста — просьба сразу */
+await page.evaluate(() => { S.health = ['heart']; delete S.medOk; Heart.setPrefs({ age: null }); regen(); });
+check(await page.evaluate(() => !!$('#h-age') && $('#h-age').offsetParent !== null && /Укажите возраст в параметрах/.test($('.health-box .health-age')?.textContent || '')), 'возраст: поле в «Здоровье», при отметке о сердце без возраста — просьба в плашке');
+await page.fill('#h-age', '67'); await page.press('#h-age', 'Tab');
+check(await page.evaluate(() => Heart.age() === 67 && !$('.health-box .health-age')), 'возраст из параметров — тот же, что у пульса; просьба ушла');
+await page.evaluate(() => { S.health = []; delete S.medOk; Heart.setPrefs({ age: null }); S.goal = 'mass'; regen(); });
 await page.evaluate(() => { S.mode = 'program'; regen(); });
 check(await page.evaluate(() => { const d = document.querySelector('details.rule'); return !!d && !d.open; }), 'программа: правило прибавки свёрнуто');
 await page.close();
@@ -351,6 +384,11 @@ await page.close();
     await p.click('[data-fr-goal="cut"]');
     await p.click('[data-fr-dur="short"]'); await p.click('[data-fr-level="mid"]'); await p.click('[data-fr-protect="knees"]'); await p.click('[data-fr-protect="lumbar"]'); await p.click('[data-fr-protect="lumbar"]');
     check(await pressed(p, '[data-fr-dur]') === 'short' && await pressed(p, '[data-fr-level]') === 'mid' && await pressed(p, '[data-fr-protect]') === 'knees', 'время и опыт — один ответ, суставы — отметки');
+    /* 4.113, Елена 1: «Грыжа диска» включает «Поясницу» и держит её — касание «Поясницы» ничего не снимает и говорит, как снять */
+    await p.click('[data-fr-protect="disc"]'); await p.click('[data-fr-protect="lumbar"]');
+    check(await pressed(p, '[data-fr-protect]') === 'disc,knees,lumbar' && /остаётся, пока отмечено «Грыжа диска \(поясница\)»/.test(await p.textContent('#fr-held')), 'первые вопросы: строгая отметка держит обычную, сказано, как снять');
+    await p.click('[data-fr-protect="disc"]'); await p.click('[data-fr-protect="lumbar"]');
+    check(await pressed(p, '[data-fr-protect]') === 'knees' && !(await p.textContent('#fr-held')), 'строгая снимается своим касанием, затем обычная');
     await p.click('#fr-next'); await p.waitForTimeout(400);
     const after = await p.evaluate(() => ({ open: $('#first-run').open, goal: S.goal, level: S.level, dur: S.dur, place: S.place, equip: S.equip.slice().sort().join(), protect: S.protect.join(),
       groups: S.groups.length, fold: S.fold.setup, folded: $('.setup').classList.contains('folded'), planTop: $('#plan').getBoundingClientRect().top, vh: innerHeight, min: plan.minutes,
@@ -386,6 +424,24 @@ await page.close();
       `«Пропустить»: «Бережно», новичок, ≈45 мин, всё тело (${JSON.stringify(s)})`);
     await p.reload(); await p.waitForTimeout(500);
     check(await p.evaluate(() => !$('#first-run').open), '«Пропустить» — при следующем входе мастера нет');
+    /* 4.113 (решение владельца, вопрос 8): сверху — почему план бережный, и «Ответить на вопросы →» */
+    check(await p.evaluate(() => { const l = $('#fr-skipped'), h = $('#plan .p-head'); return !!l && /Вы пропустили вопросы, поэтому план бережный/.test(l.textContent) && !!h && (l.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); }),
+      '«Пропустить»: над планом сказано, почему он бережный');
+    await p.click('[data-fr-answer]'); await p.waitForTimeout(200);
+    check(await p.evaluate(() => $('#first-run').open && FR.again && $('#fr-skip').textContent === 'Отмена'), '«Ответить на вопросы →» открывает вопросы заново');
+    await p.click('#fr-skip'); await p.waitForTimeout(200);
+    check(await p.evaluate(() => !$('#first-run').open && !!$('#fr-skipped') && document.activeElement && document.activeElement.dataset.frAnswer === '1'), '«Отмена» — строка остаётся, фокус на её кнопке');
+    await p.click('[data-fr-answer]'); await p.click('[data-fr-place="gym"]'); await p.click('[data-fr-goal="mass"]'); await p.click('#fr-next'); await p.waitForTimeout(300);
+    check(await p.evaluate(() => !$('#first-run').open && S.goal === 'mass' && !S.frSkipped && !$('#fr-skipped')), 'ответил на вопросы — строки нет');
+    await ctx.close();
+  }
+  {
+    /* «Пропустить», затем сам сменил цель — строка уходит */
+    const { ctx, p } = await fresh();
+    await p.click('#fr-skip'); await p.waitForTimeout(300);
+    await p.evaluate(() => { setSetupFold(false); });
+    await p.click('#f-goal [data-v="cut"]');
+    check(await p.evaluate(() => S.goal === 'cut' && !S.frSkipped && !$('#fr-skipped')), '«Пропустить» и своя цель — строки нет');
     await ctx.close();
   }
   {
@@ -1489,7 +1545,7 @@ await page.close();
   r = await K.evaluate(() => ({ rows: BODY.rows.length, msg: $('#b-msg').textContent }));
   check(r.rows === 1 && /^Замер за сегодня записан: вес 270 кг\.$/.test(r.msg), `«Записать» — замер записан, сказано что (${JSON.stringify(r)})`);
   /* строка о личных данных */
-  check(await K.evaluate(() => /Пульс, вес и отметки о суставах хранятся только на этом устройстве.*открытый файл/.test($('.j-private')?.textContent || '')), 'в журнале сказано, где хранятся пульс, вес и отметки о суставах и что копия — открытый файл');
+  check(await K.evaluate(() => /Пульс, вес, отметки о суставах и ответы «Здоровье» хранятся только на этом устройстве.*открытый файл/.test($('.j-private')?.textContent || '')), 'в журнале сказано, где хранятся пульс, вес, отметки о суставах и ответы «Здоровье» и что копия — открытый файл');
   /* восстановление: сначала что будет и выбор; «оставить мои» — свой план и цель остаются, журнал добавлен */
   await K.evaluate(() => { S.customs = [{ id: 'c9', name: 'Сегодняшний план', items: [{ id: 'squat' }] }]; S.custom = 'c9'; S.goal = 'gentle'; ensureCustoms(S); saveSettings(); });
   const copy = await K.evaluate(() => { const b = backupObject(); b.settings = { ...b.settings, goal: 'strength', customs: [{ id: 'c1', name: 'Из копии', items: [{ id: 'bbbench' }] }], custom: 'c1' }; b.log = { bbbench: [{ d: '2026-11-02', s: [[60, 8]] }] }; return JSON.stringify(b); });

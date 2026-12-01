@@ -185,7 +185,7 @@ test('запись, которую браузер не принял, не тер
   assert.equal(a.get('Keep.state()'), 'off'); assert.match(a.get('statusHtml()'), /браузер запретил сайту хранить данные/);
   /* в журнале — где хранятся данные; iPhone; копия — открытый файл (Кира 16, Михаил 12) */
   const b = app();
-  assert.match(b.get('privacyHtml()'), /Пульс, вес и отметки о суставах хранятся только на этом устройстве.*открытый файл/);
+  assert.match(b.get('privacyHtml()'), /Пульс, вес, отметки о суставах и ответы «Здоровье» хранятся только на этом устройстве.*открытый файл/);
   b.context.navigator.userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
   assert.match(b.get('storageLineHtml()'), /Safari стирает данные сайта, если его не открывать 7 дней/);
 });

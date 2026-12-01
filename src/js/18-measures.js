@@ -311,11 +311,36 @@ function restoreSettingsPlan(obj) {
   const fresh = !journalDays() && S.customs.every(c => !c.items.length);
   return {s, bad:bad.filter(k => k !== '*'), differs, fresh};
 }
-/* «цель — Сила, своих планов — 2, мест — 4» */
-function settingsSummary(s) {
+/* Отметки «Что беречь», «Здоровье» и «больно» восстановление не снимает (4.113; Михаил 1, 13; Елена 2): при любом выборе
+   остаются здешние и добавляются из копии. Раньше «Взять из копии» молча заменяло «Что беречь» отметками копии (у Елены
+   с телефона без отметок — план с приседом и становой после операции на колене), а «Здоровье» и «больно» из копии не
+   переносились вовсе (их нет в DEFAULTS): на новом телефоне человек с больным сердцем оставался без оговорок. Снять
+   отметку можно только руками, в параметрах. Вернёт {protect, health, pain, add: {protect, health, pain}} — что станет
+   и что добавится из копии. */
+function restoreMarksPlan(sp) {
+  if (!sp || !sp.s) return null;
+  const c = {protect:sp.s.protect, health:sp.s.health, pain:sp.s.pain};
+  ensureProtect(c); ensureHealth(c); ensurePain(c);
+  const hp = ensureProtect(S).slice(), hh = ensureHealth(S).slice(), hpain = ensurePain(S);
+  const protect = protectNorm(hp.concat(c.protect)), health = HEALTH.map(h => h.id).filter(id => hh.includes(id) || c.health.includes(id));
+  const off = [...new Set(hpain.off.concat(c.pain.off, c.pain.pend))].filter(id => !hpain.pend.includes(id));
+  const key = x => x.d + ' ' + x.id, seen = new Set(hpain.log.map(key));
+  const log = hpain.log.concat(c.pain.log.filter(x => !seen.has(key(x)))).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).slice(-PAIN_LOG_MAX);
+  return {protect, health, pain:{off, log, pend:hpain.pend.slice()},
+    add:{protect:protect.filter(id => !hp.includes(id)), health:health.filter(id => !hh.includes(id)), pain:off.filter(id => !hpain.off.includes(id))}};
+}
+/* отметки словами: «колено после операции, грыжа диска (поясница)»; «давление или сердце» */
+const marksProtectText = list => protectShown(list).map(p => p.name.toLowerCase()).join(', ');
+const marksHealthText = list => list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; ');
+/* «цель — Сила, своих планов — 2, мест — 4»; marks — что станет с отметками (restoreMarksPlan) */
+function settingsSummary(s, marks = null) {
   const plans = (Array.isArray(s.customs) ? s.customs : []).filter(c => c && Array.isArray(c.items) && c.items.length).length;
   const places = Array.isArray(s.places) ? s.places.length : 0, g = GOALS[s.goal];
-  return [g ? `цель — ${g.name}` : '', `своих планов — ${plans}`, places ? `мест — ${places}` : '', Array.isArray(s.protect) && s.protect.length ? `суставов бережём — ${s.protect.length}` : ''].filter(Boolean).join(', ');
+  const head = [g ? `цель — ${g.name}` : '', `своих планов — ${plans}`, places ? `мест — ${places}` : ''];
+  if (!marks) return head.concat(Array.isArray(s.protect) && s.protect.length ? `суставов бережём — ${s.protect.length}` : '').filter(Boolean).join(', ');
+  return head.filter(Boolean).join(', ') + '. '
+    + `${'Что беречь:'} ${marks.protect.length ? marksProtectText(marks.protect) : 'ничего'}. `
+    + `${'Здоровье:'} ${marks.health.length ? marksHealthText(marks.health) : 'ничего не отмечено'}.`;
 }
 /* Восстановление. opts.settings: 'copy' — планы и настройки из копии (по умолчанию, как раньше), 'mine' — остаются здешние.
    Журнал и замеры добавляются к здешним, ничего здешнего не стирается (Ксения 4); неверное отбрасывается с отчётом (Ксения 9). */
@@ -336,6 +361,9 @@ function restoreBackup(obj, opts = {}) {
   }
   /* пульс: 14b-heart.js; его настройки — вместе с остальными настройками */
   out.heart = heartRestore(take || !obj.heart || typeof obj.heart !== 'object' ? obj.heart : {...obj.heart, prefs:undefined});
+  /* отметки — объединённые, при любом выборе (restoreMarksPlan); считаются до того, как настройки копии лягут на здешние */
+  const marks = obj.v >= 2 ? restoreMarksPlan(restoreSettingsPlan(obj)) : null;
+  out.marks = marks ? marks.add : {protect:[], health:[], pain:[]};
   if (obj.v >= 2 && take) {
     const sp = restoreSettingsPlan(obj);
     if (sp) {
@@ -352,6 +380,15 @@ function restoreBackup(obj, opts = {}) {
     if (obj.autoreg && typeof obj.autoreg === 'object') { if (obj.autoreg.dismissed && typeof obj.autoreg.dismissed === 'object' && !Array.isArray(obj.autoreg.dismissed)) AR.dismissed = obj.autoreg.dismissed; AR.light = obj.autoreg.light === true; arSave(); }
     if (obj.ics && typeof obj.ics === 'object') { Object.assign(ICS, icsClean(obj.ics)); Keep.set(ICS_KEY, JSON.stringify(ICS)); }
     if (obj.motion && typeof obj.motion === 'object' && !Array.isArray(obj.motion)) { Object.assign(motionPrefs, motionClean(obj.motion)); saveMotionPrefs(); }
+  }
+  if (marks) {
+    S.protect = marks.protect.slice(); S.health = marks.health.slice(); S.pain = marks.pain;
+    ensureProtect(S); ensureHealth(S); ensurePain(S);
+    /* первая отметка о здоровье на этом устройстве при здешних настройках — цель «Бережно», как при отметке в параметрах
+       (11l-health.js); настройки из копии уже выбраны при этих отметках — их цель остаётся */
+    if (marks.add.health.length && marks.health.length === marks.add.health.length && !out.settings && S.mode !== 'custom') S.goal = 'gentle';
+    if (gentleNoStatic()) { S.fmtNote = true; fmtNoteFresh = true; }
+    saveSettings();
   }
   if (obj.v >= 2) { S.view = 'journal'; renderSetup(); }
   return out;
