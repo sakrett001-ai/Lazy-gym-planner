@@ -64,7 +64,10 @@ function roundToGear(target, impl, it) {
    дисков 1,25 (Руслан 12: «137,5 и 172,5 — с дисками 1,25»). Из весов в пределах ±10 % от доли — тот, что собирается
    наименьшим числом блинов на сторону, при равенстве — ближайший, потом — легче (Mike 13: «45 → 95 → 135 → 185 → 225,
    целые блины, как в американском зале»; к 225 фнт теперь 45 → 115 → 155 → 185). Блины — из набора «Гриф и блины» */
-function warmBar(target, g = gearU()) {
+/* top — последний разминочный подход перед рабочим: из весов с тем же числом блинов — не тяжелее доли (4.114, Руслан 12:
+   к 200 кг последний — 170, 85 %, а к 440 фунтам было 405, 92 %: 45-фунтовые блины давали тот же счёт блинов выше доли;
+   теперь 385, 87,5 %) */
+function warmBar(target, g = gearU(), top = false) {
   const min = isLb() ? 5 : 2.5, pl = g.plates.filter(p => p >= min - 1e-9);
   const t = toU(target), per = (t - g.bar) / 2;
   if (!pl.length) return plateSplit(target, g).total;
@@ -74,7 +77,8 @@ function warmBar(target, g = gearU()) {
   for (let v = 0; v <= lim; v++) if (cnt[v] < Infinity) for (const p of P) if (v + p <= lim && cnt[v] + 1 < cnt[v + p]) cnt[v + p] = cnt[v] + 1;
   const lo = (t * .9 - g.bar) / 2 / q, hi = (t * 1.1 - g.bar) / 2 / q;
   let best = -1;
-  const better = (v, b) => b < 0 || cnt[v] < cnt[b] || (cnt[v] === cnt[b] && (Math.abs(v - want) < Math.abs(b - want) - 1e-9 || (Math.abs(Math.abs(v - want) - Math.abs(b - want)) < 1e-9 && v < b)));
+  const over = v => top && v > want + 1e-9;
+  const better = (v, b) => b < 0 || cnt[v] < cnt[b] || (cnt[v] === cnt[b] && (over(v) !== over(b) ? !over(v) : Math.abs(v - want) < Math.abs(b - want) - 1e-9 || (Math.abs(Math.abs(v - want) - Math.abs(b - want)) < 1e-9 && v < b)));
   for (let v = Math.max(1, Math.ceil(lo - 1e-9)); v <= Math.min(lim, Math.floor(hi + 1e-9)); v++) if (cnt[v] < Infinity && better(v, best)) best = v;
   if (best < 0) { best = 0; for (let v = 1; v <= lim; v++) if (cnt[v] < Infinity && Math.abs(v - want) < Math.abs(best - want) - 1e-9) best = v; }
   return fromU(g.bar + 2 * best * q);
@@ -106,7 +110,7 @@ function warmupPlan(work, impl, reps, it) {
   const ratios = work >= 140 ? [0.4, 0.6, 0.75, 0.9] : work >= 90 ? [0.5, 0.7, 0.85] : work >= 50 ? [0.55, 0.8] : [0.6];
   const repsFor = r => r < 0.55 ? 8 : r < 0.72 ? 5 : r < 0.87 ? 3 : 1;
   for (const r of ratios) {
-    const kg = impl === 'bb' ? warmBar(work * r) : roundToGear(work * r, impl, it);
+    const kg = impl === 'bb' ? warmBar(work * r, gearU(), r === ratios[ratios.length - 1]) : roundToGear(work * r, impl, it);
     if (kg <= (steps.length ? steps[steps.length - 1].kg + 1e-6 : 0) || kg >= work - 1e-6) continue;
     /* процент — от веса, который получился с инвентарём (30 из 50 — 60%, а не заданные 55%: замечание 10 тестера) */
     steps.push({kg, reps:repsFor(r), note:`${Math.round(kg / work * 100)}%`});
@@ -122,7 +126,8 @@ function platesHtml(target) {
 }
 function warmupHtml(it, work) {
   const impl = implementOf(it);
-  if (!impl || !work) return '';
+  /* вес выше потолка («1e308», «5000») — разминки нет: расчёт по нему не нужен и не помещается в память (Ксения 10) */
+  if (!impl || !(work > 0) || work > kgMaxOf(it)) return '';
   const steps = warmupPlan(work, impl, it.rx.reps, it);
   if (!steps.length) return '';
   const g = gearU(), u = wUnit();

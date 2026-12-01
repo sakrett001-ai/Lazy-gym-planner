@@ -164,11 +164,22 @@ test('last session’s pyramid: each set’s hint is its weight from last time, 
   assert.deepEqual(o.phs().slice(1), ['42,5', '42,5']);
 });
 
-test('reps are not carried; a bodyweight exercise carries its extra weight', () => {
+/* 4.114 (решение владельца, Руслан 7): повторы переносятся так же, как вес; до 4.114 здесь проверялось «не переносятся» */
+test('reps carry like the weight (4.114); a set with its own planned weight keeps the plan’s reps; a bodyweight exercise carries its extra weight', () => {
   const a = app(), t = mount(a, 'dbbench');
   const before = t.reps(1).placeholder;
   t.reps(0).value = '12'; t.type(0, '40');
-  assert.equal(t.reps(1).placeholder, before, 'the reps hint stays the plan’s range');
+  assert.deepEqual([1, 2, 3].map(k => t.reps(k).placeholder), ['12', '12', '12'], 'the reps typed in set 1 are the hint of the next sets');
+  t.reps(0).value = ''; t.type(0, '');
+  assert.equal(t.reps(1).placeholder, before, 'erased — back to the plan’s range');
+  t.reps(0).value = '9'; t.type(0, '40'); t.tick(0);
+  t.tick(1);
+  assert.deepEqual(a.day('dbbench')[1], [40, 9], 'ticking set 2 without typing logs the carried 40 kg × 9');
+  /* пирамида плана: у подхода со своим весом — свои повторы по плану, не перенос */
+  const b = mount(a, 'bbbench');
+  b.reps(0).value = '5'; b.type(0, '60');
+  assert.equal(b.reps(1).placeholder, '5', 'the same planned weight (60 → 60): reps carried');
+  assert.notEqual(b.reps(2).placeholder, '5', 'the next step of the plan (70 kg): the plan’s reps, not carried');
   const u = mount(a, 'pullup');
   assert.deepEqual(u.phs(), ['—', '—', '—'], 'no extra weight yet');
   u.type(0, '10');
@@ -214,10 +225,12 @@ test('the workout screen uses the same rule', () => {
     a.workoutFill(s, sg, sg.prev?.s[k]);
     return { kg: d.querySelector('#wv-kg').value, reps: d.querySelector('#wv-reps').value, l: d.querySelector('#wv-kg-l').value, r: d.querySelector('#wv-kg-r').value };
   };
-  assert.deepEqual(fill('dbbench', 1), { kg: '40', reps: '', l: '40', r: '40' }, 'the weight of set 1, reps are not carried');
+  assert.deepEqual(fill('dbbench', 1), { kg: '40', reps: '10', l: '40', r: '40' }, 'the weight and (4.114) the reps of set 1');
   assert.equal(fill('dbpress', 1).kg, '22', 'one planned weight for all sets: the logged 22 is carried, as in the card');
   assert.equal(fill('bbbench', 1).kg, '62,5');
   assert.equal(fill('bbbench', 2).kg, '70', 'a set with its own planned weight keeps it');
+  assert.notEqual(fill('bbbench', 2).reps, '5', 'and its reps are the plan’s, not carried from the 62,5 kg set');
+  assert.equal(fill('bbbench', 1).reps, '5', 'the same planned weight: reps carried');
   a.S.lr = { dbrow: true };
   const lr = fill('dbrow', 1);
   assert.deepEqual([lr.l, lr.r], ['30', '28'], 'left/right by side');

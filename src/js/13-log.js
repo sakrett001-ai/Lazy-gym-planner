@@ -419,15 +419,18 @@ function suggestBase(it) {
   /* вес по плану (свой план, план тренера) — цель вместо подсказки по прогрессии */
   if (it.rx.kgPlan && lt !== 'none') {
     const prev = past[past.length - 1] || null, ps = prev ? prev.s.filter(Boolean) : [], plan = planKgsHere(it);
+    /* в тексте — не больше весов, чем подходов (4.114, Руслан 13: «4 × 3–5», а в подсказке пять весов из своего плана);
+       весов меньше, чем подходов, — последний повторяется, как и в плане */
+    const nSets = Math.max(1, it.rx.sets || 1), fitN = l => l.length > nSets ? l.slice(0, nSets) : l;
     res.tone = 'plan'; res.kgs = plan; res.kg = plan[0]; res.prev = prev;
     const what = lt === 'assist' ? 'Противовес по плану' : lt === 'extra' ? 'Дополнительный вес по плану' : 'Вес по плану';
-    res.text = `${what}: ${planKgText(plan)} ${wUnit()}.` + (rp ? ` Повторы по плану: ${rp.join(' / ')}.` : '') + (ps.length ? ` В прошлый раз: ${ps.map(x => (x[0] ? fmtKg(x[0]) + '×' : '') + x[1]).join(', ')}.` : '');
+    res.text = `${what}: ${planKgText(fitN(plan))} ${wUnit()}.` + (rp ? ` Повторы по плану: ${rp.join(' / ')}.` : '') + (ps.length ? ` В прошлый раз: ${ps.map(x => (x[0] ? fmtKg(x[0]) + '×' : '') + x[1]).join(', ')}.` : '');
     /* после перерыва — и вес по плану ниже, на то же число (layoffInfo, 15-autoreg.js); противовес — не трогаем */
     const lay = past.length && lt === 'kg' && typeof layoffInfo === 'function' ? layoffInfo() : null;
     if (lay) {
       const fine = isLb() ? 5 * LB_KG : (it.eqIds || []).includes('kb') ? 4 : (it.eqIds || []).includes('db') ? 2 : 2.5;
       res.tone = 'deload'; res.layoff = true; res.kgs = plan.map(v => roundTo(v * (1 - lay.pct / 100), fine)); res.kg = res.kgs[0];
-      res.text = 'После перерыва в {g}: {kg} вместо {was} по плану (примерно на {p}% меньше), не до предела.'.replace(/\{(\w+)\}/g, (_, k) => ({g:`${lay.gap} ${plural(lay.gap, 'день', 'дня', 'дней')}`, kg:planKgText(res.kgs) + ' ' + wUnit(), was:planKgText(plan), p:lay.pct})[k]);
+      res.text = 'После перерыва в {g}: {kg} вместо {was} по плану (примерно на {p}% меньше), не до предела.'.replace(/\{(\w+)\}/g, (_, k) => ({g:`${lay.gap} ${plural(lay.gap, 'день', 'дня', 'дней')}`, kg:planKgText(fitN(res.kgs)) + ' ' + wUnit(), was:planKgText(fitN(plan)), p:lay.pct})[k]);
     }
     return res;
   }
@@ -623,6 +626,15 @@ function pyramidAdvice(it, res, sets, past, tgt, step, week, rp) {
       : `Две тренировки подряд в подходах с ${fmtKg(W)} ${wUnit()} не хватило повторов — в следующий раз возьмите в них ${fmtKg(nw)} ${wUnit()} и наберите повторы. ${rest}`;
     return res;
   }
+  /* неделя с запасом повторов («Вход»): не «доберите до 4» — это спорило бы с «оставляйте силы ещё на 3» (Руслан, прошлое 11):
+     верхний подход — как в прошлый раз, с запасом */
+  if (week && week === WEEKS[0] && it.rx.rir && !it.ex.kind) {
+    for (const i of top) res.reps[i] = Math.max(tgt(i)[0], Math.min(sets[i][1], tgt(i)[1]));
+    res.tone = 'same'; res.kg = res.kgs[0];
+    res.text = (one ? '{top} — в неделю «{w}» повторите его, оставляя силы ещё на {n}. {rest}' : '{top} — в неделю «{w}» повторите их, оставляя силы ещё на {n}. {rest}')
+      .replace(/\{(\w+)\}/g, (_, k) => ({top:topText, w:week.name, n:reserveReps(it.rx.rir), rest})[k] ?? '');
+    return res;
+  }
   const goal = top.map(i => { const [a, b] = tgt(i), r = sets[i][1]; return r < a ? a : Math.min(r >= b ? REPS_CAP : b, r + 1); });
   top.forEach((i, j) => { res.reps[i] = goal[j]; });
   const same = goal.every(v => v === goal[0]);
@@ -682,7 +694,7 @@ function logRows(it) {
      выше (carriedKg), иначе свой вес подхода (план, пирамида прошлого раза) или прогрессия; data-ph — она же без переноса
      (к ней поле возвращается, когда вписанный выше вес стёрт — carryKgBox) */
   const fields = (k, side, val, phKg, phR) => `${lt === 'none' ? '' : `<input class="lt-in" id="kg-${ex.id}-${k}${side ? '-' + side : ''}" data-f="kg"${side ? ` data-side="${side}"` : ''} type="text" inputmode="decimal" autocomplete="off" aria-label="${wl.full}${side ? ', ' + SIDE[side] : ''}, подход ${k + 1}" placeholder="${carryPh(carriedKg(it, tset, k, side, own), phKg)}" data-ph="${phKg}" value="${val && val[0] != null ? fmtKg(val[0]) : ''}">`}
-      <input class="lt-in" id="rp-${ex.id}-${k}${side ? '-' + side : ''}" data-f="reps"${side ? ` data-side="${side}"` : ''} type="text" inputmode="numeric" autocomplete="off" aria-label="${repLabel(ex)}${side ? ', ' + SIDE[side] : ''}, подход ${k + 1}" placeholder="${phR}" value="${val ? val[1] : ''}">`;
+      <input class="lt-in" id="rp-${ex.id}-${k}${side ? '-' + side : ''}" data-f="reps"${side ? ` data-side="${side}"` : ''} type="text" inputmode="numeric" autocomplete="off" aria-label="${repLabel(ex)}${side ? ', ' + SIDE[side] : ''}, подход ${k + 1}" placeholder="${carriedReps(it, tset, k, side, own) ?? phR}" data-ph="${phR}" value="${val ? val[1] : ''}">`;
   const prevText = p => (p[0] ? fmtKg(p[0]) + ' × ' : '') + p[1];
   const sideTag = side => `<b class="lt-sd" aria-hidden="true">${side === 'l' ? 'лев.' : 'прав.'}</b><span class="vh">${side === 'l' ? 'Левая:' : 'Правая:'}</span>`;
   let rows = '';
@@ -737,7 +749,10 @@ function planUpOf(it, sg) {
   const plan = planKgsHere(it), sets = sg.prev.s.filter(Boolean), n = Math.min(10, Math.max(1, it.rx.sets)), at = (l, k) => l[Math.min(k, l.length - 1)];
   if (!sets.length || sets.some(x => !(x[0] > 0))) return null;
   if (sets.some((x, k) => k < n && x[0] < at(plan, k) - 1e-6)) return null;
-  const next = Array.from({length:n}, (_, k) => k < sets.length ? Math.max(at(plan, k), sets[k][0]) : at(plan, k));
+  /* подход, где задание сорвано (повторов меньше нижней границы плана), вес плана не поднимает (4.114, Руслан 6: 205×2
+     при задании 3) */
+  const held = k => sets[k][1] >= parseRange(planReps(it.rx, k))[0];
+  const next = Array.from({length:n}, (_, k) => k < sets.length && held(k) ? Math.max(at(plan, k), sets[k][0]) : at(plan, k));
   if (!next.some((v, k) => v > at(plan, k) + 1e-6)) return null;
   return next.every(v => v === next[0]) ? [next[0]] : next;
 }
@@ -753,7 +768,8 @@ function planUpApply(id) {
   const c = customOf(), o = c.items[it.slot]; if (!o) return;
   o.kg = next.map(v => Math.round(v * 1e5) / 1e5); o.ku = wu();
   customRerender(`.card[data-ex="${id}"] [data-hist]`);
-  const m = document.querySelector(`.card[data-ex="${id}"] .sug`); if (m) m.insertAdjacentHTML('afterend', `<p class="p-hint" role="status">${esc('Вес в плане:')} ${planKgText(next)} ${wUnit()}.</p>`);
+  /* веса — в строке «Вес по плану: …» над этой; здесь — только что сделано (4.114, Руслан 18: две строки с одними числами) */
+  const m = document.querySelector(`.card[data-ex="${id}"] .sug`); if (m) m.insertAdjacentHTML('afterend', `<p class="p-hint" role="status">${esc('Записано в план.')}</p>`);
 }
 /* вес для подсказки «×2»: записанный или введённый в первом подходе, иначе подсказка по весу первого подхода */
 function firstKg(tset, sg, own) {
@@ -766,8 +782,8 @@ function firstKg(tset, sg, own) {
 /* ---------- вес на следующие подходы ---------- */
 /* Вписали вес в подход или отметили его — следующие неотмеченные подходы с пустым полем берут этот вес подсказкой,
    и отметка без ввода записывает его; другой вес вписывается как раньше. Переносится вес ближайшего подхода выше,
-   у Л/П — по своей стороне, а вписанный в левую сторону — ещё и в пустую правую того же подхода. Повторы не переносятся
-   (у них подсказка из плана). Свой вес подхода (ownKgs: по плану; без плана — пирамида или сброс прошлого раза)
+   у Л/П — по своей стороне, а вписанный в левую сторону — ещё и в пустую правую того же подхода. С 4.114 так же
+   переносятся и повторы (carriedReps), если ступень плана та же. Свой вес подхода (ownKgs: по плану; без плана — пирамида или сброс прошлого раза)
    не перетирается: свои веса обоих подходов заданы и различаются — переноса нет. То же правило — в режиме тренировки
    (workoutFill в 14-workout-mode.js). */
 /* свой вес подхода k: по плану; без плана — вес подхода k прошлой тренировки (подходов меньше — последний), если веса
@@ -793,6 +809,19 @@ function carriedKg(it, tset, k, side, own) {
   }
   return null;
 }
+/* 4.114 (решение владельца, Руслан 7, Майк 5, Кира 2): повторы (секунды, метры) следующего подхода — как в последнем
+   записанном сегодня подходе выше, если у подхода k та же ступень: вес переносится (kgCarries — свой вес подхода по плану
+   или пирамиде прошлого раза тот же) и задание повторов то же (у пирамиды плана «8/5/3/1» у каждого подхода своё число).
+   Иначе null — повторы по плану и подсказке, как раньше. Удержания — по таймеру, без переноса. */
+function carriedReps(it, tset, k, side, own) {
+  if (it.ex.kind === 'time' && it.ex.g !== 'cardio') return null;
+  for (let i = Math.min(k, tset.length) - 1; i >= 0; i--) {
+    const v = tset[i]; if (!v) continue;
+    const sd = side ? setSides(v, it.ex) : null, r = sd ? sd[side][1] : v[1];
+    return r > 0 && kgCarries(own, i, k) && planReps(it.rx, i) === planReps(it.rx, k) ? r : null;
+  }
+  return null;
+}
 const carryPh = (kg, ph) => kg != null ? fmtKg(kg) : ph;
 /* подсказки веса в таблице карточки по введённому сейчас: неотмеченное пустое поле берёт вес ближайшего выше подхода,
    где вес вписан или подход отмечен (отмеченный без веса — переноса нет), иначе прежнюю подсказку (data-ph). У Л/П левая
@@ -810,6 +839,16 @@ function carryKgBox(box) {
     return {kg:v != null && v >= 0 && !odd ? v : null};
   };
   const hint = (inp, src, k) => { const ph = carryPh(src && kgCarries(own, src.k, k) ? src.kg : null, inp.dataset.ph ?? inp.placeholder); if (inp.placeholder !== ph) inp.placeholder = ph; };
+  /* повторы (4.114, Руслан 7): так же, по своей стороне — вписанные или отмеченные выше, если ступень плана та же (carriedReps) */
+  const hold = !it || (it.ex.kind === 'time' && it.ex.g !== 'cardio');
+  const filledR = (row, inp) => { const t = inp.value.trim(); if (!row.classList.contains('done') && t === '') return null; const n = strictNum(t); return {k:+row.dataset.k, t:n > 0 ? t : null}; };
+  const hintR = (inp, src, k) => { const ok = !hold && src && src.t && kgCarries(own, src.k, k) && planReps(it.rx, src.k) === planReps(it.rx, k); const ph = ok ? src.t : inp.dataset.ph ?? inp.placeholder; if (inp.placeholder !== ph) inp.placeholder = ph; };
+  const repsBy = {l:null, r:null};
+  for (const row of rows) for (const side of lr ? ['l', 'r'] : [null]) {
+    const inp = rowFields(row, side).rIn; if (!inp) continue;
+    const f = filledR(row, inp), key = side || 'l';
+    if (f) repsBy[key] = f; else hintR(inp, repsBy[key], +row.dataset.k);
+  }
   let srcL = null, srcR = null;
   for (const row of rows) {
     const k = +row.dataset.k, L = rowFields(row, lr ? 'l' : null).kgIn; if (!L) return; /* без поля веса */
@@ -863,6 +902,26 @@ function kgLimitOf(it) {
   if (impl === 'db' || impl === 'kb') return impl;
   return lt === 'extra' ? 'extra' : 'bb';
 }
+/* 4.114 (Руслан 4, Ксения 10): потолок веса — одно правило для журнала (таблица карточки и экран тренировки) и для веса
+   в своём плане: 500 кг — около рекордов в приседе и становой (столько же было в редакторе плана), у жима ногами и
+   гакк-машины — 1000 кг (KG_LIMIT.press: платформа с грузом у сильных людей — несколько сотен килограммов). Тяжелее —
+   не записывается («Вес не принят»); легче потолка, но больше обычного — переспрос (kgDoubt). it — {ex, eqIds} или ex */
+function kgMaxOf(it) {
+  const ex = it && it.ex ? it.ex : it, ids = it && Array.isArray(it.eqIds) ? it.eqIds : ((ex && ex.eq) || []).flat();
+  return ids.some(i => i === 'legpress' || i === 'hack') ? 1000 : 500;
+}
+/* потолок в выбранной единице, целым числом (500 кг — 1102 фунта) */
+const kgMaxShown = it => isLb() ? Math.floor(kgMaxOf(it) / LB_KG) : kgMaxOf(it);
+/* 4.114 (Руслан 10): вес на штанге, который не набрать блинами («200,25»), — подсказка, не запрет. Гриф и блины дают шаг
+   2,5 кг (5 фунтов), с маленькими блинами по 0,25 на сторону — 0,5; дробнее не набрать. Гантели, тренажёры, доп. вес —
+   без подсказки (у них свой шаг) */
+function kgPlateNote(it, kg) {
+  if (!(kg > 0) || !it || !it.ex) return '';
+  const ids = Array.isArray(it.eqIds) ? it.eqIds : [], bar = ids.includes('bb') || (!ids.length && typeof itemImpl === 'function' && itemImpl(it) === 'bb');
+  if (!bar) return '';
+  const v = toU(kg) * 2; if (Math.abs(v - Math.round(v)) < 1e-6) return '';
+  return `${'Блинами такой вес не набрать: на штанге вес меняется хотя бы на 0,5'} ${wUnit()}. ${'Записано как есть — исправьте, если это опечатка.'}`;
+}
 /* вписанный вес подхода k (kgs — общий или левая и правая) неправдоподобен: {kg, text} — что спросить; иначе null */
 function kgDoubt(it, kgs, k) {
   const ex = it.ex; if (loadType(ex) === 'none') return null;
@@ -872,6 +931,21 @@ function kgDoubt(it, kgs, k) {
   const last = pastSessions(ex.id).reverse().find(s => weights(s).length), today = weights(todaySession(ex.id, false), k);
   const ref = last ? Math.max(...weights(last)) : today.length ? Math.max(...today) : null;
   const ask = why => ({kg, f:'kg', text:`${why} Записать ${fmtKg(kg)} ${wUnit()}?`});
+  /* вниз (4.114: Руслан 3, Ксения 5): «23» вместо «230», «2,5» на штанге, «0,0001». Меньше полкилограмма — так не весит
+     ни одна гантель; на штанге меньше 5 кг — легче самого лёгкого грифа; меньше половины веса этого подхода по плану или
+     в прошлый раз (и хотя бы на 5 кг) — пропущенная цифра, а не облегчение: разгрузка и возврат после перерыва — это
+     −10…−20 %. Сравнение — с тем же подходом: в пирамиде 60 / 100 / 140 первый подход легче последнего нарочно */
+  const low = Math.min(...vs), bar = kgLimitOf(it) === 'bb' && !(it.eqIds || []).includes('smith');
+  /* «0,0001» — тем же числом, а не «0» */
+  const lowText = low < .5 ? String(+toU(low).toPrecision(2)).replace('.', DEC) : fmtKg(low);
+  const askLow = why => ({kg:low, f:'kg', down:true, text:`${why} Записать ${lowText} ${wUnit()}?`});
+  if (low < .5) return askLow('Это необычно маленький вес.');
+  if (bar && low < 5) return askLow('Это меньше, чем весит гриф штанги.');
+  const planned = it.rx && it.rx.kgPlan ? planKgsHere(it)[Math.min(k, it.rx.kgPlan.length - 1)] : null;
+  const lastW = last ? last.s.map(x => { if (!x) return null; const sd = setSides(x, ex); return sd ? Math.min(sd.l[0], sd.r[0]) : x[0]; }) : [];
+  const lastAt = lastW.length ? (lastW[k] > 0 ? lastW[k] : lastW.filter(v => v > 0).slice(-1)[0]) : null;
+  const refLow = planned > 0 ? planned : lastAt > 0 ? hereKg(lastAt, last.u, it) : null;
+  if (refLow > 0 && low < refLow / 2 && refLow - low >= 5) return askLow(planned > 0 ? `Это намного меньше, чем в плане (${fmtKg(planned)} ${wUnit()}).` : `Это намного меньше, чем в прошлый раз (${fmtKg(refLow)} ${wUnit()}).`);
   /* с прошлой тренировкой — больше её веса на четверть (и хотя бы на 5 кг): ACSM советует прибавлять 2–10 % (Ratamess
      et al., Med Sci Sports Exerc 2009; 41(3):687–708), 300 вместо 202,5 — опечатка, а не прибавка (Руслан 4). Сегодняшние
      подходы — прежнее правило «вдвое»: в пирамиде 60 → 100 → 140 обычны */
@@ -939,7 +1013,9 @@ function kgFix(id, box) {
 /* ---------- история упражнения ---------- */
 function metricOf(ex) {
   /* расчётный максимум по медленным подходам без расслабления занижен — статодинамика в него не входит */
-  if (loadType(ex) === 'kg' && ex.kind !== 'dist') return {name:'Расчётный максимум', unit:wUnit(), w:true, f:s => { if (s.fmt === 'static') return null; const v = s.s.filter(x => x && x[0] > 0).map(x => e1rm(x[0], x[1])); return v.length ? Math.max(...v) : null; }};
+  /* по тем же числам, что на экране (hereSession: вписанное в другой единице — шагом снаряда в выбранной; Руслан 2: «160 кг × 1 —
+     расч. максимум 161 кг») */
+  if (loadType(ex) === 'kg' && ex.kind !== 'dist') return {name:'Расчётный максимум', unit:wUnit(), w:true, f:s => { if (s.fmt === 'static') return null; const v = hereSession(s, {ex}).s.filter(x => x && x[0] > 0).map(x => e1rm(x[0], x[1])); return v.length ? Math.max(...v) : null; }};
   if (ex.kind === 'time') return {name:'Лучший подход', unit:'с', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
   if (ex.kind === 'dist') return {name:'Лучшая дистанция', unit:'м', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
   return {name:'Лучший подход', unit:'повт.', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
@@ -1260,17 +1336,21 @@ const csvSep = () => DEC === ',' ? ';' : ',';
 function csvLine(r, sep = csvSep()) { return r.map(v => { const t = String(v); return t.includes(sep) || /["\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }).join(sep); }
 function csvText() {
   /* вес и общий вес — в выбранных единицах, единица — в заголовке столбца */
-  const rows = [['Дата', 'Упражнение', 'Группа мышц', 'Подход', `Вес, ${wUnit()}`, 'Повторы / секунды / метры', 'Неделя цикла', 'Отдых после подхода, с', 'Левая', 'Правая', `Объём за подход, ${wUnit()}`]];
+  /* 4.114 (Руслан 2, Майк 9): вес, стороны и объём — теми же числами, что на экране (вписанное в другой единице — шагом
+     снаряда в выбранной), а вписанное — в двух последних столбцах: в чём и каким числом (столбцы прежних версий на местах) */
+  const rows = [['Дата', 'Упражнение', 'Группа мышц', 'Подход', `Вес, ${wUnit()}`, 'Повторы / секунды / метры', 'Неделя цикла', 'Отдых после подхода, с', 'Левая', 'Правая', `Объём за подход, ${wUnit()}`, 'Вес вписан в', 'Вписанный вес']];
   const all = [], side = p => (p[0] != null ? fmtKgRaw(p[0]) + '×' : '') + p[1];
+  const own = (v, u) => { const uu = unitOfKg(v, u); return [uu === 'lb' ? 'фунт' : 'кг', fmtU(Math.round((uu === 'lb' ? v / LB_KG : v) * 100) / 100)]; };
   let order = 0;
   for (const [id, ss] of Object.entries(LOG.data)) {
     const ex = EXI[id]; order++; if (!ex) continue;
     for (const s of ss) {
       const impl = sessionImpl(ex, s), at = Number.isFinite(s.at) ? s.at : -Infinity;
-      s.s.forEach((x, k) => {
-        if (!x) return;
-        const sd = setSides(x, ex), t = setTonnage(ex, x, impl);
-        all.push({key:[s.d, at, order, k], row:[s.d, ex.name, GN[ex.g], k + 1, x[0] != null ? fmtKgRaw(x[0]) : '', x[1], s.wk || '', restField(x[2]) ?? '', sd ? side(sd.l) : '', sd ? side(sd.r) : '', t > 0 ? fmtKgRaw(t) : '']});
+      const shown = hereSession(s, {ex}).s;
+      s.s.forEach((x0, k) => {
+        if (!x0) return;
+        const x = shown[k] || x0, sd = setSides(x, ex), t = setTonnage(ex, x, impl), o = x0[0] > 0 ? own(x0[0], s.u) : ['', ''];
+        all.push({key:[s.d, at, order, k], row:[s.d, ex.name, GN[ex.g], k + 1, x[0] != null ? fmtKgRaw(x[0]) : '', x[1], s.wk || '', restField(x[2]) ?? '', sd ? side(sd.l) : '', sd ? side(sd.r) : '', t > 0 ? fmtKgRaw(t) : '', o[0], o[1]]});
       });
     }
   }
@@ -1402,6 +1482,8 @@ function readSetInput(kgRaw, repsRaw, ex) {
   const lt = loadType(ex), kRaw = String(kgRaw ?? '').trim(), reps = strictNum(repsRaw), kg = lt === 'none' || !kRaw ? null : strictNum(kRaw);
   if (lt !== 'none' && kRaw && kg === null) return {bad:'kg', msg:/^[−–-]\s*\d/.test(kRaw) ? 'Вес не может быть меньше нуля.' : 'Введите вес числом, например 12,5.'};
   if (lt === 'kg' && (kg === null || kg <= 0)) return {bad:'kg', msg:'Укажите фактический вес снаряда.'};
+  /* потолок — одно правило с весом в своём плане (kgMaxOf): «5000» не записывается и после «Записать» (Руслан 4) */
+  if (kg !== null && kg > kgMaxShown(ex)) return {bad:'kg', msg:`${'Вес не принят: в журнале — до'} ${kgMaxShown(ex)} ${wUnit()}.`};
   if (reps === null || reps <= 0 || (!ex.kind && !Number.isInteger(reps))) return {bad:'reps', msg:ex.kind ? 'Укажите фактический результат числом больше нуля.' : 'Укажите целое количество выполненных повторов.'};
   return {kg:kg == null ? null : fromU(kg), reps:Math.round(reps * 10) / 10};
 }
@@ -1421,7 +1503,7 @@ function rowErr(row, inp, msg) {
 }
 function rowErrClear(row) {
   if (!row) return;
-  row.querySelectorAll('.lt-err').forEach(p => p.remove());
+  row.querySelectorAll('.lt-err, .lt-hint').forEach(p => p.remove());
   row.querySelectorAll('[aria-invalid]').forEach(i => { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
 }
 /* sure — вес уже подтвердили («Записать» в вопросе о весе) */
@@ -1454,13 +1536,16 @@ function tickSet(btn, sure) {
   rowErrClear(row);
   /* неправдоподобный вес или повторы — не записывать, переспросить в строке */
   const q = !sure && setDoubt(it, got.map(g => g.kg), got.map(g => g.reps), k);
-  if (q) { cleanToday(id); askKg(row, it, k, q, {side:lr ? (q.f === 'reps' ? (got[1].reps > got[0].reps ? 'r' : 'l') : got[1].kg > got[0].kg ? 'r' : 'l') : null}); return; }
+  if (q) { cleanToday(id); askKg(row, it, k, q, {side:lr ? (q.f === 'reps' ? (got[1].reps > got[0].reps ? 'r' : 'l') : (q.down ? got[1].kg < got[0].kg : got[1].kg > got[0].kg) ? 'r' : 'l') : null}); return; }
   dropKgAsk(id, row.closest('.c-log'));
   while (s.s.length < k) s.s.push(null);
   s.s[k] = lr ? makeSidedSet([got[0].kg, got[0].reps], [got[1].kg, got[1].reps], it.ex) : [got[0].kg, got[0].reps];
   markSession(s, it, it.rx.circ ? (it.rounds || it.rx.sets) : it.rx.sets, k); markActive(s.d);
   F.forEach((f, i) => { if (f.kgIn) f.kgIn.value = got[i].kg != null ? fmtKg(got[i].kg) : ''; f.rIn.value = got[i].reps; });
   row.classList.add('done'); btn.setAttribute('aria-pressed', 'true');
+  /* вес, который не набрать блинами, — подсказка под строкой, запись остаётся (Руслан 10) */
+  const pn = got.map(g => kgPlateNote(it, g.kg)).find(Boolean);
+  if (pn) row.insertAdjacentHTML('beforeend', `<p class="lt-hint" role="status">${esc(pn)}</p>`);
   carryKgBox(row.closest('.c-log'));
   logTouch(id); refreshHist(id); refreshSug(row.closest('.c-log'), it);
   if (other) { const card = row.closest('.card'); if (card) refreshCard(card); }
@@ -1709,6 +1794,7 @@ document.addEventListener('input', e => {
   if (!e.target.classList || !e.target.classList.contains('lt-in')) return;
   if (e.target.getAttribute('aria-invalid')) rowErrClear(e.target.closest('.lt-r')); /* исправляют — сообщение об ошибке уходит */
   if (e.target.dataset.f === 'kg') logKgInput(e.target);
+  else if (e.target.dataset.f === 'reps') carryKgBox(e.target.closest('.c-log')); /* повторы — подсказкой в подходы ниже */
 });
 document.addEventListener('keydown', e => {
   const box = e.key === 'Escape' && e.target.closest && e.target.closest('.c-log');

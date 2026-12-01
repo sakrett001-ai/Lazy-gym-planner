@@ -444,7 +444,9 @@ const Heart = (() => {
     const sup = support(), row = q('#wv-hr');
     if (!sup.ok) {
       row.dataset.state = 'unsupported'; row.hidden = true; show('#wv-hr-btn', false); show('.wv-hr-text', false); show('#wv-hr-help', false);
-      text('#wv-hr-line-t', sup.line); show('#wv-hr-line', true); show('#wv-hr-rest', false); show('#wv-hr-set', false); return;
+      /* 4.114 (Майк 11, Кира 7): в браузере без Web Bluetooth (iPhone, Firefox) строки нет — пульсометр там не подключить;
+         строка — только когда браузер умеет, но не даёт это окно (встроенное окно без Bluetooth) */
+      text('#wv-hr-line-t', sup.line); show('#wv-hr-line', sup.why === 'policy'); show('#wv-hr-rest', false); show('#wv-hr-set', false); return;
     }
     row.hidden = false; show('#wv-hr-btn', true); show('.wv-hr-text', true); show('#wv-hr-line', false); show('#wv-hr-set', true);
     const c = C(), st = c ? c.state : 'idle', bpm = live(now), name = c && c.name || 'датчик';

@@ -39,8 +39,11 @@ const OverlayBack = (() => {
     skip++; clearTimeout(timer); timer = setTimeout(settle, 1500);
     try { h.go(-n); } catch (e) { settle(); }
   }
-  function onPop() {
+  function onPop(e) {
     if (skip) { if (--skip === 0) settle(); return; }
+    /* переход вперёд на ссылку плана (#plan=…, 11m-plan-link.js) — не «Назад»: окно (тренировка) остаётся, окно плана по
+       ссылке откроется поверх (4.114, Ксения 3: экран тренировки закрывался сам) */
+    if (e && !e.state && typeof location !== 'undefined' && String(location.hash).startsWith('#plan=')) return;
     const top = stack.pop(); if (top) top.close();
   }
   if (typeof window !== 'undefined' && window.addEventListener) {
