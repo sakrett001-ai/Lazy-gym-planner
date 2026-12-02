@@ -47,17 +47,21 @@ test('herniated disc and lower back: technique tips for the seated band row and 
 /* ---------- лекарства: сахароснижающие, мочегонные, от давления (решение 6.4.113.5; 4.118 — по вопросу 3) ----------
    Строки — в плашке «Здоровье» при отметке «Лекарства от хронической болезни» (источники — 11l-health.js: ADA 2026, раздел 5;
    IHS; позиция ACSM 2004 «Exercise and Hypertension»); без неё — нет */
-test('medications: blood sugar, diuretics and blood pressure lines in the Health box only with the medications mark', () => {
+test('medications: blood sugar, diuretics and blood pressure lines in the Health box with the medications mark; water and cool-down also with blood pressure', () => {
   for (const lang of ['ru', 'en']) {
     const a = loadApp({ lang });
     const box = h => a.get(`(()=>{S.health=${JSON.stringify(h)};ensureHealth(S);return healthHtml();})()`);
-    const sugar = lang === 'ru' ? /инсулин или таблетки, которые снижают сахар/ : /insulin or pills that lower blood sugar/;
+    /* 4.119 (Михаил Аркадьевич 3): круг лекарств — как в ADA 2026, раздел 5: инсулин и таблетки, усиливающие выделение инсулина */
+    const sugar = lang === 'ru' ? /инсулин или таблетки, которые усиливают выделение инсулина/ : /insulin or pills that make your body release more insulin/;
     const heat = lang === 'ru' ? /Мочегонные и бета-блокаторы мешают телу охлаждаться/ : /Diuretics and beta-blockers make it harder for your body to cool down/;
     /* 4.118 (решение по вопросу 3): лекарства от давления — заканчивать постепенно (ACSM 2004, Pescatello et al.) */
     const bp = lang === 'ru' ? /Если вы принимаете лекарства от давления, заканчивайте занятие постепенно — несколько минут спокойного шага\./ : /If you take blood pressure medication, end your workout gradually — finish with a few minutes of easy walking\./;
     const on = box(['meds']);
     assert.match(on, sugar); assert.match(on, heat); assert.match(on, bp);
-    for (const h of [['heart'], ['chronic'], ['pregnant', 'surgery']]) { const t = box(h); for (const r of [sugar, heat, bp]) assert.doesNotMatch(t, r, `${lang} ${h}`); }
+    /* 4.119 (решение владельца 03.12.2026, вопрос 3): вода и заминка — и при одном «давлении»; сахар — только при «Лекарствах».
+       Было: при одном «давлении» ни одной из трёх строк (подробно — tools/health-4119.test.js) */
+    const heart = box(['heart']); assert.match(heart, heat); assert.match(heart, bp); assert.doesNotMatch(heart, sugar);
+    for (const h of [['chronic'], ['pregnant', 'surgery']]) { const t = box(h); for (const r of [sugar, heat, bp]) assert.doesNotMatch(t, r, `${lang} ${h}`); }
     if (lang === 'en') assert.doesNotMatch(on.replace(/<[^>]+>/g, ' '), /[А-Яа-яЁё]/);
   }
 });
