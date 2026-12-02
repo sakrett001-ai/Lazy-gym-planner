@@ -2139,7 +2139,7 @@ const fakeBluetooth = () => {
     t = await say(w);
     const q2 = await w.evaluate(() => { const s = LOG.data[window.__id].find(x => x.d === todayKey()).s; return { n: s.filter(Boolean).length, first: s[0].length, rest: !$('#wv-rest').hidden, focus: document.activeElement.id, next: $('#wv-next-detail').textContent }; });
     /* 4.114 (Руслан 5): отдых после быстрой записи пишется в журнал — у первого подхода третье поле (до 4.114 — не писался) */
-    check(q2.n === 2 && q2.first === 3 && q2.rest && q2.focus === 'wv-quick' && /подход 3 из/.test(q2.next) && /^Записан следующий подход: 60 кг × \d+\. Отдых /.test(t),
+    check(q2.n === 2 && q2.first === 3 && q2.rest && q2.focus === 'wv-quick' && /^Подход 3 из/.test(q2.next) /* 4.118 (Галина 9): без «Классика ·» */ && /^Записан следующий подход: 60 кг × \d+\. Отдых /.test(t),
       `«Записать следующий подход» на отдыхе: подход записан, снова отдых, фокус на кнопке, фактический отдых записан (${JSON.stringify(q2)}; ${t})`);
     /* «Перейти к подходу»: фокус на названии, диктору — «Следующее: …» */
     await w.evaluate(() => $('#wv-continue').click()); await w.waitForTimeout(150);
@@ -2340,6 +2340,8 @@ await (await import('./ui-check-4116.mjs')).default({ browser, check, fakeFigure
 
 /* 4.118, часть А — прочность данных, диктор, ярды, QR-код и плотная ссылка — отдельным модулем */
 await (await import('./ui-check-4118a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.118, часть Б: слова, английская версия, тексты о здоровье, мелочи из ревью 4.117 — отдельным модулем */
+await (await import('./ui-check-4118b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

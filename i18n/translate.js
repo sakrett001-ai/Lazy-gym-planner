@@ -3,7 +3,9 @@
    (для шаблонных литералов — каждый текстовый кусок между ${…} отдельно).
    Строки без кириллицы не трогаем. Непереведённое остаётся по-русски и попадает в отчёт.
    opts.quotes — кавычки языка вместо «ёлочек» (английский: “ ”): и в переводах, и в кусках шаблонов без кириллицы
-   («${имя}» — кавычки стоят в соседних кусках, где кириллицы нет). */
+   («${имя}» — кавычки стоят в соседних кусках, где кириллицы нет). В переводах с кавычками языка ещё и апостроф между буквами —
+   типографский: «don’t», а не «don't» (4.118, Mike 14: прямые и типографские апострофы вперемешку) — и в строках, которые
+   ещё появятся в словаре. */
 const acorn = require('acorn');
 const CYR = /[А-Яа-яЁё]/;
 
@@ -37,7 +39,8 @@ function lookup(dict, text, missing, opts) {
   const m = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
   const core = m[2];
   if (!core || !CYR.test(core)) return q(text);
-  if (Object.prototype.hasOwnProperty.call(dict, core)) return m[1] + q(dict[core]) + m[3];
+  const ap = opts && opts.quotes ? v => v.replace(/(\p{L})'(?=\p{L})/gu, '$1\u2019') : v => v;
+  if (Object.prototype.hasOwnProperty.call(dict, core)) return m[1] + q(ap(dict[core])) + m[3];
   if (missing) missing.add(core);
   return text;
 }

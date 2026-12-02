@@ -257,6 +257,8 @@ function setText(x, ex) { const sd = setSides(x, ex); return sd ? `${'лев.'} 
    подход с Л/П не переносится посередине */
 function setsText(sets, ex) {
   const xs = sets.filter(Boolean), lr = xs.some(x => setSides(x, ex));
+  /* удержание — секунды с единицей: «20 с · 20 с», а не «20 · 20» (Галина 10) */
+  if (ex && ex.kind === 'time' && !lr) return xs.map(x => `${setText(x, ex)}\u00a0${'с'}`).join(' · ');
   /* «;» — внутри неразрывного куска: со словами «лев.» и «прав.» подход занимает всю строку, и точка с запятой не должна
      переноситься на свою */
   return xs.map((x, i) => lr ? `<span class="h-lr">${setText(x, ex)}${i < xs.length - 1 ? ';' : ''}</span>` : setText(x, ex)).join(lr ? ' ' : ' · ');

@@ -9,7 +9,7 @@ const EQUIP = [
   {id:'preacher', name:'Скамья Скотта', cat:'bench', hint:'упор под плечи для сгибаний на бицепс'},
   {id:'pullup', name:'Турник', cat:'bars'}, {id:'dipbars', name:'Брусья', cat:'bars'},
   {id:'captain', name:'Стойка для пресса', cat:'bars', hint:'упор на предплечья и спинка, ноги свисают'},
-  {id:'cable', name:'Блочный тренажёр', cat:'mach'}, {id:'smith', name:'Машина Смита', cat:'mach'}, {id:'legpress', name:'Жим ногами', cat:'mach'},
+  {id:'cable', name:'Блочный тренажёр', cat:'mach'}, {id:'smith', name:'Машина Смита', cat:'mach'}, {id:'legpress', name:'Тренажёр для жима ногами', cat:'mach'},
   {id:'legext', name:'Разгибание ног', cat:'mach'}, {id:'legcurl', name:'Сгибание ног', cat:'mach'}, {id:'pecdeck', name:'Бабочка', cat:'mach'},
   {id:'hyper', name:'Скамья для гиперэкстензии', cat:'mach'}
 ];

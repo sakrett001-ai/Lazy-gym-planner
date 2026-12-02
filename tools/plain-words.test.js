@@ -91,7 +91,8 @@ test('ru: card badges, thumbnail caption and the muscle panel', () => {
   const html = a.get(`plan.items.map((it,i)=>cardHtml(it,i)).join('')`);
   assert.match(html, /<span class="c-type">много мышц<\/span>/);
   assert.match(html, /<span class="c-type">прицельное<\/span>/);
-  assert.match(html, /<span class="illus-v">3D-вид · 5 ракурсов<\/span>/);
+  /* 4.118 (Галина 10, Кира 12): «3D-вид · 5 ракурсов» — слова для знающих; подпись говорит, что даст нажатие */
+  assert.match(html, /<span class="illus-v">Крупно, со всех сторон<\/span>/);
   const body = fs.readFileSync(path.join(__dirname, '../src/body.html'), 'utf8');
   assert.doesNotMatch(body, JARGON.ru, 'body.html: подписи разбора и тренировки');
 });

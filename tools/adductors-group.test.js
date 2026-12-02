@@ -69,10 +69,11 @@ test('нет своего упражнения, но работают попут
   a.reset({ place: 'none', groups: a.GROUP_PRESETS.find(x => x.id === 'full').g.slice() });
   const p = a.buildPlan();
   assert(p.missing.includes('adductors') && p.gvol.adductors >= 1, 'работают попутно: ' + p.gvol.adductors);
-  assert.doesNotMatch(a.warnHtml(p), /Без упражнений осталось/);
+  assert.doesNotMatch(a.warnHtml(p), /нечем нагрузить/);
   a.reset({ place: 'none', groups: ['chest', 'adductors'] });
   const q = a.buildPlan();
-  assert.match(a.warnHtml(q), /Без упражнений осталось: приводящие\. Для них нужно другое оборудование\./);
+  /* 4.118 (Галина 9): группа — с пояснением «где это», как в карточке */
+  assert.match(a.warnHtml(q), /Здесь нечем нагрузить: приводящие \(внутренняя поверхность бедра\)\. Для этого нужно другое оборудование\./);
 });
 
 test('сохранённые настройки прежних версий: выбран квадрицепс — выбраны и приводящие; без квадрицепса и в новых — как есть', () => {

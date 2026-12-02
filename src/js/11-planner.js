@@ -263,6 +263,12 @@ const SPLITS = {
     days:{3:['push', 'pull', 'legs'], 5:['push', 'pull', 'legs', 'up', 'lo']}}
 };
 const DEFAULT_SPLIT = {2:'full', 3:'full', 4:'ul', 5:'ppl'};
+/* «Жим / тяга / ноги» на три дня: у каждой группы — одна тренировка в неделю (решение владельца по ревью 4.115, вопрос 3).
+   Метаанализ Schoenfeld, Ogborn, Krieger 2016 (Sports Med 46:1689–1697; 10 исследований, равный объём; читал аннотацию):
+   две тренировки мышцы в неделю дают больший рост, чем одна; основные группы авторы советуют тренировать хотя бы дважды
+   в неделю. Строка — под переключателем сплита, только при этом выборе; «3» — как «При 5 тренировках» в описании сплита,
+   «Всё тело» — с неразрывным пробелом, чтобы кавычки не расходились по строкам */
+function splitNote(sp, days) { return SPLITS[sp].note + (sp === 'ppl' && days === 3 ? ' ' + 'При 3 тренировках каждая мышца работает раз в неделю — для роста лучше «Всё\u00a0тело».' : ''); }
 const SCHEDULE = {2:[0, 3], 3:[0, 2, 4], 4:[0, 1, 3, 4], 5:[0, 1, 2, 4, 5]};
 const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 const WD_FULL = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
@@ -1075,16 +1081,18 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
   if (cardioRun) sets = 1; /* одним отрезком и на неделях цикла с добавочным подходом */
   const heartOn = typeof ensureHealth === 'function' && ensureHealth(S).some(id => ['heart', 'chest', 'dizzy'].includes(id));
   const calm = S.goal === 'gentle' || heartOn || (typeof protectOn === 'function' && protectOn(S).some(id => id === 'kneeOp' || id === 'disc'));
-  if (ex.kind === 'time') load = ex.g === 'cardio' ? (calm ? 'умеренный темп: можно говорить, не задыхаясь' : 'высокий темп без потери техники') : S.goal === 'strength' ? 'с отягощением или в усложнённом варианте' : 'ровно, без потери формы';
+  if (ex.kind === 'time') load = ex.g === 'cardio' ? (calm ? 'умеренный темп: можно говорить, не задыхаясь' : 'высокий темп без потери техники') : S.goal === 'strength' ? 'с дополнительным весом или в усложнённом варианте' : 'ровно, без потери формы';
   else if (ex.g === 'cardio') load = calm ? 'плавно, в ровном темпе' : 'взрывно и в ровном темпе';
   /* дорожка при «Коленях» и «Грыже диска» — шаг без бега (treadmillWalk, 11g-gentle.js) */
   if (typeof treadmillWalk === 'function' && treadmillWalk(ex)) load = 'быстрым шагом, без бега: можно говорить, не задыхаясь';
   if (ex.kind === 'dist') load = S.goal === 'strength' ? 'максимально тяжёлые снаряды' : S.goal === 'gentle' ? 'умеренный вес, ровным шагом' : 'тяжёлые снаряды, без остановок';
   const notes = [];
-  if (bodyweight && sch === 'mod' && S.goal === 'strength') notes.push('Если диапазон даётся легко, добавьте отягощение или замедлите опускание до 4 с.');
+  if (bodyweight && sch === 'mod' && S.goal === 'strength') notes.push('Если диапазон даётся легко, добавьте вес (например, рюкзак) или опускайтесь медленнее — за 4 с.');
   if (ex.g === 'cardio' && heartOn) notes.push('Вы отметили давление, болезни сердца, боль в груди или обмороки: ровный умеренный темп, без интервалов с высокой нагрузкой, пока их не разрешил врач.');
   /* дорожка шагом (Елена 10): техника карточки — общая, «быстро» в интервалах здесь — быстрый шаг */
   if (typeof treadmillWalk === 'function' && treadmillWalk(ex)) notes.push('При ваших отметках — только шаг: и разминка, и интервалы — быстрым и спокойным шагом, без бега.');
+  /* грыжа диска — советы по технике там же (discTip, 11g-gentle.js) */
+  if (typeof discTip === 'function' && discTip(ex)) notes.push(discTip(ex));
   /* махи гирей — отдых не дольше 2 мин: вес средний, подход короткий */
   const rest = ecc ? Math.max(ecc.rest, G.rest.i) : strongMod ? G.mod.rest : sch === 'ballistic' ? Math.min(120, G.rest[t]) : G.rest[t];
   /* время подхода: повтор махов ≈2 с, турецкого подъёма ≈25 с (repSec в каталоге), скандинавских — ≈5 с, остальное — по цели */
@@ -1845,7 +1853,7 @@ function renderSetup() {
     const opts = Object.entries(SPLITS).filter(([, v]) => v.days[S.days]);
     $('#f-split').style.setProperty('--seg-n', opts.length); /* столбцов — по числу сплитов; при крупном тексте меньше (39-big-text.css) */
     $('#f-split').innerHTML = opts.map(([k, v]) => `<button type="button" class="seg-b${k === sp ? ' on' : ''}" data-split="${k}" aria-pressed="${k === sp}"><b>${v.name}</b><small>${v.hint}</small></button>`).join('');
-    $('#split-note').textContent = SPLITS[sp].note;
+    $('#split-note').textContent = splitNote(sp, S.days);
   }
   $('#f-goal').innerHTML = seg('goal', GOALS, S.goal);
   if (typeof renderGoalAsk === 'function') renderGoalAsk();
@@ -2039,8 +2047,9 @@ function cardHtml(it, idx) {
   const meta = [];
   if (r.tempo) meta.push(`<span title="${esc(r.tempo)}: опускание – пауза – подъём – пауза, секунды; X — быстро">темп: ${tempoWords(r.tempo).replace(/(\d) /g, '$1\u00a0')}</span>`); /* число и «с» не разрываются (Артём 10) */
   if (r.load) meta.push(`<span>${r.load}</span>`);
-  /* «изометрия» в фитнесе — статика (замечание тестера): подпись — объёмный вид */
-  const view = '3D-вид · 5 ракурсов';
+  /* подпись миниатюры: что даст нажатие. «Изометрия» в фитнесе — статика (замечание тестера); «3D-вид · 5 ракурсов» — слова
+     для знающих (4.118, Галина 10, Кира 12) */
+  const view = 'Крупно, со всех сторон';
   return `<li class="card${cardFoldClass(ex.id)}" data-ex="${ex.id}" data-slot="${it.slot}">
   <div class="c-top">
     <div class="motion-tile"><button type="button" class="illus" data-fig="${idx}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Увеличить: ${esc(it.name)}, разбор движения — ${view}"><span class="illus-v">${view}</span><span class="illus-zoom" aria-hidden="true">Увеличить ↗</span></button><div class="motion-bar"><span class="motion-caption">Исходное положение</span><button type="button" data-motion-pause="${idx}" aria-label="Пауза: ${esc(it.name)}">Пауза</button></div></div>
@@ -2157,8 +2166,10 @@ function warnHtml(p) {
      упражнений»: приводящие в «Всём теле» на улице работают в выпадах и приседаниях (4.109, своя группа) */
   const miss = p.missing.filter(g => (p.gvol[g] || 0) < 1);
   const byBody = miss.filter(g => EX.some(ex => available(ex, p.E) && groupsOf(ex).has(g))), byEq = miss.filter(g => !byBody.includes(g));
-  if (byEq.length) warn.push(`Без упражнений осталось: ${byEq.map(g => GN[g].toLowerCase()).join(', ')}. Для них нужно другое оборудование.`);
-  if (byBody.length) warn.push(`Без упражнений в бережном режиме осталось: ${byBody.map(g => GN[g].toLowerCase()).join(', ')}. Всё, что для этого есть, даёт нагрузку, которую вы бережёте.`);
+  /* 4.118 (Галина 9: «Без упражнений осталось: приводящие»): группа — с пояснением «где это», как в карточке (MUSCLE_WHERE) */
+  const gw = g => GN[g].toLowerCase() + (MUSCLE_WHERE[g] ? ` (${MUSCLE_WHERE[g]})` : '');
+  if (byEq.length) warn.push(`Здесь нечем нагрузить: ${byEq.map(gw).join(', ')}. Для этого нужно другое оборудование.`);
+  if (byBody.length) warn.push(`В бережном режиме нечем нагрузить: ${byBody.map(gw).join(', ')}. Каждое подходящее упражнение нагружает то, что вы бережёте.`);
   if (S.fmtNote) warn.unshift(GENTLE_STATIC_FIXED);
   const dw = durationWarn(p); if (dw) warn.push(dw);
   if (S.goal === 'strength' && S.level === 'beg' && p.items.some(it => begStrength(schemeOf(it.ex)))) warn.push('Новичку в «Силе» — 6–8 повторов с запасом: к тяжёлым 3–5 переходите, когда техника устоится, — выберите уровень «Уже тренируюсь».');

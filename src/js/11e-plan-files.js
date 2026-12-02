@@ -287,6 +287,8 @@ function openPlanIn(result = null) {
     d = document.createElement('dialog'); d.id = 'plan-in'; d.className = 'gear-view'; d.setAttribute('aria-label', 'Загрузить план'); document.body.appendChild(d);
     /* первый запуск по ссылке: окно закрыли, не добавив план, — вопросы (11m-plan-link.js: planInClosed) */
     d.addEventListener('close', () => {
+      /* событие close приходит не сразу (12-motion-player.js, окно атласа): окно уже открыто снова — оно не про него */
+      if (d.open) return;
       if (typeof planInClosed === 'function') planInClosed();
       /* окно открылось само (ссылка на план при запуске) — фокусу некуда вернуться, и он уходил на всю страницу (4.118,
          Галина 8: Esc в «План по ссылке», дальше Tab — с шапки). Тогда — на выбранную вкладку */

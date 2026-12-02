@@ -5,6 +5,7 @@
  "words": {"db": ["dumbbell"], "bb": ["barbell"], "kb": ["kettlebell"]},
  "exercises": {
   "pushup": {"en": ["press-up"]},
+  "plank": {"en": ["plank", "front plank", "elbow plank"]},
   "diamond": {"ru": ["алмазные отжимания", "отжимания узким хватом"], "en": ["diamond push-up", "triangle push-up"]},
   "widepush": {"ru": ["отжимания широким хватом"]},
   "dip": {"ru": ["брусья"], "en": ["parallel bar dip", "chest dip"]},

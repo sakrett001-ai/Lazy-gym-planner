@@ -347,5 +347,6 @@ function setupFirstRun() {
   /* Esc и системная «Назад» там, где она закрывает окно (Chrome на Android), — на предыдущий шаг; с первого — пропустить */
   d.addEventListener('cancel', e => { e.preventDefault(); if (FR.i > 0) frBack(); else frFinish(true); });
   /* окно закрылось само (браузер не дал отменить закрытие) — как «Пропустить» */
-  d.addEventListener('close', () => { if (!FR.closing && !FR.done) frFinish(true); });
+  /* событие close приходит не сразу (12-motion-player.js, окно атласа): вопросы уже открыты снова — оно не про них */
+  d.addEventListener('close', () => { if (!d.open && !FR.closing && !FR.done) frFinish(true); });
 }
