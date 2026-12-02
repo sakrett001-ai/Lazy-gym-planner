@@ -158,9 +158,15 @@ h1, h2, h3, h4 { text-wrap:balance; margin:0; }
    планом» (три кнопки — в две строки, как до «Поделиться»: Кира 5 — первая карточка с фигурой и так ниже первого экрана); в своём
    плане «Другого варианта» нет — «Поделиться планом» во всю ширину */
 @media (max-width:700px) {
-  .p-sum > .p-btns { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  /* две колонки, пока в каждой помещается 8,5rem; уже (320 px) и при крупном шрифте (150–200 %) — одна колонка: в двух подпись
+     при крупном шрифте рвалась посреди слова («Поделить-ся») */
+  .p-sum > .p-btns { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
   .p-sum > .p-btns > #start-workout { grid-column:1 / -1; justify-content:center; }
   .p-sum > .p-btns > .btn-2 { justify-content:center; text-align:center; padding-inline:10px; }
+  /* подпись в две строки («Поделиться / планом» на 390 px): значок — в начале первой строки, а не сбоку от всего блока
+     (во flex-кнопке перенесённая подпись занимает всю ширину, и значок уходил к левому краю) */
+  .p-sum > .p-btns > .btn-2 { display:block; align-content:center; text-wrap:balance; }
+  .p-sum > .p-btns > .btn-2 > svg { display:inline-block; vertical-align:-4px; margin-right:7px; }
   .p-sum > .p-btns > .btn-2:nth-child(2):last-child { grid-column:1 / -1; }
 }
 .p-tail ~ .p-hint:empty, .p-btns + #copy-msg:empty { display:none; }
