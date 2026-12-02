@@ -164,12 +164,14 @@ test('ссылка: план целиком после #plan=, без отмет
   t.m.get(`LOG.data = {bbbench: [{d: '2026-11-10', s: [[80, 5]]}]}`);
   const sent = t.view();
   const url = await t.planLinkUrl(t.currentLinkObject());
-  assert.match(url, /^https:\/\/sakrett001-ai\.github\.io\/Lazy-gym-planner\/#plan=z[A-Za-z0-9_-]+$/, 'офлайн-файл и проверки — ссылка на сайт');
+  /* 4.118: ссылка плотная — «y» (tools/plan-link-dense.test.js); прежние «z» и «j» читаются, как раньше */
+  assert.match(url, /^https:\/\/sakrett001-ai\.github\.io\/Lazy-gym-planner\/#plan=y[A-Za-z0-9_-]+$/, 'офлайн-файл и проверки — ссылка на сайт');
   const code = url.split('#plan=')[1], r = plain(await t.readPlanLink(code));
   assert.equal(r.error, undefined);
   /* что лежит в самой ссылке: распаковать её код */
   const z = Buffer.from(code.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
-  const payload = JSON.parse(require('node:zlib').inflateRawSync(z).toString('utf8')), raw = deepKeys(payload);
+  const dense = JSON.parse(require('node:zlib').inflateRawSync(z).toString('utf8')), payload = plain(t.m.get('denseToFile')(dense)), raw = deepKeys(payload);
+  assert(!/knees|heart|Колен|80,5|2026-11-10/.test(JSON.stringify(dense)), 'и в самом плотном коде');
   for (const k of ['protect', 'health', 'pain', 'log', 'body', 'heart', 'age', 'hr', 'bw', 'units']) assert(!raw.has(k), `в ссылке нет «${k}»`);
   assert(!/knees|heart|Колен|80,5|2026-11-10/.test(JSON.stringify(payload)), 'ни отметок, ни здоровья, ни журнала');
   assert(payload.plans.every(p => p.items.every(it => !('name' in it))), 'названий упражнений в ссылке нет — она короче');
@@ -184,7 +186,9 @@ test('ссылка: битая, обрезанная, чужая, резервн
   const a = trainer(), url = await a.planLinkUrl(a.currentLinkObject()), code = url.split('#plan=')[1];
   for (const bad of [code.slice(0, code.length / 2 | 0), 'z!!!', 'z', '', 'zAAAA']) assert.match((await a.readPlanLink(bad)).error, /повреждена|обрезали/, bad.slice(0, 12));
   assert.match((await a.readPlanLink('q' + code.slice(1))).error, /не план|новой версии/);
-  const enc = async o => (await a.planLinkEncode(o));
+  /* чужой JSON в плотной ссылке не выразить (её пишет только приложение) — чужие и испорченные коды проверяются в прежнем «z»,
+     который читается, как раньше (4.118) */
+  const enc = async o => 'z' + a.b64uEncode(require('node:zlib').deflateRawSync(Buffer.from(JSON.stringify(o))));
   assert.match((await a.readPlanLink(await enc({ hello: 1 }))).error, /не план/);
   assert.match((await a.readPlanLink(await enc(plain(a.m.get('backupObject()'))))).error, /резервная копия/);
   const j = 'j' + a.b64uEncode(new TextEncoder().encode(JSON.stringify(a.currentLinkObject())));
@@ -195,7 +199,7 @@ test('ссылка: битая, обрезанная, чужая, резервн
 test('текст со ссылкой загружается обратно; текст без ссылки — понятно, что делать (Кира 2, Марина 7)', async () => {
   const a = trainer(), m = await a.plansShareText([a.customOf()], 'Марина');
   assert.match(m.text, /^Анна, низ — рельеф, классика/); assert.match(m.text, /Место: Дом/); assert.match(m.text, /Заметка: Локти под 45°|Локти под 45°/);
-  assert.match(m.text, /Открыть план в Lazy Gym Planner: https:\/\/\S+#plan=z/);
+  assert.match(m.text, /Открыть план в Lazy Gym Planner: https:\/\/\S+#plan=y/);
   const r = plain(await a.readPlanAny('Привет! Вот план:\n' + m.text + '\nУдачи.'));
   assert.equal(r.error, undefined); assert.equal(r.plans[0].name, 'Анна, низ'); assert.equal(r.from, 'Марина');
   assert.match((await a.readPlanAny('1. Жим лёжа — 3 × 8')).error, /нет ссылки на план/);

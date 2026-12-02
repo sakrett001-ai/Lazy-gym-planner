@@ -8,9 +8,20 @@
 const FOLD_CARDS = ['compact', 'full'];
 function ensureFold(s) {
   const f = s.fold && typeof s.fold === 'object' ? s.fold : {};
-  s.fold = {setup:f.setup === true, load:f.load === true, cards:FOLD_CARDS.includes(f.cards) ? f.cards : 'compact', gentle:f.gentle === true, health:f.health === true};
+  /* gentle: true — свернул человек, 'open' — раскрыл сам, false — не выбирал (тогда при крупном тексте свёрнут: foldShut) */
+  s.fold = {setup:f.setup === true, load:f.load === true, cards:FOLD_CARDS.includes(f.cards) ? f.cards : 'compact', gentle:f.gentle === true ? true : f.gentle === 'open' ? 'open' : false, health:f.health === true};
   return s.fold;
 }
+/* Крупный текст: на ширину экрана — меньше 19 строчных «rem» (телефон 390–412 px со шрифтом от ≈150 %, масштаб 200 %).
+   При шрифте 200 % до первого упражнения было восемь экранов (Галина 10): шапка, параметры, сводка, раскрытые «Здоровье»
+   и «Бережный режим», разминка. Теперь при крупном тексте «Бережный режим» сначала свёрнут — видна его строка, раскрывается
+   касанием, выбор запоминается; «Здоровье» остаётся раскрытым (там «посоветуйтесь с врачом» и стоп-сигналы). Нагрузка по
+   мышцам на телефоне свёрнута после первых вопросов и так (11k-first-run.js) */
+function bigText() {
+  try { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; return innerWidth / rem < 19; } catch (e) { return false; }
+}
+/* свёрнут ли блок: выбор человека, а если его нет — по крупному тексту */
+function foldShut(v) { return v === true || (v !== 'open' && bigText()); }
 ensureFold(S);
 /* После первого плана параметры на телефоне и планшете свёрнуты: при каждом следующем запуске на первом экране —
    план, а не два с половиной экрана параметров (выбранное видно строкой, нажатие ведёт к полю). Самый первый

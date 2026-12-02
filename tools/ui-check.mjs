@@ -2069,7 +2069,7 @@ const fakeBluetooth = () => {
   await T.pg.evaluate(() => document.querySelector('#plan-export').click()); await T.pg.waitForTimeout(150);
   await T.pg.evaluate(() => document.querySelector('#po-copy').click()); await T.pg.waitForFunction(() => window.__copied, null, { timeout: 10000 });
   const text = await T.pg.evaluate(() => window.__copied), link = (text.match(/https?:\/\/\S+#plan=[A-Za-z0-9_-]+/) || [''])[0];
-  check(link.startsWith(base + '#plan=z') && /Место: Дом/.test(text) && /Локти под 45°/.test(text) && !sent.some(n => /Гоблет/.test(n)), `«Скопировать текст»: читаемый план и ссылка на этот сайт (${link.length} знаков)`);
+  check(link.startsWith(base + '#plan=y') && /Место: Дом/.test(text) && /Локти под 45°/.test(text) && !sent.some(n => /Гоблет/.test(n)), `«Скопировать текст»: читаемый план и ссылка на этот сайт (${link.length} знаков)`);
   check(/Скопировано: текст плана и ссылка/.test(await T.pg.textContent('#po-msg')), 'сообщение о копировании текста со ссылкой');
   await T.ctx.close();
   /* получатель: чистый телефон, не первый запуск */
@@ -2139,7 +2139,7 @@ const fakeBluetooth = () => {
     t = await say(w);
     const q2 = await w.evaluate(() => { const s = LOG.data[window.__id].find(x => x.d === todayKey()).s; return { n: s.filter(Boolean).length, first: s[0].length, rest: !$('#wv-rest').hidden, focus: document.activeElement.id, next: $('#wv-next-detail').textContent }; });
     /* 4.114 (Руслан 5): отдых после быстрой записи пишется в журнал — у первого подхода третье поле (до 4.114 — не писался) */
-    check(q2.n === 2 && q2.first === 3 && q2.rest && q2.focus === 'wv-quick' && /подход 3 из/.test(q2.next) && /^Записан следующий подход: 60 кг × \d+\. Отдых /.test(t),
+    check(q2.n === 2 && q2.first === 3 && q2.rest && q2.focus === 'wv-quick' && /^Подход 3 из/.test(q2.next) /* 4.118 (Галина 9): без «Классика ·» */ && /^Записан следующий подход: 60 кг × \d+\. Отдых /.test(t),
       `«Записать следующий подход» на отдыхе: подход записан, снова отдых, фокус на кнопке, фактический отдых записан (${JSON.stringify(q2)}; ${t})`);
     /* «Перейти к подходу»: фокус на названии, диктору — «Следующее: …» */
     await w.evaluate(() => $('#wv-continue').click()); await w.waitForTimeout(150);
@@ -2337,6 +2337,11 @@ await (await import('./ui-check-4114.mjs')).default({ browser, open, check, fake
 /* 4.116, первый вход и «Поделиться» — отдельным модулем (сервис-воркер, заставка, «Поделиться планом» наверху, ссылка на план,
    свой план, системная «Назад» и «Журнал» при запуске, картинка итога); четвёртый шаг вопросов — в блоке мастера выше */
 await (await import('./ui-check-4116.mjs')).default({ browser, check, fakeFigures, file, errors });
+
+/* 4.118, часть А — прочность данных, диктор, ярды, QR-код и плотная ссылка — отдельным модулем */
+await (await import('./ui-check-4118a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.118, часть Б: слова, английская версия, тексты о здоровье, мелочи из ревью 4.117 — отдельным модулем */
+await (await import('./ui-check-4118b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

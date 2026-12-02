@@ -121,6 +121,11 @@ function cleanSet(v, ex) {
    подходов не съезжают). Что не прошло — не молча: r.sets, r.sessions и причины r.why для сообщения (logDropText).
    Упражнения, которых нет в этой версии (новые версии, переименование), не теряются: foreign — хранятся и уходят в копию. */
 const LOG_DAY_MIN = '2000-01-01', LOG_KG_MAX = 2000, LOG_REPS_MAX = {reps:1000, time:36000, dist:200000};
+/* 4.118 (Ксения 6): и из хранилища вес — не больше LOG_KG_MAX (само приложение пишет не больше 1000 кг — kgMaxOf, 13-log.js):
+   вес 1e308, вписанный в хранилище руками, давал в журнале «Infinityкг» и «−Infinity кг», а сообщение о нём молчало.
+   Повторы, секунды и метры из хранилища — меньше LOG_SOFT_MAX: после переспроса «необычно много» приложение запишет и 99999
+   повторов, их не теряем; такое число — уже не запись приложения */
+const LOG_SOFT_MAX = 1e6;
 function realDay(d) {
   if (typeof d !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(d)) return false;
   const [y, m, n] = d.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, n));
@@ -139,8 +144,8 @@ function checkSet(v, ex, strict, r) {
     if (kg !== null && !(Number.isFinite(kg) && kg >= 0 && kg <= LOG_KG_MAX)) why = 'kg';
     else if (!(Number.isFinite(reps) && reps > 0 && reps <= max)) why = 'reps';
     else out = cleanSet([kg, reps, v[2], v[3]], ex);
-  } else if (!(typeof v[1] === 'number' && Number.isFinite(v[1]) && v[1] > 0)) why = 'reps';
-  else if (!(v[0] == null || (typeof v[0] === 'number' && Number.isFinite(v[0]) && v[0] >= 0))) why = 'kg';
+  } else if (!(typeof v[1] === 'number' && Number.isFinite(v[1]) && v[1] > 0 && v[1] < LOG_SOFT_MAX)) why = 'reps';
+  else if (!(v[0] == null || (typeof v[0] === 'number' && Number.isFinite(v[0]) && v[0] >= 0 && v[0] <= LOG_KG_MAX))) why = 'kg';
   else out = v;
   if (why) { r.sets++; dropWhy(r, why); }
   return out;
@@ -183,6 +188,8 @@ function checkLog(obj, opts = {}) {
   const r = logDrops(), data = {}, foreign = {};
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {data, foreign, r, whole:obj != null};
   for (const [id, ss] of Object.entries(obj)) {
+    /* «__proto__» — не код упражнения: присваивание такого ключа меняет прототип объекта, а не добавляет запись (Ксения 4) */
+    if (id === '__proto__') { r.sessions++; dropWhy(r, 'shape'); continue; }
     if (!EXI[id]) { if (Array.isArray(ss) && ss.length) foreign[id] = ss; continue; }
     if (!Array.isArray(ss)) { r.sessions++; dropWhy(r, 'shape'); continue; }
     const by = new Map();
@@ -250,6 +257,8 @@ function setText(x, ex) { const sd = setSides(x, ex); return sd ? `${'лев.'} 
    подход с Л/П не переносится посередине */
 function setsText(sets, ex) {
   const xs = sets.filter(Boolean), lr = xs.some(x => setSides(x, ex));
+  /* удержание — секунды с единицей: «20 с · 20 с», а не «20 · 20» (Галина 10) */
+  if (ex && ex.kind === 'time' && !lr) return xs.map(x => `${setText(x, ex)}\u00a0${'с'}`).join(' · ');
   /* «;» — внутри неразрывного куска: со словами «лев.» и «прав.» подход занимает всю строку, и точка с запятой не должна
      переноситься на свою */
   return xs.map((x, i) => lr ? `<span class="h-lr">${setText(x, ex)}${i < xs.length - 1 ? ';' : ''}</span>` : setText(x, ex)).join(lr ? ' ' : ' · ');

@@ -164,17 +164,21 @@ function bootSplashOff() {
     const w = document.querySelector('.wrap'); if (w) w.removeAttribute('inert');
   } catch (e) {}
 }
+/* 4.118 (Ксения 11): текст ошибки браузера («Cannot read properties of undefined…») — по-английски и человеку ничего не
+   говорит: он свёрнут в «Подробности для разработчика». Приложение под экраном спасения (шапка, вкладки) скрыто — его кнопки
+   всё равно не работают */
 function rescueScreen(msg) {
   bootSplashOff();
   try {
     const box = document.createElement('section');
     box.className = 'rescue'; box.setAttribute('role', 'alert');
     box.innerHTML = `<h1>${'Приложение не открылось'}</h1>
-      <p>${'Сохранённые данные на этом устройстве не стёрты. Сначала сохраните их в файл — потом откройте приложение без них и восстановите файл в разделе «Журнал» → «Восстановить из копии».'}</p>
-      <p class="rescue-err"></p>
+      <p>${'Что-то в сохранённых данных приложение не смогло прочитать.'} ${'Сохранённые данные на этом устройстве не стёрты. Сначала сохраните их в файл — потом откройте приложение без них и восстановите файл в разделе «Журнал» → «Восстановить из копии».'}</p>
       <div class="rescue-b"><button type="button" class="btn" data-rescue="save">${'Сохранить все данные в файл'}</button>
-      <button type="button" class="btn btn-2" data-rescue="clean">${'Открыть без сохранённых данных'}</button></div>`;
-    box.querySelector('.rescue-err').textContent = msg ? 'Ошибка: ' + msg : '';
+      <button type="button" class="btn btn-2" data-rescue="clean">${'Открыть без сохранённых данных'}</button></div>
+      <details class="rescue-err" hidden><summary>${'Подробности для разработчика'}</summary><p></p></details>`;
+    if (msg) { const d = box.querySelector('.rescue-err'); d.hidden = false; d.querySelector('p').textContent = msg; }
+    const wrap = document.querySelector('.wrap'); if (wrap) { wrap.hidden = true; wrap.setAttribute('inert', ''); }
     box.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-rescue]'); if (!b) return;
       if (b.dataset.rescue === 'save') { rescueDownload('lazy-gym-rescue-' + new Date().toISOString().slice(0, 10) + '.json'); return; }

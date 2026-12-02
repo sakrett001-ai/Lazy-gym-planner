@@ -289,7 +289,8 @@ await run(`(()=>{Storage.prototype.setItem=window.__set;Keep.set('podhod.log.v1'
   Object.defineProperty(navigator,'userAgent',{configurable:true,get:()=>'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'});KEEP_STORE.persisted=false;renderPlan();})()`);
 await scan('journal storage line: iPhone, not persisted');
 await run(`(()=>{rescueScreen('boom');})()`); await scan('rescue screen');
-await run(`(()=>{document.querySelector('.rescue').remove();})()`);
+/* 4.118: экран спасения скрывает приложение под собой (.wrap hidden, inert) — после проверки текста вернуть его */
+await run(`(()=>{document.querySelector('.rescue').remove();const w=document.querySelector('.wrap');w.hidden=false;w.removeAttribute('inert');})()`);
 /* 4б. загрузка мышц по журналу: «сегодня / вчера / позавчера», тренировка на сегодня с объяснением, всё нагружено, пустая неделя */
 step('4б. загрузка мышц');
 await run(`(()=>{const d=n=>{const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()-n);return dayKey(x);};window.__log=JSON.parse(JSON.stringify(LOG.data));

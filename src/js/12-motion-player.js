@@ -388,7 +388,7 @@ function mountFigures() {
     const F={btn,it,f:null,av:null,card:true,vis:false,far:true,seen:0,active:false,paused:reduceMotion,clock:0,durations:motionDurations(it)};
     figs.push(F);
     const tile=btn.closest('.motion-tile');
-    if(motionProfile(it.ex.anim)){const note=document.createElement('p');note.className='muscle-tile-note';note.textContent='Цвет — учебная схема';note.hidden=!motionPrefs.muscles;tile.appendChild(note);}
+    if(motionProfile(it.ex.anim)){const note=document.createElement('p');note.className='muscle-tile-note';note.textContent='Цвет мышц — примерный';note.hidden=!motionPrefs.muscles;tile.appendChild(note);}
     {const note=document.createElement('p');note.className='figure-tile-note';note.hidden=true;tile.appendChild(note);}
     const pause=tile.querySelector('[data-motion-pause]');
     if(pause){pause.textContent=F.paused?'Пуск':'Пауза';pause.setAttribute('aria-label',`${F.paused?'Пуск':'Пауза'}: ${it.name}`);}
@@ -509,7 +509,7 @@ function openMotionItem(it,clock=0){
 }
 /* fromBack — закрыт системной «Назад»: запись истории уже снята */
 function closeMotion(fromBack) {
-  const d=$('#motion-view');disposeMotion(detailMotion);detailMotion=null;closeGallery();
+  const d=$('#motion-view');disposeMotion(detailMotion);detailMotion=null;closeGallery();$('#mv-projections')?.classList.remove('stuck');
   if(d&&d.open)d.close();
   if(fromBack!==true)OverlayBack.closed('motion');
   document.documentElement.classList.remove('motion-open');
@@ -549,7 +549,18 @@ function setupMotionViewer() {
   for(const prefix of ['mv','wv'])$('#'+prefix+'-stress-toggle').addEventListener('change',e=>changeStressPreference(e.target.checked));
   for(const prefix of ['mv','wv'])$('#'+prefix+'-region').addEventListener('change',e=>selectMuscleRegion(prefix,e.target.value));
   $('#motion-view').addEventListener('cancel',e=>{e.preventDefault();closeMotion();});
-  $('#motion-view').addEventListener('close',()=>{disposeMotion(detailMotion);detailMotion=null;closeGallery();document.documentElement.classList.remove('motion-open');OverlayBack.closed('motion');cpFlush();});
+  /* Событие close приходит не сразу, а отдельной задачей (так по стандарту HTML; под нагрузкой — заметно позже): закрыли разбор и сразу открыли атлас
+     или другой разбор — запоздавшее событие относится к прежнему окну. Без проверки оно гасило новое: витрина «выключалась»,
+     список «В какой план добавить» закрывался, новый разбор пропадал, а запись окна в истории снималась (системная «Назад»
+     потом уводила со страницы). Окно снова открыто — событие не про него (4.118: проверка английской версии под нагрузкой —
+     нажатие «+» на плитке «не открывало» список). Закрытие кнопкой, Esc и «Назад» прибирает всё само (closeMotion). */
+  /* прилипшая сцена разбора на телефоне (43-stage-first.css): пока под ней листается остальное, у неё виден нижний край (тень).
+     Без края строка, уходящая под сцену («Положение в повторении», ползунок), казалась просвечивающей под подсказкой к сцене
+     (замечено при ревью 4.117). Класс — только когда сцена действительно прилипла */
+  {const v=$('#motion-view'),pr=$('#mv-projections');let raf=0;
+   const paint=()=>{raf=0;const on=v.scrollTop>0&&getComputedStyle(pr).position==='sticky'&&pr.getBoundingClientRect().top-v.getBoundingClientRect().top<=1;if(pr.classList.contains('stuck')!==on)pr.classList.toggle('stuck',on);};
+   v.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint);},{passive:true});}
+  $('#motion-view').addEventListener('close',()=>{if($('#motion-view').open)return;disposeMotion(detailMotion);detailMotion=null;closeGallery();document.documentElement.classList.remove('motion-open');OverlayBack.closed('motion');cpFlush();});
   /* объёмная графика грузится после первого экрана (build.js): если разбор или тренировка открыты раньше, показывается
      плоская схема, а с приходом объёма та же фаза перерисовывается в нём */
   window.addEventListener('gym-volume',()=>{
@@ -615,7 +626,7 @@ function blocksText(p) {
       const kg = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${planKgText(planKgsHere(it))} ${wUnit()}` : '';
       /* темп, заданный в своём плане (Марина 7: в тексте не было темпа) — словами, как в карточке */
       const tempo = r.tempoOwn && r.tempo ? `, ${'темп'}: ${tempoWords(r.tempo)}` : '';
-      lines.push(r.circ ? `${it.label}. ${it.name} — ${r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' ? `, отдых ${fmtRest(r.rest)}` : ''}${tempo}`);
+      lines.push(r.circ ? `${it.label}. ${it.name} — ${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${typeof distDose === 'function' ? distDose(repsShown(r.reps)) : repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' ? `, отдых ${fmtRest(r.rest)}` : ''}${tempo}`);
       /* нагрузка — как в карточке: запас повторов и процент (Игорь 25: в тексте для клиента её не было) */
       if (r.load) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`);
       if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`);

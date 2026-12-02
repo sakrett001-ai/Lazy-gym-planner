@@ -1,0 +1,9 @@
+/* 4.118, часть А. Кира 8: QR-код ссылки на план под сообщением «Скопировано» (14d-qr.js). Код — тёмный на белом и в тёмной теме:
+   камера читает тёмные модули на светлом поле; размер — 3 точки экрана на модуль (qrSvg), для ссылки на день — около 200 точек */
+.plan-qr[hidden] { display:none; }
+.plan-qr { margin:10px 0 0; }
+.qr-fig { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0; }
+.qr-fig .qr { flex:none; max-width:100%; height:auto; background:#fff; border-radius:6px; }
+.qr-fig figcaption { flex:1 1 12rem; font-size:.8125rem; color:var(--muted); }
+/* 4.118 (Майк 7): ярды при фунтах — мелкой подписью рядом с «3 × 20 м» в карточке плана, одним куском (не рвётся) */
+.rx-big .rx-yd { white-space:nowrap; }
