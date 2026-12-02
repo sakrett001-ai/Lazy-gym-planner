@@ -1,6 +1,7 @@
 /* Проверки выпуска 4.118, часть Б («слова, английская версия, тексты о здоровье, мелочи из ревью 4.117») в браузере
    (план qa-plan-4.112.md, раздел 4.118 и решения 6, 7, 8). Вызывается из tools/ui-check.mjs: run({browser, open, check,
    fakeFigures, file, errors}). Телефон 390 × 844 с касаниями, офлайн-файл. */
+import fs from 'node:fs';
 const tick = ms => new Promise(r => setTimeout(r, ms));
 
 export default async function run({ browser, open, check, fakeFigures, file, errors }) {
@@ -29,6 +30,25 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     check(c.open && c.detail && c.id === 'bbbench', `разбор, открытый сразу после закрытия прежнего, остаётся (${JSON.stringify(c)})`);
     await p.evaluate(() => closeMotion());
     await p.close();
+  }
+
+  /* ---------- перенос длинных слов на узком экране (решение по ревью 4.117, часть Б, вопрос 1) ----------
+     На телефоне — перенос по слогам с дефисом для слов длиннее 12 букв, по языку страницы; на компьютере — как раньше.
+     Словарей переносов в безголовом Chromium нет: здесь проверяются правило и язык страницы, сам перенос — на телефоне */
+  {
+    const p = await open(320, 640, { isMobile: true, hasTouch: true });
+    await p.evaluate(() => { openGallery(); });
+    await tick(200);
+    const narrow = await p.evaluate(() => { const st = e => { const c = getComputedStyle(e); return [c.hyphens || c.webkitHyphens, c.hyphenateLimitChars]; };
+      return { lang: document.documentElement.lang, tile: st(document.querySelector('#mv-gallery .mv-tname')), card: st(document.querySelector('#plan .c-name')), logo: st(document.querySelector('.logo')), scroll: document.documentElement.scrollWidth <= innerWidth }; });
+    await p.evaluate(() => closeMotion());
+    await p.close();
+    const d = await open(1280, 800);
+    const wide = await d.evaluate(() => { const c = getComputedStyle(document.querySelector('#plan .c-name')); return c.hyphens || c.webkitHyphens; });
+    await d.close();
+    const en = (fs.readFileSync(file.replace(/-ru\.html$/, '-en.html'), 'utf8').match(/<html[^>]*lang="([^"]+)"/) || [])[1];
+    check(narrow.lang === 'ru' && en === 'en' && narrow.tile[0] === 'auto' && narrow.card[0] === 'auto' && String(narrow.tile[1]).replace(/\s+/g, ' ') === '13 4 4' && narrow.logo[0] === 'manual' && narrow.scroll && wide === 'manual',
+      `перенос длинных слов: на 320 px — по слогам с дефисом от 13 букв, логотип — нет, на компьютере — нет; lang у русской и английской версий (${JSON.stringify({ narrow, wide, en })})`);
   }
 
   /* ---------- «Мышцы по фазам»: точка глубокой части — по участию (ревью 4.117) ----------
