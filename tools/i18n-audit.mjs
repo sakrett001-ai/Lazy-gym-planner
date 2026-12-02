@@ -19,8 +19,12 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 1000 } })).newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(String(e)));
+/* офлайн-файл распаковывает код приложения асинхронно (DecompressionStream): после события load запуск ещё может идти —
+   под нагрузкой 600 мс не хватало, и шаг 9 нажимал кнопки до конца запуска («русская версия не создала имена по умолчанию»).
+   Ждём конца запуска (BOOT.phase, 99-boot.js) и отрисованного плана; опрос по таймеру, не по кадрам */
+const booted = p => p.waitForFunction(() => typeof BOOT === 'object' && BOOT.phase === 'done' && !!document.querySelector('#plan .card, #plan .empty'), null, { timeout: 60000, polling: 100 });
 await page.goto('file://' + file);
-await page.waitForTimeout(600);
+await booted(page); await page.waitForTimeout(600);
 const FULL = process.argv.includes('--full');
 if (!FULL) await page.evaluate(() => {
   const fake = (anim, opts = {}) => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'fig'); return { svg, camera: opts.camera || 'side', at() {}, setTrace() {}, setVectors() {}, setJoints() {}, setStress() {}, setMuscles() {}, setRegion() {}, dispose() {} }; };
@@ -507,7 +511,7 @@ await run(`(()=>{closeWorkout();perfStop();})()`);
 step('9. данные из русской версии');
 {
   const ru = await page.context().newPage(); ru.on('pageerror', e => errors.push(String(e)));
-  await ru.goto('file://' + file.replace(/-en\.html$/, '-ru.html')); await ru.waitForTimeout(600);
+  await ru.goto('file://' + file.replace(/-en\.html$/, '-ru.html')); await booted(ru); await ru.waitForTimeout(600);
   await ru.evaluate(() => {
     const fake = () => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); return { svg, camera: 'side', at() {}, setTrace() {}, setVectors() {}, setJoints() {}, setStress() {}, setMuscles() {}, setRegion() {}, dispose() {} }; };
     window.buildFigure = fake; window.createMotionFigure = fake;
@@ -524,7 +528,7 @@ step('9. данные из русской версии');
   if (!/Мой план/.test(made) || !/Место \d/.test(made)) errors.push('русская версия не создала имена по умолчанию: ' + made);
   await ru.close();
   const en = await page.context().newPage(); en.on('pageerror', e => errors.push(String(e)));
-  await en.goto('file://' + file); await en.waitForTimeout(600);
+  await en.goto('file://' + file); await booted(en); await en.waitForTimeout(600);
   await en.evaluate(() => { const fake = () => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); return { svg, camera: 'side', at() {}, setTrace() {}, setVectors() {}, setJoints() {}, setStress() {}, setMuscles() {}, setRegion() {}, dispose() {} }; }; window.buildFigure = fake; window.createMotionFigure = fake; });
   for (const c of await en.evaluate(() => S.customs.map(c => c.id))) {
     await en.evaluate(id => { openCustom(id); regen(); document.querySelectorAll('.cp-about').forEach(d => d.open = true); }, c);
