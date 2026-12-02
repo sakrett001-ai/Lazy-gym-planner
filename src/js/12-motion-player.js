@@ -549,7 +549,12 @@ function setupMotionViewer() {
   for(const prefix of ['mv','wv'])$('#'+prefix+'-stress-toggle').addEventListener('change',e=>changeStressPreference(e.target.checked));
   for(const prefix of ['mv','wv'])$('#'+prefix+'-region').addEventListener('change',e=>selectMuscleRegion(prefix,e.target.value));
   $('#motion-view').addEventListener('cancel',e=>{e.preventDefault();closeMotion();});
-  $('#motion-view').addEventListener('close',()=>{disposeMotion(detailMotion);detailMotion=null;closeGallery();document.documentElement.classList.remove('motion-open');OverlayBack.closed('motion');cpFlush();});
+  /* Событие close приходит не сразу, а отдельной задачей (так по стандарту HTML; под нагрузкой — заметно позже): закрыли разбор и сразу открыли атлас
+     или другой разбор — запоздавшее событие относится к прежнему окну. Без проверки оно гасило новое: витрина «выключалась»,
+     список «В какой план добавить» закрывался, новый разбор пропадал, а запись окна в истории снималась (системная «Назад»
+     потом уводила со страницы). Окно снова открыто — событие не про него (4.118: проверка английской версии под нагрузкой —
+     нажатие «+» на плитке «не открывало» список). Закрытие кнопкой, Esc и «Назад» прибирает всё само (closeMotion). */
+  $('#motion-view').addEventListener('close',()=>{if($('#motion-view').open)return;disposeMotion(detailMotion);detailMotion=null;closeGallery();document.documentElement.classList.remove('motion-open');OverlayBack.closed('motion');cpFlush();});
   /* объёмная графика грузится после первого экрана (build.js): если разбор или тренировка открыты раньше, показывается
      плоская схема, а с приходом объёма та же фаза перерисовывается в нём */
   window.addEventListener('gym-volume',()=>{

@@ -283,7 +283,8 @@ function openPlanIn(result = null) {
   if (!d) {
     d = document.createElement('dialog'); d.id = 'plan-in'; d.className = 'gear-view'; d.setAttribute('aria-label', 'Загрузить план'); document.body.appendChild(d);
     /* первый запуск по ссылке: окно закрыли, не добавив план, — вопросы (11m-plan-link.js: planInClosed) */
-    d.addEventListener('close', () => { if (typeof planInClosed === 'function') planInClosed(); });
+    /* событие close приходит не сразу (12-motion-player.js, окно атласа): окно уже открыто снова — оно не про него */
+    d.addEventListener('close', () => { if (!d.open && typeof planInClosed === 'function') planInClosed(); });
   }
   d.setAttribute('aria-label', result && result.link ? 'План по ссылке' : 'Загрузить план');
   d.innerHTML = planInHtml(); if (!d.open) d.showModal();

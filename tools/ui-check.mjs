@@ -2338,6 +2338,9 @@ await (await import('./ui-check-4114.mjs')).default({ browser, open, check, fake
    свой план, системная «Назад» и «Журнал» при запуске, картинка итога); четвёртый шаг вопросов — в блоке мастера выше */
 await (await import('./ui-check-4116.mjs')).default({ browser, check, fakeFigures, file, errors });
 
+/* 4.118, часть Б: слова, английская версия, тексты о здоровье, мелочи из ревью 4.117 — отдельным модулем */
+await (await import('./ui-check-4118b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
 await desk.evaluate(() => { S.fold.setup = true; regen(); });
