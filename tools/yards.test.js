@@ -19,24 +19,29 @@ test('ярд — 0,9144 м ровно; склонение «ярд, ярда, я
   assert.deepEqual(a.json('[1, 2, 5, 11, 21, 22, 25, 101, 22.5].map(v => v + " " + ydWord(v))'), ['1 ярд', '2 ярда', '5 ярдов', '11 ярдов', '21 ярд', '22 ярда', '25 ярдов', '101 ярд', '22.5 ярда']);
 });
 
-test('дистанция плана при фунтах — «20 м (22 ярда)», в английской версии — «20 m (22 yd)»; в килограммах — как было', () => {
-  const ru = app('lb');
-  assert.equal(ru.get(`distDose('20 м')`), '20 м (22 ярда)');
-  assert.equal(ru.get(`distDose('30 м')`), '30 м (33 ярда)');
-  assert.equal(ru.get(`distDose('40 м')`), '40 м (44 ярда)');
-  assert.equal(ru.get(`distDose('20–30 м')`), '20–30 м (22–33 ярда)');
-  assert.equal(ru.get(`distDose('20 м', true)`), '22 ярда', 'в поле ввода — только ярды');
-  assert.equal(ru.get(`repsShown('20 м')`), '20 м (22 ярда)', 'карточка и текст плана');
+test('дистанция плана при фунтах — «20 м (22 ярда)», в английской версии — «20 m (22 yd)»; в карточке ярды мелко рядом; в килограммах — как было', () => {
+  const ru = app('lb'), N = '\u00a0';
+  /* между числом и словом — неразрывный пробел: «(22 ярда)» не рвётся */
+  assert.equal(ru.get(`distDose('20 м')`), `20 м (22${N}ярда)`);
+  assert.equal(ru.get(`distDose('30 м')`), `30 м (33${N}ярда)`);
+  assert.equal(ru.get(`distDose('40 м')`), `40 м (44${N}ярда)`);
+  assert.equal(ru.get(`distDose('20–30 м')`), `20–30 м (22–33${N}ярда)`);
+  assert.equal(ru.get(`distDose('20 м', true)`), `22${N}ярда`, 'в поле ввода — только ярды');
   assert.equal(ru.get(`distDose('12–15')`), '12–15', 'повторы не трогаем');
-  /* карточка плана: «3 × 20 м (22 ярда)» */
+  assert.equal(ru.get(`distDose('2–3 мин')`), '2–3 мин', 'минуты — не метры');
+  /* карточка плана: крупно «3 × 20 м», рядом мелко «22 ярда» одним куском */
   const card = ru.get(`rxHtml(plan.items.find(it => it.ex.id === 'farmer'))`);
-  assert.match(card, /× 20 м \(22 ярда\)/);
+  assert.match(card, new RegExp(`<span class="rx-big">\\d+ × 20 м <small class="rx-yd">22${N}ярда</small>`), card.slice(0, 160));
+  /* текст плана — «20 м (22 ярда)» */
+  assert.match(ru.get('planText()'), new RegExp(`Прогулка фермера — \\d+ × 20 м \\(22${N}ярда\\)`));
   const en = app('lb', 'en');
-  assert.equal(en.get(`distDose('20 m')`), '20 m (22 yd)'); assert.equal(en.get(`repLabel(EXI.farmer)`), 'Yards');
-  assert.match(en.get(`rxHtml(plan.items.find(it => it.ex.id === 'farmer'))`), /× 20 m \(22 yd\)/);
+  assert.equal(en.get(`distDose('20 m')`), `20 m (22${N}yd)`); assert.equal(en.get(`repLabel(EXI.farmer)`), 'Yards');
+  assert.match(en.get(`rxHtml(plan.items.find(it => it.ex.id === 'farmer'))`), new RegExp(`× 20 m <small class="rx-yd">22${N}yd</small>`));
   const kg = app('kg');
   assert.equal(kg.get(`distDose('20 м')`), '20 м'); assert.equal(kg.get(`repLabel(EXI.farmer)`), 'Метры');
-  assert.match(kg.get(`rxHtml(plan.items.find(it => it.ex.id === 'farmer'))`), /× 20 м</);
+  const kc = kg.get(`rxHtml(plan.items.find(it => it.ex.id === 'farmer'))`);
+  assert.match(kc, /× 20 м<\/span>/); assert(!/rx-yd|ярд/.test(kc), 'в килограммах ярдов нет');
+  assert.match(kg.get('planText()'), /Прогулка фермера — \d+ × 20 м, /);
 });
 
 test('записи при фунтах вписываются в ярдах и хранятся метрами; показ — теми же числами', () => {

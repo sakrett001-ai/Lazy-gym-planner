@@ -71,3 +71,6 @@
 .wv-quick[aria-disabled="true"]:active { transform:none; }
 /* название упражнения и «Тренировка завершена» получают фокус после перехода (диктор): рамка фокуса — только с клавиатуры */
 #wv-title:focus:not(:focus-visible), #wv-finish-heading:focus:not(:focus-visible) { outline:none; }
+/* 4.118: с клавиатуры (фокус на названии при начале тренировки и после «Перейти к подходу») — та же акцентная рамка, что у
+   выбора упражнения выше, а не чёрная браузерная */
+#wv-title:focus-visible, #wv-finish-heading:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }

@@ -71,6 +71,8 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       close: [...$('#wv-close').childNodes].filter(n => !(n.nodeType === 1 && n.getAttribute('aria-hidden') === 'true')).map(n => n.textContent).join('').trim() }));
     check(a.focus === 'wv-title' && /^Тренировка началась\. .+, подход 1 из \d+\. Задание: .+\.$/.test(a.say) && a.status === null && a.name === 'wv-title' && a.close === 'К плану',
       `начало тренировки: фокус на названии, задание первого подхода диктору, строка под кнопкой не живая, «К плану» без «×» (${JSON.stringify(a)})`);
+    /* рамка фокуса названия с клавиатуры — акцентная, как у выбора упражнения (не чёрная браузерная) */
+    check(await w.evaluate(() => [...document.styleSheets].flatMap(x => { try { return [...x.cssRules]; } catch (e) { return []; } }).some(r => r.selectorText && r.selectorText.includes('#wv-title:focus-visible') && /outline:\s*var\(--accent\) solid 2px|outline:\s*2px solid var\(--accent\)/.test(r.cssText))), 'рамка фокуса на названии — акцентная');
     await w.evaluate(() => { const r = $('#wv-reps'); if (!r.value) r.value = '8'; const k = $('#wv-kg'); if (k && !k.value) k.value = '20'; $('#wv-done').click(); }); await tick(150);
     const rest = await w.evaluate(() => $('#workout-view').getAttribute('aria-labelledby'));
     await w.evaluate(() => workoutFinish()); await tick(100);
@@ -98,8 +100,10 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await w.evaluate(() => { Object.assign(S, { units: 'lb', mode: 'custom', customs: [{ id: 'f1', name: 'Farm', items: [{ id: 'farmer' }, { id: 'squat' }] }], custom: 'f1', goal: 'strength' }); ensureCustoms(S); regen(); });
     const card = await w.evaluate(() => document.querySelector('.card[data-ex="farmer"] .rx-big')?.textContent.replace(/\s+/g, ' ').trim());
     await w.evaluate(() => startWorkout('farmer')); await tick(200);
-    const wv = await w.evaluate(() => [$('#wv-target').textContent, $('#wv-rep-caption').textContent, $('#wv-reps').placeholder]);
-    check(/× 20 м \(22 ярда\)$/.test(card || '') && wv.join('|') === '20 м (22 ярда)|Ярды|цель 22 ярда', `фунты: дистанция «20 м (22 ярда)», ввод в ярдах (${card}; ${wv.join('|')})`);
+    const wv = await w.evaluate(() => [$('#wv-target').textContent, $('#wv-rep-caption').textContent, $('#wv-reps').placeholder].map(t => t.replace(/\u00a0/g, ' ')));
+    /* в карточке крупно «3 × 20 м», мелко рядом «22 ярда» одним куском (не рвётся и на 320 px) */
+    const yd = await w.evaluate(() => { const y = document.querySelector('.card[data-ex="farmer"] .rx-yd'); return y ? [y.textContent.replace(/\u00a0/g, ' '), y.getClientRects().length, getComputedStyle(y).whiteSpace] : null; });
+    check(/× 20 м 22 ярда$/.test(card || '') && yd && yd.join('|') === '22 ярда|1|nowrap' && wv.join('|') === '20 м (22 ярда)|Ярды|цель 22 ярда', `фунты: дистанция «3 × 20 м» и мелко «22 ярда», ввод в ярдах (${card}; ${JSON.stringify(yd)}; ${wv.join('|')})`);
     await w.evaluate(() => closeWorkout()); await w.close();
   }
 

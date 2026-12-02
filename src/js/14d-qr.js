@@ -9,7 +9,7 @@
    Код — с малым запасом на ошибки (LOW; библиотека поднимает запас, если он помещается в тот же размер): ссылку читают с экрана,
    а не с мятой бумаги, и чем меньше модулей, тем крупнее каждый. Проверки — tools/qr.test.js (образцы), в браузере —
    tools/ui-check-4118a.mjs; картинки расшифрованы OpenCV (заметки ревью 4.118). */
-const QR_CARD_BOX = 340, QR_CARD_MIN = 4;
+const QR_CARD_BOX = 372, QR_CARD_MIN = 4;
 function qrMake(text) {
   try { return typeof qrcodegen === 'undefined' ? null : qrcodegen.QrCode.encodeText(String(text), qrcodegen.QrCode.Ecc.LOW); } catch (e) { return null; }
 }

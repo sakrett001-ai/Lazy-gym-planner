@@ -108,14 +108,22 @@ const distYd = m => Math.round(m / YD_M * 10) / 10;
 const ydToM = v => Math.round(v * YD_M * 1e4) / 1e4;
 /* слово единицы после числа v в выбранных единицах: «м» или «22 ярда» */
 const distUnit = v => isLb() ? ydWord(v) : 'м';
-/* число метров плана в тексте («20 м», «20–30 м») — с ярдами в скобках при фунтах; to — вместо скобок только ярды (поле ввода) */
+/* число метров плана в тексте («20 м», «20–30 м») — с ярдами в скобках при фунтах; only — вместо скобок только ярды (поле
+   ввода). Между числом и словом — неразрывный пробел: «(22 ярда)» не рвётся на две строки */
 const DIST_RE = /(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*[мm](?![\p{L}\d])/u;
+function distYdText(t) {
+  const m = DIST_RE.exec(String(t)); if (!m) return '';
+  const y = v => Math.round(parseFloat(v.replace(',', '.')) / YD_M), ya = y(m[1]), yb = m[2] ? y(m[2]) : null;
+  return `${ya}${yb != null ? '–' + yb : ''}\u00a0${ydWord(yb ?? ya)}`;
+}
 function distDose(t, only = false) {
   if (!isLb()) return t;
-  return String(t).replace(DIST_RE, (all, a, b) => {
-    const y = v => Math.round(parseFloat(v.replace(',', '.')) / YD_M), ya = y(a), yb = b ? y(b) : null, yd = `${ya}${yb != null ? '–' + yb : ''} ${ydWord(yb ?? ya)}`;
-    return only ? yd : `${all} (${yd})`;
-  });
+  return String(t).replace(DIST_RE, all => only ? distYdText(all) : `${all} (${distYdText(all)})`);
+}
+/* карточка плана: крупно — «3 × 20 м», рядом мелко — «22 ярда» (как подпись «повт.»), одним куском */
+function distAltHtml(t) {
+  if (!isLb() || !DIST_RE.test(String(t))) return '';
+  return ` <small class="rx-yd">${esc(distYdText(t))}</small>`;
 }
 
 /* ---------- единица ввода веса (замечания 4.108: Руслан 3, Mike 1 и 13) ----------

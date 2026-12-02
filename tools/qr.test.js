@@ -66,9 +66,31 @@ test('SVG кода — 3 точки на модуль, белое поле 4 м�
   const svg = a.get(`qrSvg(${JSON.stringify(url)}, 'QR')`), N = q.size + 8;
   assert.match(svg, new RegExp(`viewBox="0 0 ${N} ${N}" width="${N * 3}" height="${N * 3}" role="img" aria-label="QR"`));
   assert.match(svg, /<rect width="\d+" height="\d+" fill="#fff"\/><path d="M\d/);
-  assert.deepEqual(JSON.parse(JSON.stringify(a.get(`qrCardPlace(qrMake(${JSON.stringify(url)}))`))), { px: Math.floor(340 / q.size), size: Math.floor(340 / q.size) * q.size });
+  assert.deepEqual(JSON.parse(JSON.stringify(a.get(`qrCardPlace(qrMake(${JSON.stringify(url)}))`))), { px: Math.floor(372 / q.size), size: Math.floor(372 / q.size) * q.size });
   /* длинная ссылка (≈ 900 знаков: прежняя «z» на неделю) — код версии 20 и больше, модуль мельче 4 точек: на картинке его нет */
   assert(a.get(`qrMake(${JSON.stringify('https://x.io/#plan=y' + 'a'.repeat(880))}).size`) > 85);
   assert.equal(a.get(`qrCardPlace(qrMake(${JSON.stringify('https://x.io/#plan=y' + 'a'.repeat(880))}))`), null);
   assert.equal(a.get('qrSvg("")') !== '', true, 'пустая строка — тоже код');
 });
+
+test('картинка итога: название не режется посередине — до двух строк, «…» только в конце второй; рядом с кодом строка уже', () => {
+  /* ширина текста — по числу знаков (как в share-4116.test.js) */
+  a.context.__g = { font: '500 34px X', measureText(t) { return { width: t.length * parseInt(this.font.split(' ')[1]) * 0.55 }; } };
+  const wrap = (t, w) => JSON.parse(JSON.stringify(a.get(`cardWrap(__g, ${JSON.stringify(t)}, ${w}, 2)`)));
+  assert.deepEqual(wrap('Жим сидя в тренажёре', 600), ['Жим сидя в тренажёре'], 'помещается — одной строкой');
+  assert.deepEqual(wrap('Разгибание рук на верхнем блоке с канатом', 500), ['Разгибание рук на верхнем', 'блоке с канатом']);
+  const long = wrap('Отжимания в упоре углом с ногами на возвышении и с паузой внизу на каждом повторе', 400);
+  assert.equal(long.length, 2); assert(!long[0].endsWith('…') && long[1].endsWith('…'), JSON.stringify(long));
+  assert(long.every(l => l.length * 34 * 0.55 <= 400), 'каждая строка — в ширину');
+  /* строки: выше кода — во всю ширину, рядом с кодом — уже; название рядом с кодом — целиком в две строки */
+  const rows = ['Тяга гантели одной рукой', 'Жим лёжа', 'Разгибание рук на верхнем блоке с канатом', 'Пуловер на блоке', 'Жим сидя в тренажёре'].map((name, i) => `{name:${JSON.stringify(name)}, ex:EXI.squat, n:${2 + i % 2}, best:{kg:20, reps:8}}`);
+  const lay = JSON.parse(JSON.stringify(a.get(`cardRowsFit(__g, [${rows.join(',')}], {top:640, bottom:1174, W:936, narrow:538, qrTop:912, font:'X'})`)));
+  assert.equal(lay.more, 0);
+  for (const it of lay.items) {
+    assert.equal(it.w, it.y + it.h > 912 - 24 ? 538 : 936, `ширина строки на высоте ${it.y}`);
+    assert(it.lines.every(l => !l.endsWith('…')), `название целиком: ${it.lines.join(' / ')}`);
+    if (it.one) assert(it.lines.length === 1);
+  }
+  assert(lay.items.some(it => it.w === 538 && !it.one), 'рядом с кодом — название и под ним подходы');
+});
+

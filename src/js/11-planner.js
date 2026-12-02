@@ -967,8 +967,6 @@ const BEG_HOLD = '20–30 с';
 const CARDIO_GENTLE = '600 с';
 /* «600 с» → «10 мин», «300–600 с» → «5–10 мин»: время от двух минут, кратное минуте, — в минутах */
 function repsShown(r) {
-  /* дистанция плана при фунтах — «20 м (22 ярда)» (4.118, 13-log.js: distDose) */
-  if (typeof distDose === 'function' && /[мm]$/.test(String(r).trim())) return distDose(r);
   const m = String(r).match(/^(\d+)(?:[–-](\d+))?\s*(с|s)$/); if (!m) return r;
   const a = +m[1], b = m[2] ? +m[2] : null;
   if (a < 120 || a % 60 || (b !== null && b % 60)) return r;
@@ -1988,9 +1986,11 @@ function rxHtml(it) {
   const unit = r.unit ? ` <small>${r.unit}</small>` : '';
   const side = r.uni ? '<small> на сторону</small>' : '';
   if (r.static) return `<div class="rx"><span class="rx-big">${r.series} × 3 × ${r.reps}${unit}${side}</span><span class="rx-rest">${r.series} ${plural(r.series, 'серия', 'серии', 'серий')} по 3 подхода · отдых ${fmtRest(r.rest)}${r.series > 1 ? `, между сериями ${fmtRest(r.seriesRest)}` : ''}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
-  if (r.circ) return `<div class="rx"><span class="rx-big">${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${unit}${side}</span>${rxKgHtml(it)}</div>`;
+  /* дистанция плана при фунтах: крупно — метры плана, рядом мелко — ярды (4.118, 13-log.js: distAltHtml) */
+  const yd = typeof distAltHtml === 'function' ? distAltHtml(r.reps) : '';
+  if (r.circ) return `<div class="rx"><span class="rx-big">${r.reps}${unit}${yd}${side}</span>${rxKgHtml(it)}</div>`;
   const rest = r.restShown !== undefined ? (r.restShown ? `отдых ${fmtRest(r.restShown)}` : 'сразу к следующему') : `отдых ${fmtRest(r.rest)}`;
-  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${side}</span><span class="rx-rest">${rest}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
+  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${yd}${side}</span><span class="rx-rest">${rest}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
 }
 
 /* суставы под пиковой нагрузкой — короткая строка в карточке. Пояснение раскрывается нажатием на строку (касанием и
