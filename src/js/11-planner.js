@@ -218,7 +218,10 @@ function volScale(level = S.level, goal = S.goal) { return level === 'beg' || go
    большая приводящая работает разгибателем бедра в приседе, выпаде и наклоне — это и есть основная её работа (в счёте недели
    — половина подхода, groupShare); отдельное упражнение лишь добирает. Цель недели для неё — нижняя граница (buildProgram),
    выше «много» подходы срезаются только у упражнений на неё саму (weekTrim). Было: «Приводящие 13» наравне с квадрицепсом,
-   «Приводящие 8,5 — мало», два упражнения на них новичку, отдельная станция в круговой. */
+   «Приводящие 8,5 — мало», два упражнения на них новичку, отдельная станция в круговой.
+   Предплечья — так же (шкала, цель, одно упражнение; станции в круговой это не касается) — сверх решения, вопрос владельцу в
+   заметках 4.115: они работают в каждой тяге и сгибании, а в «жим / тяга / ноги» день «Тяга» — их единственный день, и цель
+   недели целиком (14) набиралась сгибаниями запястий и прогулкой фермера — предплечьям больше, чем спине (Игорь 22). */
 const SMALL_G = new Set(['adductors', 'forearms']);
 function volScaleOf(g, level = S.level, goal = S.goal) { const sc = volScale(level, goal); return SMALL_G.has(g) ? {lo:sc.lo / 2, hi:sc.hi, small:true} : sc; }
 
@@ -1692,11 +1695,13 @@ function weekAddTrim(days, hi) {
   const gv = () => { const v = {}; for (const x of items) for (const [g, s] of Object.entries(groupShare(x.it.ex))) if (g !== 'cardio') v[g] = (v[g] || 0) + s * x.it.rx.sets; return v; };
   const touched = new Set();
   for (let n = 0; n < 60; n++) {
-    /* допуск — подход, как у подрезки обычной недели (weekTrim: округление до полуподхода); последняя прибавка недели остаётся */
-    const v = gv(), g = Object.keys(v).filter(h => Math.round(v[h] * 2) / 2 > volScaleOf(h).hi + 1).sort((a, b) => v[b] - v[a])[0]; if (!g) break;
+    /* как на полосе: выше «много» — то, что после округления до полуподхода больше верхней границы; последняя прибавка недели
+       остаётся (неделя «Нагрузка» тяжелее «Входа») */
+    const v = gv(), g = Object.keys(v).filter(h => Math.round(v[h] * 2) / 2 > volScaleOf(h).hi).sort((a, b) => v[b] - v[a])[0]; if (!g) break;
     const sh = x => groupShare(x.it.ex)[g] || 0, added = items.filter(y => y.it.rx.sets > y.it.rx.sets0);
     const x = added.filter(y => sh(y) > 0 && (!SMALL_G.has(g) || sh(y) >= 1)).sort((a, b) => sh(b) - sh(a) || b.it.rx.sets - a.it.rx.sets)[0];
-    if (!x || added.length <= 1) break;
+    /* прибавка пары суперсета — одна на пару */
+    if (!x || new Set(added.map(y => y.b.kind === 'pair' ? y.b : y.it)).size <= 1) break;
     x.it.rx.sets--; touched.add(x.p);
     /* пара суперсета: подходов поровну — снимается и у партнёра, если у него тоже прибавка */
     if (x.b.kind === 'pair') { for (const it of x.b.items) if (it !== x.it && it.rx.sets > x.it.rx.sets && it.rx.sets > it.rx.sets0) it.rx.sets--; x.b.sets = Math.max(...x.b.items.map(it => it.rx.sets)); }
