@@ -234,56 +234,78 @@ document.addEventListener('keydown', e => {
    планом «Другой вариант: A → B» и «Вернуть» (прежний подбор с прежними заменами); диктору — то же. Строка держится до
    следующего изменения плана (regen) или перезагрузки. Было: «Другой вариант» менял порядок тех же упражнений или молча менял
    планку на «снежных ангелов», вернуть было нечем, диктор слышал «План обновлён: 4 упражнения». */
+/* «Вернуть» — на несколько шагов (Игорь 24: после двух «Другой вариант» исходный план было не вернуть): прежние варианты
+   лежат в rerollMsg.hist (зерно подбора и замены), каждое «Вернуть» снимает один; до REROLL_KEEP шагов. Число упражнений
+   поменялось — строка говорит почему (Галина 16: было 5, стало 4 без объяснения; при заданном времени число упражнений
+   подбирается под него, 11j-duration.js) */
 let rerollMsg = null;
-const REROLL_TRIES = 8;
+const REROLL_TRIES = 8, REROLL_KEEP = 10;
+/* составы дней (в отдельной тренировке — один) и то, что объясняет число упражнений открытого дня */
 function rerollIds() {
-  if (S.mode === 'program') return buildProgram().days.map(d => (d.plan.items || []).map(it => it.ex.id));
+  const day = S.mode === 'program' ? S.day : 0, meta = p => ({n:(p.items || []).length, fit:!!p.fit, capped:!!(p.capped || (p.fit && p.fit.why === 'cap'))});
+  if (S.mode === 'program') { const days = buildProgram().days; return {ids:days.map(d => (d.plan.items || []).map(it => it.ex.id)), cur:days[day] ? meta(days[day].plan) : null}; }
   const p = buildPlan({swaps:swaps.s || {}, order:swaps.__order?.s});
-  return [(p.items || []).map(it => it.ex.id)];
+  return {ids:[(p.items || []).map(it => it.ex.id)], cur:meta(p)};
 }
 function rerollDiff(a, b) {
   const out = [];
   a.forEach((ids, d) => { const now = b[d] || [], gone = ids.filter(id => !now.includes(id)), came = now.filter(id => !ids.includes(id)); if (gone.length || came.length) out.push({d, gone, came}); });
   return out.length ? out : null;
 }
+/* прежние варианты — пока открыт тот же подбор (зерно и режим те же) */
+const rerollHist = () => rerollMsg && rerollMsg.now === S.seed && rerollMsg.mode === S.mode && Array.isArray(rerollMsg.hist) ? rerollMsg.hist : [];
 /* вернёт true, если подбор поменялся */
 function rerollPlan() {
-  const before = rerollIds(), seed0 = S.seed, sw0 = JSON.parse(JSON.stringify(swaps || {}));
+  const hist = rerollHist(), b0 = rerollIds(), before = b0.ids, seed0 = S.seed, sw0 = JSON.parse(JSON.stringify(swaps || {}));
   let diff = null, after = null;
   for (let i = 0; i < REROLL_TRIES && !diff; i++) {
     S.seed = (S.seed * 48271 + 11) % 2147483647; swaps = S.swaps = {};
-    diff = rerollDiff(before, after = rerollIds());
+    after = rerollIds(); diff = rerollDiff(before, after.ids);
   }
   if (!diff) { S.seed = seed0; swaps = S.swaps = sw0; }
-  rerollMsg = diff ? {diff, after, seed:seed0, swaps:sw0, now:S.seed, mode:S.mode} : {none:true, now:S.seed, mode:S.mode};
+  rerollMsg = diff ? {diff, after:after.ids, n0:b0.cur && b0.cur.n, cur:after.cur, now:S.seed, mode:S.mode, hist:hist.concat([{seed:seed0, swaps:sw0}]).slice(-REROLL_KEEP)}
+    : {none:true, now:S.seed, mode:S.mode, hist};
   done = {}; planUndo = null; saveSettings(); renderSetup();
   planNote = rerollText(); renderPlan();
   return !!diff;
 }
+/* шаг назад: прежний вариант; если были и более ранние — строка и «Вернуть» остаются */
 function rerollBack() {
-  const u = rerollMsg; if (!u || !u.diff || u.now !== S.seed) return false;
-  S.seed = u.seed; swaps = S.swaps = u.swaps; rerollMsg = null;
+  const hist = rerollHist(); if (!hist.length) return false;
+  const prev = hist[hist.length - 1], left = hist.slice(0, -1);
+  S.seed = prev.seed; swaps = S.swaps = prev.swaps;
+  rerollMsg = left.length ? {back:true, now:S.seed, mode:S.mode, hist:left} : null;
   done = {}; planUndo = null; saveSettings(); renderSetup();
-  planNote = 'Вернули прежний вариант.'; renderPlan();
+  planNote = left.length ? rerollText() : 'Вернули прежний вариант.'; renderPlan();
   return true;
 }
 const rerollName = id => EXI[id] ? exNameHere(EXI[id]) : id;
+/* почему упражнений стало больше или меньше: время на тренировку, потолок подходов на группу или больше нечего */
+function rerollCountWhy(u) {
+  const c = u.cur; if (!c || u.n0 == null || c.n === u.n0) return '';
+  const D = typeof durationOf === 'function' ? durationOf() : null;
+  const why = c.fit && D ? 'под {t} подбирается столько упражнений, сколько укладывается по времени.'.replace('{t}', D.say)
+    : c.capped ? (sessionCap() < 11 ? 'новичку и в бережном режиме — до 6 подходов на группу мышц за тренировку.' : 'ориентир — до 11 подходов на группу мышц за тренировку.')
+    : 'других подходящих упражнений здесь нет.';
+  return ' ' + 'Упражнений теперь {n}, было {m}: {why}'.replace('{n}', c.n).replace('{m}', u.n0).replace('{why}', why);
+}
 /* «Другой вариант: Планка на предплечьях → Обратные «снежные ангелы».» — по дню, открытому сейчас; в программе — и сколько
    поменялось в других днях */
 function rerollText() {
   const u = rerollMsg; if (!u || u.now !== S.seed || u.mode !== S.mode) return '';
   if (u.none) return 'Других вариантов нет: для этих мышц, места и отметок подбираются те же упражнения.';
+  if (u.back) return 'Вернули прежний вариант. До него было ещё {n} — снова «Вернуть».'.replace('{n}', `${u.hist.length} ${plural(u.hist.length, 'вариант', 'варианта', 'вариантов')}`);
   const day = S.mode === 'program' ? S.day : 0, here = u.diff.find(x => x.d === day), other = u.diff.filter(x => x.d !== day).length;
   /* одно-два — «было → стало», больше — сколько новых и какие (длинная строка «A, B, C, D → E, F, G, H» не читается) */
   const total = (u.after && u.after[day] || []).length;
   const first = !here ? 'Другой вариант: в этом дне упражнения те же.'
     : here.gone.length <= 2 ? 'Другой вариант: {list}.'.replace('{list}', `${here.gone.map(rerollName).join(', ') || '—'} → ${here.came.map(rerollName).join(', ') || '—'}`)
     : 'Другой вариант: новых упражнений {n} из {m} — {list}.'.replace('{n}', here.came.length).replace('{m}', total || here.came.length).replace('{list}', here.came.map(rerollName).join(', '));
-  return first + (other ? ' ' + 'Поменялись и другие дни недели: {n}.'.replace('{n}', other) : '');
+  return first + (here ? rerollCountWhy(u) : '') + (other ? ' ' + 'Поменялись и другие дни недели: {n}.'.replace('{n}', other) : '');
 }
 function rerollHtml() {
   const t = rerollText(); if (!t) return '';
-  const back = rerollMsg.diff ? `<button type="button" class="sw-undo" data-reroll-undo="1" aria-describedby="reroll-t">${'Вернуть'}</button>` : '';
+  const back = rerollHist().length ? `<button type="button" class="sw-undo" data-reroll-undo="1" aria-describedby="reroll-t">${'Вернуть'}</button>` : '';
   return `<p class="p-hint reroll-msg"><span id="reroll-t">${esc(t)}</span>${back}</p>`;
 }
 document.addEventListener('click', e => {

@@ -106,8 +106,11 @@ test('week program: every day fits; deload and loading weeks keep the same exerc
   for (const days of [2, 3, 4, 5]) for (const dur of DURS) {
     reset({ mode: 'program', days, split: null, dur, goal: 'mass' });
     const w1 = a.buildProgram();
-    /* 4.109: день короче коридора, если неделя иначе вышла бы выше «много» (weekTrim, Марина 10), — и под планом сказано почему */
-    for (const d of w1.days) assert(inside(d.plan, dur) || (d.plan.fit.why === 'week' && /^Больше подходов за неделю этим мышцам не нужно/.test(a.durationWarn(d.plan))), `${days} days, ${dur}, ${d.name}: ≈${d.plan.minutes} min`);
+    /* 4.109: день короче коридора, если неделя иначе вышла бы выше «много» (weekTrim, Марина 10), — и под планом сказано почему.
+       4.115: и если упёрся в потолок подходов на группу за тренировку (день «Тяга» на 5 днях: спина и бицепс по 11 — не больше
+       пяти подходов на упражнение и одно на предплечья, EX_TOP и SMALL_G) — тоже сказано почему */
+    for (const d of w1.days) assert(inside(d.plan, dur) || (d.plan.fit.why === 'week' && /^Больше подходов за неделю этим мышцам не нужно/.test(a.durationWarn(d.plan)))
+      || (d.plan.fit.why === 'cap' && d.plan.minutes < a.DURATIONS[dur].lo && /^Больше подходов на эти мышцы за одну тренировку не прибавляем/.test(a.durationWarn(d.plan))), `${days} days, ${dur}, ${d.name}: ≈${d.plan.minutes} min`);
     a.S.week = 2; const w2 = a.buildProgram();
     a.S.week = 4; const w4 = a.buildProgram();
     w1.days.forEach((d, i) => {

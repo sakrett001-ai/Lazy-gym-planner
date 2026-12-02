@@ -20,7 +20,11 @@ const DOSE_MIN_SETS = 2, DOSE_MAX_SETS = 6, DOSE_MAX_ROUNDS = 6, DOSE_MAX_SERIES
 /* новичку — не больше 8 упражнений: за одну тренировку не больше новых названий, остальное время добирается подходами
    (решение владельца 14.11.2026: «Рельеф» на 45 минут давал новичку 10 упражнений по 2 подхода) */
 const DOSE_BEG_MAX = 8;
-const doseCounts = () => S.level === 'beg' ? DOSE_COUNTS.filter(c => c <= DOSE_BEG_MAX) : DOSE_COUNTS;
+/* С 4.115 — и тем, кто уже тренируется: подбор по времени не больше 8 упражнений (Игорь 3, 10: «Верх» из 9–10 упражнений по 2
+   подхода, пять из них на руки). Время добирается подходами (до потолка упражнения, EX_TOP в 11-planner.js), а не девятым и
+   десятым упражнением по два подхода; не хватает — под планом сказано почему (durationWarn). Своё число «Упражнений» (до 10)
+   — как раньше. Число наше, то же, что у новичка */
+const doseCounts = () => DOSE_COUNTS.filter(c => c <= DOSE_BEG_MAX);
 /* уступки по порядку: короче — подходы, затем отдых; длиннее — подходы, затем отдых на четверть дольше (дольше
    отдых — не хуже для роста мышц: Schoenfeld et al., J Strength Cond Res 2016; 30(7):1805–1812). Новичку — не больше
    одного подхода сверх обычного (в круговой — двух кругов): объём растёт постепенно, лишнее время — на разминку и заминку */
@@ -49,8 +53,9 @@ function applyDose(rx, dose) {
     const series = Math.max(Math.min(1, rx.series), Math.min(DOSE_MAX_SERIES, rx.series + dose.s));
     return {...rx, series, sets:series * STATIC.perSeries, seriesRest:doseRest(rx.seriesRest, dose)};
   }
-  /* у тяжёлой базы — не выше потолка таблицы Прилепина (setsMax, 11-planner.js) */
-  return {...rx, sets:Math.max(Math.min(DOSE_MIN_SETS, rx.sets), Math.min(DOSE_MAX_SETS, rx.setsMax || DOSE_MAX_SETS, rx.sets + dose.s)), rest:doseRest(rx.rest, dose)};
+  /* у тяжёлой базы — не выше потолка таблицы Прилепина (setsMax), у всех — не выше потолка упражнения (setsTop, 11-planner.js:
+     пять подходов многосуставного, четыре прицельного) */
+  return {...rx, sets:Math.max(Math.min(DOSE_MIN_SETS, rx.sets), Math.min(DOSE_MAX_SETS, rx.setsMax || DOSE_MAX_SETS, rx.setsTop || DOSE_MAX_SETS, rx.sets + dose.s)), rest:doseRest(rx.rest, dose)};
 }
 
 /* Тренировка с учётом времени. Не задано, свой план или число упражнений передано явно — как раньше. */
@@ -88,7 +93,9 @@ function fitDuration(ctx, D) {
       const p = buildPlanAt({...ctx, swaps:{}, order:null, count:c, dose, fitBase:true});
       if (!p.items) return null;
       /* упражнений меньше, чем просили (всё доступное уже в плане), — та же тренировка, что при меньшем числе */
-      const r = {c, dose, m:p.minutes, n:p.items.length, over:capped ? volOver(p, ctx.vol) : 0, cap:p.capped || p.trimmed};
+      /* закрывает ли вариант виды движения, которые день должен закрыть (квота недели, 11-planner.js: KINDS) */
+      const needOk = (ctx.need || []).every(k => !KIND_TEST[k] || !p.pool.some(KIND_TEST[k]) || p.items.some(it => KIND_TEST[k](it.ex)));
+      const r = {c, dose, m:p.minutes, n:p.items.length, over:capped ? volOver(p, ctx.vol) : 0, cap:p.capped || p.trimmed, needOk};
       if (!dose.s && dose.r === 1) baseN.set(c, r.n);
       /* круговая: лишний круг не ценой станций — при потолке подходов за тренировку (sessionCap, 11-planner.js) каждый круг
          добавляет подход всем группам, и вместо круга из четырёх станций выходили две станции по шесть кругов */
@@ -99,23 +106,29 @@ function fitDuration(ctx, D) {
     return got;
   };
   const inside = r => r.m >= D.lo && r.m <= D.hi && !(r.over > 0.2);
-  const best = list => list.filter(inside).sort((a, b) => Math.abs(a.m - D.target) - Math.abs(b.m - D.target) || b.n - a.n)[0] || null;
+  /* вариант, который закрывает виды движения дня, — раньше остальных (было: «Верх Б» из 8 упражнений без жима над головой, хотя
+     при 6 он был: при большем числе упражнений жим уступал балансу жимов и тяг) */
+  const best = list => list.filter(inside).sort((a, b) => (b.needOk - a.needOk) || Math.abs(a.m - D.target) - Math.abs(b.m - D.target) || b.n - a.n)[0] || null;
   const first = run({s:0, r:1});
   if (!first) return null;
-  let hit = best(first);
-  if (hit) return hit;
+  /* в коридоре, но без вида движения дня — запасной: сначала ищем с уступками тот, что закрывает (needOk) */
+  let hit = best(first), spare = hit && !hit.needOk ? hit : null;
+  if (hit && hit.needOk) return hit;
+  const take = got => { const h = got && best(got); if (h && !h.needOk) spare = spare || h; return h && h.needOk ? h : null; };
   if (capped && first.some(r => r.over > 0.2)) {
-    for (const dose of DOSE_LESS) { const got = run(dose); if (got && (hit = best(got))) return hit; }
+    for (const dose of DOSE_LESS) if ((hit = take(run(dose)))) return hit;
+    if (spare) return spare;
     const fits = all.filter(r => !(r.over > 0.2)).sort((a, b) => b.m - a.m || b.n - a.n);
     const pick = fits.find(r => r.m <= D.hi) || fits[fits.length - 1] || all.slice().sort((a, b) => a.over - b.over || a.m - b.m)[0];
     return {...pick, why:pick.m < D.lo ? 'begvol' : null};
   }
   const under = first.every(r => r.m < D.lo), over = first.every(r => r.m > D.hi);
-  for (const dose of under ? doseMore() : over ? DOSE_LESS : DOSE_LESS.concat(doseMore())) { const got = run(dose); if (got && (hit = best(got))) return hit; }
+  for (const dose of under ? doseMore() : over ? DOSE_LESS : DOSE_LESS.concat(doseMore())) if ((hit = take(run(dose)))) return hit;
+  if (spare) return spare;
   const gap = r => r.m < D.lo ? D.lo - r.m : r.m > D.hi ? r.m - D.hi : 0;
   /* с потолком объёма недели — только варианты в его пределах (если такие есть) */
   const ok = capped ? all.filter(r => !(r.over > 0.2)) : [], from = ok.length ? ok : all;
-  const near = from.sort((a, b) => gap(a) - gap(b) || Math.abs(a.dose.s) - Math.abs(b.dose.s) || b.n - a.n)[0];
+  const near = from.sort((a, b) => (b.needOk - a.needOk) || gap(a) - gap(b) || Math.abs(a.dose.s) - Math.abs(b.dose.s) || b.n - a.n)[0];
   /* почему не уложились: длиннее — меньше подходов уже некуда; короче — объём недели новичка, не хватило упражнений или
      новичку больше не прибавляем */
   const counts = doseCounts(), most = counts[counts.length - 1];
@@ -140,7 +153,8 @@ function capWhy(minutes) {
 function durationWarn(p) {
   const f = p && p.fit; if (!f || f.ok) return '';
   const D = DURATIONS[f.dur];
-  return f.why === 'begvol' ? `Новичку больше подходов не прибавляем: тренировка ≈${p.minutes} мин, иначе за неделю мышцам выйдет больше 12 подходов. Остальное время — на разминку, заминку и спокойную ходьбу.`
+  return f.why === 'begvol' ? (S.level === 'beg' ? `Новичку больше подходов не прибавляем: тренировка ≈${p.minutes} мин, иначе за неделю мышцам выйдет больше 12 подходов. Остальное время — на разминку, заминку и спокойную ходьбу.`
+      : 'В бережном режиме больше подходов не прибавляем: тренировка ≈{n} мин, иначе за неделю мышцам выйдет больше 12 подходов. Остальное время — на разминку, заминку и спокойную ходьбу.'.replace('{n}', p.minutes))
     : f.why === 'cap' ? capWhy(p.minutes)
     : f.why === 'week' ? 'Больше подходов за неделю этим мышцам не нужно: тренировка ≈{n} мин. Остальное время — на разминку и заминку.'.replace('{n}', p.minutes)
     : f.why === 'long' ? `Короче ≈${p.minutes} мин с этой целью не получается: в каждом упражнении уже наименьшее число подходов.`

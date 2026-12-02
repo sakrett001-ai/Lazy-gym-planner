@@ -6,8 +6,8 @@
    Схемы по типу упражнения (schemeOf): mod — многосуставные без тяжёлого максимума в «Силе» (в остальных целях — как
    многосуставные); ctrl — повторы для подвижности и стабилизации; ball — повторы махов гирей */
 const GOALS = {
-  strength:{name:'Сила', hint:'3–6 повт.', about:'Стать сильнее: тяжёлый вес, 3–6 повторов, долгий отдых.', reps:{c:'3–5', i:'6–8'}, sets:{c:5, i:3}, rest:{c:180, i:90}, tempo:'2-0-X-0',
-    load:{c:'≈ 80–90%', i:'тяжело'}, rir:[1, 2], rep:3, time:'20–30 с', dist:'20 м',
+  strength:{name:'Сила', hint:'3–6 повт.', about:'Стать сильнее: тяжёлый вес, 3–6 повторов, долгий отдых.', reps:{c:'3–5', i:'8–10'}, sets:{c:5, i:3}, rest:{c:180, i:90}, tempo:'2-0-X-0',
+    load:{c:'≈ 80–90%', i:''}, rir:[1, 2], rep:3, time:'20–30 с', dist:'20 м',
     circ:{rounds:4, reps:'6–8', work:20, rest:30, roundRest:180}, ss:{rest:150},
     mod:{sets:3, reps:'6–8', rest:120}, ctrl:'5–8', ball:'6–8'},
   mass:{name:'Масса', hint:'6–12 повт.', about:'Нарастить мышцы: средний вес, 6–12 повторов.', reps:{c:'6–10', i:'10–12'}, sets:{c:4, i:3}, rest:{c:120, i:75}, tempo:'3-0-1-0',
@@ -212,6 +212,18 @@ const FRONT_RAISE = new Set(['frontraise']);
    Программа на неделю сама попадает в эту шкалу (buildProgram): цель недели — 40% коридора от нижней границы
    (10–20 → 14, 4–12 → 7), выше «много» — штраф в подборе. */
 function volScale(level = S.level, goal = S.goal) { return level === 'beg' || goal === 'gentle' ? {lo:4, hi:12} : {lo:10, hi:20}; }
+/* Приводящие — малая группа (решение владельца 29.11.2026 по вопросу 6 плана 4.112, Игорь 6, 21): своя шкала, одно упражнение
+   за тренировку, без отдельной станции в круговой. Шкала — наше число, не из исследования (по объёму именно для приводящих
+   ничего не нашли): нижняя граница вдвое ниже обычной (10 → 5, новичку и в «Бережно» 4 → 2), верхняя — как у всех. Причина:
+   большая приводящая работает разгибателем бедра в приседе, выпаде и наклоне — это и есть основная её работа (в счёте недели
+   — половина подхода, groupShare); отдельное упражнение лишь добирает. Цель недели для неё — нижняя граница (buildProgram),
+   выше «много» подходы срезаются только у упражнений на неё саму (weekTrim). Было: «Приводящие 13» наравне с квадрицепсом,
+   «Приводящие 8,5 — мало», два упражнения на них новичку, отдельная станция в круговой.
+   Предплечья — так же (шкала, цель, одно упражнение; станции в круговой это не касается) — сверх решения, вопрос владельцу в
+   заметках 4.115: они работают в каждой тяге и сгибании, а в «жим / тяга / ноги» день «Тяга» — их единственный день, и цель
+   недели целиком (14) набиралась сгибаниями запястий и прогулкой фермера — предплечьям больше, чем спине (Игорь 22). */
+const SMALL_G = new Set(['adductors', 'forearms']);
+function volScaleOf(g, level = S.level, goal = S.goal) { const sc = volScale(level, goal); return SMALL_G.has(g) ? {lo:sc.lo / 2, hi:sc.hi, small:true} : sc; }
 
 function effEquip(list) { const E = new Set(list); for (const id of list) for (const x of EQUIP_IMPLIES[id] || []) E.add(x); return E; }
 /* как назвать оборудование в карточке: если горизонтальная скамья «получена» из регулируемой — так и пишем */
@@ -265,7 +277,7 @@ const WEEKS = [
     /* двойная прогрессия — простыми словами: сначала повторы до верхней границы, потом вес. Подход добавляется всем
        упражнениям на несколько мышц, кроме своей дозы (скандинавские сгибания, подвижность, махи); у тяжёлой базы «Силы»
        первая неделя на подход короче, чтобы со второй уложиться в таблицу Прилепина (prescribe) */
-    get note() { return `В упражнениях на несколько мышц добавляется подход. Сначала доводите повторы до верхней границы, потом прибавляйте вес; ${reserveDo(reserveOf(this))}.`; }},
+    get note() { return `В упражнениях на несколько мышц добавляется подход — до пяти в упражнении. Сначала доводите повторы до верхней границы, потом прибавляйте вес; ${reserveDo(reserveOf(this))}.`; }},
   {name:'Пик', rir:1, add:1,
     /* в «Бережно» — без «самой тяжёлой недели» (Игорь 18): нагрузка та же лёгкая, запас не меньше 3 (reserveOf) */
     get note() { return S.goal === 'gentle' ? `В бережном режиме нагрузка остаётся лёгкой: ${reserveDo(reserveOf(this))}, без боли. Если сон и самочувствие плохие, оставайтесь на нагрузке второй недели.`
@@ -336,6 +348,10 @@ const SETTINGS_LABEL = {goal:'цель', format:'формат', level:'уров�
    (S.fmtNote, warnHtml; снимается первым же действием — regen). */
 const GENTLE_NO_STATIC = 'Статодинамики нет в бережном режиме и при отмеченном давлении, болезнях сердца или боли в груди: в ней мышца долго напряжена без расслабления, а при повышенном давлении от такого напряжения давление растёт сильнее, чем у здоровых.';
 const GENTLE_STATIC_FIXED = 'Формат заменён на «Классику»: статодинамики нет в бережном режиме и при отмеченном давлении, болезнях сердца или боли в груди — в ней мышца долго напряжена без расслабления.';
+/* Статодинамика: подход — 30–40 с, три подхода — одна серия, и ориентир для неё — одно упражнение на группу мышц (STATIC_ONE,
+   sessionCap), а не 11 подходов: у опытного три серии по три подхода, и полоса группы с жимом и разгибанием рук выходит за 11
+   (Игорь 23: «трицепс 13,5 — выше потолка 11»). Серии — по уровню (Селуянов, 11c-static.js), под полосами — почему */
+const STATIC_BARS = 'В статодинамике подход короче (30–40 с) и идёт сериями по три — ориентир здесь не 11 подходов на группу, а одно упражнение на группу.';
 /* отметки «Здоровье», при которых статодинамики нет при любой цели (11l-health.js) */
 const HEALTH_NO_STATIC = ['heart', 'chest'];
 /* статодинамика закрыта: цель «Бережно» или отметка о давлении, сердце, боли в груди */
@@ -539,8 +555,24 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
   const lvlMax = S.level === 'beg' ? 2 : 3;
   /* в круговой — без медленных навыков со своими повторами (турецкий подъём, мельница, скандинавские сгибания): в круге они
      превращаются в 15–20 повторов */
-  const pool = EX.filter(ex => available(ex, E) && ex.lvl <= lvlMax && (ex.g !== 'cardio' || G.has('cardio')) && (S.format !== 'static' || staticOk(ex)) && (S.format !== 'circuit' || (!ex.doseReps && !ECC[ex.id])) && fitsBody(ex));
+  /* приводящие в круговой — без своей станции, если в круге есть другие мышцы ног: малая группа добирает своё в приседах и
+     выпадах (решение владельца по вопросу 6, SMALL_G); только приводящие — станция на них остаётся */
+  const addOff = S.format === 'circuit' && ['quads', 'glutes', 'hams'].some(g => G.has(g));
+  /* переноска на дистанцию (прогулка фермера, 20–40 м) — где есть тренажёры: дома 30 м с гантелями не пройти (Игорь 22) */
+  const roomy = EX.some(ex => ex.eq.length > 0 && available(ex, E) && machineLike(ex));
+  const pool = EX.filter(ex => available(ex, E) && ex.lvl <= lvlMax && (ex.g !== 'cardio' || G.has('cardio')) && (S.format !== 'static' || staticOk(ex)) && (S.format !== 'circuit' || (!ex.doseReps && !ECC[ex.id])) && !(addOff && ex.g === 'adductors') && (ex.kind !== 'dist' || roomy) && fitsBody(ex));
   const beg = S.level === 'beg', PB = typeof PROG_BEG_HARD !== 'undefined' ? PROG_BEG_HARD : null;
+  /* Тренированным в полном зале (есть штанга или блок и тренажёры) — штанга, гантели, блок и тренажёр раньше гири и резины
+     (Игорь 3, 19, 20: «становая с гирей», «гоблет», «тяга гири одной рукой», «сведение рук с эспандером у двери» при блоке и
+     тренажёрах). ACSM 2009 (Ratamess et al., с. 692): опытным — упор на свободные веса, тренажёры дополняют; вес штанги, гантели,
+     блока и тренажёра меняется мелким шагом, у гири — ступенями по 4 кг, натяжение резины не взвесить; гиря и гантель у груди
+     упираются в хват и вес снаряда раньше, чем устанут ноги. Дома, на улице, новичку и в круговой — как раньше */
+  const gymFull = !beg && S.format !== 'circuit' && (E.has('bb') || E.has('cable')) && pool.some(machineLike);
+  const bandOnlyEx = ex => ex.eq.length > 0 && ex.eq.every(g => g.every(id => id === 'band'));
+  const kbOnlyEx = ex => /^kb/.test(ex.id) || (ex.eq.length > 0 && ex.eq.every(g => g.every(id => id === 'kb')));
+  /* движения, у которых здесь есть вариант на штанге, гантелях, блоке или тренажёре (не гиря и не резина) */
+  const solid = gymFull ? new Set(pool.filter(ex => !ex.assist && !bandOnlyEx(ex) && !kbOnlyEx(ex) && weighable(ex, E) && PATTERN[ex.id]).map(ex => famOf(PATTERN[ex.id]))) : null;
+  const softAlt = ex => gymFull && !!PATTERN[ex.id] && solid.has(famOf(PATTERN[ex.id])) && (bandOnlyEx(ex) || kbOnlyEx(ex) || (ex.dose === 'mod' && LEG_P.has(PATTERN[ex.id]) && ex.eq.length > 0 && ex.eq.every(g => g.every(id => id === 'db' || id === 'kb'))));
   /* движения, для которых здесь есть вариант с весом: облегчённые без веса им уступают */
   const loaded = new Set(pool.filter(ex => !ex.assist && weighable(ex, E) && PATTERN[ex.id]).map(ex => famOf(PATTERN[ex.id])));
   /* подтягивания и брусья — не облегчение, но новичку они тяжелы: при тяге сверху или жиме с весом уступают и они */
@@ -554,6 +586,7 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
      базы их больше, чем у подтягиваний) */
   const setsOf = opt && opt.sets || (ex => prescribe(ex, null, E).sets), maxS = Math.max(...pool.filter(ex => sideOf(ex)).map(setsOf), 1);
   const pushDay = G.has('chest') || G.has('shoulders'), carry = opt && opt.pp && !pushDay ? Math.max(0, opt.pp.push - opt.pp.pull) : 0;
+  const legDay = [...G].some(g => LEG_G.has(g));
   const ppOn = G.has('back') && (pushDay || carry > 0), pressCap = pushDay && !G.has('back') ? (opt && opt.vol ? 2 : 3) : 0;
   const cap = spineCap();
   /* объём недели: подходы групп с прошлых дней и подобранных сегодня (proj) */
@@ -626,8 +659,17 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
       if (picked.includes(ex)) return;
       /* тяжёлая база с нагрузкой на позвоночник — не больше cap за тренировку, тяга с пола или наклон — одна */
       if (HEAVY_SPINE.has(ex.id) && (spineN >= cap || (PATTERN[ex.id] === 'hinge' && hingeN >= 1))) return;
-      /* в дне программы — одно упражнение на приводящие (малая группа; остальное она добирает попутно) */
-      if (vol && ex.g === 'adductors' && picked.some(p => p.g === 'adductors')) return;
+      /* одно упражнение на приводящие за тренировку — и в программе, и в отдельной тренировке (малая группа, SMALL_G; было:
+         новичку «ноги» — сведение в тренажёре и сведение на блоке, Игорь 6) */
+      /* акцент из атласа на эту группу — выбор человека: тогда упражнений на неё больше */
+      const accent = !!focus && MUSCLE_GROUP[focus] === ex.g;
+      if (SMALL_G.has(ex.g) && G.size > 1 && !accent && picked.some(p => p.g === ex.g)) return;
+      /* подъём на носки — один за тренировку, если в ней не одни икры (Игорь 6, 11: два и три упражнения на икры в одном дне,
+         «на икры четыре упражнения в неделю»): второй подъём на носки — тот же рисунок движения, избыточный стимул (Kassiano et
+         al., 2022 — см. EX_TOP) */
+      if (PATTERN[ex.id] === 'calf' && G.size > 2 && !accent && picked.some(p => PATTERN[p.id] === 'calf')
+        /* в программе — второй, только если икры за неделю иначе не добрать: этот день у них единственный («всё тело» ×3) */
+        && !(vol && vol.aim.calves !== undefined && vol.aim.calves - (proj.calves || 0) >= 4)) return;
       /* запас сверх потолка — то, что потом срежет capTrim: в классике по подходу у двух упражнений, в паре суперсета — один
          (подходы пары общие), в круговой — нисколько (круги одни на все станции) */
       if (staticOne ? picked.some(p => p.g === ex.g) : G.has(ex.g) && (sess[ex.g] || 0) + setsOf(ex) > sCap + ({circuit:0, superset:1}[S.format] ?? 2)) { capSkip = skipNow = true; return; }
@@ -654,7 +696,13 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
       if (beg && PB && PB.has(ex.id) && easyFam.has(famOf(PATTERN[ex.id]))) return;
       if (beg && PB && PB.has(ex.id)) sc -= 0.9;
       if (lightAlt(ex)) sc -= ex.assist ? 1.5 : 1.2;
+      /* тренированному на турнике и брусьях без тяги сверху и жима с весом — подтягивания и брусья раньше облегчённых (Игорь 15:
+         опытный на улице, «Сила» — австралийские подтягивания вместо подтягиваний) */
+      if (!beg && BAR_STAPLE.has(ex.id) && !loaded.has(famOf(PATTERN[ex.id]))) sc += 0.6;
       if (FRONT_RAISE.has(ex.id) && picked.some(p => sideOf(p) === 'push')) sc -= 1;
+      /* наклон (становая, наклоны со штангой, гиперэкстензия) — в день ног или всего тела, а не в «Тягу» и «Верх»: он нагружает
+         заднюю поверхность бедра и поясницу перед тягами в наклоне (Игорь 8; McGill, 2016 — см. HEAVY_SPINE) */
+      if (PATTERN[ex.id] === 'hinge' && !legDay) sc -= 3;
       const side = ppOn ? sideOf(ex) : null;
       /* жим — только если после него остаётся место, чтобы тяг стало не меньше; тяга, пока их меньше, — с большим плюсом;
          когда тяг уже больше, ещё одна — с минусом (поровну, а не вдвое) */
@@ -687,12 +735,22 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
       if (chain !== undefined && picked.some(p => PROG_CHAIN[p.id] === chain)) sc -= 1.5;
       /* вид движения, которого дню ещё не хватает, — с большим плюсом за каждый (тяга к поясу закрывает и «тягу», и «тягу к
          поясу» — она раньше тяги сверху) */
-      if (open.length) sc += 10 * open.filter(k => KIND_TEST[k](ex)).length;
+      /* «жим» и «тяга» вообще — не в зачёт, пока открыт свой вид той же стороны, а упражнение его не закрывает: иначе брусья
+         (просто жим) шли наравне с жимом над головой, которого дню не хватает (было: «Верх Б» без жима над головой) */
+      if (open.length) sc += 10 * open.filter(k => KIND_TEST[k](ex) && !(SIDE_KINDS[k] && SIDE_KINDS[k].some(s => open.includes(s) && !KIND_TEST[s](ex)))).length;
       /* день программы от 5 упражнений, где приводящие — группа дня («Низ», «Ноги»): одно упражнение на них входит наверняка,
-         после главных многосуставных (в коротком дне из 3–4 упражнений они остаются попутными) */
+         после главных многосуставных (в коротком дне из 3–4 упражнений они остаются попутными). Решения владельца 18.11.2026 (вопрос
+         7 ревью 4.109) и 29.11.2026 (вопрос 6 плана 4.112): одно упражнение; с 4.115 цель недели — нижняя граница их шкалы
+         (volScaleOf), и подходов у него столько, сколько не добрали приседы и выпады */
       if (vol && ex.g === 'adductors' && G.has('adductors') && count >= 5 && picked.length >= 3 && !picked.some(p => p.g === 'adductors')) sc += 10;
       if (sideOf(ex) === 'pull' && pullUsed.has(PATTERN[ex.id]) && [...pullPats].some(p => !pullUsed.has(p))) sc -= 2;
       if (begGym) sc += begHard(ex) ? -1.2 : machineLike(ex) ? 0.5 : 0;
+      /* новичку в зале — без пиковой нагрузки на поясницу, если есть чем заменить (Артём 5: румынская тяга со штангой и
+         «Дровосек» — «Пиковая нагрузка: поясница»): ACSM 2009 (с. 691) — тренажёры новичку безопаснее и легче в освоении */
+      if (begGym && begLumbar(ex)) sc -= 0.8;
+      /* тренированным в полном зале — гиря, резина, гоблет уступают штанге, гантелям, блоку и тренажёру того же движения */
+      if (softAlt(ex)) sc -= 1.2;
+      else if (gymFull && ex.type === 'c' && schemeOf(ex) === 'heavy' && !picked.some(p => p.g === ex.g && p.type === 'c')) sc += 0.3 + (S.level === 'adv' && chosenEquip(ex, E).some(id => id === 'bb' || id === 'db') ? 0.25 : 0);
       /* сверх потолка подходов группы за тренировку — вспомогательной работой */
       { const s0 = setsOf(ex); let o = 0; for (const [g, x] of shareList(ex)) { const v = sess[g] || 0; o += Math.max(0, v + x * s0 - sCap) - Math.max(0, v - sCap); } sc -= 0.4 * o; }
       /* объём недели — последним: плюс за недобор не больше 0,25 × подходы × доли групп, и если даже с ним упражнение
@@ -745,6 +803,8 @@ function sessionCap(level = S.level, goal = S.goal) { return level === 'beg' || 
 const machineLike = ex => ex.eq.length > 0 && ex.eq.every(g => g.every(id => MACH_EQ.has(id) || id === 'cable'));
 /* новичку тяжело: второй уровень, гиря, наклон на одной ноге с весом */
 const begHard = ex => ex.lvl >= 2 || /^kb/.test(ex.id) || (!!ex.uni && PATTERN[ex.id] === 'hinge' && (ex.eq.length > 0 || (ex.opt || []).length > 0));
+/* метка пиковой нагрузки на поясницу (09f-joint-stress.js): наклон с весом, скручивание, сгибание под весом, осевая нагрузка */
+const begLumbar = ex => typeof stressIdsOf === 'function' && stressIdsOf(ex).some(id => /^lumbar|^axial$/.test(id));
 /* Виды движения (квота недели — Игорь 1–3, 13, 20; Марина 12, 18): горизонтальная тяга, жим над головой, жим лёжа (на грудь,
    со скамьёй или тренажёром), присед или жим ногами, наклон с прямой спиной двумя ногами (румынская и становая тяга,
    наклоны со штангой, становая с гирей, протяжка на блоке, гиперэкстензия). NSCA, Haff & Triplett, Essentials of Strength
@@ -757,6 +817,8 @@ const KINDS = {
   squat:{name:'присед или жим ногами', g:['quads']},
   hinge2:{name:'наклон с прямой спиной', g:['hams', 'glutes']}
 };
+/* свои виды движения у «жима» и «тяги» вообще (pickExercises: квота дня) */
+const SIDE_KINDS = {push:['vpush', 'bench'], pull:['hrow', 'vpull']};
 const KIND_TEST = {
   hrow:ex => PATTERN[ex.id] === 'hrow',
   vpush:ex => PATTERN[ex.id] === 'vpush',
@@ -764,7 +826,12 @@ const KIND_TEST = {
      «обычного жима лёжа нет, только узким хватом») */
   bench:ex => PATTERN[ex.id] === 'hpush' && ex.g === 'chest' && ex.eq.length > 0 && !ex.eq.some(g => g.includes('dipbars') || g.includes('gravitron')),
   squat:ex => PATTERN[ex.id] === 'squat',
-  hinge2:ex => PATTERN[ex.id] === 'hinge' && !ex.uni && !['ballistic', 'ecc'].includes(schemeOf(ex)),
+  /* наклон — многосуставный: гиперэкстензия (прицельное на разгибатели спины) — добивочное, вида не закрывает (Игорь 2: «наклон
+     с прямой спиной» за неделю — гиперэкстензия 2 × 10–12) */
+  hinge2:ex => PATTERN[ex.id] === 'hinge' && ex.type === 'c' && !ex.uni && !['ballistic', 'ecc'].includes(schemeOf(ex)),
+  /* вертикальная тяга — в дне «Тяга» вместе с тягой к поясу (Игорь 1: в дне «Тяга» у опытного одна тяга гири); в квоту недели
+     не входит */
+  vpull:ex => PATTERN[ex.id] === 'vpull',
   /* стороны тренировки всего тела */
   leg:ex => ex.type === 'c' && (LEG_G.has(ex.g) || LEG_P.has(PATTERN[ex.id])),
   push:ex => sideOf(ex) === 'push',
@@ -789,8 +856,13 @@ function singleNeeds(G, count, pool, E) {
 /* скандинавские сгибания (своя доза, ECC) — после остальных многосуставных на ноги: они вспомогательные */
 const demandOf = ex => schemeOf(ex) === 'ecc' ? -1 : (schemeOf(ex) === 'heavy' ? 2 : 0) + ex.lvl;
 function orderClassic(list) {
-  /* многосуставные на ноги (и тяга с пола) — одним рядом, первым — тяжёлое; жимы и тяги верха — следующим рядом */
-  const rank = ex => ex.type !== 'c' ? GROUP_ORDER[ex.g] : sideOf(ex) ? 2.5 : LEG_G.has(ex.g) || LEG_P.has(PATTERN[ex.id]) ? 0 : GROUP_ORDER[ex.g];
+  /* многосуставные на ноги (и тяга с пола) — одним рядом, первым — тяжёлое; жимы и тяги верха — следующим рядом. Наклон без
+     тяжёлого максимума (наклоны со штангой, становая с гирей, протяжка) при тяжёлой тяге в наклоне — после жимов и тяг верха:
+     тяге нужны свежие разгибатели спины (Игорь 8: наклоны со штангой первыми, тяга штанги 4 × 3–5 второй; McGill, Low Back
+     Disorders, 2016 — утомление разгибателей снижает их защиту; ACSM 2009, с. 692 — более интенсивные упражнения раньше) */
+  const bentRow = list.some(ex => HEAVY_SPINE.has(ex.id) && PATTERN[ex.id] === 'hrow');
+  const rank = ex => ex.type !== 'c' ? GROUP_ORDER[ex.g] : sideOf(ex) ? 2.5 : bentRow && PATTERN[ex.id] === 'hinge' && schemeOf(ex) !== 'heavy' ? 2.6
+    : LEG_G.has(ex.g) || LEG_P.has(PATTERN[ex.id]) ? 0 : GROUP_ORDER[ex.g];
   const out = list.slice().sort((a, b) => {
     const ca = a.g === 'abs' ? 1 : 0, cb = b.g === 'abs' ? 1 : 0;
     if (ca !== cb) return ca - cb;
@@ -831,6 +903,9 @@ function pairSupersets(list) {
     const sa = sideOf(a), sb = sideOf(b);
     if (sa && sb && sa !== sb) s += 2; else if (both && sa !== sb && (sa || sb)) s -= legOf(sa ? b : a) ? 2 : 4;
     const ga = groupsOf(a); for (const g of groupsOf(b)) if (ga.has(g)) s -= 1.2;
+    /* прицельное — не раньше многосуставного на ту же группу: пара встаёт на место первого упражнения (Игорь 14: разводка
+       гантелей в паре A, жим гантелей лёжа — в последней паре; ACSM 2009, с. 692 — многосуставные раньше односуставных) */
+    for (const [x, at] of [[a, i], [b, i]]) if (x.type !== 'c' && ord.some((c, k) => k > at && c !== a && c !== b && c.type === 'c' && c.g === x.g)) s -= 3;
     return s - (j - i - 1) * 0.15;
   };
   /* лучшее разбиение на пары целиком (до 10 упражнений — перебором): жадный выбор оставлял в конце пару из двух сгибаний на
@@ -849,7 +924,12 @@ function pairSupersets(list) {
   };
   if (n <= 10) go(ord.map((_, i) => i), [], 0);
   else { best = []; for (let i = 0; i < n; i += 2) best.push(i + 1 < n ? [i, i + 1] : [i]); }
-  return best.sort((x, y) => x[0] - y[0]).map(p => p.map(i => ord[i]));
+  /* порядок пар — по первому упражнению, но пара с главным многосуставным верха — не позже второй (Игорь 14: главные жим и тяга
+     шли последними, после четырёх упражнений на ноги; NSCA Essentials, гл. 17 — основные упражнения раньше вспомогательных) */
+  const mains = mainCompounds(list), out = best.sort((x, y) => x[0] - y[0]);
+  const up = out.findIndex(p => p.some(i => mains.has(ord[i]) && sideOf(ord[i])));
+  if (up > 1) out.splice(1, 0, out.splice(up, 1)[0]);
+  return out.map(p => p.map(i => ord[i]));
 }
 function orderCircuit(list) {
   const by = {low:[], push:[], pull:[], core:[], cardio:[]};
@@ -893,22 +973,46 @@ const ECC_LOAD = 'опускайтесь как можно медленнее; �
 /* Прицельные с длинным рычагом у плеча — разведения, сведения, пуловер, махи — в «Силе» не в тяжёлом диапазоне: 10–12
    повторов умеренным весом, как в «Массе» (было: разводка, пуловер и сведение в кроссовере 6–8 «тяжело», Игорь 17).
    Длинный рычаг в разведениях — нагрузка на плечо: Fees M. et al., Am J Sports Med 1998; 26(5):732–742 — то же основание,
-   что у красной метки «плечи» (09f-joint-stress.js). */
+   что у красной метки «плечи» (09f-joint-stress.js). Остальные прицельные в «Силе» — 8–10 повторов с запасом, без «тяжело»
+   (GOALS.strength.reps.i; было 6–8 «тяжело» у тяги к лицу, сведения ноги, икр и скручиваний — Игорь 16): вспомогательные — не
+   тяжелее 8ПМ (NSCA Essentials, гл. 17 — по пересказу учебника CSCS, как пример для гипертрофии); 8–10 с запасом 1–2 — это
+   9–12ПМ. */
 const LEVER_ISO = new Set(['fly', 'pullover', 'raise']);
-/* extra — подходов сверх обычного или меньше (доводка объёма недели, volTopUp): до недели цикла, не меньше 2 и не больше 6.
+/* Не больше пяти подходов одного упражнения (решение владельца по плану 4.112, п. 4.115-3: «не больше четырёх-пяти»;
+   Игорь 4, 5: «жим стоя 6, брусья 6, тяга гири 6», обратные отжимания 6 × 6–10, день рук из четырёх упражнений по 5–6
+   подходов). Объём сверх этого — вторым упражнением под другим углом, а не шестым подходом того же: Kassiano W. et al.,
+   J Strength Cond Res 2022; 36(6):1753–1762 (аннотация) — плановая смена упражнений улучшает прирост отдельных частей мышцы;
+   ACSM 2009 (Ratamess et al., с. 694) — опытным 3–6 подходов на упражнение, NSCA Essentials, гл. 17 (по пересказу учебника
+   CSCS) — 3–6 для гипертрофии: 5 — внутри этих рамок, число — наше. В программе на неделю обычная неделя у многосуставных — на
+   подход ниже (4), прибавка недель «Нагрузка» и «Пик» — до пяти (так и сказано в тексте недели) */
+/* переноска (прогулка фермера) — не больше трёх заходов: упражнение на хват и корпус, а не на рост мышц; больше — и в дне «Тяга»
+   предплечья набирали больше спины (Игорь 22: 5 × 30 м). Число — наше */
+const EX_TOP = {c:5, i:5, dist:3};
+/* потолок подходов строки: таблица Прилепина (setsMax) и потолок упражнения (setsTop) */
+const topOf = rx => Math.min(rx.setsMax || 99, rx.setsTop || 99, 6);
+/* extra — подходов сверх обычного или меньше (доводка объёма недели, volTopUp): до недели цикла, не меньше 2 и не выше потолка
+   упражнения (EX_TOP).
    opts.assist — тяжёлая база сверх двух за тренировку (heavyKeep, buildPlanAt): дозируется как вспомогательное
    многосуставное «Силы» — 3×6–8, отдых 2 мин, процент по своим повторам (≈75–81%, ниже 80%). */
 function prescribe(ex, week, E, extra = 0, opts = {}) {
   const G = GOALS[S.goal];
   /* схема по типу упражнения (schemeOf): тяжёлая база, махи и многосуставные вне «Силы» дозируются как многосуставные,
      подвижность и стабилизация, прицельные и многосуставные без тяжёлого максимума в «Силе» — как вспомогательные */
-  const sch0 = schemeOf(ex), assist = !!opts.assist && sch0 === 'heavy' && !!G.mod && !begStrength(sch0);
+  /* ноги только с гантелями или гирей — не тяжёлая база: вес держат руки, и набор гантелей ограничен — 3–5 повторов при 80–88%
+     ими не набрать (Игорь 12: дома «румынская тяга с гантелями» 4 × 3–5 при 81–88%). Дозировка — как у многосуставных без
+     тяжёлого максимума (гоблет): в «Силе» 6–8, без процента. Правило наше, источника не искали — это о снаряде, а не о методике */
+  const dbLegs = schemeOf(ex) === 'heavy' && !!E && (LEG_G.has(ex.g) || LEG_P.has(PATTERN[ex.id])) && chosenEquip(ex, E).length > 0 && chosenEquip(ex, E).every(id => id === 'db' || id === 'kb');
+  const sch0 = dbLegs ? 'mod' : schemeOf(ex), assist = !!opts.assist && sch0 === 'heavy' && !!G.mod && !begStrength(sch0);
   const sch = assist ? 'mod' : sch0, strongMod = sch === 'mod' && !!G.mod, ecc = sch === 'ecc' ? ECC[ex.id] : null;
   const t = ex.kind || ex.g === 'cardio' ? ex.type : sch === 'heavy' || sch === 'ballistic' || (sch === 'mod' && !strongMod) ? 'c' : 'i';
   let sets = ecc ? ecc.sets : strongMod ? G.mod.sets : G.sets[t];
+  /* потолок подходов упражнения (EX_TOP): удержания и дистанция — как прицельные */
+  const top = ex.kind === 'dist' ? EX_TOP.dist : EX_TOP[ex.kind ? 'i' : t] || EX_TOP.i, addable = (t === 'c' || strongMod) && !ecc;
   if (S.level === 'beg') sets = Math.max(2, sets - 1);
-  if (S.level === 'adv' && (t === 'c' || ecc)) sets = Math.min(6, sets + 1);
-  if (extra) sets = Math.max(2, Math.min(6, sets + extra));
+  if (S.level === 'adv' && (t === 'c' || ecc)) sets = Math.min(top, sets + 1);
+  if (extra) sets = Math.max(2, Math.min(top, sets + extra));
+  /* в программе на неделю — обычная неделя на подход ниже потолка: в неделях «Нагрузка» и «Пик» есть куда прибавить подход */
+  sets = Math.min(S.mode === 'program' && addable ? top - 1 : top, sets);
   const bs = begStrength(sch), lever = S.goal === 'strength' && t === 'i' && sch === 'iso' && LEVER_ISO.has(PATTERN[ex.id]);
   let reps = ecc ? ecc.reps : sch === 'ctrl' ? ex.doseReps || G.ctrl : sch === 'ballistic' ? G.ball : strongMod ? G.mod.reps : bs ? BEG_STRENGTH.reps : lever ? GOALS.mass.reps.i : G.reps[t], unit = 'повт.';
   if (ex.kind === 'time') { reps = S.level === 'beg' && ex.g !== 'cardio' ? BEG_HOLD : G.time; unit = ''; }
@@ -945,7 +1049,7 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
     /* подходы разгрузки одного упражнения — 60% (в тренировке их делит deloadSets от первой недели) */
     if (week.deload) { sets = Math.max(1, Math.round(sets * 0.6)); if (!fixed) load = pct ? withPct('лёгкий вес, не до предела', pctStr(pctN)) : sch === 'mod' ? easy : 'лёгкий вес, не до предела'; }
     else {
-      if (week.add && (t === 'c' || strongMod) && !ecc) sets = Math.min(prMax || 6, 6, sets + week.add);
+      if (week.add && addable) sets = Math.min(prMax || top, top, sets + week.add);
       if (!fixed) load = pct ? withPct(reserve, pctStr(pctN)) : sch === 'mod' ? how + reserve : lever ? 'умеренный вес, ' + reserve : reserve;
     }
   }
@@ -976,7 +1080,9 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
   /* pctN — процент этой строки нагрузки; loadAt(r) — та же строка для других повторов (круговая: свои повторы, buildPlanAt);
      setsMax — потолок подходов по таблице Прилепина (уступка по времени и пары суперсета его не превышают) */
   const loadAt = pct && !fixed && ex.kind !== 'time' && ex.kind !== 'dist' ? r => withPct(week && week.deload ? 'лёгкий вес, не до предела' : week ? (rir ? reserveDo(rir) : NEAR_LIMIT) : tail, pctStr(pctFor(r))) : null;
-  const rx = {sets, reps, unit, rest, load, rir, tempo, notes, work, uni:!!ex.uni, scheme:sch, pctN, loadAt, setsMax:prMax || null, assist};
+  /* потолок для уступок по времени (applyDose): в программе у многосуставных в обычной неделе и «Входе» — на подход ниже */
+  const setsTop = S.mode === 'program' && addable && !(week && week.add) ? top - 1 : top;
+  const rx = {sets, reps, unit, rest, load, rir, tempo, notes, work, uni:!!ex.uni, scheme:sch, pctN, loadAt, setsMax:prMax || null, setsTop, assist};
   return S.format === 'static' && staticOk(ex) ? staticRx(rx, ex, week, E) : rx;
 }
 
@@ -1014,20 +1120,28 @@ function volSets(ex, E, dose, extra = 0, assist = false) {
    икрах 4×10–12. */
 const LEG_G = new Set(['quads', 'glutes', 'hams', 'adductors', 'calves']), LEG_P = new Set(['squat', 'hinge', 'lunge', 'bridge']);
 const isCompound = ex => ex.type === 'c' && ex.g !== 'abs' && ex.g !== 'cardio' && !ex.kind && !['ctrl', 'ballistic', 'ecc'].includes(schemeOf(ex));
+/* новичку и в «Бережно» прицельное — не больше подходов, чем у главного многосуставного дня, всегда (Игорь 23: новичку «Дровосек»
+   4 подхода при приседе 3; ACSM 2009, с. 691 — новичку 1–3 подхода на упражнение) */
+const isoLow = () => S.level === 'beg' || S.goal === 'gentle';
 /* главные многосуставные дня: первое тяжёлое на ноги и первое тяжёлое на верх в порядке тренировки */
 function mainCompounds(list) {
   const order = orderClassic(list).filter(isCompound), lower = ex => LEG_G.has(ex.g) || LEG_P.has(PATTERN[ex.id]);
   const first = test => order.find(ex => test(ex) && schemeOf(ex) === 'heavy') || order.find(test);
   return new Set([first(lower), first(ex => !lower(ex))].filter(Boolean));
 }
-function volTopUp(list, vol, E, dose, asg = new Set()) {
+/* keep — упражнения, которые закрывают вид движения недели этого дня (квота, KINDS): у них, как у главного, не меньше трёх
+   подходов — вид движения засчитывается рабочей работой, а не одним-двумя подходами (Игорь 2) */
+function volTopUp(list, vol, E, dose, asg = new Set(), keep = new Set()) {
   const add = list.map(() => 0);
   if (!vol || S.format === 'circuit' || S.format === 'static') return add;
   const memo = list.map(() => ({})), sets = (ex, k) => memo[k][add[k]] ?? (memo[k][add[k]] = volSets(ex, E, dose, add[k], asg.has(ex))), share = list.map(groupShare), proj = {...vol.have};
   list.forEach((ex, k) => { for (const [g, x] of Object.entries(share[k])) proj[g] = (proj[g] || 0) + x * sets(ex, k); });
-  const mains = mainCompounds(list), isMain = k => mains.has(list[k]);
+  const mains = mainCompounds(list), isMain = k => mains.has(list[k]) || keep.has(list[k]);
   /* ниже скольких подходов не урезать: главное — 3 (или обычное, если оно меньше), остальные — 2 */
-  const base = list.map((ex, k) => volSets(ex, E, dose, 0, asg.has(ex))), floor = k => isMain(k) ? Math.min(3, base[k]) : 2;
+  /* у тяжёлой базы «Силы» первая неделя цикла на подход короче (таблица Прилепина, setsMax) — у главного порог на подход выше,
+     чтобы и в неделе «Вход» было три подхода (как capTrim и weekTrim) */
+  const prl = list.map(ex => S.format === 'classic' || S.format === 'superset' ? (prescribe(ex, null, E, 0, {assist:asg.has(ex)}).setsMax ? 1 : 0) : 0);
+  const base = list.map((ex, k) => volSets(ex, E, dose, 0, asg.has(ex))), floor = k => isMain(k) ? Math.min(3 + prl[k], base[k]) : 2;
   const mainMin = () => mains.size ? Math.min(...list.map((ex, k) => isMain(k) ? sets(ex, k) : Infinity)) : Infinity;
   const step = (k, d) => { const s0 = sets(list[k], k); add[k] += d; const s1 = sets(list[k], k); for (const [h, x] of Object.entries(share[k])) proj[h] = (proj[h] || 0) + x * (s1 - s0); return s1 !== s0; };
   const free = ex => !sideOf(ex) && !ex.kind && ex.g !== 'cardio';
@@ -1035,7 +1149,7 @@ function volTopUp(list, vol, E, dose, asg = new Set()) {
     if (!free(ex)) return;
     const g = ex.g, s0 = sets(ex, k);
     if ((proj[g] || 0) > vol.hi && s0 > floor(k)) step(k, -1);
-    else if (vol.aim[g] !== undefined && (proj[g] || 0) <= vol.aim[g] - 1 && s0 < 6 && (ex.type !== 'i' || mainMin() >= 3 || s0 + 1 <= mainMin())
+    else if (vol.aim[g] !== undefined && (proj[g] || 0) <= vol.aim[g] - 1 && s0 < (EX_TOP[ex.type === 'c' && !ex.kind ? 'c' : 'i']) && (ex.type !== 'i' || (mainMin() >= 3 && !isoLow()) || s0 + 1 <= mainMin())
       && Object.entries(share[k]).every(([h, x]) => (proj[h] || 0) + x <= vol.hi)) step(k, 1);
   });
   /* перебор: прицельные и вспомогательные → второе многосуставное → главное */
@@ -1111,8 +1225,11 @@ function buildPlanAt(ctx = {}) {
   }
   /* подбор до замен: по нему неделя обходит повторы (buildProgram), и замена в одном дне не меняет другие дни */
   const picks = picked.map(ex => ex.id), demPick = custom ? new Set() : heavyDemote(picked);
+  /* по одному многосуставному на каждый вид движения, который этот день закрывает (квота недели, buildProgram) — рабочие подходы */
+  const kindEx = new Set();
+  if (!custom) for (const k of ctx.need || []) { const ex = picked.find(x => KIND_TEST[k] && KIND_TEST[k](x) && isCompound(x)); if (ex) kindEx.add(ex); }
   /* доводка объёма недели подходами — по номеру упражнения (после замены та же) */
-  const extra = !custom && ctx.vol ? volTopUp(picked, ctx.vol, PE, dose, demPick) : picked.map(() => 0);
+  const extra = !custom && ctx.vol ? volTopUp(picked, ctx.vol, PE, dose, demPick, kindEx) : picked.map(() => 0);
   /* замены записаны по номеру упражнения (slot): в программе другого места часть упражнений может не войти в план */
   const swappedK = new Set();
   for (const [i, id] of Object.entries(sw)) {
@@ -1155,8 +1272,8 @@ function buildPlanAt(ctx = {}) {
       const by = new Map(base0.items.map(it => [it.slot, it])), same = it => by.get(it.slot) && by.get(it.slot).ex === it.ex;
       for (const it of ord) if (same(it)) { const b = by.get(it.slot).rx; it.rx.sets = b.sets; it.rx.sets0 = b.sets0; if (b.setsW1 != null) it.rx.setsW1 = b.setsW1; }
       const us = ord.map(it => ({items:[it]}));
-      trimmed = capTrim(us, groups, new Set(us.filter(u => !same(u.items[0]))));
-    } else if (!custom && S.format === 'classic') { const us = ord.map(it => ({items:[it]})); trimmed = capTrim(us, groups); ppBalance(us, groups); }
+      trimmed = capTrim(us, groups, new Set(us.filter(u => !same(u.items[0]))), kindEx);
+    } else if (!custom && S.format === 'classic') { const us = ord.map(it => ({items:[it]})); trimmed = capTrim(us, groups, null, kindEx); ppBalance(us, groups); }
     if (dl && !base0) deloadRefit(blocks);
     for (const it of ord) { minutes += it.rx.static ? staticSeconds(it.rx) : it.rx.sets * (it.rx.work + it.rx.rest) + 60; totalSets += it.rx.sets; }
   } else if (S.format === 'superset') {
@@ -1168,14 +1285,14 @@ function buildPlanAt(ctx = {}) {
     pairs.forEach((pr, pi) => {
       const L = String.fromCharCode(65 + pi);
       const its = pr.map((ex, j) => { const it = bySlot.get(ex); it.label = pr.length > 1 ? L + (j + 1) : L; return it; });
-      const most = Math.max(...its.map(it => it.rx.sets)), sets = custom ? most : Math.min(most, ...its.map(it => it.rx.setsMax || most));
-      const most0 = Math.max(...its.map(it => it.rx.sets0)), sets0 = Math.min(most0, ...its.map(it => it.rx.setsMax || most0));
+      const most = Math.max(...its.map(it => it.rx.sets)), sets = custom ? most : Math.min(most, ...its.map(it => Math.min(it.rx.setsMax || most, it.rx.setsTop || most)));
+      const most0 = Math.max(...its.map(it => it.rx.sets0)), sets0 = Math.min(most0, ...its.map(it => Math.min(it.rx.setsMax || most0, it.rx.setsTop || most0)));
       const rest = pr.length > 1 ? doseRest(G.ss.rest, dose) : its[0].rx.rest;
-      const w1 = its.every(it => it.rx.setsW1 != null) ? Math.min(Math.max(...its.map(it => it.rx.setsW1)), ...its.map(it => it.rx.setsMax || 99)) : null;
+      const w1 = its.every(it => it.rx.setsW1 != null) ? Math.min(Math.max(...its.map(it => it.rx.setsW1)), ...its.map(it => Math.min(it.rx.setsMax || 99, it.rx.setsTop || 99))) : null;
       its.forEach(it => { if (!custom) { it.rx.sets = sets; it.rx.sets0 = sets0; if (w1 != null) it.rx.setsW1 = w1; } it.rx.restShown = pr.length > 1 ? (it === its[its.length - 1] ? rest : 0) : rest; });
       blocks.push({kind:'pair', letter:L, items:its, sets, rest});
     });
-    if (!custom) { const us = blocks.map(b => ({items:b.items, block:b})); trimmed = capTrim(us, groups); ppBalance(us, groups); }
+    if (!custom) { const us = blocks.map(b => ({items:b.items, block:b})); trimmed = capTrim(us, groups, null, kindEx); ppBalance(us, groups); }
     if (dl) deloadRefit(blocks);
     for (const b of blocks) {
       for (let k = 0; k < b.sets; k++) { const on = b.items.filter(it => k < it.rx.sets); minutes += on.reduce((a, it) => a + it.rx.work, 0) + 15 + b.rest; }
@@ -1228,7 +1345,7 @@ function buildPlanAt(ctx = {}) {
     if (sd) ppBase[sd] += kb;
   }
   return {blocks, items, minutes:Math.round(minutes / 60), totalSets, missing:custom ? [] : missing, load, gvol, gvolBase, ppBase, pool, E, groups, count, lost, custom:!!custom, byLog:!!lp, picks,
-    capped:!!(pk && pk.capped), trimmed, heavyAssist:items.filter(it => it.rx.assist).map(it => it.ex.id)};
+    capped:!!(pk && pk.capped), trimmed, heavyAssist:items.filter(it => it.rx.assist).map(it => it.ex.id), kindEx};
 }
 /* Не больше двух тяжёлых упражнений (≥80% от максимума) за тренировку — на любые мышцы, не только на позвоночник: в «Силе»
    тяжёлая база сверх двух первых по порядку тренировки дозируется как вспомогательная (prescribe, opts.assist: 3×6–8,
@@ -1279,7 +1396,7 @@ function deloadRefit(blocks) {
    суперсета), которое её нагружает: сначала то, где она целевая, среди них прицельные, потом больше подходов; не меньше двух
    подходов; если так тяг стало меньше, чем жимов, — подход меньше и у жима. Счёт — по подходам обычной недели (sets0), правка
    та же во всех неделях цикла. Вернёт true, если потолок что-то срезал или упёрся (тогда под планом — почему). */
-function capTrim(units, groups, only = null) {
+function capTrim(units, groups, only = null, keep = null) {
   const cap = sessionCap(), sets = u => u.items[0].rx.sets0, gv = () => { const v = {}; for (const u of units) for (const it of u.items) for (const [g, x] of Object.entries(groupShare(it.ex))) if (g !== 'cardio') v[g] = (v[g] || 0) + x * it.rx.sets0; return v; };
   const G = new Set(groups), pp = G.has('back') && (G.has('chest') || G.has('shoulders'));
   const side = sd => units.reduce((a, u) => a + u.items.filter(it => sideOf(it.ex) === sd).reduce((b, it) => b + it.rx.sets0, 0), 0);
@@ -1287,7 +1404,7 @@ function capTrim(units, groups, only = null) {
   /* у главного многосуставного дня (mainCompounds) меньше трёх подходов — прицельным не больше, чем у него (как volTopUp);
      само главное — не меньше трёх (у тяжёлой базы «Силы» первая неделя на подход короче, setsMax) */
   const mains = mainCompounds(units.flatMap(u => u.items.map(it => it.ex)));
-  const can = u => u.items.every(it => !it.rx.static && it.ex.g !== 'cardio' && it.rx.sets0 - (it.rx.setsMax ? 1 : 0) > (mains.has(it.ex) ? 3 : 2));
+  const can = u => u.items.every(it => !it.rx.static && it.ex.g !== 'cardio' && it.rx.sets0 - (it.rx.setsMax ? 1 : 0) > (mains.has(it.ex) || (keep && keep.has(it.ex)) ? 3 : 2));
   let cut = false; const stuck = new Set(), blocked = new Set();
   for (let n = 0; n < 60; n++) {
     const v = gv(), g = Object.keys(v).filter(h => v[h] > cap + 0.01 && !stuck.has(h)).sort((a, b) => v[b] - v[a])[0]; if (!g) break;
@@ -1317,11 +1434,14 @@ function ppBalance(units, groups) {
   const side = sd => units.reduce((a, u) => a + u.items.filter(it => sideOf(it.ex) === sd).reduce((b, it) => b + it.rx.sets0, 0), 0);
   const only = (u, sd) => u.items.some(it => sideOf(it.ex) === sd) && !u.items.some(it => sideOf(it.ex) && sideOf(it.ex) !== sd);
   const cap = sessionCap(), gv = g => units.reduce((a, u) => a + u.items.reduce((b, it) => b + (groupShare(it.ex)[g] || 0) * it.rx.sets0, 0), 0);
+  const mains = mainCompounds(units.flatMap(u => u.items.map(it => it.ex)));
   for (let n = 0; n < 12 && side('push') > side('pull'); n++) {
-    const up = units.filter(u => only(u, 'pull') && u.items.every(it => it.rx.sets0 < (it.rx.setsMax || 6) && it.rx.sets < (it.rx.setsMax || 6) && !it.rx.static)
+    const up = units.filter(u => only(u, 'pull') && u.items.every(it => it.rx.sets0 < topOf(it.rx) && it.rx.sets < topOf(it.rx) && !it.rx.static)
       && u.items.every(it => Object.entries(groupShare(it.ex)).every(([g, x]) => gv(g) + x <= cap + 0.01))).sort((a, b) => a.items[0].rx.sets0 - b.items[0].rx.sets0)[0];
     if (up) { setsStep(up, 1); continue; }
-    const dn = units.filter(u => only(u, 'push') && u.items.every(it => it.rx.sets0 > 2 && !it.rx.static)).sort((a, b) => b.items[0].rx.sets0 - a.items[0].rx.sets0)[0];
+    /* подход меньше — сначала у второстепенного жима; главное многосуставное дня — не ниже трёх подходов в неделю «Вход» */
+    const mainU = u => u.items.some(it => mains.has(it.ex)), floorOk = u => u.items.every(it => it.rx.sets0 - (mainU(u) && it.rx.setsMax ? 1 : 0) > (mainU(u) ? 3 : 2));
+    const dn = units.filter(u => only(u, 'push') && floorOk(u) && u.items.every(it => !it.rx.static)).sort((a, b) => mainU(a) - mainU(b) || b.items[0].rx.sets0 - a.items[0].rx.sets0)[0];
     if (!dn) break;
     setsStep(dn, -1);
   }
@@ -1348,7 +1468,8 @@ function buildProgram() {
      группы (GROUP_W: крупные мышцы получают и вспомогательную работу) × недобор к средней доле. Выше «много» — штраф в подборе (в том числе за вспомогательную работу: жимы
      нагружают плечи и трицепс, тяги — плечи и бицепс). Счёт — по обычной неделе с уступкой по времени (gvolBase):
      в неделях нагрузки и пика упражнения те же. */
-  const sc = volScale(), aim = sc.lo + (sc.hi - sc.lo) * 0.4, have = {}, pp = {push:0, pull:0};
+  /* цель малой группы (приводящие) — нижняя граница её шкалы: остальное она добирает в приседах и выпадах (volScaleOf) */
+  const sc = volScale(), aimOf = g => SMALL_G.has(g) ? volScaleOf(g).lo : sc.lo + (sc.hi - sc.lo) * 0.4, have = {}, pp = {push:0, pull:0};
   /* в днях «всё тело» подбор идёт по всем группам этих дней, а группы шаблона дня — с упором: иначе икры (только в дне В)
      или бицепс (только в дне А) набирали бы недельный объём за одну тренировку */
   const fullT = t => DAY_T[t].name === 'Всё тело', fullAll = [...new Set(tmpl.filter(fullT).flatMap(dayGroups))];
@@ -1358,17 +1479,21 @@ function buildProgram() {
   const kinds = weekKinds(tmpl, dayGroups), metW = new Set(), chain = new Map();
   const out = tmpl.map((tid, i) => {
     const need = [...new Set(kinds.assign[i].concat(kinds.on.filter(k => Math.max(...kinds.elig(k)) === i)))].filter(k => !metW.has(k));
+    /* день «Тяга» — и тяга к поясу, и вертикальная тяга (Игорь 1) */
+    if (tid === 'pull') need.push('vpull');
     seen[tid] = (seen[tid] || 0) + 1;
     const own = dayGroups(tid), g = pickGroups(tid);
     const share = {};
-    for (const x of g) { const left = tmpl.slice(i).filter(t => pickGroups(t).includes(x)).length || 1; share[x] = Math.max(0, aim - (have[x] || 0)) / left; }
+    for (const x of g) { const left = tmpl.slice(i).filter(t => pickGroups(t).includes(x)).length || 1; share[x] = Math.max(0, aimOf(x) - (have[x] || 0)) / left; }
     const avg = g.reduce((a, x) => a + share[x], 0) / (g.length || 1) || 1;
     const weights = Object.fromEntries(g.map(x => [x, Math.sqrt(GROUP_W[x] || 1) * (own.includes(x) ? 1 : 0.8) * Math.min(2.5, Math.max(0.15, share[x] / avg))]));
     /* время на тренировку задано — число упражнений каждого дня подбирается под него (11j-duration.js) */
     const aimDay = Object.fromEntries(g.map(x => [x, (have[x] || 0) + share[x]]));
     /* новичку с заданным временем — потолок недели: после этого дня у группы не больше её доли верхней границы шкалы
        (поровну на дни с этой группой; fitDuration, 11j-duration.js) */
-    const cap = S.level === 'beg' && durationOf() ? Object.fromEntries(g.map(x => {
+    /* с 4.115 — и в «Бережно»: у него та же шкала 4–12 (volScale; было — 8 упражнений по 2 подхода на 45 минут, и спина и
+       плечи выходили за «много», Игорь 10) */
+    const cap = (S.level === 'beg' || S.goal === 'gentle') && durationOf() ? Object.fromEntries(g.map(x => {
       const all = tmpl.filter(t => pickGroups(t).includes(x)).length || 1, done = tmpl.slice(0, i + 1).filter(t => pickGroups(t).includes(x)).length;
       return [x, sc.hi * done / all];
     })) : null;
@@ -1378,7 +1503,15 @@ function buildProgram() {
        дня замена и так не даёт — его нет в списке «Чем заменить» (swapTaken, 12c-swap.js) */
     if (p.items) {
       p.picks.forEach(id => avoid.add(id));
-      for (const id of p.picks) { const ex = EXI[id]; for (const k of kinds.on) if (KIND_TEST[k](ex)) metW.add(k); if (PROG_CHAIN[id] !== undefined && !chain.has(PROG_CHAIN[id])) chain.set(PROG_CHAIN[id], id); }
+      /* вид движения засчитан, если в дне есть его многосуставное с рабочими подходами (от 3, новичку и в «Бережно» — от 2);
+         одно-два «попутных» подхода вида не закрывают — он остаётся в квоте следующих дней (Игорь 2: «есть» за два подхода).
+         Такое упражнение — главное для подрезки недели (kindEx, weekTrim) */
+      const kFloor = S.level === 'beg' || S.goal === 'gentle' || S.format === 'circuit' || S.format === 'static' ? 2 : 3;
+      p.picks.forEach((id, k) => {
+        const ex = EXI[id], it = p.items[k];
+        for (const kk of kinds.on) if (!metW.has(kk) && KIND_TEST[kk](ex) && isCompound(ex) && it && it.rx.sets0 >= kFloor) { metW.add(kk); if (it.ex === ex) p.kindEx.add(ex); }
+        if (PROG_CHAIN[id] !== undefined && !chain.has(PROG_CHAIN[id])) chain.set(PROG_CHAIN[id], id);
+      });
       for (const [x, v] of Object.entries(p.gvolBase)) have[x] = (have[x] || 0) + v;
       pp.push += p.ppBase.push; pp.pull += p.ppBase.pull;
     }
@@ -1396,9 +1529,11 @@ function buildProgram() {
   }
   /* неделя не выше «много» по шкале самого приложения (weekTrim; Марина 10: опытный, 5 дней — спина и плечи 23,5) */
   /* и в разгрузку: правки — по подходам обычной недели, а разгрузка — 60% первой недели после них (deloadRefit) */
+  if (S.format === 'circuit') circuitEven(out);
   if (S.format === 'classic' || S.format === 'superset') {
     weekTrim(out, sc.hi); weekFill(out, sc);
-    if (week.deload) for (const d of out) if (d.plan.items && !d.plan.custom) { deloadRefit(d.plan.blocks); planTotals(d.plan); }
+    if (week.deload) { for (const d of out) if (d.plan.items && !d.plan.custom) { deloadRefit(d.plan.blocks); planTotals(d.plan); } }
+    else if (week.add) weekAddTrim(out, sc.hi);
   }
   const gvol = {}, load = {};
   let minutes = 0, sets = 0;
@@ -1408,9 +1543,18 @@ function buildProgram() {
     for (const [g, v] of Object.entries(d.plan.gvol)) gvol[g] = (gvol[g] || 0) + v;
     for (const [m, v] of Object.entries(d.plan.load)) load[m] = (load[m] || 0) + v;
   }
-  /* виды движения недели — по тому, что в плане (после замен): чего нет, видно под полосами (kindsHtml) */
-  const inWeek = new Set(); for (const d of out) for (const it of d.plan.items || []) for (const k of Object.keys(KINDS)) if (KIND_TEST[k](it.ex)) inWeek.add(k);
-  return {days:out, split, week, gvol, load, minutes, sets, kinds:{on:kinds.on, off:kinds.off, have:inWeek}};
+  /* виды движения недели — по тому, что в плане (после замен): чего нет, видно под полосами (kindsHtml). «Есть» — многосуставное
+     вида с рабочими подходами (как в квоте: от 3, новичку и в «Бережно» — от 2, по обычной неделе); меньше — «мало» (Игорь 2).
+     Всех пяти видов — и тех, что вне квоты (дома и на улице снаряда с весом нет, Игорь 13): есть, мало или нечем */
+  const kF = S.level === 'beg' || S.goal === 'gentle' || S.format === 'circuit' || S.format === 'static' ? 2 : 3;
+  const inWeek = new Set(), weak = new Set();
+  for (const d of out) for (const it of d.plan.items || []) for (const k of Object.keys(KINDS)) if (KIND_TEST[k](it.ex)) {
+    if (isCompound(it.ex) && it.rx.sets0 >= kF) inWeek.add(k); else weak.add(k);
+  }
+  for (const k of inWeek) weak.delete(k);
+  /* виды, для которых в неделе есть день с их мышцами */
+  const dayKinds = Object.keys(KINDS).filter(k => kinds.elig(k).length);
+  return {days:out, split, week, gvol, load, minutes, sets, kinds:{on:kinds.on, off:kinds.off, have:inWeek, weak, all:dayKinds, can:kinds.can}};
 }
 /* Неделя выше «много» (верх шкалы volScale) — подходов меньше там, где группа набирает больше всего: сначала у упражнений,
    где она целевая, среди них — у прицельных, затем в дне, где её больше; не меньше двух подходов, у главного многосуставного
@@ -1423,8 +1567,10 @@ function weekTrim(days, hi) {
     const p = d.plan; if (!p.items || p.custom) continue;
     const mains = mainCompounds(p.items.map(it => it.ex));
     for (const b of p.blocks) {
-      if (b.kind === 'pair') units.push({d, p, items:b.items, block:b, main:b.items.some(it => mains.has(it.ex))});
-      else if (b.kind === 'list') for (const it of b.items) units.push({d, p, items:[it], main:mains.has(it.ex)});
+      /* главное — и упражнение, закрывающее вид движения недели (p.kindEx) */
+      const isMain = it => mains.has(it.ex) || (p.kindEx && p.kindEx.has(it.ex));
+      if (b.kind === 'pair') units.push({d, p, items:b.items, block:b, main:b.items.some(isMain)});
+      else if (b.kind === 'list') for (const it of b.items) units.push({d, p, items:[it], main:isMain(it)});
     }
   }
   /* счёт — по подходам обычной недели (sets0): правка одна на все недели цикла */
@@ -1443,7 +1589,8 @@ function weekTrim(days, hi) {
     const sh = u => Math.max(...u.items.map(it => groupShare(it.ex)[g] || 0));
     /* заданное время дня: сначала там, где день и после этого остаётся в своём коридоре */
     const keepsTime = x => !x.p.fit || !DURATIONS[x.p.fit.dur] || baseMin(x.p) - stepSec(x) / 60 >= DURATIONS[x.p.fit.dur].lo;
-    const u = units.filter(x => sh(x) > 0 && can(x) && !blocked.has(x)).sort((a, b) => (keepsTime(b) - keepsTime(a)) || ((sh(b) >= 1) - (sh(a) >= 1)) || (iso(b) - iso(a)) || dayG(b.p, g) - dayG(a.p, g) || setsU(b) - setsU(a))[0];
+    /* малая группа (приводящие) — только у упражнений на неё саму: приседы и выпады ради неё не урезаются */
+    const u = units.filter(x => (SMALL_G.has(g) ? sh(x) >= 1 : sh(x) > 0) && can(x) && !blocked.has(x)).sort((a, b) => (keepsTime(b) - keepsTime(a)) || ((sh(b) >= 1) - (sh(a) >= 1)) || (iso(b) - iso(a)) || dayG(b.p, g) - dayG(a.p, g) || setsU(b) - setsU(a))[0];
     if (!u) { stuck.add(g); continue; }
     /* жимы и тяги: в дне со спиной и грудью или плечами — тяг не меньше; за неделю перевес жимов не растёт */
     const gap0 = wkSide('pull') - wkSide('push');
@@ -1491,8 +1638,8 @@ function weekFill(days, sc) {
   const dayG = (p, g) => p.items.reduce((a, it) => a + (groupShare(it.ex)[g] || 0) * it.rx.sets0, 0), stuck = new Set();
   const targets = new Set(days.flatMap(d => dayTargets(d.tid)));
   for (let n = 0; n < 40; n++) {
-    const v = wk(), g = [...targets].filter(h => h !== 'cardio' && (v[h] || 0) < sc.lo && !stuck.has(h)).sort((a, b) => (v[a] || 0) - (v[b] || 0))[0]; if (!g) break;
-    const ok = u => u.it.ex.g === g && u.it.rx.sets0 < (u.it.rx.setsMax || 6) && u.it.rx.sets < (u.it.rx.setsMax || 6) && dayG(u.p, g) + 1 <= cap && (u.it.ex.type !== 'i' || u.mm() >= 3 || u.it.rx.sets0 + 1 <= u.mm())
+    const v = wk(), g = [...targets].filter(h => h !== 'cardio' && (v[h] || 0) < volScaleOf(h).lo && !stuck.has(h)).sort((a, b) => (v[a] || 0) - (v[b] || 0))[0]; if (!g) break;
+    const ok = u => u.it.ex.g === g && u.it.rx.sets0 < topOf(u.it.rx) && u.it.rx.sets < topOf(u.it.rx) && dayG(u.p, g) + 1 <= cap && (u.it.ex.type !== 'i' || (u.mm() >= 3 && !isoLow()) || u.it.rx.sets0 + 1 <= u.mm())
       && Object.entries(groupShare(u.it.ex)).every(([h, x]) => (v[h] || 0) + x <= sc.hi);
     /* заданное время дня — подход не выводит день за верх коридора */
     const fits = x => !x.p.fit || !DURATIONS[x.p.fit.dur] || baseMin(x.p) + (x.it.rx.work + x.it.rx.rest) / 60 <= DURATIONS[x.p.fit.dur].hi;
@@ -1501,6 +1648,65 @@ function weekFill(days, sc) {
     setsStep(u, 1); u.p.wtrim = true;
   }
   for (const d of days) if (d.plan.wtrim) planTotals(d.plan);
+}
+/* Круговая на неделю — дни с одинаковым числом кругов (Игорь 7: «Рельеф», новичок, 45 мин — Пн 2 круга ≈17 мин, Ср 2 круга
+   ≈23 мин, Пт 4 круга ≈41 мин). Неравенство — от потолка недели новичка (11j-duration.js: доля верхней границы шкалы по дням):
+   в первый день группа, которую нагружают две станции, упирается в долю уже на втором круге, а последнему дню достаётся
+   остаток. Круги дней выравниваются к среднему: за неделю подходов на группу почти столько же. Вышло выше «много» у какой-то
+   группы — круги прежние. Время и подходы дня пересчитываются, под планом — почему короче заданного (durationWarn) */
+function circuitEven(days) {
+  const ds = days.filter(d => d.plan.items && !d.plan.custom && d.plan.blocks[0] && d.plan.blocks[0].kind === 'circuit');
+  if (ds.length < 2) return;
+  const r0 = ds.map(d => d.plan.blocks[0].rounds); if (Math.max(...r0) - Math.min(...r0) < 1) return;
+  const gv = rs => { const v = {}; ds.forEach((d, k) => { for (const it of d.plan.items) for (const [g, x] of Object.entries(groupShare(it.ex))) if (g !== 'cardio') v[g] = (v[g] || 0) + x * rs[k]; }); return v; };
+  const before = gv(r0), mean = r0.reduce((a, b) => a + b, 0) / r0.length, clamp = t => Math.max(2, Math.min(DOSE_MAX_ROUNDS, t));
+  const fits = t => !Object.entries(gv(ds.map(() => t))).some(([g, v]) => Math.round(v * 2) / 2 > volScaleOf(g).hi && v > (before[g] || 0) + 0.01);
+  /* к среднему, а если так выше «много» — к среднему с округлением вниз (тогда подходов за неделю только меньше) */
+  const T = [clamp(Math.round(mean)), clamp(Math.floor(mean))].find(fits); if (T === undefined) return;
+  for (const d of ds) {
+    const p = d.plan, b = p.blocks[0];
+    b.rounds = T; for (const it of b.items) it.rounds = T;
+    p.minutes = Math.round((T * (b.items.reduce((a, it) => a + it.rx.work, 0) + b.rest * (b.items.length - 1)) + (T - 1) * b.roundRest) / 60);
+    p.totalSets = T * b.items.length;
+    const load = {}, gvol = {};
+    for (const it of p.items) {
+      for (const m of it.ex.pri) load[m] = (load[m] || 0) + T;
+      for (const m of it.ex.sec) load[m] = (load[m] || 0) + T * 0.5;
+      for (const [g, x] of Object.entries(groupShare(it.ex))) gvol[g] = (gvol[g] || 0) + T * x;
+    }
+    p.load = load; p.gvol = gvol;
+    if (p.fit && DURATIONS[p.fit.dur]) { const D = DURATIONS[p.fit.dur], was = p.fit.why; p.fit.ok = p.minutes >= D.lo && p.minutes <= D.hi; if (!p.fit.ok && !was) p.fit.why = p.minutes < D.lo ? (S.level === 'beg' ? 'begvol' : 'few') : 'long'; }
+  }
+}
+/* Недели «Нагрузка» и «Пик» не выше «много» по шкале самого приложения (Игорь 10: «Сила», опытный, 4 дня — на неделях 2 и 3
+   спина 22,5, плечи 22, бицепс 21 «много»; «Бережно», неделя 2 — спина 13). Неделю подрезают по подходам обычной недели
+   (weekTrim), а прибавка недели (+1 подход многосуставным) приходит потом. Здесь — прибавка снимается у тех, кто выводит группу
+   выше «много»: сначала там, где группа целевая, потом где больше подходов. Только подходы этой недели: обычная неделя и
+   разгрузка не меняются. Прибавка остаётся у остальных — неделя всё равно тяжелее первой. */
+function weekAddTrim(days, hi) {
+  /* новичку и в «Бережно» на 4–5 днях шкала 4–12 недостижима и в первую неделю (по 2 подхода на упражнение) — там вместо этого
+     предупреждение «обычно хватает 2–3 тренировок» (begDaysHtml), прибавка недели остаётся */
+  if ((S.level === 'beg' || S.goal === 'gentle') && days.length > 3) return;
+  const items = [];
+  for (const d of days) {
+    const p = d.plan; if (!p.items || p.custom) continue;
+    for (const b of p.blocks) for (const it of b.items) if (!it.rx.static) items.push({p, b, it});
+  }
+  const gv = () => { const v = {}; for (const x of items) for (const [g, s] of Object.entries(groupShare(x.it.ex))) if (g !== 'cardio') v[g] = (v[g] || 0) + s * x.it.rx.sets; return v; };
+  const touched = new Set();
+  for (let n = 0; n < 60; n++) {
+    /* как на полосе: выше «много» — то, что после округления до полуподхода больше верхней границы; последняя прибавка недели
+       остаётся (неделя «Нагрузка» тяжелее «Входа») */
+    const v = gv(), g = Object.keys(v).filter(h => Math.round(v[h] * 2) / 2 > volScaleOf(h).hi).sort((a, b) => v[b] - v[a])[0]; if (!g) break;
+    const sh = x => groupShare(x.it.ex)[g] || 0, added = items.filter(y => y.it.rx.sets > y.it.rx.sets0);
+    const x = added.filter(y => sh(y) > 0 && (!SMALL_G.has(g) || sh(y) >= 1)).sort((a, b) => sh(b) - sh(a) || b.it.rx.sets - a.it.rx.sets)[0];
+    /* прибавка пары суперсета — одна на пару */
+    if (!x || new Set(added.map(y => y.b.kind === 'pair' ? y.b : y.it)).size <= 1) break;
+    x.it.rx.sets--; touched.add(x.p);
+    /* пара суперсета: подходов поровну — снимается и у партнёра, если у него тоже прибавка */
+    if (x.b.kind === 'pair') { for (const it of x.b.items) if (it !== x.it && it.rx.sets > x.it.rx.sets && it.rx.sets > it.rx.sets0) it.rx.sets--; x.b.sets = Math.max(...x.b.items.map(it => it.rx.sets)); }
+  }
+  for (const p of touched) planTotals(p);
 }
 /* время, подходы и нагрузка дня после правки подходов (классика и суперсеты — как в buildPlanAt) */
 function planTotals(p) {
@@ -1533,21 +1739,29 @@ function weekKinds(tmpl, dayG) {
   const ref = programEquip(), E0 = effEquip(ref || S.equip), E = S.format === 'circuit' ? noBarbell(E0) : E0, lvlMax = S.level === 'beg' ? 2 : 3;
   const fmtOk = ex => (S.format !== 'static' || staticOk(ex)) && (S.format !== 'circuit' || (!ex.doseReps && !ECC[ex.id]));
   const elig = k => tmpl.map((t, i) => i).filter(i => KINDS[k].g.some(g => dayG(tmpl[i]).includes(g)));
-  const on = [], off = [];
+  const on = [], off = [], can = new Set();
   for (const k of Object.keys(KINDS)) {
+    /* можно ли здесь вообще (и без веса) — для строки под полосами: «не хватило места» или «нечем» */
+    if (EX.some(ex => KIND_TEST[k](ex) && isCompound(ex) && available(ex, E) && ex.lvl <= lvlMax && fmtOk(ex) && fitsBody(ex)
+      && !(S.level === 'beg' && typeof PROG_BEG_HARD !== 'undefined' && PROG_BEG_HARD.has(ex.id)))) can.add(k);
     const byEq = EX.filter(ex => KIND_TEST[k](ex) && available(ex, E) && weighable(ex, E) && ex.lvl <= lvlMax && fmtOk(ex));
     if (!byEq.length || !elig(k).length) continue;
     if (!byEq.some(fitsBody)) { off.push({k, why:unfitWhy(byEq[0])}); continue; }
     on.push(k);
   }
   /* жимы (жим лёжа, над головой) — по разным дням, если можно: два жима в одном дне требуют двух тяг, и короткий день теряет
-     один из них (было: «всё тело» ×2 у новичка без жима над головой) */
-  const SIDE = {hrow:'pull', vpush:'push', bench:'push'}, load = tmpl.map(() => 0), assign = tmpl.map(() => []);
-  const same = (d, k) => assign[d].filter(x => SIDE[x] && SIDE[x] === SIDE[k]).length;
+     один из них (было: «всё тело» ×2 у новичка без жима над головой). Это — для дней, где есть и спина: в дне «Жим» тяг нет,
+     и два жима в нём — его основа. Свой день у вида — первым: жимы — в день «Жим», тяга — в «Тягу», присед и наклон — в «Ноги»
+     (Игорь 1: опытный, 5 дней — в дне «Жим» не было жима лёжа, он стоял в «Верхе» тремя подходами в Смите) */
+  const SIDE = {hrow:'pull', vpush:'push', bench:'push'}, OWN = {push:['vpush', 'bench'], pull:['hrow'], legs:['squat', 'hinge2']};
+  const load = tmpl.map(() => 0), assign = tmpl.map(() => []);
+  const both = d => { const g = dayG(tmpl[d]); return g.includes('back') && (g.includes('chest') || g.includes('shoulders')); };
+  const same = (d, k) => both(d) ? assign[d].filter(x => SIDE[x] && SIDE[x] === SIDE[k]).length : 0;
+  const own = (d, k) => (OWN[tmpl[d]] || []).includes(k) ? 0 : 1;
   for (const k of on.slice().sort((a, b) => elig(a).length - elig(b).length)) {
-    const d = elig(k).sort((a, b) => same(a, k) - same(b, k) || load[a] - load[b] || a - b)[0]; assign[d].push(k); load[d]++;
+    const d = elig(k).sort((a, b) => own(a, k) - own(b, k) || same(a, k) - same(b, k) || load[a] - load[b] || a - b)[0]; assign[d].push(k); load[d]++;
   }
-  return {on, off, assign, elig};
+  return {on, off, assign, elig, can};
 }
 
 /* ---------- отрисовка ---------- */
@@ -1723,18 +1937,23 @@ function volBars(gvol, groups) {
 /* soft — журнал за 7 скользящих дней: ниже ориентира не «мало», а сколько осталось до его нижней границы — после первой
    или неполной тренировки недели почти всё ниже, и это не ошибка (Ольга 12, Артём: «почти всё мало») */
 function volRow(g, val, max, extra = '', cls = '', target = true, soft = false) {
-  const pct = v => (v / max * 100).toFixed(1), sc = volScale();
+  /* коридор полосы — по группе: у малой (приводящие) нижняя граница своя (volScaleOf) */
+  const pct = v => (v / max * 100).toFixed(1), sc = volScaleOf(g);
   const v = Math.round(val * 2) / 2;
   const st = v > sc.hi ? 'hi' : !target ? 'side' : v < sc.lo ? 'lo' : 'ok';
   const lab = st === 'lo' ? (soft ? 'ещё {n}'.replace('{n}', fmtNum(Math.round((sc.lo - v) * 2) / 2)) : 'мало') : st === 'hi' ? 'много' : st === 'side' ? 'попутно' : 'в норме';
   return `<li class="${st}${cls ? ' ' + cls : ''}"${cls ? ` data-lg="${g}"` : ''}><span class="vb-n">${GN[g]}</span><span class="vb-v">${fmtNum(v)}<em>${lab}</em></span><span class="vb-t"><b style="left:${pct(sc.lo)}%;width:${pct(sc.hi - sc.lo)}%"></b><i style="width:${Math.max(1.5, +pct(v))}%"></i></span>${extra}</li>`;
 }
 /* «Полоса — ориентир …: 10–20 подходов в неделю» — по уровню; новичку и в «Бережно» — с пояснением */
-function volScaleText() {
+/* малые группы, у которых нижняя граница своя (volScaleOf), — строкой под полосами, если в программе они группа дня */
+const SMALL_NOTE = {adductors:'У приводящих нижняя граница — {lo}: они работают и в приседаниях, выпадах и наклонах.',
+  forearms:'У предплечий нижняя граница — {lo}: они работают в каждой тяге и в сгибаниях рук.'};
+function volScaleText(small = []) {
   const sc = volScale(), low = sc.lo < 10;
   return 'Полоса — ориентир для роста мышц: {lo}–{hi} подходов в неделю.'.replace('{lo}', sc.lo).replace('{hi}', sc.hi)
     + (!low ? '' : S.goal === 'gentle' ? ' В бережном режиме ориентир ниже, чем для тех, кто уже тренируется: 2–4 подхода на группу 2–3 раза в неделю.'
-      : ' Новичку ориентир ниже, чем тем, кто уже тренируется: 2–4 подхода на группу 2–3 раза в неделю.');
+      : ' Новичку ориентир ниже, чем тем, кто уже тренируется: 2–4 подхода на группу 2–3 раза в неделю.')
+    + small.filter(g => SMALL_NOTE[g]).map(g => ' ' + SMALL_NOTE[g].replace('{lo}', fmtNum(volScaleOf(g).lo))).join('');
 }
 
 /* вес по плану (свой план или план тренера) — рядом с подходами */
@@ -2031,7 +2250,7 @@ function renderPlanView() {
       <figcaption>
         ${loadFoldHead('Подходов на группу мышц', loadTop(loadRows))}
         <ul class="lbars">${groupBars(plan.gvol)}</ul>
-        <p class="lb-note">${'Подход засчитывается целиком целевой группе упражнения и наполовину остальным работающим — так же считают журнал и неделя.'}</p>
+        <p class="lb-note">${'Подход засчитывается целиком целевой группе упражнения и наполовину остальным работающим — так же считают журнал и неделя.'}${S.format === 'static' ? ' ' + STATIC_BARS : ''}</p>
       </figcaption>
     </figure>
   </header>`;
@@ -2047,13 +2266,20 @@ function renderPlanView() {
 /* Виды движения за неделю — под полосами подходов (Игорь 1: счётчик «в норме» не видел, что горизонтальной тяги нет):
    что есть, чего нет и почему квота не действует (weekKinds.off — отметки суставов, бережный режим) */
 function kindsHtml(k) {
-  if (!k || (!k.on.length && !k.off.length)) return '';
-  const name = id => KINDS[id].name, have = k.on.filter(id => k.have.has(id)), miss = k.on.filter(id => !k.have.has(id));
+  if (!k) return '';
+  const all = k.all || k.on, offK = new Set(k.off.map(o => o.k)), weakS = k.weak || new Set();
+  if (!all.length && !k.off.length) return '';
+  const name = id => KINDS[id].name, has = id => k.have.has(id);
+  const have = all.filter(has), weak = all.filter(id => !has(id) && weakS.has(id) && !offK.has(id));
+  const canS = k.can || new Set(k.on), lack = all.filter(id => !offK.has(id) && !has(id) && !weakS.has(id));
+  const miss = lack.filter(id => k.on.includes(id) || canS.has(id)), none = lack.filter(id => !miss.includes(id));
   const parts = [];
   if (have.length) parts.push('За неделю есть: {list}.'.replace('{list}', have.map(name).join(', ')));
+  if (weak.length) parts.push('Мало: {list} — только один-два подхода за неделю.'.replace('{list}', weak.map(name).join(', ')));
   if (miss.length) parts.push('Нет: {list} — не хватило места в тренировках; добавьте упражнение или ещё один день.'.replace('{list}', miss.map(name).join(', ')));
+  if (none.length) parts.push('Нет: {list} — здесь для этого нет снаряда.'.replace('{list}', none.map(name).join(', ')));
   for (const o of k.off) parts.push('{kind} не подбирается: {why}.'.replace('{kind}', name(o.k).charAt(0).toUpperCase() + name(o.k).slice(1)).replace('{why}', o.why || 'не подходит бережному режиму'));
-  return `<p class="lb-note kinds-note${miss.length ? ' kinds-miss' : ''}">${esc(parts.join(' '))}</p>`;
+  return `<p class="lb-note kinds-note${miss.length || weak.length ? ' kinds-miss' : ''}">${esc(parts.join(' '))}</p>`;
 }
 /* Новичку больше трёх тренировок в неделю — с предупреждением (Игорь 19): ACSM, Ratamess et al., MSSE 2009; 41(3):687–708
    (аннотация и с. 693) — новичкам 2–3 тренировки в неделю на всё тело */
@@ -2092,7 +2318,7 @@ function renderProgram() {
         ${loadFoldHead('Подходов на группу за неделю', loadTop(volRows))}
         <ul class="vbars">${volBars(prog.gvol, allGroups)}</ul>
         ${kindsHtml(prog.kinds)}
-        <p class="lb-note">${volScaleText()} Подход засчитывается целиком целевой группе и наполовину остальным работающим. ${S.goal === 'strength' ? 'В силовом цикле объём ниже — это нормально.' : S.goal === 'gentle' ? 'Сначала суставы и техника.' : ''}</p>
+        <p class="lb-note">${volScaleText([...SMALL_G].filter(g => allGroups.has(g)))} Подход засчитывается целиком целевой группе и наполовину остальным работающим. ${S.goal === 'strength' ? 'В силовом цикле объём ниже — это нормально.' : S.goal === 'gentle' ? 'Сначала суставы и техника.' : ''}</p>
       </figcaption>
     </figure>
   </header>

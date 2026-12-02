@@ -80,9 +80,10 @@ function logPick(load = muscleLoad(), opt = {}) {
   const can = g => EX.some(ex => ex.g === g && available(ex, E) && ex.lvl <= lvlMax && (S.format !== 'static' || staticOk(ex)) && fitsBody(ex));
   const order = g => GROUPS.findIndex(x => x.id === g), sc = volScale();
   const rows = loadGroups().map(g => {
-    const L = load[g], need = Math.max(0, sc.lo - L.v);
+    /* нижняя граница — по группе: у малой (приводящие) своя (volScaleOf, 11-planner.js) */
+    const L = load[g], lo = volScaleOf(g).lo, need = Math.max(0, lo - L.v);
     return {g, v:L.v, st:L.st, age:L.last ? L.last.age : null, sets:L.last ? L.last.sets : 0, need,
-      p:GROUP_W[g] * (need / sc.lo + 0.1) * (L.st === 'recovering' ? 0.5 : 1)};
+      p:GROUP_W[g] * (need / lo + 0.1) * (L.st === 'recovering' ? 0.5 : 1)};
   });
   const rest = rows.filter(r => r.st === 'loaded');
   const cand = rows.filter(r => r.st !== 'loaded' && r.v < sc.hi && can(r.g)).sort((a, b) => b.p - a.p || order(a.g) - order(b.g));
@@ -190,7 +191,7 @@ function logPickHtml(p) {
   const rows = lp.pick.rows.slice().sort((a, b) => b.p - a.p || order(a.g) - order(b.g));
   const li = rows.map(r => {
     const today = Math.round((p.gvol[r.g] || 0) * 2) / 2;
-    return `<li><span class="ar-i st-${r.st}" aria-hidden="true"></span><p><b>${GN[r.g]}:</b> ${fmtNum(r.v)} ${'из {n} за 7 дней,'.replace('{n}', volScale().lo)} ${restText(r)}${r.st === 'recovering' ? ' — восстанавливается, на подход меньше' : ''}<em class="lp-add">${today ? `сегодня +${fmtNum(today)}` : 'сегодня без упражнений'}</em></p></li>`;
+    return `<li><span class="ar-i st-${r.st}" aria-hidden="true"></span><p><b>${GN[r.g]}:</b> ${fmtNum(r.v)} ${'из {n} за 7 дней,'.replace('{n}', fmtNum(volScaleOf(r.g).lo))} ${restText(r)}${r.st === 'recovering' ? ' — восстанавливается, на подход меньше' : ''}<em class="lp-add">${today ? `сегодня +${fmtNum(today)}` : 'сегодня без упражнений'}</em></p></li>`;
   }).join('');
   const rest = (lp.pick.rest || []).filter(r => r && GN[r.g]);
   const skip = rest.length ? `<p class="lp-skip">Отдыхают — нагружены меньше 48 ч назад: ${rest.map(r => `${GN[r.g].toLowerCase()} (${agoText(r.age)})`).join(', ')}.</p>` : '';
@@ -218,21 +219,35 @@ document.addEventListener('click', e => {
    и кнопка «Собрать тренировку на сегодня» (на другие мышцы, logPick). Основание — то же, что у статуса «нагружена»:
    Morán-Navarro et al., Eur J Appl Physiol 2017 — без отказа восстановление в основном за 24–48 ч. Было: на следующий день
    тот же план с «Начать», а «нагружена, меньше 48 ч» — только в журнале. */
-function restTodayGroups(p, data = typeof LOG !== 'undefined' ? LOG.data : null, today = todayKey()) {
-  if (!p || !p.items || !data) return [];
-  const load = muscleLoad(data, today), main = new Map();
-  for (const it of p.items) for (const g of mainGroupsOf(it.ex)) main.set(g, (main.get(g) || 0) + (it.rx.circ ? it.rounds || 1 : it.rx.sets));
+/* Вторая часть (4.115, Артём — старое 11: «в зале не срабатывает, у Галины дома работает»). Разница: Галина вчера сделала всю
+   тренировку, а Артём — два упражнения из шести (жим ногами и румынскую тягу): вчера работали три группы из девяти, и правило
+   «хотя бы половина» молчало, хотя план на сегодня снова начинается с тех же ног. Теперь строка есть и тогда, когда на группы,
+   которые вчера работали, приходится не меньше трети подходов сегодняшнего плана (по целевой группе упражнения): ACSM, Garber et
+   al., MSSE 2011 (по пересказу Kravitz, unm.edu) — 48 ч между тренировками одной группы мышц. Слова — свои: «эти мышцы снова в
+   плане», а не «вся тренировка». В «жим / тяга / ноги» день тяги после дня жима строку не получает: целевые группы у них разные */
+function restTodayInfo(p, data = typeof LOG !== 'undefined' ? LOG.data : null, today = todayKey()) {
+  const none = {groups:[], partial:false};
+  if (!p || !p.items || !data) return none;
+  const load = muscleLoad(data, today), main = new Map(), setsOf = it => it.rx.circ ? it.rounds || 1 : it.rx.sets;
+  for (const it of p.items) for (const g of mainGroupsOf(it.ex)) main.set(g, (main.get(g) || 0) + setsOf(it));
   const planG = [...main].filter(([g, n]) => n >= LOAD.minSets && load[g]).map(([g]) => g);
-  if (planG.some(g => load[g].last && load[g].last.age === 0)) return [];
+  if (planG.some(g => load[g].last && load[g].last.age === 0)) return none;
   const tired = planG.filter(g => load[g].last && load[g].last.age === 1);
-  return tired.length && tired.length * 2 >= planG.length ? tired : [];
+  if (tired.length && tired.length * 2 >= planG.length) return {groups:tired, partial:false};
+  const own = it => it.ex.g !== 'cardio' && load[it.ex.g] && load[it.ex.g].last && load[it.ex.g].last.age === 1 && load[it.ex.g].last.sets >= LOAD.minSets;
+  const all = p.items.reduce((a, it) => a + setsOf(it), 0), hit = p.items.filter(own);
+  if (!all || hit.reduce((a, it) => a + setsOf(it), 0) * 3 < all) return none;
+  return {groups:[...new Set(hit.map(it => it.ex.g))], partial:true};
 }
+function restTodayGroups(p, data, today) { return restTodayInfo(p, data, today).groups; }
 function restTodayHtml(p) {
   if (S.view !== 'plan') return '';
-  const tired = restTodayGroups(p); if (!tired.length) return '';
+  const info = restTodayInfo(p), tired = info.groups; if (!tired.length) return '';
   const list = tired.map(g => GN[g].toLowerCase()).join(', ');
+  const why = info.partial ? 'Вчера уже работали: {list} — в этой тренировке они снова. Им нужно 24–48 часов, чтобы восстановиться, — эту тренировку лучше сделать завтра.'
+    : 'Вчера уже работали мышцы этой тренировки: {list}. Им нужно 24–48 часов, чтобы восстановиться, — эту тренировку лучше сделать завтра.';
   return `<section class="ar lp rest-today" aria-labelledby="rt-h"><h2 id="rt-h">${'Сегодня лучше отдых'}</h2>
-    <p>${esc('Вчера уже работали мышцы этой тренировки: {list}. Им нужно 24–48 часов, чтобы восстановиться, — эту тренировку лучше сделать завтра.'.replace('{list}', list))}</p>
+    <p>${esc(why.replace('{list}', list))}</p>
     <p>${'Хочется позаниматься сегодня — соберите тренировку на мышцы, которые отдохнули.'}</p>
     <p><button type="button" class="btn btn-2" data-logpick="rest">${'Собрать тренировку на сегодня →'}</button></p>
     <p class="p-hint" id="rt-msg" role="status" hidden></p></section>`;
