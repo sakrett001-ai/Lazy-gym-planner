@@ -2069,7 +2069,7 @@ const fakeBluetooth = () => {
   await T.pg.evaluate(() => document.querySelector('#plan-export').click()); await T.pg.waitForTimeout(150);
   await T.pg.evaluate(() => document.querySelector('#po-copy').click()); await T.pg.waitForFunction(() => window.__copied, null, { timeout: 10000 });
   const text = await T.pg.evaluate(() => window.__copied), link = (text.match(/https?:\/\/\S+#plan=[A-Za-z0-9_-]+/) || [''])[0];
-  check(link.startsWith(base + '#plan=z') && /Место: Дом/.test(text) && /Локти под 45°/.test(text) && !sent.some(n => /Гоблет/.test(n)), `«Скопировать текст»: читаемый план и ссылка на этот сайт (${link.length} знаков)`);
+  check(link.startsWith(base + '#plan=y') && /Место: Дом/.test(text) && /Локти под 45°/.test(text) && !sent.some(n => /Гоблет/.test(n)), `«Скопировать текст»: читаемый план и ссылка на этот сайт (${link.length} знаков)`);
   check(/Скопировано: текст плана и ссылка/.test(await T.pg.textContent('#po-msg')), 'сообщение о копировании текста со ссылкой');
   await T.ctx.close();
   /* получатель: чистый телефон, не первый запуск */
@@ -2337,6 +2337,9 @@ await (await import('./ui-check-4114.mjs')).default({ browser, open, check, fake
 /* 4.116, первый вход и «Поделиться» — отдельным модулем (сервис-воркер, заставка, «Поделиться планом» наверху, ссылка на план,
    свой план, системная «Назад» и «Журнал» при запуске, картинка итога); четвёртый шаг вопросов — в блоке мастера выше */
 await (await import('./ui-check-4116.mjs')).default({ browser, check, fakeFigures, file, errors });
+
+/* 4.118, часть А — прочность данных, диктор, ярды, QR-код и плотная ссылка — отдельным модулем */
+await (await import('./ui-check-4118a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

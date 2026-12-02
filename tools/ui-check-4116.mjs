@@ -62,7 +62,7 @@ export default async function run({ browser, check, fakeFigures, file, errors })
     await p.evaluate(() => { window.__shared = null; navigator.share = d => { window.__shared = d; return Promise.resolve(); }; });
     await tap(p, '#plan-share'); await p.waitForFunction(() => window.__shared, null, { timeout: 10000 });
     const sh = await p.evaluate(() => ({ url: __shared.url, text: __shared.text, plan: planText() }));
-    check(sh.url.startsWith(base + '#plan=z') && /#plan=z[A-Za-z0-9_-]+$/.test(sh.url) && sh.text === sh.plan, `«Поделиться планом»: меню «Поделиться» с текстом плана и ссылкой (${sh.url.length} знаков)`);
+    check(sh.url.startsWith(base + '#plan=y') && /#plan=y[A-Za-z0-9_-]+$/.test(sh.url) && sh.text === sh.plan, `«Поделиться планом»: меню «Поделиться» с текстом плана и ссылкой (${sh.url.length} знаков)`);
     /* отменили — так и сказано */
     await p.evaluate(() => { navigator.share = () => Promise.reject(Object.assign(new Error('cancel'), { name: 'AbortError' })); });
     await tap(p, '#plan-share'); await tick(300);
@@ -77,7 +77,7 @@ export default async function run({ browser, check, fakeFigures, file, errors })
     const d = await phone({ hasTouch: false, isMobile: false, viewport: { width: 1280, height: 900 } }); await d.p.goto(base); await loaded(d.p);
     await d.p.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__copied = t; return Promise.resolve(); } } }); });
     await d.p.click('#plan-share'); await d.p.waitForFunction(() => window.__copied, null, { timeout: 10000 });
-    check(/#plan=z/.test(await d.p.evaluate(() => __copied)) && /^Скопировано: текст плана и ссылка/.test(await d.p.textContent('#copy-msg')), 'компьютер: «Поделиться планом» копирует текст со ссылкой и говорит об этом');
+    check(/#plan=y/.test(await d.p.evaluate(() => __copied)) && /^Скопировано: текст плана и ссылка/.test(await d.p.textContent('#copy-msg')), 'компьютер: «Поделиться планом» копирует текст со ссылкой и говорит об этом');
     await d.ctx.close();
   }
 
@@ -123,8 +123,8 @@ export default async function run({ browser, check, fakeFigures, file, errors })
     check(await p.textContent('#pi-add') === 'Добавить в свои планы', 'отметил флажок — «Добавить в свои планы»');
     await tap(p, '#plan-in [data-pi]'); await tap(p, '#pi-add'); await tick(600);
     check(await p.evaluate(() => S.customs.length === 1 && S.mode === 'custom' && customOf().name === 'Всё тело' && !document.querySelector('#plan-in[open]')), '«Открыть мой план» — открыт свой, копии нет');
-    /* обрезанная ссылка — только сообщение (Кира 12) */
-    await p.goto(base + hash.slice(0, 300)); await p.waitForSelector('#plan-in[open]', { timeout: 15000 }); await tick(300);
+    /* обрезанная ссылка — только сообщение (Кира 12); с 4.118 ссылка плотная и короче 300 знаков — режем пополам */
+    await p.goto(base + hash.slice(0, Math.floor(hash.length / 2))); await p.waitForSelector('#plan-in[open]', { timeout: 15000 }); await tick(300);
     check(await p.evaluate(() => /повреждена/.test($('#plan-in .warn')?.textContent || '') && !/Вам прислали/.test($('#plan-in').textContent)), 'обрезанная ссылка: сообщение без «Вам прислали план…»');
     await ctx.close();
   }

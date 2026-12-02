@@ -172,6 +172,7 @@ function planOutHtml() {
       <label>От кого<input id="po-from" type="text" maxlength="${CUSTOM_TEXT}" value="${esc(S.author || '')}" placeholder="Ваше имя" autocomplete="off"></label>
     </div>
     <p class="p-hint" id="po-msg" role="status"></p>
+    <div class="plan-qr" id="po-qr" hidden></div>
     <div class="gear-btns po-btns">
       <button type="button" class="btn btn-2" id="po-close">Закрыть</button>
       <button type="button" class="btn btn-2" id="po-copy">Скопировать текст</button>
@@ -204,6 +205,8 @@ async function planOutAction(kind) {
     const r = await clipText(made.then(m => m.text));
     if (r === true) msg.textContent = 'Скопировано: текст плана и ссылка. По ссылке план откроется сразу; текст целиком можно вставить и в «Загрузить план».';
     else clipFallback(msg, r);
+    /* и QR-код ссылки (4.118, 14d-qr.js) */
+    if (typeof qrShow === 'function') qrShow($('#po-qr'), (await made).url);
     return;
   }
   if (kind === 'share') {
@@ -261,7 +264,7 @@ function planInHtml() {
     body = `${meta ? `<p class="cp-sub pi-meta">${meta}</p>` : ''}${r.note ? `<p class="c-note">${esc(r.note)}</p>` : ''}
       ${r.newer ? `<p class="warn">${link || r.fromLink ? 'Ссылка сделана в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.' : 'Файл сделан в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.'}</p>` : ''}
       ${r.unknown.length ? `<p class="warn">Этой версии приложения неизвестны упражнения: ${esc(r.unknown.join(', '))}. Они будут пропущены.</p>` : ''}
-      ${r.cut ? `<p class="warn">В файле больше ${PLAN_FILE_PLANS} планов — загрузятся первые ${PLAN_FILE_PLANS}.</p>` : ''}
+      ${r.cut ? `<p class="warn">${link || r.fromLink ? `В ссылке больше ${PLAN_FILE_PLANS} планов — откроются первые ${PLAN_FILE_PLANS}.` : `В файле больше ${PLAN_FILE_PLANS} планов — загрузятся первые ${PLAN_FILE_PLANS}.`}</p>` : ''}
       ${r.plans.filter(p => p.all).map(p => { const i = r.plans.indexOf(p), n = Math.ceil(p.all.length / CUSTOM_MAX); return `<div class="warn pi-over"><p>${`В плане «${esc(p.name)}» — ${p.all.length} ${plural(p.all.length, 'упражнение', 'упражнения', 'упражнений')}, а в один свой план помещается ${CUSTOM_MAX}: войдут первые ${CUSTOM_MAX}, остальные ${p.all.length - CUSTOM_MAX} не войдут.`}</p><label class="pi-split"><input type="checkbox" data-pi-split="${i}"> ${`Разбить на ${n} ${plural(n, 'план', 'плана', 'планов')} — войдут все упражнения`}</label></div>`; }).join('')}
       <fieldset class="po-set"><legend>${link || r.fromLink ? 'Планы по ссылке' : 'Планы в файле'}</legend>${r.plans.map((p, i) => { const have = typeof planHave === 'function' ? planHave(p) : null; return `<div class="pi-row"><label class="po-opt pi-plan"><input type="checkbox" data-pi="${i}"${have ? '' : ' checked'}><span><b>${esc(p.name)}</b><small>${p.items.length} ${plural(p.items.length, 'упражнение', 'упражнения', 'упражнений')}${p.all ? ` ${'из'} ${p.all.length}` : ''}${planInSetup(p) ? ` — ${esc(planInSetup(p))}` : ''}</small>${!common && p.group ? `<small>программа: ${esc(p.group)}</small>` : ''}${planInHaveHtml(have)}</span></label>`
         + (p.items.length ? `<details class="pi-items"${one ? ' open' : ''}><summary>${'Упражнения'}</summary><ol>${planInItems(p)}</ol></details>` : '') + `</div>`; }).join('')}</fieldset>
@@ -283,7 +286,12 @@ function openPlanIn(result = null) {
   if (!d) {
     d = document.createElement('dialog'); d.id = 'plan-in'; d.className = 'gear-view'; d.setAttribute('aria-label', 'Загрузить план'); document.body.appendChild(d);
     /* первый запуск по ссылке: окно закрыли, не добавив план, — вопросы (11m-plan-link.js: planInClosed) */
-    d.addEventListener('close', () => { if (typeof planInClosed === 'function') planInClosed(); });
+    d.addEventListener('close', () => {
+      if (typeof planInClosed === 'function') planInClosed();
+      /* окно открылось само (ссылка на план при запуске) — фокусу некуда вернуться, и он уходил на всю страницу (4.118,
+         Галина 8: Esc в «План по ссылке», дальше Tab — с шапки). Тогда — на выбранную вкладку */
+      setTimeout(() => { const a = document.activeElement; if ((!a || a === document.body) && !document.querySelector('dialog[open]')) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); } }, 0);
+    });
   }
   d.setAttribute('aria-label', result && result.link ? 'План по ссылке' : 'Загрузить план');
   d.innerHTML = planInHtml(); if (!d.open) d.showModal();
@@ -325,7 +333,8 @@ document.addEventListener('click', e => {
     const wv = $('#workout-view');
     if (wv && wv.open && typeof workout !== 'undefined' && workout) {
       if (typeof renderSetup === 'function') renderSetup();
-      const m = $('#wv-save-status'); if (m) m.textContent = have ? `${'Такой план у вас уже есть:'} «${have.name}». ${'Тренировка продолжается.'}` : `${'Добавлено в свои планы:'} «${added.map(c => c.name).join('», «')}». ${'Тренировка продолжается; новый план откройте в своих планах после неё.'}`;
+      const t = have ? `${'Такой план у вас уже есть:'} «${have.name}». ${'Тренировка продолжается.'}` : `${'Добавлено в свои планы:'} «${added.map(c => c.name).join('», «')}». ${'Тренировка продолжается; новый план откройте в своих планах после неё.'}`;
+      if (typeof wvStatus === 'function') wvStatus(t, true); /* строка не живая (4.118) — объявление через #wv-say */
       return;
     }
     showAddedPlan(added[0].id);

@@ -16,6 +16,8 @@ const DURATIONS = {
   mid:{name:'45', hint:'мин', lo:40, hi:50, target:45, say:'45 мин'},
   long:{name:'60+', hint:'мин', lo:60, hi:80, target:65, say:'60 мин и больше'}
 };
+/* без прототипа: время «constructor» из копии — неизвестное (4.118, Ксения 4; 11-planner.js) */
+Object.setPrototypeOf(DURATIONS, null);
 const DOSE_MIN_SETS = 2, DOSE_MAX_SETS = 6, DOSE_MAX_ROUNDS = 6, DOSE_MAX_SERIES = 4, DOSE_COUNTS = [3, 4, 5, 6, 7, 8, 9, 10];
 /* новичку — не больше 8 упражнений: за одну тренировку не больше новых названий, остальное время добирается подходами
    (решение владельца 14.11.2026: «Рельеф» на 45 минут давал новичку 10 упражнений по 2 подхода) */

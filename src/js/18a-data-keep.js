@@ -77,6 +77,18 @@ function legacyCtxSame(stamp) {
   try { const a = JSON.parse(stamp); return Array.isArray(a) && a[0] === S.mode && a[1] === S.day && a[2] === S.week && a[3] === S.format && a[4] === S.goal; } catch (e) { return false; }
 }
 
+/* Начатая тренировка, которая не читается (4.118, Ксения 7): мусор или обрезанный текст вместо неё — «Продолжить тренировку»
+   раньше просто пропадала, молча. Теперь исходное отложено (его можно скачать), на плашке сказано, что продолжить её нельзя,
+   а подходы — в журнале. Отложить не удалось (хранилище полно) — не трогаем, плашка та же */
+function workoutKeepCheck() {
+  const raw = Keep.get(WORKOUT_STORE); if (raw == null) return;
+  let o; try { o = JSON.parse(raw); } catch (e) { o = undefined; }
+  if (o === null || wkNormalize(o, Date.now(), todayKey())) return;
+  if (Keep.quarantine(WORKOUT_STORE, raw, 'workout: unreadable')) Keep.remove(WORKOUT_STORE);
+  Keep.note('workout', {empty:!raw.trim()});
+}
+workoutKeepCheck();
+
 /* ---------- подход, который записала другая вкладка ---------- */
 /* у подхода на экране сейчас запись, которой не было, когда его показали: её сделала другая вкладка */
 function workoutTaken(step) {
@@ -98,7 +110,7 @@ function workoutCommitTaken(step, got, taken) {
   const next = workoutFirstOpen(workout.queue, workout.index);
   if (next < 0) { workoutFinish(); return; }
   workoutShow(next);
-  $('#wv-save-status').textContent = `${'Подход'} ${step.k + 1} ${'уже записан в другой вкладке:'} ${setText(taken, ex)}. ${'Этот записан подходом'} ${k + 1}.`;
+  wvStatus(`${'Подход'} ${step.k + 1} ${'уже записан в другой вкладке:'} ${setText(taken, ex)}. ${'Этот записан подходом'} ${k + 1}.`, true);
   saveWorkout();
 }
 /* журнал изменила другая вкладка: экран тренировки — по журналу. Подход на экране записан там, а здесь в полях ничего
@@ -113,16 +125,22 @@ function workoutOtherTab() {
     const next = workoutFirstOpen(workout.queue, workout.index);
     if (next < 0) { workoutFinish(); return; }
     workoutShow(next);
-    $('#wv-save-status').textContent = `${'Подход'} ${step.k + 1} ${'записан в другой вкладке:'} ${setText(v, step.it.ex)}.`;
+    wvStatus(`${'Подход'} ${step.k + 1} ${'записан в другой вкладке:'} ${setText(v, step.it.ex)}.`, true);
   } else if (typeof workoutTick === 'function') workoutTick();
 }
 
 /* короткое объявление для диктора (переспрос «Точно удалить запись за …?» — смена имени кнопки в фокусе озвучивается не везде) */
+/* Живая область — с запуска (keepPaint), а не в момент первого объявления (4.118, Галина 8): область, вставленная в страницу
+   вместе с текстом, многие дикторы не слышат — «Точно удалить запись за …?» звучало только сменой имени кнопки */
+function keepLive() {
+  if (typeof document === 'undefined' || !document.body || !document.getElementById) return null;
+  let el = document.getElementById('keep-live');
+  if (!el) { el = document.createElement('p'); el.id = 'keep-live'; el.className = 'vh'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  return el;
+}
 function keepSay(text) {
-  if (typeof document === 'undefined' || !document.body || !document.getElementById) return;
   try {
-    let el = document.getElementById('keep-live');
-    if (!el) { el = document.createElement('p'); el.id = 'keep-live'; el.className = 'vh'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    const el = keepLive(); if (!el) return;
     el.textContent = ''; setTimeout(() => { el.textContent = text; }, 30);
   } catch (e) {}
 }
@@ -169,22 +187,31 @@ function keepBadHtml() {
     + `${st === 'full' ? 'Место могли занять и другие страницы этого сайта.' : 'Так бывает в приватном окне или при запрете сохранять данные сайтов.'} ${'Пока страница открыта, записанное есть в памяти — сохраните полную копию в файл, чтобы его не потерять.'}</p>`
     + `<div class="keep-b"><button type="button" class="btn" data-keep="backup">${'Сохранить копию в файл'}</button></div></div>`;
 }
+/* Плашка о спасённых данных (4.118, Ксения 8): что не читалось — по каждому ключу своими словами (пустое значение — «оказалось
+   пустым», настройки-массив — «не читались», а не «заменена обычными: .»), что сохранено и что делать. «Испорченное не
+   стёрто…» и «Скачать испорченное» — только когда отложенное есть: пустые значения отложить нечего. */
+const KEEP_NOTE_IDS = ['settings', 'log', 'body', 'workout', 'safe'];
 function keepNoteHtml() {
   const notes = Keep.notes(), parts = [keepBadHtml()];
   const fixed = [];
-  const s = notes.get('settings'); if (s && !KEEP_DISMISSED.has('settings')) fixed.push(s.whole ? 'Сохранённые настройки не читались — открыты обычные.' : `Часть сохранённых настроек была испорчена и заменена обычными: ${settingsBadText(s.fields)}.`);
-  const l = notes.get('log'); if (l && !KEEP_DISMISSED.has('log')) fixed.push(l.whole ? 'Журнал в памяти браузера не читался.' : l.cut ? `Журнал в памяти браузера был обрезан — уцелело записей: ${l.kept}.` : `В журнале в памяти браузера были испорченные записи — они не показываются: ${logDropText(l.drops)}.`);
-  const b = notes.get('body'); if (b && !KEEP_DISMISSED.has('body')) fixed.push(`Часть замеров в памяти браузера не читалась — пропущено: ${b.dropped}.`);
+  const s = notes.get('settings'); if (s && !KEEP_DISMISSED.has('settings')) fixed.push(s.empty ? 'Сохранённые настройки оказались пустыми — открыты обычные.' : s.whole ? 'Сохранённые настройки не читались — открыты обычные.'
+    : s.fields.length ? `Часть сохранённых настроек была испорчена и заменена обычными: ${settingsBadText(s.fields)}.` : 'Часть сохранённых настроек была испорчена и заменена обычными.');
+  const l = notes.get('log'); if (l && !KEEP_DISMISSED.has('log')) fixed.push(l.empty ? 'Журнал в памяти браузера оказался пустым.' : l.whole ? 'Журнал в памяти браузера не читался.' : l.cut ? `Журнал в памяти браузера был обрезан — уцелело записей: ${l.kept}.` : `В журнале в памяти браузера были испорченные записи — они не показываются: ${logDropText(l.drops)}.`);
+  const b = notes.get('body'); if (b && !KEEP_DISMISSED.has('body')) fixed.push(b.empty ? 'Замеры в памяти браузера оказались пустыми.' : b.whole ? 'Замеры в памяти браузера не читались.'
+    : b.cut && !b.dropped ? `Замеры в памяти браузера были обрезаны — уцелело: ${b.kept}.` : `Часть замеров в памяти браузера не читалась — пропущено: ${b.dropped}.`);
+  const w = notes.get('workout'); if (w && !KEEP_DISMISSED.has('workout')) fixed.push(`${w.empty ? 'Начатая тренировка в памяти браузера оказалась пустой — продолжить её нельзя.' : 'Начатая тренировка в памяти браузера не читалась — продолжить её нельзя.'} ${'Записанные подходы — в журнале.'}`);
   const safe = notes.get('safe'); if (safe && !KEEP_DISMISSED.has('safe')) fixed.push('Приложение не открылось с сохранёнными настройками и запущено с обычными. Журнал и замеры на месте.');
-  if (fixed.length) parts.push(`<div class="keep-note" role="status"><p>${fixed.map(esc).join(' ')} ${'Испорченное не стёрто: оно сохранено отдельно, его можно скачать файлом.'}</p>`
-    + `<div class="keep-b"><button type="button" class="btn btn-2" data-keep="broken">${'Скачать испорченное'}</button>`
+  const kept = Keep.broken().length;
+  if (fixed.length) parts.push(`<div class="keep-note" role="status"><p>${fixed.map(esc).join(' ')} ${kept ? 'Испорченное не стёрто: оно сохранено отдельно, его можно скачать файлом.' : 'Отдельно сохранять было нечего: там было пусто.'} ${'Если есть резервная копия, всё можно вернуть из неё: «Журнал» → «Восстановить из копии».'}</p>`
+    + `<div class="keep-b">${kept ? `<button type="button" class="btn btn-2" data-keep="broken">${'Скачать испорченное'}</button>` : ''}`
     /* «Удалить» — только когда испорченное действительно лежит отдельно (решение владельца по 4.107, вопрос 6) */
-    + (Keep.broken().length ? `<button type="button" class="btn btn-2" data-keep="drop" aria-label="${'Удалить испорченные данные'}">${'Удалить'}</button>` : '')
+    + (kept ? `<button type="button" class="btn btn-2" data-keep="drop" aria-label="${'Удалить испорченные данные'}">${'Удалить'}</button>` : '')
     + `<button type="button" class="btn btn-2" data-keep="ok">${'Понятно'}</button></div></div>`);
   return parts.join('');
 }
 function keepPaint() {
   if (typeof document === 'undefined' || !document.body || !document.querySelector) return;
+  try { keepLive(); } catch (e) {}
   const html = keepNoteHtml();
   let box = document.getElementById('keep-notes');
   if (!box) { if (!html) return; box = document.createElement('div'); box.id = 'keep-notes'; const main = document.querySelector('main'); if (main && main.parentNode) main.parentNode.insertBefore(box, main); else document.body.prepend(box); }
@@ -217,7 +244,7 @@ document.addEventListener('click', e => {
   else if (a === 'drop' && !t.classList.contains('armed')) armDelete(t, 'Точно удалить испорченные данные?', 'Удалить испорченные данные');
   else if (a === 'ok' || a === 'drop') {
     if (a === 'drop') Keep.clearBroken();
-    for (const k of ['settings', 'log', 'body', 'safe']) KEEP_DISMISSED.add(k); keepPaint();
+    for (const k of KEEP_NOTE_IDS) KEEP_DISMISSED.add(k); keepPaint();
     if (a === 'drop') keepSay('Испорченные данные удалены.');
     const f = $('#views button[aria-selected="true"]') || $('#views button'); if (f) f.focus();
   }

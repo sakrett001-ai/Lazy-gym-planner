@@ -22,7 +22,7 @@ const HEALTH = [
   {id:'surgery', name:'Недавняя операция или травма'},
   {id:'doctor', name:'Врач ограничил нагрузку'}
 ];
-const HEALTH_BY = Object.fromEntries(HEALTH.map(h => [h.id, h]));
+const HEALTH_BY = Object.assign(Object.create(null), Object.fromEntries(HEALTH.map(h => [h.id, h])));
 function ensureHealth(s) { s.health = Array.isArray(s.health) ? HEALTH.map(h => h.id).filter(id => s.health.includes(id)) : []; return s.health; }
 ensureHealth(S);
 

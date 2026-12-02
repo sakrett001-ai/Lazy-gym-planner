@@ -41,7 +41,8 @@ const PROTECT = [
   {id:'achilles', name:'Ахилловы сухожилия', acc:'ахилловы сухожилия', part:'ахилловы сухожилия'},
   {id:'hams', name:'Задняя поверхность бедра', acc:'заднюю поверхность бедра', part:'задняя поверхность бедра'}
 ].map(p => ({...p, rules:p.base ? [] : STRESS_RULES.filter(r => r.parts.includes(p.part)).map(r => r.id)}));
-const PROTECT_BY = Object.fromEntries(PROTECT.map(p => [p.id, p]));
+/* без прототипа: отметка «constructor» из копии или хранилища — неизвестная (4.118, Ксения 4; 11-planner.js) */
+const PROTECT_BY = Object.assign(Object.create(null), Object.fromEntries(PROTECT.map(p => [p.id, p])));
 /* ударные и рывковые движения: пиковая нагрузка на суставы в несколько раз больше веса тела */
 const GENTLE_SKIP_PATTERNS = new Set(['jump', 'burpee', 'climb']), GENTLE_SKIP = new Set(['kbswing', 'kbswing1', 'kbclean', 'kbsnatch']);
 /* Строже обычных отметок — правила, которых нет в метках (метка видна всем, а это — только для отмеченного):

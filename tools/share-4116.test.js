@@ -90,7 +90,7 @@ test('«Поделиться планом»: меню «Поделиться» �
   assert.equal(a.get('canSharePlan()'), true);
   const msg = {textContent:'x'}; a.context.document.querySelector = s => s === '#copy-msg' ? msg : null;
   await a.get('planShare()');
-  assert(got && got.title && /#plan=z/.test(got.url) && got.text === a.get('planText()'), JSON.stringify(got && {title:got.title, url:got.url.slice(0, 60)}));
+  assert(got && got.title && /#plan=y/.test(got.url) && got.text === a.get('planText()'), JSON.stringify(got && {title:got.title, url:got.url.slice(0, 60)}));
   assert.equal(msg.textContent, '');
   a.context.navigator.share = async () => { throw Object.assign(new Error('cancel'), {name:'AbortError'}); };
   await a.get('planShare()');

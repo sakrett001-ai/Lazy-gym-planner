@@ -42,13 +42,17 @@ function bodyParse(text) {
   return {rows:mergeBodyRows([], rows), dropped:dropped.n, cut, whole:false};
 }
 let bodyBase = null;
+/* испорченное отложено — на его место сразу записываются уцелевшие замеры (4.118, Ксения 1: как у журнала, 13-log.js:
+   logLoadLocal); не удалось отложить — хранилище не трогаем */
 function bodyLoad() {
   const raw = Keep.get(BODY_KEY); bodyBase = raw;
   if (raw == null) return;
   const p = bodyParse(raw);
-  if (!p) { Keep.quarantine(BODY_KEY, raw, 'body: unreadable'); Keep.note('body', {dropped:'все'}); return; }
-  BODY.rows = p.rows;
-  if (p.dropped || p.cut) { Keep.quarantine(BODY_KEY, raw, 'body'); Keep.note('body', {dropped:p.whole ? 'все' : p.dropped}); }
+  if (p) BODY.rows = p.rows;
+  if (p && !p.dropped && !p.cut) return;
+  const kept = Keep.quarantine(BODY_KEY, raw, p ? 'body' : 'body: unreadable');
+  Keep.note('body', !p || p.whole ? {whole:true, empty:!raw.trim()} : {dropped:p.dropped, cut:p.cut, kept:p.rows.length});
+  if (kept) { const text = JSON.stringify({rows:BODY.rows}); if (Keep.set(BODY_KEY, text)) bodyBase = text; }
 }
 /* запись поверх хранилища: замеры, записанные в другой вкладке, остаются (по дате: строка, которую эта вкладка не меняла, —
    из хранилища; удалённая другой вкладкой — удалена) */
@@ -274,7 +278,7 @@ function restoreMaxDay(obj) {
 /* журнал из копии и здешний: {next — объединённый по упражнениям, added — новых записей, joined — дополненных подходами из копии,
    same — уже были здесь, conflicts — дни, где подходы в копии и здесь различаются (оставлены здешние), drops, foreign} */
 function restoreLogPlan(obj) {
-  const c = checkLog(obj && obj.log, {strict:true, maxDay:restoreMaxDay(obj)}), out = {next:{}, added:0, joined:0, same:0, conflicts:new Set(), exercises:0, drops:c.r, foreign:Object.keys(c.foreign).filter(id => !LOG.foreign[id]), foreignData:c.foreign};
+  const c = checkLog(obj && obj.log, {strict:true, maxDay:restoreMaxDay(obj)}), out = {next:{}, added:0, joined:0, same:0, conflicts:new Set(), exercises:0, drops:c.r, foreign:Object.keys(c.foreign).filter(id => !Object.prototype.hasOwnProperty.call(LOG.foreign, id)), foreignData:c.foreign};
   const J = v => JSON.stringify(v ?? null);
   for (const [id, ss] of Object.entries(c.data)) {
     const cur = LOG.data[id] || [];
@@ -309,7 +313,20 @@ function restoreSettingsPlan(obj) {
   const differs = RESTORE_KEYS.some(k => k in obj.settings && J(s[k]) !== J(S[k]));
   /* новое устройство: здесь нет ни журнала, ни своих планов — по умолчанию берём из копии */
   const fresh = !journalDays() && S.customs.every(c => !c.items.length);
-  return {s, bad:bad.filter(k => k !== '*'), differs, fresh};
+  /* present — что из видимого человеку в копии есть (4.118, Ксения 13: в копии без цели «Взять из копии» называло цель
+     по умолчанию — «цель — Масса, своих планов — 0», хотя ни цели, ни планов копия не меняет) */
+  return {s, bad:bad.filter(k => k !== '*'), differs, fresh, present:RESTORE_KEYS.filter(k => k in obj.settings && !bad.includes(k))};
+}
+/* Копия сделана более новой версией приложения (4.118, Ксения 14): номер формата копии больше 2 или версия приложения новее
+   этой — как у файла плана, сказать, что непонятное будет пропущено, а не называть его «испорченным» */
+const verNums = v => typeof v === 'string' && /^\d+\.\d+\.\d+$/.test(v) ? v.split('.').map(Number) : null;
+function backupNewer(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  if (Number(obj.v) > 2) return true;
+  const a = verNums(obj.version), b = verNums(typeof window !== 'undefined' ? window.PODHOD_VERSION : '');
+  if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
 }
 /* Отметки «Что беречь», «Здоровье» и «больно» восстановление не снимает (4.113; Михаил 1, 13; Елена 2): при любом выборе
    остаются здешние и добавляются из копии. Раньше «Взять из копии» молча заменяло «Что беречь» отметками копии (у Елены
@@ -332,11 +349,13 @@ function restoreMarksPlan(sp) {
 /* отметки словами: «колено после операции, грыжа диска (поясница)»; «давление или сердце» */
 const marksProtectText = list => protectShown(list).map(p => p.name.toLowerCase()).join(', ');
 const marksHealthText = list => list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; ');
-/* «цель — Сила, своих планов — 2, мест — 4»; marks — что станет с отметками (restoreMarksPlan) */
-function settingsSummary(s, marks = null) {
+/* «цель — Сила, своих планов — 2, мест — 4»; marks — что станет с отметками (restoreMarksPlan); present — у копии: только то,
+   что в ней есть (restoreSettingsPlan), а нет ни цели, ни планов, ни мест — что есть: «мышцы, единицы веса» */
+function settingsSummary(s, marks = null, present = null) {
   const plans = (Array.isArray(s.customs) ? s.customs : []).filter(c => c && Array.isArray(c.items) && c.items.length).length;
-  const places = Array.isArray(s.places) ? s.places.length : 0, g = GOALS[s.goal];
-  const head = [g ? `цель — ${g.name}` : '', `своих планов — ${plans}`, places ? `мест — ${places}` : ''];
+  const places = Array.isArray(s.places) ? s.places.length : 0, g = GOALS[s.goal], has = k => !present || present.includes(k);
+  const head = [g && has('goal') ? `цель — ${g.name}` : '', has('customs') ? `своих планов — ${plans}` : '', places && has('places') ? `мест — ${places}` : ''];
+  if (present && !head.some(Boolean)) head.push(settingsBadText(present));
   if (!marks) return head.concat(Array.isArray(s.protect) && s.protect.length ? `суставов бережём — ${s.protect.length}` : '').filter(Boolean).join(', ');
   return head.filter(Boolean).join(', ') + '. '
     + `${'Что беречь:'} ${marks.protect.length ? marksProtectText(marks.protect) : 'ничего'}. `

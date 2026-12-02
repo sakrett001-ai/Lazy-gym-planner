@@ -20,6 +20,8 @@ let shareSum = null, shareBlob = null, shareMaking = null;
 /* итог для картинки: {day, title, min, rows:[{name, n, ton, skip, best}], n, worked, total} — из workoutFinish (14-workout-mode.js) */
 function shareSummarySet(sum) {
   shareSum = sum && sum.n > 0 ? sum : null; shareBlob = null; shareMaking = null;
+  /* 4.118 (Кира 8): ссылка на план этой тренировки — для QR-кода на картинке (14d-qr.js); готовится вместе с картинкой */
+  if (shareSum && shareSum.link === undefined) { const obj = typeof dayLinkObject === 'function' ? dayLinkObject() : null; shareSum.link = obj ? planLinkUrl(obj).catch(() => null) : null; }
   paintShareButton();
   if (shareSum) { const mine = shareSum; shareMaking = shareCardBlob(mine).then(b => { if (shareSum === mine) shareBlob = b; return b; }, () => null); }
 }
@@ -77,6 +79,53 @@ function cardBestText(b, ex) {
 /* строки упражнений: крупнее, когда их мало (Галина 12); не помещаются — меньше, потом в одну строку и «и ещё N» */
 const CARD_ROWS = [{rh:128, name:48, det:34}, {rh:108, name:42, det:31}, {rh:92, name:38, det:28}, {rh:74, name:34, det:0}];
 function cardRowsLayout(n, avail) { return CARD_ROWS.find(L => n * L.rh <= avail) || CARD_ROWS[CARD_ROWS.length - 1]; }
+/* текст — в строки по ширине w (по словам; слово длиннее строки — по буквам), не больше max строк; не поместилось — «…» только
+   в конце последней (4.118) */
+function cardWrap(g, text, w, max = 2) {
+  const out = []; let cur = '';
+  for (let word of String(text).split(/\s+/).filter(Boolean)) {
+    const t = cur ? `${cur} ${word}` : word;
+    if (g.measureText(t).width <= w) { cur = t; continue; }
+    if (cur) out.push(cur);
+    while (word.length > 1 && g.measureText(word).width > w) { let k = word.length - 1; while (k > 1 && g.measureText(word.slice(0, k)).width > w) k--; out.push(word.slice(0, k)); word = word.slice(k); }
+    cur = word;
+  }
+  if (cur) out.push(cur);
+  return out.length <= max ? out : out.slice(0, max - 1).concat(cardFit(g, out.slice(max - 1).join(' '), w));
+}
+/* Строки упражнений картинки итога (4.118): размер — самый крупный из CARD_ROWS, при котором помещаются все; строка — название
+   (до двух строк) и под ним «2 подхода · лучший: 20 кг × 8»; в самом мелком размере — в одну строку, если и название, и цифры
+   помещаются целиком. Строка, которая заходит на высоту QR-кода (qrTop), — уже (narrow). Не помещаются все и в мелком — сколько
+   влезло и «и ещё N». Вернёт {L, items:[{y, h, w, one, lines, right, det, dpx}], more, end} */
+function cardRowsFit(g, rows, {top, bottom, W, narrow, qrTop, font}) {
+  const texts = rows.map(r => { const best = cardBestText(r.best, r.ex), sets = `${r.n} ${plural(r.n, 'подход', 'подхода', 'подходов')}`;
+    return {name:cardClean(r.name), right:best ? `${sets} · ${best}` : sets, det:best ? `${sets} · ${'лучший:'} ${best}` : sets}; });
+  const make = (t, L, w) => {
+    g.font = `500 ${L.name}px ${font}`;
+    if (!L.det) {
+      const nw = g.measureText(t.name).width; g.font = `500 30px ${font}`; const rw = g.measureText(t.right).width;
+      if (nw + 32 + rw <= w) return {w, one:true, lines:[t.name], right:t.right, h:L.rh};
+      g.font = `500 ${L.name}px ${font}`;
+    }
+    const lines = cardWrap(g, t.name, w, 2), dpx = L.det || 28;
+    /* высота — как у прежних строк этого размера (rh), в мелком — название, подходы и 10 точек снизу; вторая строка названия —
+       ещё одна строка */
+    return {w, one:false, lines, det:L.det ? t.det : t.right, dpx, h:(L.det ? L.rh : L.name + dpx + 32) + (lines.length - 1) * Math.round(L.name * 1.18)};
+  };
+  const place = (L, lim) => {
+    const items = []; let y = top;
+    for (const t of texts) {
+      let it = make(t, L, W); if (narrow < W && y + it.h > qrTop - 24) it = make(t, L, narrow);
+      if (y + it.h > lim) break;
+      items.push({...it, y}); y += it.h;
+    }
+    return {items, end:y};
+  };
+  for (const L of CARD_ROWS) { const p = place(L, bottom); if (p.items.length === texts.length) return {L, ...p, more:0}; }
+  /* все не помещаются: самый мелкий размер, место под «и ещё N» */
+  const L = CARD_ROWS[CARD_ROWS.length - 1], p = place(L, bottom - 46);
+  return {L, ...p, more:texts.length - p.items.length};
+}
 async function cardFonts() {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) return;
   const sample = 'Тренировка Lazy Gym 0123456789';
@@ -115,27 +164,37 @@ async function shareCardBlob(sum) {
     g.fillStyle = C.good; g.font = `400 ${vpx}px ${DISP}`; g.fillText(v, tx + pad, ty + 100);
     g.fillStyle = C.ink; cardSize(g, l, tw - 2 * pad, `500 {px}px ${BODY}`, 30, 22); g.fillText(cardFit(g, l, tw - 2 * pad), tx + pad, ty + 146);
   });
+  /* 4.118 (Кира 8): QR-код плана этой тренировки — в правом нижнем углу, если он читается (14d-qr.js: qrCardPlace); строки
+     упражнений рядом с ним — уже, над подписью сайта — строка «Наведите камеру…» */
+  const link = sum.link ? await sum.link : null, qr = link && typeof qrMake === 'function' ? qrMake(link) : null, qp = qr ? qrCardPlace(qr) : null;
+  const qrTop = qp ? CARD_H - 72 - qp.size : CARD_H;
   /* упражнения — сделанные (на экране итога видны и пропущенные, на картинке — то, что сделано): название крупно, под ним —
-     подходы и лучший подход (Руслан 21); строк много — мельче и в одну строку */
-  const rows = sum.rows.filter(r => r.n > 0), top = ty + th + 40, bottom = CARD_H - 150, L = cardRowsLayout(rows.length, bottom - top);
-  const fit = Math.floor((bottom - top) / L.rh), shown = rows.length > fit ? rows.slice(0, fit - 1) : rows;
+     подходы и лучший подход (Руслан 21); строк много — мельче. 4.118: название не режется посередине («Жим сидя в тр…» рядом с
+     кодом) — переносится до двух строк, «…» — только в конце второй; в одну строку — только если и название, и цифры
+     помещаются целиком (cardRowsFit) */
+  /* с кодом — до строки «Наведите камеру…» (её верх — около CARD_H − 172) */
+  const rows = sum.rows.filter(r => r.n > 0), top = ty + th + 40, bottom = CARD_H - (qp ? 176 : 150);
+  const lay = cardRowsFit(g, rows, {top, bottom, W, narrow:qp ? W - qp.size - 32 : W, qrTop, font:BODY}), L = lay.L;
   g.strokeStyle = C.line; g.lineWidth = 2;
-  shown.forEach((r, i) => {
-    const y = top + i * L.rh, best = cardBestText(r.best, r.ex), sets = `${r.n} ${plural(r.n, 'подход', 'подхода', 'подходов')}`;
-    if (i) { g.beginPath(); g.moveTo(X, y); g.lineTo(X + W, y); g.stroke(); }
-    const name = cardClean(r.name);
-    if (L.det) {
-      g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; g.fillText(cardFit(g, name, W), X, y + L.name + 10);
-      g.font = `500 ${L.det}px ${BODY}`; g.fillStyle = C.muted; g.fillText(cardFit(g, best ? `${sets} · ${'лучший:'} ${best}` : sets, W), X, y + L.name + L.det + 22);
-    } else {
-      /* в одну строку — и подходы, и лучший подход (раньше здесь стояли подходы и объём; без подходов строка теряла их) */
-      const right = best ? `${sets} · ${best}` : sets; g.font = `500 30px ${BODY}`; const rw = g.measureText(right).width;
-      g.fillStyle = C.muted; g.textAlign = 'right'; g.fillText(right, X + W, y + 48); g.textAlign = 'left';
-      g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; g.fillText(cardFit(g, name, W - rw - 32), X, y + 48);
+  lay.items.forEach((it, i) => {
+    const y = it.y;
+    if (i) { g.beginPath(); g.moveTo(X, y); g.lineTo(X + (y < qrTop - 8 ? W : W - qp.size - 32), y); g.stroke(); }
+    if (it.one) {
+      g.font = `500 30px ${BODY}`; g.fillStyle = C.muted; g.textAlign = 'right'; g.fillText(it.right, X + it.w, y + 48); g.textAlign = 'left';
+      g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; g.fillText(it.lines[0], X, y + 48);
+      return;
     }
+    const nlh = Math.round(L.name * 1.18), base = y + L.name + 10;
+    g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; it.lines.forEach((t, k) => g.fillText(t, X, base + k * nlh));
+    g.font = `500 ${it.dpx}px ${BODY}`; g.fillStyle = C.muted; g.fillText(cardFit(g, it.det, it.w), X, base + (it.lines.length - 1) * nlh + it.dpx + 12);
   });
-  if (shown.length < rows.length) { const y = top + shown.length * L.rh; g.fillStyle = C.muted; g.font = `500 34px ${BODY}`; g.fillText('и ещё {n}'.replace('{n}', rows.length - shown.length), X, y + 48); }
-  g.fillStyle = C.muted; g.font = `500 28px ${MONO}`; g.fillText(CARD_SITE, X, CARD_H - 92);
+  if (lay.more) { const y = lay.end; g.fillStyle = C.muted; g.font = `500 34px ${BODY}`; g.fillText('и ещё {n}'.replace('{n}', lay.more), X, y + 40); }
+  if (qp) {
+    qrCardDraw(g, qr, X + W - qp.size, qrTop, qp.px);
+    const cap = 'Наведите камеру — откроется этот план'; g.fillStyle = C.muted; cardSize(g, cap, W - qp.size - 32, `500 {px}px ${BODY}`, 28, 18); g.fillText(cardFit(g, cap, W - qp.size - 32), X, CARD_H - 140);
+  }
+  /* адрес сайта рядом с кодом — мельче, чтобы не заходить на код (иначе код не читается) */
+  g.fillStyle = C.muted; g.font = `500 28px ${MONO}`; if (qp) cardSize(g, CARD_SITE, W - qp.size - 32, `500 {px}px ${MONO}`, 28, 16); g.fillText(CARD_SITE, X, CARD_H - 92);
   return await new Promise(res => { try { cv.toBlob(b => res(b), 'image/png'); } catch (e) { res(null); } });
 }
 /* сохранить картинку файлом: ссылка с download (как журнал, 13-log.js: saveFile) */
