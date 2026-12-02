@@ -232,7 +232,9 @@ function planInItems(p) {
   const E = effEquip(p.placeIn ? p.placeIn.equip : S.equip), all = effEquip(EQUIP.map(e => e.id));
   return p.items.map(it => {
     const ex = EXI[it.id], name = exName(ex, available(ex, E) ? E : all), dose = it.sets && it.reps ? `${it.sets} × ${it.reps}` : it.reps || (it.sets ? `${it.sets} ${plural(it.sets, 'подход', 'подхода', 'подходов')}` : '');
-    return `<li>${esc(name)}${dose ? ` <small>${esc(dose)}</small>` : ''}${planInSwap(ex, p, E) ? ` <em class="pi-swap">${'нужна замена'}</em>` : ''}</li>`;
+    /* 4.116 (Руслан 20): и вес по плану, если он задан (planInKgText, 11m-plan-link.js) */
+    const kg = typeof planInKgText === 'function' ? planInKgText(it) : '';
+    return `<li>${esc(name)}${dose || kg ? ` <small>${esc(dose + kg)}</small>` : ''}${planInSwap(ex, p, E) ? ` <em class="pi-swap">${'нужна замена'}</em>` : ''}</li>`;
   }).join('');
 }
 /* упражнение плана не подойдёт у получателя: в месте плана нет снаряда или оно нагружает то, что бережёт план или сам
@@ -240,7 +242,7 @@ function planInItems(p) {
    или, если её нет, оно не войдёт; подробно — на странице плана */
 function planInSwap(ex, p, E) {
   if (!available(ex, E)) return true;
-  const on = protectNorm(ensureProtect(S).concat(p.protect || []));
+  const on = protectNorm(ensureProtect(S).concat(p.protect || [], typeof planInMarks === 'function' ? planInMarks() : []));
   if (!on.length) return false;
   const ids = stressIdsOf(ex);
   return on.some(id => PROTECT_BY[id].rules.some(r => ids.includes(r)) || (STRICT[id] && STRICT[id].test(ex)))
@@ -261,24 +263,28 @@ function planInHtml() {
       ${r.unknown.length ? `<p class="warn">Этой версии приложения неизвестны упражнения: ${esc(r.unknown.join(', '))}. Они будут пропущены.</p>` : ''}
       ${r.cut ? `<p class="warn">В файле больше ${PLAN_FILE_PLANS} планов — загрузятся первые ${PLAN_FILE_PLANS}.</p>` : ''}
       ${r.plans.filter(p => p.all).map(p => { const i = r.plans.indexOf(p), n = Math.ceil(p.all.length / CUSTOM_MAX); return `<div class="warn pi-over"><p>${`В плане «${esc(p.name)}» — ${p.all.length} ${plural(p.all.length, 'упражнение', 'упражнения', 'упражнений')}, а в один свой план помещается ${CUSTOM_MAX}: войдут первые ${CUSTOM_MAX}, остальные ${p.all.length - CUSTOM_MAX} не войдут.`}</p><label class="pi-split"><input type="checkbox" data-pi-split="${i}"> ${`Разбить на ${n} ${plural(n, 'план', 'плана', 'планов')} — войдут все упражнения`}</label></div>`; }).join('')}
-      <fieldset class="po-set"><legend>${link || r.fromLink ? 'Планы по ссылке' : 'Планы в файле'}</legend>${r.plans.map((p, i) => `<div class="pi-row"><label class="po-opt pi-plan"><input type="checkbox" data-pi="${i}" checked><span><b>${esc(p.name)}</b><small>${p.items.length} ${plural(p.items.length, 'упражнение', 'упражнения', 'упражнений')}${p.all ? ` ${'из'} ${p.all.length}` : ''}${planInSetup(p) ? ` — ${esc(planInSetup(p))}` : ''}</small>${!common && p.group ? `<small>программа: ${esc(p.group)}</small>` : ''}</span></label>`
-        + (p.items.length ? `<details class="pi-items"${one ? ' open' : ''}><summary>${'Упражнения'}</summary><ol>${planInItems(p)}</ol></details>` : '') + `</div>`).join('')}</fieldset>`;
+      <fieldset class="po-set"><legend>${link || r.fromLink ? 'Планы по ссылке' : 'Планы в файле'}</legend>${r.plans.map((p, i) => { const have = typeof planHave === 'function' ? planHave(p) : null; return `<div class="pi-row"><label class="po-opt pi-plan"><input type="checkbox" data-pi="${i}"${have ? '' : ' checked'}><span><b>${esc(p.name)}</b><small>${p.items.length} ${plural(p.items.length, 'упражнение', 'упражнения', 'упражнений')}${p.all ? ` ${'из'} ${p.all.length}` : ''}${planInSetup(p) ? ` — ${esc(planInSetup(p))}` : ''}</small>${!common && p.group ? `<small>программа: ${esc(p.group)}</small>` : ''}${planInHaveHtml(have)}</span></label>`
+        + (p.items.length ? `<details class="pi-items"${one ? ' open' : ''}><summary>${'Упражнения'}</summary><ol>${planInItems(p)}</ol></details>` : '') + `</div>`; }).join('')}</fieldset>
+      ${typeof planInMarksHtml === 'function' ? planInMarksHtml(r) : ''}`;
   }
   return `<form method="dialog" class="gear pi">
     <h2>${link ? 'План по ссылке' : 'Загрузить план'}</h2>
-    <p class="gear-hint">${link ? 'Вам прислали план. Он добавится к вашим планам: ваши планы и журнал не изменятся. Ваши отметки «Что беречь» действуют и в нём.'
-      : 'Выберите файл .json, который выгрузили из Lazy Gym Planner, — свой или от тренера, или вставьте текст плана со ссылкой. Планы добавятся к вашим, ничего не перезапишется.'}</p>
+    ${(h => h ? `<p class="gear-hint">${h}</p>` : '')(planInHint(r, link)) /* 4.116: текст — 11m-plan-link.js (Кира 12, Елена 13, Кира 6) */}
     ${link ? '' : `<button type="button" class="btn btn-2 pi-file" data-file-pick="pi-file">${'Выбрать файл'}</button><input type="file" id="pi-file" accept=".json,application/json,text/plain" hidden tabindex="-1" aria-hidden="true">
     <details class="pi-paste"${r && r.pasted && r.error ? ' open' : ''}><summary>${'или вставить текст плана'}</summary><textarea id="pi-text" rows="4" placeholder="${esc('Текст со ссылкой на план или текст файла .json')}"></textarea><button type="button" class="btn btn-2" id="pi-read">${'Прочитать'}</button></details>`}
     ${body}
     <p class="p-hint" id="pi-msg" role="status"></p>
-    <div class="gear-btns"><button type="button" class="btn btn-2" id="pi-close">Закрыть</button>${r && r.plans ? `<button type="button" class="btn" id="pi-add">Добавить в свои планы</button>` : ''}</div>
+    <div class="gear-btns"><button type="button" class="btn btn-2" id="pi-close">Закрыть</button>${r && r.plans ? `<button type="button" class="btn" id="pi-add">${planInAddLabel(r)}</button>` : ''}</div>
   </form>`;
 }
 function openPlanIn(result = null) {
   planIn = result;
   let d = $('#plan-in');
-  if (!d) { d = document.createElement('dialog'); d.id = 'plan-in'; d.className = 'gear-view'; d.setAttribute('aria-label', 'Загрузить план'); document.body.appendChild(d); }
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'plan-in'; d.className = 'gear-view'; d.setAttribute('aria-label', 'Загрузить план'); document.body.appendChild(d);
+    /* первый запуск по ссылке: окно закрыли, не добавив план, — вопросы (11m-plan-link.js: planInClosed) */
+    d.addEventListener('close', () => { if (typeof planInClosed === 'function') planInClosed(); });
+  }
   d.setAttribute('aria-label', result && result.link ? 'План по ссылке' : 'Загрузить план');
   d.innerHTML = planInHtml(); if (!d.open) d.showModal();
   if (result) { const f = $('#pi-add') || $('#pi-close'); if (f) f.focus(); }
@@ -308,14 +314,18 @@ document.addEventListener('click', e => {
   if (t.id === 'pi-add') {
     const split = new Set([...document.querySelectorAll('[data-pi-split]')].filter(x => x.checked).map(x => +x.dataset.piSplit));
     const pick = [...document.querySelectorAll('[data-pi]')].filter(x => x.checked).flatMap(x => { const p = planIn.plans[+x.dataset.pi]; if (split.has(+x.dataset.pi)) return splitPlan(p); const c = {...p}; delete c.all; return [c]; });
-    if (!pick.length) { $('#pi-msg').textContent = 'Отметьте хотя бы один план.'; return; }
-    const added = addPlans(pick); $('#plan-in').close(); planIn = null;
+    /* 4.116 (Кира 11, Ксения 15): ничего не отмечено, а такой план уже есть — открыть свой, а не добавлять копию */
+    const have = !pick.length && typeof planHave === 'function' ? planIn.plans.map(planHave).find(Boolean) : null;
+    if (!pick.length && !have) { $('#pi-msg').textContent = 'Отметьте хотя бы один план.'; return; }
+    /* первый запуск по ссылке: план добавлен — вопросы не нужны, отметки из окна — в параметры (11k-first-run.js) */
+    if (planIn.link && typeof firstRunFromLink === 'function') firstRunFromLink();
+    const added = have ? [have] : addPlans(pick); $('#plan-in').close(); planIn = null;
     /* идёт тренировка (4.114, Ксения 3): план по ссылке добавлен, но не открыт — тренировка продолжается по своему плану,
        после неё в плане — «Продолжить тренировку»; новый план — в своих планах */
     const wv = $('#workout-view');
     if (wv && wv.open && typeof workout !== 'undefined' && workout) {
       if (typeof renderSetup === 'function') renderSetup();
-      const m = $('#wv-save-status'); if (m) m.textContent = `${'Добавлено в свои планы:'} «${added.map(c => c.name).join('», «')}». ${'Тренировка продолжается; новый план откройте в своих планах после неё.'}`;
+      const m = $('#wv-save-status'); if (m) m.textContent = have ? `${'Такой план у вас уже есть:'} «${have.name}». ${'Тренировка продолжается.'}` : `${'Добавлено в свои планы:'} «${added.map(c => c.name).join('», «')}». ${'Тренировка продолжается; новый план откройте в своих планах после неё.'}`;
       return;
     }
     showAddedPlan(added[0].id);

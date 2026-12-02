@@ -9,7 +9,7 @@ const { loadModel } = require('./biomechanics-audit');
 const m = loadModel({ fullApp: true });
 m.get('renderSetup=()=>{}; logRefresh=()=>{}; LOG.mode="local";');
 const a = m.get(`({S, buildPlan, buildProgram, prescribe, ensurePlaces, PLACE_DEFAULTS, GROUP_PRESETS, ensureCustoms, ensureProtect, ensureDur, EXI, EX, PATTERN,
-  schemeOf, sideOf, HEAVY_SPINE, spineCap, PROG_BEG_HARD, FIXED_EQ, SPLITS, DAY_T, GOALS, WEEKS, volScale, volRow, effEquip, CTRL_LOAD, tempoWords, durationWarn})`);
+  schemeOf, sideOf, HEAVY_SPINE, spineCap, PROG_BEG_HARD, FIXED_EQ, SPLITS, DAY_T, GOALS, WEEKS, volScale, volScaleOf, volRow, effEquip, CTRL_LOAD, tempoWords, durationWarn})`);
 const FULL = a.GROUP_PRESETS.find(p => p.id === 'full').g, UPPER = a.GROUP_PRESETS.find(p => p.id === 'upper').g;
 const PLACES = ['gym', 'home', 'street', 'homeband'], LEVELS = ['beg', 'mid', 'adv'], GOALS = ['strength', 'mass', 'cut', 'gentle'], FORMATS = ['classic', 'superset', 'circuit', 'static'];
 function reset(extra = {}) {
@@ -131,7 +131,8 @@ test('beginner in «Strength»: heavy basics 6–8 reps at ≈73–79% with 2–
     assert(r.reps === '6–8' && /≈ 73–79% от максимума/.test(r.load) && /2–3 повтора/.test(r.load), `${id}: ${r.reps} · ${r.load}`);
     for (const [w, pct] of [[0, '71–75'], [2, '75–79'], [3, '60–68']]) assert(a.prescribe(a.EXI[id], a.WEEKS[w], E).load.includes(pct), `${id}, week ${w + 1}`);
   }
-  assert.equal(a.prescribe(a.EXI.dbcurl, null, E).reps, '6–8', 'isolation as in «Strength»');
+  /* 4.115: прицельные в «Силе» — 8–10 (вспомогательные не тяжелее 8ПМ, Игорь 16); новичку — как всем */
+  assert.equal(a.prescribe(a.EXI.dbcurl, null, E).reps, '8–10', 'isolation as in «Strength»');
   reset({ goal: 'strength', level: 'mid' });
   assert.equal(a.prescribe(a.EXI.squat, null, E).reps, '3–5', 'from «I already train» on — 3–5');
   reset({ goal: 'strength', level: 'beg' });
@@ -244,8 +245,13 @@ test('tester weeks land on the scale: Full body ×3 (gym), Anna at home, Igor up
   /* 4.109: допуск полподхода — в «всё тело» ×3 по 6 упражнений место прицельных занимают виды движения недели (тяга к поясу,
      жим над головой, жим лёжа, присед, наклон: Игорь 1–3); икрам остаётся одно упражнение, и добор недели (weekFill) доводит
      его до 6 подходов — 9,5 вместе с вспомогательной работой */
+  /* 4.115: не больше пяти подходов на упражнение (EX_TOP) — икрам в «всё тело» ×3 одно упражнение в одном дне даёт 5 подходов, а
+     не 6, и румынская тяга двумя ногами вместо тяги на одной ноге (икры во вспомогательных) — «мало» у икр (6,5), остальные — в
+     шкале (вопрос владельцу в заметках 4.115) */
   reset({ mode: 'program', days: 3, split: 'full' });
-  assert.deepEqual(inScale(a.buildProgram(), 0.5), [], 'Full body ×3, gym, mass, intermediate');
+  const fb3 = a.buildProgram();
+  assert.deepEqual(inScale(fb3, 0.5).filter(x => !/^calves /.test(x)), [], 'Full body ×3, gym, mass, intermediate');
+  assert(fb3.gvol.calves >= 6, 'calves: one exercise, five sets — ' + fb3.gvol.calves);
   reset({ mode: 'program', days: 3, split: 'full', place: 'home', level: 'beg', goal: 'cut' });
   assert.deepEqual(inScale(a.buildProgram()), [], 'Anna: home, beginner, definition');
   /* верх / низ ×4: спина получает и тяги, и вспомогательную работу в днях ног — допуск в один подход */
@@ -267,15 +273,21 @@ test('tester weeks land on the scale: Full body ×3 (gym), Anna at home, Igor up
    Групп-недель в сетке стало 1008 вместо 960 (+48 — приводящие в «верх / низ» ×4), «мало» — 74 вместо 61: у самих приводящих 3
    (день на 45 мин из 3–4 упражнений — без отдельного упражнения), и в «верх / низ» ×4 на 45 мин их упражнение заняло место
    прицельного — икры +3, ягодицы +3, пресс +2, квадрицепс +2 (9 при границе 10). «Много» — 1. */
-const GRID_LIMIT = { lo: 74, hi: 2 };
+/* 4.115: шкала по группе (у приводящих и предплечий нижняя граница вдвое ниже — малые группы, volScaleOf); не больше пяти
+   подходов на упражнение, одно упражнение на икры в дне программы, где их можно добрать и в другом дне, вид движения недели —
+   рабочими подходами. «Мало» — 71 вместо 74 (икры 31, трицепс 12, пресс 10, бицепс 8, квадрицепс 5, приводящие 4, ягодицы 1);
+   «много» — 3 вместо 2: «Бережно» 4 дня на 45 минут дома — спина и плечи 13 при 12 (все упражнения уже по 2 подхода; под
+   планом — «обычно хватает 2–3 тренировок», begDaysHtml). */
+const GRID_LIMIT = { lo: 71, hi: 3 };
 test('weekly volume across the grid: few groups outside the scale (numbers only go down)', () => {
   let lo = 0, hi = 0, n = 0;
   for (const place of ['gym', 'home']) for (const level of LEVELS) for (const goal of GOALS) for (const [days, split] of [[3, 'full'], [4, 'ul']]) for (const dur of [null, 'mid']) {
     reset({ place, level, goal, mode: 'program', days, split, dur });
-    const pr = a.buildProgram(), sc = a.volScale();
+    const pr = a.buildProgram();
     for (const g of new Set(pr.days.flatMap(d => a.DAY_T[d.tid].g))) {
       if (g === 'cardio') continue; n++;
-      const v = Math.round((pr.gvol[g] || 0) * 2) / 2;
+      /* 4.115: шкала — по группе, как на полосах (у приводящих и предплечий нижняя граница своя, volScaleOf) */
+      const v = Math.round((pr.gvol[g] || 0) * 2) / 2, sc = a.volScaleOf(g);
       if (v < sc.lo) lo++; if (v > sc.hi) hi++;
     }
   }

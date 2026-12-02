@@ -38,9 +38,11 @@ let cpAboutOpen = false;
 document.addEventListener('toggle', e => { if (e.target && e.target.classList && e.target.classList.contains('cp-about')) cpAboutOpen = e.target.open; }, true);
 
 /* текст от человека или из чужого файла: без управляющих символов, с ограничением длины (переводы строк в заметках остаются) */
+/* 4.116 (Ксения 9): и без символов направления текста (U+202A–202E, U+2066–2069): «‮» в названии разворачивал его задом
+   наперёд — на картинке итога и в тексте плана. Обычный текст справа налево (иврит, арабский) остаётся как есть */
 function cleanText(v, max, lines = false) {
   if (typeof v !== 'string') return '';
-  return v.replace(lines ? /[\u0000-\u0009\u000B-\u001F\u007F]/g : /[\u0000-\u001F\u007F]/g, lines ? '' : ' ').replace(/[ \t]+/g, ' ').trim().slice(0, max);
+  return v.replace(lines ? /[\u0000-\u0009\u000B-\u001F\u007F]/g : /[\u0000-\u001F\u007F]/g, lines ? '' : ' ').replace(/[\u202A-\u202E\u2066-\u2069]/g, '').replace(/[ \t]+/g, ' ').trim().slice(0, max);
 }
 /* вес: одно число на все подходы или по подходам; 0–500 кг, до тысячных килограмма (вписанное в фунтах — тем же числом
    фунтов; прежние версии округляли до 0,25 кг) */
@@ -347,12 +349,34 @@ function customHints(p) {
 
 /* ---------- отрисовка ---------- */
 /* список своих планов: без программы — сверху, программы — группами со своим заголовком */
-function customSetupHtml() {
+function customListsHtml() {
   const c = customOf(), groups = [...new Set(S.customs.map(p => p.group || ''))].sort((a, b) => (a ? 1 : 0) - (b ? 1 : 0));
   const chip = p => `<button type="button" class="place${p.id === c.id ? ' on' : ''}" data-cp-plan="${p.id}" aria-pressed="${p.id === c.id}"><b>${esc(p.name)}</b><small>${p.items.length ? p.items.length + ' ' + plural(p.items.length, 'упражнение', 'упражнения', 'упражнений') : 'пусто'}</small></button>`;
-  const lists = groups.map(g => `${g ? `<p class="cp-group">${esc(g)}</p>` : ''}<div class="places cp-plans" role="group" aria-label="${g ? esc(g) : 'Свои планы'}">${S.customs.filter(p => (p.group || '') === g).map(chip).join('')}</div>`).join('');
+  return groups.map(g => `${g ? `<p class="cp-group">${esc(g)}</p>` : ''}<div class="places cp-plans" role="group" aria-label="${g ? esc(g) : 'Свои планы'}">${S.customs.filter(p => (p.group || '') === g).map(chip).join('')}</div>`).join('');
+}
+/* 4.116 (Майк 3): после ввода названия первое касание терялось — изменение поля (change, когда фокус уходит) перерисовывало
+   параметры и план, и то, чего касался палец, исчезало до click: «Программа, для кого, заметка» открывалась со второго
+   касания, имя спортсмена после программы не вводилось. Теперь изменение сохраняется сразу, а на экране — после этого
+   касания (его click), и поля с раскрывающимся блоком не заменяются: обновляются список планов, подсказки программ и план */
+function cpAfterTap(fn) {
+  if (typeof addEventListener !== 'function') return fn();
+  let done = false;
+  const go = () => { if (done) return; done = true; removeEventListener('click', late, true); removeEventListener('keydown', go, true); clearTimeout(t); fn(); };
+  const late = () => setTimeout(go, 0);
+  addEventListener('click', late, true); addEventListener('keydown', go, true);
+  const t = setTimeout(go, 700);
+}
+function cpSetupPatch() {
+  if (S.mode !== 'custom') return;
+  const box = $('#cp-lists'), dl = $('#cp-groups');
+  if (box) box.innerHTML = customListsHtml();
+  if (dl) dl.innerHTML = [...new Set(S.customs.map(p => p.group).filter(Boolean))].map(g => `<option value="${esc(g)}"></option>`).join('');
+  if (S.view === 'plan') renderPlan();
+}
+function customSetupHtml() {
+  const c = customOf(), lists = customListsHtml();
   const known = [...new Set(S.customs.map(p => p.group).filter(Boolean))];
-  return `${lists}<div class="cp-acts"><button type="button" class="place place-add" data-cp-new="1">+ План</button><button type="button" class="btn-ghost" data-cp-copy="1">Копия плана</button><button type="button" class="btn-ghost" data-cp-import="1">${ICON.load}<span>Загрузить план</span></button></div>`
+  return `<div id="cp-lists">${lists}</div>` + `<div class="cp-acts"><button type="button" class="place place-add" data-cp-new="1">+ План</button><button type="button" class="btn-ghost" data-cp-copy="1">Копия плана</button><button type="button" class="btn-ghost" data-cp-import="1">${ICON.load}<span>Загрузить план</span></button></div>`
     + `<div class="place-tools"><label class="place-name">Название<input id="cp-name" type="text" maxlength="${CUSTOM_NAME}" value="${esc(c.name)}" autocomplete="off"></label>`
     + (S.customs.length > 1 ? `<button type="button" class="place-del${cpDel ? ' armed' : ''}" data-cp-del="1">${cpDel ? 'Точно удалить?' : 'Удалить план'}</button>` : '') + `</div>`
     + `<details class="cp-about"${c.group || c.for || c.note || cpAboutOpen ? ' open' : ''}><summary>Программа, для кого, заметка</summary><div class="cp-about-f">
@@ -520,12 +544,22 @@ function uniquePlanName(name, taken = S.customs.map(c => c.name)) {
   if (!taken.includes(base)) return base;
   for (let k = 2; ; k++) { const v = `${base} (${k})`; if (!taken.includes(v)) return v; }
 }
+/* Темп сохраняется, когда в своём плане он вышел бы другим (4.116, Майк 10: ягодичный мост 3 × 6–8 в «Силе» — «подъём за
+   1 с», в своём плане — «быстрый подъём»). Генератор даёт второму тяжёлому упражнению тренировки дозировку
+   вспомогательного (heavyDemote, 11-planner.js) — и его темп; свой план считает каждое упражнение отдельно, тяжёлым. Темп,
+   совпадающий с темпом по цели, не сохраняется: «Как по цели» и текст плана — как раньше */
+function freezeTempo(it, r) {
+  if (r.static || it.ex.kind || !r.tempo || !CUSTOM_TEMPO.test(String(r.tempo))) return null;
+  const own = prescribe(it.ex, null, effEquip(S.equip)).tempo;
+  return own === r.tempo ? null : r.tempo;
+}
 function freezePlan(p) {
   return p.blocks.flatMap(b => b.items).map(it => {
     const r = it.rx, o = {id:it.ex.id};
     if (!r.static) {
       if (!r.circ) { o.sets = r.sets; o.rest = r.rest; }
       if (!it.ex.kind && cleanReps(String(r.reps))) o.reps = cleanReps(String(r.reps));
+      const tempo = freezeTempo(it, r); if (tempo) o.tempo = tempo;
     }
     return cleanCustomItem(o);
   }).filter(Boolean).slice(0, CUSTOM_MAX);
@@ -655,9 +689,10 @@ document.addEventListener('change', e => {
     const c = customOf(), k = {'cp-group':'group', 'cp-for':'for', 'cp-pnote':'note'}[t.id], v = k === 'note' ? cleanText(t.value, CUSTOM_NOTE, true) : cleanText(t.value, CUSTOM_TEXT);
     if (v) c[k] = v; else delete c[k];
     if (k === 'group' && v !== (c.gauto && autoName(c.gauto))) delete c.gauto; /* программу переименовали — имя её, а не по умолчанию */
-    saveSettings(); if (k === 'group') renderSetup(); if (S.mode === 'custom' && S.view === 'plan') renderPlan(); return;
+    saveSettings(); cpAfterTap(cpSetupPatch); return;
   }
-  if (t.id === 'cp-name') { const v = t.value.trim().slice(0, CUSTOM_NAME), c = customOf(); if (v && v !== c.name) { c.name = v; delete c.auto; } saveSettings(); renderSetup(); if (S.mode === 'custom' && S.view === 'plan') renderPlan(); return; }
+  /* название — через cleanText, как у плана из файла (без управляющих символов и знаков направления текста: Ксения 9) */
+  if (t.id === 'cp-name') { const v = cleanText(t.value, CUSTOM_NAME), c = customOf(); if (v && v !== c.name) { c.name = v; delete c.auto; } if (t.value !== c.name) t.value = c.name; saveSettings(); cpAfterTap(cpSetupPatch); return; }
   if (t.dataset.cpReps !== undefined) {
     /* 4.114 (Руслан 11): на 0, буквы и минус — сообщение под полем, как у веса; на 100 — переспрос «Оставить 100?» */
     const s = +t.dataset.cpReps, err = document.getElementById('cp-reps-e-' + s), c = cpRepsCheck(s, t.value);
