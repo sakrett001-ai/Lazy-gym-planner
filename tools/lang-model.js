@@ -23,7 +23,7 @@ function loadApp({lang = 'ru', storage = new Map(), nav = lang === 'en' ? ['en-U
   const document = {addEventListener:(type, fn) => { (listeners[type] = listeners[type] || []).push(fn); }, querySelector() { return null; }, querySelectorAll() { return []; },
     getElementById() { return null; }, createElement:() => ({style:{}, addEventListener() {}, setAttribute() {}}), body:{appendChild() {}}, documentElement:{lang}};
   const context = {console, document, navigator:{languages:nav, language:nav[0]}, location:{href:'https://site.invalid/', search:'', hash:''},
-    localStorage:{getItem:k => storage.get(k) ?? null, setItem:(k, v) => storage.set(k, String(v)), removeItem:k => storage.delete(k)},
+    localStorage:{getItem:k => storage.get(k) ?? null, setItem:(k, v) => storage.set(k, String(v)), removeItem:k => storage.delete(k), get length() { return storage.size; }, key:i => [...storage.keys()][i] ?? null},
     setTimeout:() => 0, clearTimeout() {}, setInterval:() => 0, clearInterval() {}, Intl,
     requestAnimationFrame:() => 0, cancelAnimationFrame() {}, matchMedia:() => ({matches:false}),
     PODHOD_LANG:lang, PODHOD_LOCALE:LOCALES[lang], PODHOD_VERSION:'0.0.0-test', PODHOD_SEARCH:JSON.parse(JSON.stringify(search(lang)))};

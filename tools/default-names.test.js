@@ -71,9 +71,13 @@ test('plan file: the key travels next to the name both ways; earlier versions re
   ru.get(`(()=>{customOf().items.push({id:'squat'});Object.assign(S,{mode:'program',days:2,split:'ul',week:1});prog=buildProgram();savePlansFrom();saveSettings();})()`);
   const file = JSON.parse(ru.get('JSON.stringify(planFileObject(S.customs))'));
   assert.deepEqual(file.plans.map(p => [p.name, p.auto, p.group, p.gauto]), [['Мой план', 'my', undefined, undefined], ['Пн · Верх', 'day:0:up', 'Верх / низ · неделя 1', 'split:ul:1'], ['Чт · Низ', 'day:3:lo', 'Верх / низ · неделя 1', 'split:ul:1']]);
-  /* загрузка в английской версии с одним «My plan» */
+  /* загрузка в английской версии с одним пустым «My plan»: заготовка уходит, её имя свободно — «My plan», а не «My plan (2)»
+     (4.119, Ксения 5; прежнее ожидание закрепляло ошибку) */
   const read = text => JSON.parse(loadApp({lang:'en'}).get(`(()=>{const r=readPlanFile(${JSON.stringify(text)});return JSON.stringify(r.error||addPlans(r.plans).map(c=>[c.name,c.group||'']));})()`));
-  assert.deepEqual(read(JSON.stringify(file)), [['My plan (2)', ''], ['Mon · Upper', 'Upper / lower · week 1'], ['Thu · Lower', 'Upper / lower · week 1']], 'the taken name gets a number');
+  assert.deepEqual(read(JSON.stringify(file)), [['My plan', ''], ['Mon · Upper', 'Upper / lower · week 1'], ['Thu · Lower', 'Upper / lower · week 1']], 'the empty placeholder goes away: its name is free');
+  /* «My plan» с упражнением есть — имя занято, второй получает номер */
+  const busy = JSON.parse(loadApp({lang:'en'}).get(`(()=>{customOf().items.push({id:'bbrow'});const r=readPlanFile(${JSON.stringify(JSON.stringify(file))});return JSON.stringify(addPlans(r.plans).map(c=>c.name));})()`));
+  assert.equal(busy[0], 'My plan (2)', 'the taken name gets a number');
   /* файл прежней версии — только имена */
   const old = {format:'lazy-gym-planner/plans', version:1, plans:[{name:'План 3', items:[{id:'squat'}]}, {name:'Пн · Верх', group:'Жим / тяга / ноги · неделя 2', items:[]}, {name:'Leg day', items:[]}]};
   assert.deepEqual(read(JSON.stringify(old)), [['Plan 3', ''], ['Mon · Upper', 'Push / pull / legs · week 2'], ['Leg day', '']]);

@@ -261,13 +261,57 @@ function readBackupText(text) {
   catch (e) {
     if (!/"app"\s*:\s*"podhod"/.test(text.slice(0, 4000))) return {error:'Это не резервная копия Lazy Gym Planner: файл не читается. Выберите файл lazy-gym-backup-….json.'};
     const r = repairJson(text);
-    if (!r || !r.value || r.value.app !== 'podhod' || !(r.value.log || r.value.body || r.value.settings)) return {error:'Файл копии повреждён или обрезан (например, при пересылке) — прочитать из него ничего не получается. Сделайте копию заново на том устройстве, где она сделана.'};
+    if (!r || !r.value || r.value.app !== 'podhod' || !(r.value.log || r.value.body || r.value.settings || r.value.raw || r.value.broken)) return {error:'Файл копии повреждён или обрезан (например, при пересылке) — прочитать из него ничего не получается. Сделайте копию заново на том устройстве, где она сделана.'};
     obj = r.value; cut = true;
   }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {error:'Это не резервная копия Lazy Gym Planner. Выберите файл lazy-gym-backup-….json.'};
   if (obj.format === PLAN_FILE) return {error:'Это файл плана, а не резервная копия. Его загружают в «Свой план» → «Загрузить план».'};
-  if (obj.app !== 'podhod' || (!obj.log && !obj.body && !obj.settings && !obj.heart)) return {error:'Это не резервная копия Lazy Gym Planner. Выберите файл lazy-gym-backup-….json.'};
+  /* файл с экрана спасения и файл отложенного: недостающие разделы — из исходных текстов (backupFill) */
+  const kept = obj.app === 'podhod' && (obj.rescue === true || obj.broken === true);
+  if (kept) obj = backupFill(obj);
+  if (obj.app !== 'podhod' || !BACKUP_PARTS.some(k => obj[k])) {
+    if (kept) return {error:['Вернуть из этого файла нечего.'].concat(restoreLostLines(obj.lost)).join(' ')};
+    return {error:'Это не резервная копия Lazy Gym Planner. Выберите файл lazy-gym-backup-….json.'};
+  }
   return {obj, cut};
+}
+/* разделы копии, по которым файл считается копией: есть хоть один — восстанавливать есть что */
+const BACKUP_PARTS = ['log', 'body', 'settings', 'heart', 'gear', 'autoreg', 'ics', 'motion'];
+/* Файл с экрана «Приложение не открылось» (rescue) и файл отложенного («Скачать испорченное», broken) (4.119, Ксения 1, 2).
+   Раньше файл отложенного не принимался вовсе («Это не резервная копия»), а у файла спасения разделы брались только из
+   того, что лежало в хранилище, — настройки, отложенные безопасным перезапуском, оставались сырым текстом, и после
+   восстановления пропадали цель, свои планы, места, «Что беречь» и «Здоровье». Теперь недостающий раздел — из исходного текста
+   ключа (raw), а нет его или он не читается — из отложенного (свежее — первым; 00a-keep.js: keepSectionsFrom). Что вернуть
+   нельзя, — в lost: {keys — ключи, текст которых не читается; workout — была начатая тренировка (её не продолжить)}; панель и
+   итог восстановления это называют (restoreLostLines). */
+function backupFill(obj) {
+  const items = obj.broken === true ? (Array.isArray(obj.items) ? obj.items : []) : (Array.isArray(obj.broken) ? obj.broken : []);
+  const raw = obj.raw && typeof obj.raw === 'object' && !Array.isArray(obj.raw) ? obj.raw : {};
+  const texts = k => [typeof raw[k] === 'string' ? raw[k] : null].concat(keepAsideOf(items, k).map(x => x.raw));
+  const {sec, bad} = keepSectionsFrom(texts), out = {...obj}, NAME = Object.fromEntries(KEEP_SECTIONS);
+  if (obj.broken === true) { out.v = 2; delete out.items; }
+  for (const [name, v] of Object.entries(sec)) {
+    if (out[name] === undefined) out[name] = v;
+    /* у файла спасения прежних версий пульс — без его настроек: настройки — из исходного текста */
+    else if (name === 'heart' && v.prefs && out.heart && typeof out.heart === 'object' && !out.heart.prefs) out.heart = {...out.heart, prefs:v.prefs};
+  }
+  const keys = bad.filter(k => NAME[k] === 'heartPrefs' ? !(out.heart && out.heart.prefs) : out[NAME[k]] === undefined);
+  /* начатая тренировка: в файле отложенного — любая, в файле спасения — из хранилища или отложенная при перезапуске */
+  const wk = (obj.broken === true ? keepAsideOf(items, 'podhod.workout.v3') : keepAsideOf(items, 'podhod.workout.v3').filter(x => /^boot:/.test(x.why || ''))).map(x => x.raw).concat(raw['podhod.workout.v3']);
+  const workout = wk.some(t => { if (typeof t !== 'string' || !t.trim() || t === 'null') return false; const o = keepParse(t); return !(o && typeof o === 'object' && o.ended === true); });
+  out.lost = {keys, workout};
+  return out;
+}
+/* что вернуть нельзя — словами (панель восстановления, итог, отказ) */
+const RESTORE_LOST_LABEL = {'podhod.settings.v1':'настройки (цель, свои планы, места, «Что беречь», «Здоровье»)', 'podhod.log.v1':'журнал', 'podhod.body.v1':'замеры',
+  'podhod.heart.v1':'пульс', 'podhod.heart.prefs.v1':'настройки пульса', 'podhod.gear.v1':'гриф и блины', 'podhod.autoreg.v1':'облегчённый режим',
+  'podhod.ics.v1':'напоминание в календаре', 'podhod.motion.v2':'настройки атласа'};
+function restoreLostLines(lost) {
+  if (!lost) return [];
+  const out = [];
+  if (lost.keys && lost.keys.length) out.push(`${'Не читается и не вернётся:'} ${lost.keys.map(k => RESTORE_LOST_LABEL[k] || k).join(', ')}.`);
+  if (lost.workout) out.push('Начатая тренировка не вернётся — продолжить её нельзя. Подходы, записанные в ней, сохранены в журнале.');
+  return out;
 }
 /* самая поздняя дата записи в копии: день, когда копия сделана (или завтра — часовые пояса), но не раньше завтрашнего */
 function restoreMaxDay(obj) {
@@ -310,12 +354,16 @@ const RESTORE_KEYS = ['goal', 'format', 'level', 'mode', 'customs', 'places', 'p
 function restoreSettingsPlan(obj) {
   if (!obj || obj.v < 2 || !obj.settings || typeof obj.settings !== 'object' || Array.isArray(obj.settings)) return null;
   const {s, bad} = cleanSettings(obj.settings), J = v => JSON.stringify(v ?? null);
-  const differs = RESTORE_KEYS.some(k => k in obj.settings && J(s[k]) !== J(S[k]));
-  /* новое устройство: здесь нет ни журнала, ни своих планов — по умолчанию берём из копии */
-  const fresh = !journalDays() && S.customs.every(c => !c.items.length);
   /* present — что из видимого человеку в копии есть (4.118, Ксения 13: в копии без цели «Взять из копии» называло цель
      по умолчанию — «цель — Масса, своих планов — 0», хотя ни цели, ни планов копия не меняет) */
-  return {s, bad:bad.filter(k => k !== '*'), differs, fresh, present:RESTORE_KEYS.filter(k => k in obj.settings && !bad.includes(k))};
+  const present = RESTORE_KEYS.filter(k => k in obj.settings && !bad.includes(k));
+  /* выбор «Оставить мои / Взять из копии» — только когда копии есть что дать: поле, которое не возьмём (испорченное или
+     непонятное этой версии), выбора не создаёт (4.119, Ксения 3: копия «версии 99» с одной незнакомой целью предлагала
+     «Взять из копии: . Что беречь…») */
+  const differs = present.some(k => J(s[k]) !== J(S[k]));
+  /* новое устройство: здесь нет ни журнала, ни своих планов — по умолчанию берём из копии */
+  const fresh = !journalDays() && S.customs.every(c => !c.items.length);
+  return {s, bad:bad.filter(k => k !== '*'), differs, fresh, present};
 }
 /* Копия сделана более новой версией приложения (4.118, Ксения 14): номер формата копии больше 2 или версия приложения новее
    этой — как у файла плана, сказать, что непонятное будет пропущено, а не называть его «испорченным» */
@@ -351,13 +399,18 @@ const marksProtectText = list => protectShown(list).map(p => p.name.toLowerCase(
 const marksHealthText = list => list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; ');
 /* «цель — Сила, своих планов — 2, мест — 4»; marks — что станет с отметками (restoreMarksPlan); present — у копии: только то,
    что в ней есть (restoreSettingsPlan), а нет ни цели, ни планов, ни мест — что есть: «мышцы, единицы веса» */
-function settingsSummary(s, marks = null, present = null) {
+function settingsHead(s, present = null) {
   const plans = (Array.isArray(s.customs) ? s.customs : []).filter(c => c && Array.isArray(c.items) && c.items.length).length;
   const places = Array.isArray(s.places) ? s.places.length : 0, g = GOALS[s.goal], has = k => !present || present.includes(k);
   const head = [g && has('goal') ? `цель — ${g.name}` : '', has('customs') ? `своих планов — ${plans}` : '', places && has('places') ? `мест — ${places}` : ''];
-  if (present && !head.some(Boolean)) head.push(settingsBadText(present));
-  if (!marks) return head.concat(Array.isArray(s.protect) && s.protect.length ? `суставов бережём — ${s.protect.length}` : '').filter(Boolean).join(', ');
-  return head.filter(Boolean).join(', ') + '. '
+  if (present && present.length && !head.some(Boolean)) head.push(settingsBadText(present));
+  return head.filter(Boolean).join(', ');
+}
+function settingsSummary(s, marks = null, present = null) {
+  const head = settingsHead(s, present);
+  if (!marks) return [head, Array.isArray(s.protect) && s.protect.length ? `суставов бережём — ${s.protect.length}` : ''].filter(Boolean).join(', ');
+  /* у копии нечего назвать — строка начинается с отметок, а не с «. » (4.119, Ксения 3) */
+  return (head ? head + '. ' : '')
     + `${'Что беречь:'} ${marks.protect.length ? marksProtectText(marks.protect) : 'ничего'}. `
     + `${'Здоровье:'} ${marks.health.length ? marksHealthText(marks.health) : 'ничего не отмечено'}.`;
 }
@@ -393,7 +446,8 @@ function restoreBackup(obj, opts = {}) {
       if ('dur' in ok && !DURATIONS[ok.dur]) ok.dur = null;
       Object.assign(S, ok); ensurePlaces(S); ensureCustoms(S); if (gentleNoStatic() || sp.s.fmtNote) { S.fmtNote = true; fmtNoteFresh = true; } /* «Бережно» без статодинамики — сказано под планом */ ensureFold(S); ensureProtect(S); /* имена по умолчанию — на языке страницы */
       swaps = S.swaps && typeof S.swaps === 'object' && !Array.isArray(S.swaps) ? S.swaps : (S.swaps = {});
-      saveSettings(); out.settings = true; out.bad = sp.bad;
+      /* взять из настроек копии нечего (всё испорченное или непонятное этой версии) — так и не говорим «из копии» (Ксения 3) */
+      saveSettings(); out.settings = Object.keys(ok).length > 0; out.bad = sp.bad; out.present = sp.present;
     }
     if (obj.gear && typeof obj.gear === 'object') { gearPick(GEAR_UNITS.kg, obj.gear); gearPick(GEAR_UNITS.lb, obj.gear.lb); gearSave(); }
     if (obj.autoreg && typeof obj.autoreg === 'object') { if (obj.autoreg.dismissed && typeof obj.autoreg.dismissed === 'object' && !Array.isArray(obj.autoreg.dismissed)) AR.dismissed = obj.autoreg.dismissed; AR.light = obj.autoreg.light === true; arSave(); }

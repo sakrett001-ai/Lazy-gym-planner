@@ -138,7 +138,7 @@ function placeForIn(pin, dryRun = false) {
 /* добавление: всегда новыми планами, занятые имена получают «(2)»; место из файла — своё такое же или новое; пустая
    заготовка «Мой план» уходит (dropEmptyMy) */
 function addPlans(plans) {
-  const taken = S.customs.map(c => c.name), added = [];
+  const taken = keptPlanNames(), added = [];
   for (const p of plans) {
     const c = {...p, id:newPlanId()}; delete c.auto; delete c.all; delete c.placeIn;
     if (p.placeIn) c.place = placeForIn(p.placeIn).place.id;
@@ -348,7 +348,7 @@ document.addEventListener('change', e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   if (f.size > PLAN_FILE_MAX) { showPlanIn({error:'Файл слишком большой для плана.'}); return; }
   const rd = new FileReader();
-  rd.onload = () => readPlanAny(String(rd.result || '')).then(showPlanIn);
+  rd.onload = () => readPlanAny(String(rd.result || ''), {file:true}).then(showPlanIn);
   rd.onerror = () => showPlanIn({error:'Файл не читается.'});
   rd.readAsText(f);
 });
