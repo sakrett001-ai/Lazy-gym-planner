@@ -196,13 +196,16 @@ export function createVolumeFigure(options){
  // Camera changes reuse the full-motion fit for this exercise/equipment combination.
  /* та же выборка поз даёт и рамку свободной камеры (_view, orbit.mjs): коробку движения и кадры предустановок с перспективой.
     Кадры выборки — только точки (нормали кожи и областей рамке не нужны): рамка та же, считается быстрее */
- const fitKey=initial.exerciseId+'|'+hashText(JSON.stringify([initial.props,options.vectors])),savedBounds=boundsGet(fitKey);
+ /* options.fit='held' — экран тренировки (4.117, Кира 9; решение владельца по 4.114): кадр свободной камеры — по телу и тому,
+    что держат руки (scene.HELD_ROLES), без рамы тренажёра: человек крупнее. Разбор, атлас и карточки — по всему, как раньше */
+ const held=options.fit==='held';
+ const fitKey=initial.exerciseId+'|'+hashText(JSON.stringify([initial.props,options.vectors]))+(held?'|held':''),savedBounds=boundsGet(fitKey);
  let fit=null;
  if(savedBounds&&Object.keys(scene.bounds).every(key=>savedBounds[key])&&validFrame(savedBounds._view,VIEW)&&Array.isArray(savedBounds._fade)){for(const key of Object.keys(scene.bounds))Object.assign(scene.bounds[key],savedBounds[key]);fit=savedBounds._view;fadePoints=savedBounds._fade.map(p=>new THREE.Vector3(p[0],p[1],p[2]));}
  else{
   const collect=frameCollector(SETTINGS,VIEW);
   fadePoints=[];
-  for(let i=0;i<=FIT_STEPS;i++){apply(i/FIT_STEPS,0,true);scene.includeBounds(undefined,collect.add);if(lastPose&&i%FADE_EVERY===0)fadePoints.push(...fadeTargets(lastPose));}
+  for(let i=0;i<=FIT_STEPS;i++){apply(i/FIT_STEPS,0,true);scene.includeBounds(undefined,collect.add,held?'held':undefined);if(lastPose&&i%FADE_EVERY===0)fadePoints.push(...fadeTargets(lastPose));}
   fit=collect.data();
   boundsSet(fitKey,{...Object.fromEntries(Object.entries(scene.bounds).map(([key,e])=>[key,{minX:round4(e.minX),maxX:round4(e.maxX),minY:round4(e.minY),maxY:round4(e.maxY)}])),...(fit?{_view:fit}:{}),_fade:fadePoints.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100])});
  }

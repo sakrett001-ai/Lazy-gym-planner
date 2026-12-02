@@ -97,6 +97,11 @@ function placeBeam(o,a,b,width){
    GymEquipment.build) — рисуются объединёнными сетками, по одной на материал: вызовов отрисовки и теней меньше в разы.
    Подвижные детали (dyn: гриф, рукояти, трос, каретка, рычаги) — как раньше, сетка на деталь. */
 export const isStaticProp=s=>!s.dyn&&isNewProp(s);
+/* Детали, которые попадают в рамку экрана тренировки вместе с телом (includeBounds(…, 'held'); 4.117, Кира 9: человек крупнее
+   тренажёра): то, что держат руки (рукояти и грифы — grip, свободный и в направляющих снаряд — free, guided), валики на теле
+   (pad) и педали под стопами (pedal). Рама, стойки, стек, сиденья и скамьи (frame, support, guide, carriage, linkage, weight),
+   тросы и ленты до блоков и якорей (cable, strap) — нет: они могут уйти за край кадра. */
+export const HELD_ROLES=new Set(['grip','free','guided','pad','pedal']);
 /* та же деталь (значения, не объекты: деталь копируется из общего запаса в каждом кадре) */
 export function sameProp(a,b){
  if(a===b)return true;
@@ -262,7 +267,7 @@ export function createCatalogScene(first){
   }
   /* неподвижные детали те же, что в объединении, — их не трогаем; иначе — расставить и собрать объединение заново */
   const keep=!!mergedFrom&&data.props.every((s,i)=>!isStaticProp(s)||sameProp(mergedFrom[i],s));
-  data.props.forEach((s,i)=>{if(!keep||!isStaticProp(s))updateProp(propNodes[i],s);});applyStress(options.stress?data.stress||[]:[]);scene.updateMatrixWorld(true);
+  data.props.forEach((s,i)=>{propNodes[i].group.userData.role=s.role||'frame';if(!keep||!isStaticProp(s))updateProp(propNodes[i],s);});applyStress(options.stress?data.stress||[]:[]);scene.updateMatrixWorld(true);
   if(!keep)mergeStatic(data.props);
  }
  const settings=cameraSettings(facingYaw(first?.pose));
@@ -276,11 +281,15 @@ export function createCatalogScene(first){
  /* скрытая кожа тела: процедурная при показанной Anny и наоборот (их сетки остаются в сцене) */
  const under=(o,g)=>{for(let p=o;p;p=p.parent)if(p===g)return true;return false;};
  const offBody=o=>(annyShown?under(o,mannequin.group):under(o,anny.group));
- /* visit(x, y, z) — каждая точка рамки в мире (рамка свободной камеры разбора, orbit.mjs) */
- function includeBounds(only,visit){
+ /* visit(x, y, z) — каждая точка рамки в мире (рамка свободной камеры разбора, orbit.mjs); pick='held' — в visit только тело
+    и детали HELD_ROLES (рамка экрана тренировки), рамки ортографических камер — по-прежнему по всему */
+ const heldMesh=o=>{for(let p=o;p&&p!==scene;p=p.parent)if(p.userData.role!==undefined)return HELD_ROLES.has(p.userData.role);return true;};
+ function includeBounds(only,visit,pick){
   const root=only==='body'?(annyShown?anny.group:mannequin.group):scene;
-  const add=p=>{visit?.(p.x,p.y,p.z);for(const[id,c]of Object.entries(cameras)){const q=p.clone().applyMatrix4(c.matrixWorldInverse),e=bounds[id];e.minX=Math.min(e.minX,q.x);e.maxX=Math.max(e.maxX,q.x);e.minY=Math.min(e.minY,q.y);e.maxY=Math.max(e.maxY,q.y);}};
+  let pass=true;
+  const add=p=>{if(pass)visit?.(p.x,p.y,p.z);for(const[id,c]of Object.entries(cameras)){const q=p.clone().applyMatrix4(c.matrixWorldInverse),e=bounds[id];e.minX=Math.min(e.minX,q.x);e.maxX=Math.max(e.maxX,q.x);e.minY=Math.min(e.minY,q.y);e.maxY=Math.max(e.maxY,q.y);}};
   root.traverse(o=>{if(!o.isMesh||!o.visible||o===floor||o.name==='dot-ring'||o.parent?.name==='joint-dots'||o.parent?.parent===stressGroup||o.userData.merged||o.userData.ghostTwin||offBody(o))return;
+   pass=pick!=='held'||heldMesh(o);
    /* кожа Anny — сетка в стойке, скиннинг на видеокарте: её место в кадре — по точкам выборки (сцена, м) */
    if(o.userData.boundsPoints){for(const p of o.userData.boundsPoints)add(p);return;}
    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;
