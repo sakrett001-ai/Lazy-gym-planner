@@ -46,7 +46,7 @@ const LOWER_CHEST=new Set(['declinebb','dip','assistdip']);
      Anatomy; OpenStax A&P 2e, 11.4: наружная косая поворачивает корпус в противоположную сторону, внутренняя — в свою);
    - «мельница» с гирей в левой руке: внизу грудь развёрнута влево, к гире; на подъёме корпус разворачивается вправо —
      наружная косая левой стороны и внутренняя правой (то же правило; по длинам мышц они укорачиваются). */
-const CATALOG_LATERALITY={dbrow:{upper:'L',support:'upper'},kbsnatch:{upper:'L'},kbsllift:{lower:'L'},kbwindmill:{upper:'L',regions:{obl_ext:'L',obl_int:'R'}},kbswing1:{upper:'L',both:['lats']},kbclean:{upper:'L'},kbpress:{upper:'L'},kbrow:{upper:'L'},kbfloorpress:{upper:'L'},cablelat:{upper:'R'},concentration:{upper:'L'},kickback:{upper:'L',support:'upper'},archer:{upper:'R',support:'upper'},bulgarian:{lower:'L',support:'lower'},stepup:{lower:'L',support:'lower'},lunge:{lower:'L',support:'lower'},revlunge:{lower:'L',support:'lower'},sidelunge:{lower:'R',support:'lower'},pistolbox:{lower:'L'},sllift:{lower:'L'},glutebridge1:{lower:'L'},glutekick:{lower:'L',support:'lower'},cablekickback:{lower:'L',support:'lower'},calf1:{lower:'L'},cableadduct:{lower:'L',support:'lower'},bandadduct:{lower:'L',support:'lower'},bandlegext:{lower:'L'},cableextrot:{upper:'R'},bandextrot:{upper:'R'},
+const CATALOG_LATERALITY={dbrow:{upper:'L',support:'upper'},dbrowst:{upper:'L',support:'upper'},kbsnatch:{upper:'L'},kbsllift:{lower:'L'},kbwindmill:{upper:'L',regions:{obl_ext:'L',obl_int:'R'}},kbswing1:{upper:'L',both:['lats']},kbclean:{upper:'L'},kbpress:{upper:'L'},kbrow:{upper:'L'},kbfloorpress:{upper:'L'},cablelat:{upper:'R'},concentration:{upper:'L'},kickback:{upper:'L',support:'upper'},archer:{upper:'R',support:'upper'},bulgarian:{lower:'L',support:'lower'},stepup:{lower:'L',support:'lower'},lunge:{lower:'L',support:'lower'},revlunge:{lower:'L',support:'lower'},sidelunge:{lower:'R',support:'lower'},pistolbox:{lower:'L'},sllift:{lower:'L'},glutebridge1:{lower:'L'},glutekick:{lower:'L',support:'lower'},cablekickback:{lower:'L',support:'lower'},calf1:{lower:'L'},cableadduct:{lower:'L',support:'lower'},bandadduct:{lower:'L',support:'lower'},bandlegext:{lower:'L'},cableextrot:{upper:'R'},bandextrot:{upper:'R'},
  copenhagen:{lower:'L'},copenhagenknee:{lower:'L'},sidebend:{regions:{obl_ext:'L',obl_int:'L'}},cablewood:{regions:{obl_ext:'L',obl_int:'R'}}};
 /* Нерабочая сторона (4.110, замечание анатома 1: «цветом выделена только рабочая сторона, свободная рука нейтральная»):
    - свободная рука или нога (висит, лежит, поднята над полом) — в покое, как мышцы вне упражнения: значение IDLE_SIDE, цвет
@@ -58,11 +58,16 @@ const CATALOG_LATERALITY={dbrow:{upper:'L',support:'upper'},kbsnatch:{upper:'L'}
    - both — группы, которые работают с обеих сторон: в махе гирей одной рукой широчайшая противоположной стороны работает
      сильнее, чем своей (ЭМГ — McGill и Marshall, 2012, JSCR 26(1):16–27, табл. 1: мах правой рукой — правая 17 %, левая
      56 % MVC). */
+/* Трапециевидная — мышца плечевого пояса своей стороны (4.117, замечание анатома 10): верхняя часть поднимает лопатку и
+   поворачивает её вверх при отведении плеча (Radiopaedia, «Trapezius muscle»), поэтому в жиме гири одной рукой и отведении
+   руки на блоке работает трапециевидная рабочей стороны; на свободной стороне она — как остальные мышцы свободной руки (покой
+   или опора). Делятся по сторонам руки, ноги и плечевой пояс; мышцы корпуса (пресс, косые — кроме regions, разгибатели спины)
+   работают с обеих сторон. */
 const IDLE_SIDE=0,SUPPORT_SIDE=.28;
 function catalogSideValues(profile,values){
  const sides={L:{...values},R:{...values}},lower=new Set(['quads','hams','calves','glutes','adductors','hipflex']),lat=profile.laterality||{},both=new Set(lat.both||[]);
  for(const[part,active]of Object.entries(lat))if(part==='upper'||part==='lower')for(const[id,r]of Object.entries(profile.regions)){
-  const applies=part==='lower'?lower.has(r.parent):!lower.has(r.parent)&&!['abs','obliques','lowback','traps'].includes(r.parent);
+  const applies=part==='lower'?lower.has(r.parent):!lower.has(r.parent)&&!['abs','obliques','lowback'].includes(r.parent);
   if(applies&&!both.has(r.parent))sides[active==='L'?'R':'L'][id]=lat.support===part?SUPPORT_SIDE:IDLE_SIDE;
  }
  for(const[id,active]of Object.entries(lat.regions||{}))if(profile.regions[id])sides[active==='L'?'R':'L'][id]=IDLE_SIDE;
@@ -114,6 +119,10 @@ const REGION_FACTORS={
     доля 0, цвет покоя */
  cuff_int:id=>EXT_ROT.has(id)?0:id==='ytw'?.3:1,
  cuff_sup:id=>EXT_ROT.has(id)?.6:id==='ytw'?.9:1,
+ /* подъём на носки сидя: колено согнуто, икроножная укорочена и работает слабее, камбаловидная — как всегда (Cresswell и др.,
+    1995; Arampatzis и др., 2006 — по аннотациям, чисел ЭМГ в них нет; профиль и источники — 09b-muscle-profiles.js) */
+ calf_medial:id=>id==='seatedcalf'?.5:1,
+ calf_lateral:id=>id==='seatedcalf'?.5:1,
  /* малая грудная плечо не сгибает — опускает и выводит вперёд лопатку (OpenStax A&P 2e, 11.5): в подъёме рук вперёд
     лопатка поворачивается вверх и малая грудная растягивается; руку поднимает ключичная часть большой грудной */
  pec_minor:id=>id==='frontraise'?.3:1
@@ -158,8 +167,14 @@ for(const ex of EX){
  }
  /* «Квадрицепс участвует», «Грудные, трицепс участвуют» (4.110, замечание анатома 14): число глагола — по числу групп и по
     самому названию (у групп во множественном числе — «Грудные», «Широчайшие», «Икры» — «участвуют») */
- const names=ex.pri.map(id=>MUSCLE_NAMES[id]).join(', '),many=ex.pri.length>1||MUSCLE_PLURAL.has(ex.pri[0]);
- const notes=base?base.notes:{concentric:hold?'Удержание: мышцы сохраняют положение.':cyclic?'Движение по кругу: цвет примерно показывает, какие мышцы работают сильнее.':names+(many?' участвуют в рабочей фазе.':' участвует в рабочей фазе.'),eccentric:cyclic?'Дальше по кругу: участие мышц меняется плавно.':'Мышцы контролируют возврат.',end:'Конечная точка: сохраняйте контроль и опору.',start:'Исходное положение: подготовьтесь к следующему повторению.'};
+ /* 4.117 (замечание анатома 13): заглавная — только у первого названия («Задняя дельта, ромбовидные и середина спины
+    участвуют…»), названия — те же, что в «Работающих мышцах» (muscleLabel: «Бицепс и плечевая» у «молота», замечание 9) */
+ const names=ex.pri.map((id,i)=>{const n=muscleLabel(id,ex);return i?n.charAt(0).toLowerCase()+n.slice(1):n;}).join(', '),many=ex.pri.length>1||MUSCLE_PLURAL.has(ex.pri[0]);
+ /* у упражнений, которые начинаются с опускания (eccFirst: приседания, жимы), уступающая фаза — опускание, а не возврат,
+    крайние точки — нижняя и верхняя, как подписи фаз (12-motion-player.js; прошлое замечание анатома 13: «Мышцы контролируют
+    возврат» стояло на опускании и в верхней точке приседа) */
+ const down=!!ex.anim.eccFirst;
+ const notes=base?base.notes:{concentric:hold?'Удержание: мышцы сохраняют положение.':cyclic?'Движение по кругу: цвет примерно показывает, какие мышцы работают сильнее.':names+(many?' участвуют в рабочей фазе.':' участвует в рабочей фазе.'),eccentric:cyclic?'Дальше по кругу: участие мышц меняется плавно.':down?'Мышцы контролируют опускание.':'Мышцы контролируют возврат.',end:down?'Нижняя точка: сохраняйте контроль и опору.':'Конечная точка: сохраняйте контроль и опору.',start:down?'Верхняя точка: подготовьтесь к следующему повторению.':'Исходное положение: подготовьтесь к следующему повторению.'};
  ex.anim.catalogProfile={curveBasis:'illustrative',muscles,regions,notes,pair:ex.pri.some(id=>['lats','midback','lowback','glutes','hams','traps'].includes(id))?'back':'above',sources:[...(base?.sources||[]),...regionSources(ex.id,muscles),...REGION_ANATOMY_SOURCES],cyclic,hold,laterality:CATALOG_LATERALITY[ex.id]};
 }
 /* Мышечные зоны на манекене: те же учебные области, но на поверхности нового тела.
@@ -247,5 +262,6 @@ function catalogFigureAnim(anim){
 function catalogVolumeData(anim,t,index,has,coarse=false,lean=false){
  const R=anim.catalogRig(t),state=muscleFrame(anim,t,index),profile=motionProfile(anim);
  let body=null,surfaces=lean?[]:null;
- return{exerciseId:anim.catalogId,phase:t,poseKey:anim.catalogRig,pose:R,get body(){return body||(body=Mannequin.bodyData(R));},stress:jointStressPoints(anim,R,t,index),get surfaces(){return surfaces||(surfaces=mannequinMuscleSurfaces(R,profile,{coarse}));},values:state.values,sideValues:catalogSideValues(profile,state.values),regions:profile.regions,props:R.props.filter(s=>GymEquipment.visible(s,has))};
+ /* workSide — рабочая рука упражнения на одну сторону: ракурсы с боков смотрят с её стороны (src/volume/scene.mjs, cameraSettings) */
+ return{exerciseId:anim.catalogId,workSide:profile?.laterality?.upper||null,phase:t,poseKey:anim.catalogRig,pose:R,get body(){return body||(body=Mannequin.bodyData(R));},stress:jointStressPoints(anim,R,t,index),get surfaces(){return surfaces||(surfaces=mannequinMuscleSurfaces(R,profile,{coarse}));},values:state.values,sideValues:catalogSideValues(profile,state.values),regions:profile.regions,props:R.props.filter(s=>GymEquipment.visible(s,has))};
 }

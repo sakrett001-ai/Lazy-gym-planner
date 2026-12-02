@@ -18,13 +18,25 @@ export const CAMERA_SETTINGS={above:[35,-55],angle:[55,-15],side:[90,0],front:[0
    боком или спиной (turn в спецификации), и «Сбоку» показывал спину, «Спереди» — бок. Поворот ракурсов — куда смотрит
    грудь в первом кадре (R.chestN, горизонтальная часть), с шагом 90°; лёжа и в глубоком наклоне (горизонтальная часть
    меньше половины) — прежние ракурсы */
+/* 4.117 (замечание анатома 3): куда обращён человек — по тазу (pose.frames.pelvis.z — вперёд от таза), а грудь только решает,
+   стоит ли он (горизонтальная часть нормали груди не меньше половины). В «Дровосеке» грудь в первом кадре развёрнута к
+   верхнему блоку на 60°, таз — на 24°, и ракурсы поворачивались на четверть оборота: «Сбоку» показывал лицо. Таз в лёжа и
+   в глубоком наклоне почти вертикален — тогда прежние ракурсы (так и у «велосипеда»: грудь в первом кадре повёрнута, но
+   человек лежит) */
 export function facingYaw(pose){
  const n=pose?.chestN;if(!n)return 0;const h=Math.hypot(n[0],n[2]);if(h<.5)return 0;
- const yaw=Math.atan2(-n[0],n[2])*180/Math.PI,q=Math.round(yaw/90)*90;return q===-180?180:q||0;
+ const f=pose.frames?.pelvis?.z||n,hf=Math.hypot(f[0],f[2]);if(hf<.5)return 0;
+ const yaw=Math.atan2(-f[0],f[2])*180/Math.PI,q=Math.round(yaw/90)*90;return q===-180?180:q||0;
 }
-export function cameraSettings(yaw=0){
- if(!yaw)return CAMERA_SETTINGS;
- return Object.fromEntries(Object.entries(CAMERA_SETTINGS).map(([id,[y,e]])=>[id,[y+yaw,e]]));
+/* side — рабочая рука упражнения на одну сторону (catalogVolumeData, CATALOG_LATERALITY.upper): ракурсы с боков смотрят с
+   рабочей стороны (4.117, замечание анатома 12: в тяге гири в наклоне одной рукой «Сбоку» показывал свободную руку, рабочая
+   была за корпусом). Ракурсы отражаются относительно направления человека: «Сбоку», «Под углом», «Сверху под углом» и
+   «Сзади под углом» — с той стороны, где рабочая рука; «Спереди» и «Сзади» — прежние. Без стороны и с правой рабочей —
+   как раньше (камера «Сбоку» — справа от человека) */
+export function cameraSettings(yaw=0,side=null){
+ const mirror=side==='L';
+ if(!yaw&&!mirror)return CAMERA_SETTINGS;
+ return Object.fromEntries(Object.entries(CAMERA_SETTINGS).map(([id,[y,e]])=>[id,[(mirror?-y:y)+yaw,e]]));
 }
 function frame(a,b,reference){
  const z=unit(sub(b,a));let x=sub(reference,z.map(v=>v*dot(reference,z)));
@@ -270,7 +282,7 @@ export function createCatalogScene(first){
   data.props.forEach((s,i)=>{propNodes[i].group.userData.role=s.role||'frame';if(!keep||!isStaticProp(s))updateProp(propNodes[i],s);});applyStress(options.stress?data.stress||[]:[]);scene.updateMatrixWorld(true);
   if(!keep)mergeStatic(data.props);
  }
- const settings=cameraSettings(facingYaw(first?.pose));
+ const settings=cameraSettings(facingYaw(first?.pose),first?.workSide);
  const cameras=Object.fromEntries(Object.entries(settings).map(([id,[yaw,elev]])=>{
   const y=yaw*Math.PI/180,e=elev*Math.PI/180,eye=[-Math.sin(y)*Math.cos(e),-Math.sin(e),Math.cos(y)*Math.cos(e)];
   const c=new THREE.OrthographicCamera(-1,1,1,-1,.01,30);c.position.fromArray(eye.map(v=>v*8));c.lookAt(0,0,0);c.updateMatrixWorld(true);return[id,c];

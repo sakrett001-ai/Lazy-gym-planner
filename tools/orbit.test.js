@@ -177,6 +177,25 @@ test('presets follow the person: door exercises turn the presets with the body, 
  }
  const view=S.createCatalogScene(catalogVolumeData(m.EX.find(e=>e.id==='bandfacepull').anim,0,0));
  assert.equal(view.settings.front[0],S.facingYaw(catalogVolumeData(m.EX.find(e=>e.id==='bandfacepull').anim,0,0).pose),'the scene carries its own presets');view.dispose();
+ /* 4.117 (замечание анатома 3): «Дровосек» — грудь в первом кадре развёрнута к блоку, таз — нет: ракурсы по тазу; «велосипед»
+    лёжа — прежние ракурсы */
+ for(const id of ['cablewood','bicycle'])assert.equal(yaw(id),0,id+': presets follow the pelvis');
+ {const d=catalogVolumeData(m.EX.find(e=>e.id==='cablewood').anim,0,0),f=d.pose.frames.pelvis.z,h=Math.hypot(f[0],f[2]),a=O.presetAngles(S.cameraSettings(S.facingYaw(d.pose)),'front'),B=O.axes(a.yaw,a.pitch).back;
+  assert(B[0]*f[0]/h+B[2]*f[2]/h>.7,'woodchop: the front camera faces the pelvis');}
+});
+/* 4.117 (замечание анатома 12): упражнение одной рукой — «Сбоку» и остальные боковые ракурсы с рабочей стороны; «Спереди» и
+   «Сзади» прежние; с правой рабочей рукой и без стороны — как раньше */
+test('one-arm exercises: side presets look from the working arm',async()=>{
+ const{S,m}=await setup(),{catalogVolumeData}=m.get('({catalogVolumeData})'),data=id=>catalogVolumeData(m.EX.find(e=>e.id===id).anim,0,0);
+ assert.equal(S.cameraSettings(0,null),S.CAMERA_SETTINGS);assert.equal(S.cameraSettings(0,'R'),S.CAMERA_SETTINGS);
+ const L=S.cameraSettings(0,'L');for(const[id,[y,e]]of Object.entries(S.CAMERA_SETTINGS)){assert.equal(((L[id][0]+y)%360+360)%360,0,id+' mirrored');assert.equal(L[id][1],e);}
+ for(const id of ['kbrow','dbrow','kbpress','concentration']){
+  const d=data(id);assert.equal(d.workSide,'L',id);
+  const view=S.createCatalogScene(d),cam=view.cameras.side;
+  /* камера «Сбоку» — с той стороны, где левая (рабочая) рука: +X сцены у человека, смотрящего вдоль +Z */
+  assert(cam.position.x>0,id+': the side camera is on the working-arm side');view.dispose();
+ }
+ const right=S.createCatalogScene(data('cablelat'));assert(right.cameras.side.position.x<0,'right-arm exercise keeps the right-side camera');right.dispose();
 });
 
 /* 4.117 (Кира 9; решение владельца по 4.114, п. 1): кадр экрана тренировки — по телу и тому, что держат руки

@@ -27,18 +27,19 @@ const movePad = (R, d) => { R.props = R.props.map(p => p === chestPad(R) ? {...p
 test('all 3D poses satisfy declared supports, grips, bars and pads', () => {
   const r = auditModel(model), rigs = model.EX.reduce((n, ex) => n + 1 + Object.keys(ex.anim.catalogVariants || {}).length, 0);
   const contactRigs = Object.keys(CONTACT_RULES).reduce((n, id) => n + 1 + Object.keys(model.EX.find(e => e.id === id).anim.catalogVariants || {}).length, 0);
-  assert.equal(r.stats.exercises,171);
-  assert.equal(r.stats.poses,171*101);
+  assert.equal(r.stats.exercises,172);
+  assert.equal(r.stats.poses,172*101);
   /* все варианты инвентаря, все кадры */
   assert.equal(r.stats.mannequinPoses,rigs*101);
-  assert(rigs > 171, 'equipment variants are checked too');
+  assert(rigs > 172, 'equipment variants are checked too');
   assert.equal(r.stats.contactPoses,contactRigs*101);
   /* три исходных профиля ригов, пять профилей прицельных упражнений на приводящие и манжету, уступающий акцент
-     скандинавских сгибаний и махи гирей двумя и одной рукой по ЭМГ (4.110; 09b-muscle-profiles.js) */
-  assert.equal(r.stats.muscleProfiles,11);
-  /* области мышц на манекене — у всех 171 упражнений, каждый десятый кадр */
-  assert.equal(r.stats.musclePoses,171*11);
-  assert.equal(r.stats.cameraChecks,171*5);
+     скандинавских сгибаний и махи гирей двумя и одной рукой по ЭМГ (4.110; 09b-muscle-profiles.js); подъём на носки сидя,
+     рывок и взятие гири (4.117) */
+  assert.equal(r.stats.muscleProfiles,14);
+  /* области мышц на манекене — у всех 172 упражнений, каждый десятый кадр */
+  assert.equal(r.stats.musclePoses,172*11);
+  assert.equal(r.stats.cameraChecks,172*5);
   assert.deepEqual(r.failures,[]);
   assert.deepEqual(r.warnings,[]);
 });

@@ -105,7 +105,7 @@ const ANTAGONIST = {chest:'back', back:'chest', biceps:'triceps', triceps:'bicep
 const PATTERN = {};
 [['squat', 'squat goblet airsquat smithsquat legpress legpresshigh legpresslow'], ['hinge', 'deadlift rdl kbswing hyper goodmorning sllift nordic'],
  ['hpush', 'pushup bbbench dbbench dip diamond closegrip wallpush inclinepush kneepush widepush archer'], ['ipush', 'dbincline smithincline inclinebb'], ['dpush', 'declinebb declinepush'],
- ['fly', 'dbfly cablefly pecdeck'], ['pullover', 'pullover straightpull'], ['vpull', 'pullup chinup latpull latpullv latpulluh'], ['hrow', 'bbrow dbrow cablerow cablerowwide bandrow invrow towelrow tablerow'],
+ ['fly', 'dbfly cablefly pecdeck'], ['pullover', 'pullover straightpull'], ['vpull', 'pullup chinup latpull latpullv latpulluh'], ['hrow', 'bbrow dbrow dbrowst cablerow cablerowwide bandrow invrow towelrow tablerow'],
  ['vpush', 'dbpress ohp pikepush arnold declinepike'], ['raise', 'latraise bandlatraise cablelat'], ['rear', 'facepull bandfacepull reversefly ytw reversesnow superman'],
  ['curl', 'bbcurl dbcurl hammer cablecurl ropecurl bandcurl preacher inclinecurl concentration towelcurl'], ['ext', 'skull pushdown ropepushdown bandpushdown ohext benchdip kickback chairdip'],
  ['lunge', 'lunge bulgarian stepup revlunge sidelunge pistolbox'], ['bridge', 'hipthrust bridge glutekick glutebridge1'], ['flex', 'crunch cablecrunch lyinglegraise legraise declinecrunch captainraise hangknee bicycle'],
@@ -493,6 +493,10 @@ function weighable(ex, E) {
   return ex.eq.some(g => g.every(weighId)) || (ex.opt || []).some(id => weighId(id) && (!E || E.has(id)));
 }
 function available(ex, E) { return ex.eq.every(grp => grp.some(id => E.has(id))); }
+/* Вариант для тех, кому основное упражнение не подходит (ex.alt — id основного; 4.117: тяга гантели в разножке вместо тяги
+   с коленом на скамье при «Колени»): в подбор плана он идёт, только когда основное есть в инвентаре, но не подходит по
+   отметкам. Так планы без отметок не меняются; заменой («Заменить», свой план) и в атласе вариант доступен всегда */
+function altOff(ex, E) { const base = ex.alt && EXI[ex.alt]; return !!base && !(available(base, E) && !fitsBody(base)); }
 function chosenEquip(ex, E) {
   const ch = [];
   for (const grp of ex.eq) { const f = grp.find(id => E.has(id)); if (f) ch.push(f); }
@@ -560,7 +564,7 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
   const addOff = S.format === 'circuit' && ['quads', 'glutes', 'hams'].some(g => G.has(g));
   /* переноска на дистанцию (прогулка фермера, 20–40 м) — где есть тренажёры: дома 30 м с гантелями не пройти (Игорь 22) */
   const roomy = EX.some(ex => ex.eq.length > 0 && available(ex, E) && machineLike(ex));
-  const pool = EX.filter(ex => available(ex, E) && ex.lvl <= lvlMax && (ex.g !== 'cardio' || G.has('cardio')) && (S.format !== 'static' || staticOk(ex)) && (S.format !== 'circuit' || (!ex.doseReps && !ECC[ex.id])) && !(addOff && ex.g === 'adductors') && (ex.kind !== 'dist' || roomy) && fitsBody(ex));
+  const pool = EX.filter(ex => available(ex, E) && ex.lvl <= lvlMax && (ex.g !== 'cardio' || G.has('cardio')) && (S.format !== 'static' || staticOk(ex)) && (S.format !== 'circuit' || (!ex.doseReps && !ECC[ex.id])) && !(addOff && ex.g === 'adductors') && (ex.kind !== 'dist' || roomy) && fitsBody(ex) && !altOff(ex, E));
   const beg = S.level === 'beg', PB = typeof PROG_BEG_HARD !== 'undefined' ? PROG_BEG_HARD : null;
   /* Тренированным в полном зале (есть штанга или блок и тренажёры) — штанга, гантели, блок и тренажёр раньше гири и резины
      (Игорь 3, 19, 20: «становая с гирей», «гоблет», «тяга гири одной рукой», «сведение рук с эспандером у двери» при блоке и

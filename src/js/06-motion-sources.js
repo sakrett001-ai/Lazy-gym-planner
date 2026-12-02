@@ -6,6 +6,7 @@ const SOURCES_BY_EX = {
   kbpress:[['Жим гири стоя: техника — StrongFirst','https://www.strongfirst.com/test-your-kettlebell-military-press/'],['Жимы над головой стоя и сидя, штанга и гантели: замеры активности мышц — Saeterbakken и Fimland, 2013','https://pubmed.ncbi.nlm.nih.gov/23096062/']],
   kbfrontsquat:[['Фронтальные и обычные приседания: биомеханика и замеры активности мышц — Gullett и др., 2009','https://pubmed.ncbi.nlm.nih.gov/19002072/']],
   kbrow:[['Тяги в наклоне и к поясу: мышцы корпуса и нагрузка на поясницу — Fenwick и др., 2009','https://pubmed.ncbi.nlm.nih.gov/19197209/']],
+  dbrowst:[['Тяги в наклоне и к поясу: мышцы корпуса и нагрузка на поясницу — Fenwick и др., 2009','https://pubmed.ncbi.nlm.nih.gov/19197209/']],
   kbfloorpress:[['Мышцы в жиме лёжа — исследование','https://pubmed.ncbi.nlm.nih.gov/25799093/']],
   kbsnatch:[['Мах гирей — NSCA','https://www.nsca.com/education/articles/kinetic-select/two-arm-kettlebell-swing/'],['Мах, рывок и перенос гири: мышцы спины и таза, нагрузка на поясницу — McGill и Marshall, 2012 (JSCR 26(1):16–27)','https://www.backfitpro.com/medical-scientific-articles/2012/%5B63%5DMcGill,S.(2012)Kettlebell-swing-snatch-and-bottoms-up-carry%5BJ.Strength-Condit.Res.%5D.pdf']],
   kbtgu:[['Турецкий подъём с гирей подробно, ч. 1 (лёжа — на ладони) — R. Jankowitz, RKC, февраль 2021','https://rkcblog.dragondoor.com/2021/02/'],['Турецкий подъём с гирей подробно, ч. 2 (проведение ноги — стойка) — R. Jankowitz, RKC, май 2021','https://rkcblog.dragondoor.com/2021/05/'],['Мышцы плеча по этапам турецкого подъёма: замеры активности мышц — St-Onge и др., 2019','https://doi.org/10.1016/j.jbmt.2018.01.013'],['Турецкий подъём: техника, мышцы, ошибки — ACE (P. McCall)','https://www.acefitness.org/education-and-resources/professional/prosource/november-2015/5686/ace-technique-series-turkish-get-up'],['Дыхание в турецком подъёме — E. Stiegman, RKC','https://tao.dragondoor.com/articles/breathe-some-power-into-your-get-ups'],['Турецкий подъём — NSCA','https://www.nsca.com/education/articles/kinetic-select/turkish-get-up']],
@@ -34,7 +35,8 @@ const SOURCES_BY_EX = {
   ropecurl:[['Бицепс и плечелучевая при разном хвате — Kleiber и др., 2015','https://doi.org/10.3389/fphys.2015.00215']],
   legpresshigh:[['Жим ногами и его варианты: обзор замеров мышц — Martín-Fuentes и др., 2020','https://doi.org/10.3390/ijerph17134626'],['Техника в приседе и жиме ногами и нагрузка на колено — Escamilla и др., 2001','https://pubmed.ncbi.nlm.nih.gov/11528346/']],
   legpresslow:[['Жим ногами и его варианты: обзор замеров мышц — Martín-Fuentes и др., 2020','https://doi.org/10.3390/ijerph17134626'],['Техника в приседе и жиме ногами и нагрузка на колено — Escamilla и др., 2001','https://pubmed.ncbi.nlm.nih.gov/11528346/']],
-  chinup:[['Подтягивания обратным хватом — ACE','https://www.acefitness.org/resources/everyone/exercise-library/190/chin-ups/']]
+  chinup:[['Подтягивания обратным хватом — ACE','https://www.acefitness.org/resources/everyone/exercise-library/190/chin-ups/']],
+  cablewood:[['Широчайшая мышца спины: разгибание и приведение плеча — StatPearls, Jeno и Varacallo, 2023','https://www.ncbi.nlm.nih.gov/books/NBK448120/']]
 };
 const MOTION_FOCUS={
  pushup:{setup:'Ладони на полу, корпус собран.',control:'Ладони и носки сохраняют опору; таз движется вместе с грудью.'},
@@ -46,6 +48,7 @@ const MOTION_FOCUS={
  bridge:{setup:'Лягте на спину, согните колени и поставьте стопы на пол.',control:'Плечи и стопы сохраняют опору, таз поднимается без переразгибания спины.'},
  hipthrust:{setup:'Верх спины опирается на край скамьи, стопы устойчивы.',control:'Движется таз; опора спиной сохраняется. Завершайте подъём без прогиба.'},
  dbrow:{setup:'Колено и ладонь опираются на скамью.',control:'Локоть движется к тазу; опорная рука и корпус сохраняют положение.'},
+ dbrowst:{setup:'Шаг вперёд, наклон от таза, свободная ладонь на скамье, гантель под плечом.',control:'Локоть движется к тазу; опорная рука и корпус сохраняют положение.'},
  ropepushdown:{setup:'Локти прижаты к бокам, канат в ладонях, узлы под мизинцами.',control:'Плечи неподвижны; внизу концы каната расходятся к бёдрам.'},
  ropecurl:{setup:'Лицом к нижнему блоку, канат в ладонях, большие пальцы вверх.',control:'Локти у корпуса, кисти — продолжение предплечий; корпус не отклоняется.'},
  legpresshigh:{setup:'Поясница прижата к спинке, стопы в верхней части платформы на ширине плеч.',control:'Опускайте, пока таз прижат к сиденью; колени идут по линии носков.'},
