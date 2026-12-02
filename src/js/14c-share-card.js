@@ -128,7 +128,8 @@ async function shareCardBlob(sum) {
       g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; g.fillText(cardFit(g, name, W), X, y + L.name + 10);
       g.font = `500 ${L.det}px ${BODY}`; g.fillStyle = C.muted; g.fillText(cardFit(g, best ? `${sets} · ${'лучший:'} ${best}` : sets, W), X, y + L.name + L.det + 22);
     } else {
-      const right = best || sets; g.font = `500 30px ${BODY}`; const rw = g.measureText(right).width;
+      /* в одну строку — и подходы, и лучший подход (раньше здесь стояли подходы и объём; без подходов строка теряла их) */
+      const right = best ? `${sets} · ${best}` : sets; g.font = `500 30px ${BODY}`; const rw = g.measureText(right).width;
       g.fillStyle = C.muted; g.textAlign = 'right'; g.fillText(right, X + W, y + 48); g.textAlign = 'left';
       g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; g.fillText(cardFit(g, name, W - rw - 32), X, y + 48);
     }
