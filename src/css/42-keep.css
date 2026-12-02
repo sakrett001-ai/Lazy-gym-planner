@@ -41,7 +41,8 @@
 .rescue { position:relative; z-index:30; max-width:40rem; margin:16px; padding:18px 16px; border:1.5px solid var(--hot, #C92723); border-radius:14px; background:var(--surface, #fff); color:var(--ink, #111); font:1rem/1.5 system-ui, sans-serif; }
 .rescue h1 { margin:0 0 8px; font-size:1.25rem; }
 .rescue p { margin:0 0 10px; }
-.rescue-err { font-size:.8125rem; color:var(--muted, #555); overflow-wrap:anywhere; }
+.rescue-err { margin-top:14px; font-size:.8125rem; color:var(--muted, #555); overflow-wrap:anywhere; }
+.rescue-err summary { min-height:44px; display:flex; align-items:center; cursor:pointer; }
 .rescue-b { display:flex; flex-wrap:wrap; gap:8px; }
 .rescue-b .btn { min-height:44px; }
 /* «Загрузить план»: в плане больше упражнений, чем помещается, — сколько войдёт и «Разбить» */

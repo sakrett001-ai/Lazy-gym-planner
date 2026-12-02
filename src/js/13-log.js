@@ -169,14 +169,18 @@ function logParse(text) {
   const c = checkLog(o);
   return {...c, cut, whole:c.whole || o === null};
 }
+/* 4.118 (Ксения 1): исходный текст отложен — на его место сразу записывается исправленный журнал. Раньше исправленный
+   записывался только с новым подходом: до него плашка «Журнал был обрезан» и испорченное в отложенных возвращались при каждом
+   запуске, даже после «Удалить». Не удалось отложить (хранилище полно) — хранилище не трогаем */
 function logLoadLocal() {
   const raw = Keep.get(LOG_KEY); logBase = raw;
   if (raw == null) return;
   const p = logParse(raw);
   LOG.data = p.data; LOG.foreign = p.foreign;
   if (p.cut || p.whole || p.r.sets || p.r.sessions) {
-    Keep.quarantine(LOG_KEY, raw, p.cut ? 'log: cut' : 'log: ' + JSON.stringify(p.r.why));
-    Keep.note('log', {cut:p.cut, whole:p.whole && !Object.keys(p.data).length, drops:p.r, kept:Object.values(p.data).reduce((a, ss) => a + ss.length, 0)});
+    const kept = Keep.quarantine(LOG_KEY, raw, p.cut ? 'log: cut' : 'log: ' + JSON.stringify(p.r.why));
+    Keep.note('log', {cut:p.cut, whole:p.whole && !Object.keys(p.data).length, empty:!raw.trim(), drops:p.r, kept:Object.values(p.data).reduce((a, ss) => a + ss.length, 0)});
+    if (kept) { const text = JSON.stringify(logStoreObject()); if (Keep.set(LOG_KEY, text)) logBase = text; }
   }
 }
 const logStoreObject = () => ({...LOG.foreign, ...LOG.data});
@@ -206,7 +210,7 @@ function logMergeDisk(diskText) {
     else out = mergeThree(mine, was, th);
     if (J(out) !== J(LOG.data[id] || [])) { changed.push(id); if (out.length) LOG.data[id] = out; else delete LOG.data[id]; }
   }
-  for (const [id, ss] of Object.entries(theirs.foreign)) if (!LOG.foreign[id]) LOG.foreign[id] = ss;
+  for (const [id, ss] of Object.entries(theirs.foreign)) if (!Object.prototype.hasOwnProperty.call(LOG.foreign, id)) LOG.foreign[id] = ss;
   return changed;
 }
 function mergeThree(mine, was, th) {
@@ -1150,7 +1154,7 @@ function refreshCard(card) {
 }
 function logRefresh(ids) {
   const st = $('#log-status'); if (st) st.innerHTML = statusHtml();
-  const tab = document.querySelector('[data-view="journal"] small'); if (tab) tab.textContent = journalDays() || '';
+  journalTabPaint();
   if (S.view === 'journal') { if (!$('#plan').contains(document.activeElement) || document.activeElement === document.body) renderJournal(); return; }
   document.querySelectorAll('.card').forEach(c => { if (!ids || ids.includes(c.dataset.ex)) refreshCard(c); });
 }
@@ -1309,7 +1313,17 @@ function tonnageExample() {
 function viewTabs() {
   const n = journalDays(), v = ['atlas', 'journal'].includes(S.view) ? S.view : 'plan';
   const tab = (id, label, extra = '') => `<button type="button" role="tab" data-view="${id}" aria-selected="${v === id}" class="${v === id ? 'on' : ''}">${label}${extra}</button>`;
-  return tab('plan', 'План') + tab('atlas', 'Мышцы') + tab('journal', 'Журнал', n ? ` <small aria-hidden="true" title="${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')} ${'в журнале'}">${n}</small><span class="vh">, ${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')}</span>` : ' <small></small>');
+  return tab('plan', 'План') + tab('atlas', 'Мышцы') + tab('journal', 'Журнал', journalTabExtra(n));
+}
+/* число тренировок у вкладки «Журнал»: цифра, всплывающая подпись и слова для диктора — одним куском (4.118, Галина 4: после
+   нового подхода менялась только цифра, а диктору оставалось «Журнал, 1 тренировка» до перезагрузки) */
+function journalTabExtra(n) {
+  return n ? ` <small aria-hidden="true" title="${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')} ${'в журнале'}">${n}</small><span class="vh">, ${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')}</span>` : ' <small></small>';
+}
+function journalTabPaint() {
+  const b = document.querySelector('[data-view="journal"]'); if (!b) return;
+  const label = b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.textContent.trim() : '', html = esc(label) + journalTabExtra(journalDays());
+  if (b.innerHTML !== html) b.innerHTML = html;
 }
 
 /* ---------- экспорт и восстановление ---------- */
@@ -1397,16 +1411,17 @@ function restorePanelHtml() {
   const L = p.log, made = typeof p.obj.exported === 'string' && realDay(p.obj.exported.slice(0, 10)) ? fmtDay(p.obj.exported.slice(0, 10), true) : '';
   const inCopy = [L.added + L.joined + L.same ? `записей журнала — ${L.added + L.joined + L.same}` : '', p.body.added ? `замеров — ${p.body.added}` : '', p.heart ? `дней с пульсом — ${p.heart}` : '', p.settings ? 'планы и настройки' : '',
     p.settings && Array.isArray(p.settings.s.health) && p.settings.s.health.length ? 'ответы «Здоровье»' : ''].filter(Boolean).join(', ');
-  const warn = [];
+  const warn = [], newer = backupNewer(p.obj);
+  if (newer) warn.push('Копия сделана в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.');
   if (p.cut) warn.push('Файл обрезан или повреждён (например, при пересылке): восстановится уцелевшая часть.');
   const drop = logDropText(L.drops); if (drop) warn.push(`Не годятся и будут пропущены: ${drop}.`);
   if (p.body.dropped) warn.push(`Пропущено значений замеров: ${p.body.dropped} — дата или число не годятся.`);
   if (L.foreign.length) warn.push(`Упражнений, которых нет в этой версии приложения: ${L.foreign.length}. Их записи сохранятся (и попадут в следующую копию), но показываться не будут.`);
-  if (p.settings && p.settings.bad.length) warn.push(`В настройках копии испорчено: ${settingsBadText(p.settings.bad)} — их не возьмём, останутся здешние.`);
+  if (p.settings && p.settings.bad.length) warn.push(newer ? `${'В настройках копии есть непонятное этой версии:'} ${settingsBadText(p.settings.bad)} ${'— их не возьмём, останутся здешние.'}` : `В настройках копии испорчено: ${settingsBadText(p.settings.bad)} — их не возьмём, останутся здешние.`);
   const radio = (v, label, sum) => `<label class="po-opt"><input type="radio" name="jr-set" value="${v}"${p.choice === v ? ' checked' : ''}><span><b>${label}</b>${sum ? `<small>${esc(sum)}</small>` : ''}</span></label>`;
   /* что станет с отметками — в каждом варианте (4.113; Михаил 13, Елена 2): они объединяются, восстановление их не снимает */
   const M = p.marks, keepMarks = 'Отметки «Что беречь», «Здоровье» и «больно» восстановление не снимает: остаются здешние и добавляются из копии.';
-  const choice = p.settings && p.settings.differs ? `<fieldset class="po-set"><legend>${'Планы и настройки'}</legend>${radio('mine', 'Оставить мои', settingsSummary(S, M))}${radio('copy', 'Взять из копии', settingsSummary(p.settings.s, M))}<p class="f-note">${keepMarks}</p></fieldset>` : '';
+  const choice = p.settings && p.settings.differs ? `<fieldset class="po-set"><legend>${'Планы и настройки'}</legend>${radio('mine', 'Оставить мои', settingsSummary(S, M))}${radio('copy', 'Взять из копии', settingsSummary(p.settings.s, M, p.settings.present))}<p class="f-note">${keepMarks}</p></fieldset>` : '';
   const add = M ? [M.add.protect.length ? `${'«Что беречь»:'} ${marksProtectText(M.add.protect)}` : '', M.add.health.length ? `${'«Здоровье»:'} ${marksHealthText(M.add.health)}` : '',
     M.add.pain.length ? `${'убранные, потому что было больно, —'} ${M.add.pain.length}` : ''].filter(Boolean) : [];
   const marksLine = add.length && !choice ? `<p>${esc(`${'Из копии добавятся отметки —'} ${add.join('; ')}. ${'Здешние отметки восстановление не снимает.'}`)}</p>` : '';
@@ -1688,7 +1703,7 @@ function refreshHist(id) {
   const h = card.querySelector('.c-hist'); if (h && !h.hidden) h.innerHTML = histHtml(EXI[id]);
   const hb = card.querySelector('[data-hist] small'); if (hb) { const n = histCount(id); hb.textContent = n || ''; }
   logBarUpdate(card);
-  const tab = document.querySelector('[data-view="journal"] small'); if (tab) tab.textContent = journalDays() || '';
+  journalTabPaint();
 }
 /* ---------- «Удалить запись» (Галина 3) ----------
    Первое нажатие — переспрос: надпись «Точно удалить?», имя кнопки для диктора — «Точно удалить запись за 16 ноя?», фокус на месте;

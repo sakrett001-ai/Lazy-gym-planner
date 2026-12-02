@@ -363,8 +363,17 @@ function gentleNoStatic(s = S) {
   if (s === S && typeof storePlanSetting === 'function') storePlanSetting('format');
   return true;
 }
+/* 4.118 (Ксения 4): словари, по которым проверяются коды и значения из хранилища, копии, файла и ссылки на план, — без
+   прототипа. В обычном объекте есть и унаследованные «constructor», «toString», «valueOf», «__proto__»: код упражнения
+   «constructor» в ссылке считался известным упражнением (окно плана падало), такой ключ журнала в копии ронял
+   «Восстановить из копии», в хранилище — запуск приложения, а цель «constructor» проходила проверку настроек. Без прототипа
+   такие коды — просто неизвестные (как любой чужой код); остальные словари — 11g-gentle.js (PROTECT_BY), 11j-duration.js
+   (DURATIONS). Проверка — tools/data-4118.test.js */
+for (const t of [MUSCLE_NAMES, GOALS, FORMATS, LEVELS, MODES, SPLITS, EXI, EQN, GN]) Object.setPrototypeOf(t, null);
 function cleanSettings(raw) {
   const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? {...raw} : {}, bad = new Set();
+  /* ключ «__proto__» из JSON — своё поле объекта; Object.assign ниже сделал бы его прототипом настроек */
+  if (Object.prototype.hasOwnProperty.call(s, '__proto__')) { delete s.__proto__; bad.add('*'); }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) bad.add('*');
   const obj = v => v && typeof v === 'object' && !Array.isArray(v);
   const fix = (k, ok, def = DEFAULTS[k]) => { if (!(k in s)) return; if (!ok(s[k])) { bad.add(k); if (def === undefined) delete s[k]; else s[k] = Array.isArray(def) ? def.slice() : obj(def) ? {...def} : def; } };
@@ -443,7 +452,9 @@ function loadSettings() {
   if (cut || bad.length) {
     /* исходное — в отложенные, до того как на его место запишется исправленное */
     Keep.quarantine(STORE, raw, cut ? 'settings: cut' : 'settings: ' + bad.join(','));
-    Keep.note('settings', {fields:cut && !bad.length ? ['прочие настройки'] : bad.filter(k => k !== '*'), whole:o == null});
+    /* whole — это не настройки вовсе: пусто, не читается, массив или число (4.118, Ксения 8: у массива «[1,2,3]» список полей
+       был пуст — «заменена обычными: .») */
+    Keep.note('settings', {fields:cut && !bad.length ? ['прочие настройки'] : bad.filter(k => k !== '*'), whole:!o || typeof o !== 'object' || Array.isArray(o), empty:!raw.trim()});
   }
   return s;
 }
@@ -1811,7 +1822,11 @@ function renderSetup() {
   const seg = (name, dict, cur) => Object.entries(dict).map(([k, v]) =>
     `<button type="button" class="seg-b${k === cur ? ' on' : ''}" data-set="${name}" data-v="${k}" aria-pressed="${k === cur}"><b>${v.name}</b>${v.hint ? `<small>${v.hint}</small>` : ''}</button>`).join('');
   const prog = S.mode === 'program', custom = S.mode === 'custom';
+  /* вкладки пересобираются: фокус был на вкладке (выбрали «Журнал» с клавиатуры) — он на выбранной вкладке, а не на всей
+     странице (4.118, Галина 8: дальше Tab шёл с шапки) */
+  const tabFocus = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#views'));
   $('#views').innerHTML = viewTabs();
+  if (tabFocus) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); }
   const jv = S.view === 'journal' || S.view === 'atlas';
   $('.setup').hidden = jv; $('.layout').classList.toggle('solo', jv);
   renderSetupFold();

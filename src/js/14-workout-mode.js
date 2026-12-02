@@ -147,7 +147,15 @@ function startWorkout(id,opts={}){
   if(first<0&&!id)workoutFinish();
   else if(workout.restUntil&&workout.next>=0&&workout.next<queue.length){RestAlarm.unlock();if(!workout.restPaused)RestAlarm.arm(workout.restUntil,{from:workout.restFrom||undefined});workoutShowRest();}
   else workoutShow(workout.index);
-  clearInterval(workoutTimer);workoutTimer=setInterval(workoutTick,250);workoutTick();saveWorkout();$('#wv-close').focus();scheduleMotionLoop();
+  clearInterval(workoutTimer);workoutTimer=setInterval(workoutTick,250);workoutTick();saveWorkout();workoutOpenSay(keep);scheduleMotionLoop();
+}
+/* 4.118 (Галина 7): открыли тренировку — фокус не на «К плану», а там, где дело: на названии упражнения (на отдыхе — «Перейти
+   к подходу», на итоге — «Тренировка завершена», их ставят workoutShowRest и workoutFinish); диктору — что началось и задание
+   первого подхода. Раньше первым звучало «Запись появится в общем журнале», а задание — только после «Перейти к подходу» */
+function workoutOpenSay(cont){
+  const lead=cont?'Тренировка продолжается.':'Тренировка началась.';
+  if(!$('#wv-active').hidden){const s=workout.queue[workout.index];workoutToTitle();wvSay(`${lead} ${stepSay(s)}. ${'Задание:'} ${$('#wv-target').textContent}.`);}
+  else if(!$('#wv-rest').hidden&&workout.queue[workout.next])wvSay(`${lead} ${'Отдых. Далее:'} ${stepSay(workout.queue[workout.next])}.`);
 }
 /* список упражнений в выборе: пропущенные — с пометкой */
 function workoutOptions(){
@@ -174,6 +182,16 @@ function closeWorkout(fromBack){
    фраза подряд («Подход записан…») тоже звучит. Настоящий звук — дело диктора; здесь только слова. */
 let wvSayT=0;
 function wvSay(text){const el=$('#wv-say');if(!el)return;clearTimeout(wvSayT);el.textContent='';wvSayT=setTimeout(()=>{el.textContent=text;},60);}
+/* Строка под «Подход выполнен» — что записано или изменено. С 4.118 (Галина 7, 8) она не живая область: одно и то же звучало
+   дважды («Изменения сохранены» строкой и в #wv-say, «Записано: …» и «Подход записан…»), а подсказка «Запись появится в общем
+   журнале» — первой фразой каждой тренировки. say — объявить строку через #wv-say (там, где своего объявления нет) */
+function wvStatus(text,say){$('#wv-save-status').textContent=text;if(say)wvSay(text);}
+/* имя окна — заголовок того, что на экране: подход, отдых или итог (Галина 7: на «Тренировка завершена» окно называлось по
+   последнему упражнению) */
+/* стрелки «←» и «→»: фокус остаётся на стрелке, а экран сменился — диктору, какой это подход и записан ли он (раньше об этом
+   говорила живая строка «Этот подход уже записан.») */
+function workoutMovedSay(){const s=workout&&workout.queue[workout.index];if(!s||$('#wv-active').hidden)return;wvSay(`${stepSay(s)}. ${workoutValue(s)?'Этот подход уже записан.':`${'Задание:'} ${$('#wv-target').textContent}.`}`);}
+function wvName(id){const d=$('#workout-view');if(d&&d.getAttribute('aria-labelledby')!==id)d.setAttribute('aria-labelledby',id);}
 const stepSay=s=>`${s.it.name}, ${'подход'} ${s.k+1} ${'из'} ${s.n}`;
 /* перешли к подходу (после отдыха, с экрана итога): экран — с начала, фокус — на название упражнения, диктору — «Следующее: …»
    и задание. stay — подход без отдыха (первое упражнение суперсета): экран и фокус остаются у полей (название следующего
@@ -202,7 +220,7 @@ function workoutShow(index){
   const s=workout.queue[workout.index],it=s.it,ex=it.ex,stored=workoutValue(s),sg=suggest(it),hold=isHold(ex);
   workout.shown=JSON.stringify(stored||null); /* что было записано у подхода, когда его показали (запись из другой вкладки — workoutTaken) */
   const prev=sg.prev?.s[s.k]||sg.prev?.s.filter(Boolean).slice(-1)[0];
-  $('#wv-active').hidden=false;$('#wv-rest').hidden=true;$('#wv-finish').hidden=true;
+  $('#wv-active').hidden=false;$('#wv-rest').hidden=true;$('#wv-finish').hidden=true;wvName('wv-title');
   $('#wv-title').textContent=it.name;$('#wv-exercise').value=ex.id;paintExerciseTools();
   $('#wv-set-label').textContent=`${s.phase} · подход ${s.k+1} из ${s.n}`;
   $('#wv-equipment').textContent=it.eqLine;
@@ -395,7 +413,7 @@ function commitWorkout(e,sure){
        (Руслан 1, Артём 4); правка подхода, открытого стрелками или номером, — остаётся на нём */
     const f=workout.fix;workout.fix=null;
     if(f&&f.index===workout.index&&workoutFixBack(f))return;
-    workoutShow(workout.index);$('#wv-save-status').textContent='Изменения сохранены.'+(plateNote?' '+plateNote:'');return;
+    workoutShow(workout.index);wvStatus('Изменения сохранены.'+(plateNote?' '+plateNote:''),true);return;
   }
   Heart.setDone(step);
   const next=workoutFirstOpen(workout.queue,workout.index);
@@ -443,7 +461,7 @@ function workoutRestTaken(){
 /* o.recorded — только что записан подход: диктору «Подход записан. Отдых 1 мин 30 с. Далее: …»; o.quick — записан кнопкой
    экрана отдыха: фокус остаётся на ней */
 function workoutShowRest(o={}){
-  holdStop();TapGuard.mark();$('#wv-active').hidden=true;$('#wv-rest').hidden=false;$('#wv-finish').hidden=true;RestAlarm.paintButton($('#wv-sound'));RestAlarm.paintPrefs();
+  holdStop();TapGuard.mark();$('#wv-active').hidden=true;$('#wv-rest').hidden=false;$('#wv-finish').hidden=true;wvName('wv-rest-heading');RestAlarm.paintButton($('#wv-sound'));RestAlarm.paintPrefs();
   const next=workout.queue[workout.next];
   $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · подход ${next.k+1} из ${next.n} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=workout.sideNote||restNote();workout.sideNote='';workout.restOver=null;paintRestPause();workoutTick();
@@ -559,7 +577,7 @@ function workoutRestPause(){
   paintRestPause();saveWorkout();workoutTick();
 }
 function workoutFinish(){
-  TapGuard.mark();workout.restUntil=0;workout.restFrom=0;workout.restPaused=0;workout.next=-1;workout.ended=true;RestAlarm.cancel();holdStop();paintRestPhase(false);$('#wv-active').hidden=true;$('#wv-rest').hidden=true;$('#wv-finish').hidden=false;
+  TapGuard.mark();workout.restUntil=0;workout.restFrom=0;workout.restPaused=0;workout.next=-1;workout.ended=true;RestAlarm.cancel();holdStop();paintRestPhase(false);$('#wv-active').hidden=true;$('#wv-rest').hidden=true;$('#wv-finish').hidden=false;wvName('wv-finish-heading');
   const skip=new Set(workout.skipped),its=[...new Map(workout.queue.map(s=>[s.it.ex.id,s.it])).values()],doneOf=id=>workout.queue.filter(s=>s.it.ex.id===id&&workoutValue(s)).length;
   /* заменённые в тренировке упражнения с записанными подходами — тоже в итогах */
   const inQ=new Set(its.map(it=>it.ex.id)),days=workoutDays(),gone=workout.gone.filter(g=>!inQ.has(g.id)&&EXI[g.id]).map(g=>({ex:EXI[g.id],name:g.name||EXI[g.id].name,n:g.ks.filter(k=>wkSet(LOG.data,g.id,k,days)).length})).filter(g=>g.n);
@@ -702,7 +720,7 @@ function painBoxToggle(open){
 function workoutPainOff(){
   const id=$('#wv-pain-box').dataset.id;if(!id||!EXI[id])return;
   painMark(id,'removed',todayKey(),null,true);painBoxToggle(false);$('#wv-pain').hidden=true;
-  $('#wv-save-status').textContent='Убрано из плана: {name}. Само оно не вернётся; вернуть — в параметрах, «Беречь суставы».'.replace('{name}',exNameHere(EXI[id]));
+  wvStatus('Убрано из плана: {name}. Само оно не вернётся; вернуть — в параметрах, «Беречь суставы».'.replace('{name}',exNameHere(EXI[id])),true);
   $('#wv-skip').focus();
 }
 function workoutPainSwap(){
@@ -739,7 +757,7 @@ function workoutSwap(nextId){
   workout.skipped=workout.skipped.filter(x=>x!==from);workoutOptions();
   const i=queue.findIndex(x=>x.it.ex.id===nextId&&!workoutValue(x)),j=Math.max(0,i>=0?i:queue.findIndex(x=>x.it.ex.id===nextId));
   workoutShow(j);
-  $('#wv-save-status').textContent=`${'Заменено:'} ${it.name} → ${queue[j].it.name}.`+(r.gone?` ${'Записанные подходы остаются в журнале.'}`:'');
+  wvStatus(`${'Заменено:'} ${it.name} → ${queue[j].it.name}.`+(r.gone?` ${'Записанные подходы остаются в журнале.'}`:''),true);
   $('#wv-swap').focus();
 }
 function setupWorkout(){
@@ -770,7 +788,7 @@ function setupWorkout(){
     if(t.id==='start-workout'||t.dataset.workout!==undefined){startWorkout(t.dataset.workout);return;}
     if(!workout||!$('#workout-view').open)return;
     if(t.id==='wv-close'||t.id==='wv-finish-close'){closeWorkout();return;}
-    if(t.id==='wv-prev'||t.id==='wv-next'){workoutCapture();workoutShow(workout.index+(t.id==='wv-next'?1:-1));return;}
+    if(t.id==='wv-prev'||t.id==='wv-next'){workoutCapture();workoutShow(workout.index+(t.id==='wv-next'?1:-1));workoutMovedSay();return;}
     if(t.dataset.wvIndex!==undefined){workoutCapture();workoutShow(Number(t.dataset.wvIndex));$('#wv-set-chips [aria-current="step"]')?.focus();return;}
     if(t.id==='wv-review'){workoutShow(0);workoutAnnounceStep();return;}
     if(t.id==='wv-undo'||t.id==='wv-undo-set'){workoutUndo(t.id==='wv-undo-set');return;}
