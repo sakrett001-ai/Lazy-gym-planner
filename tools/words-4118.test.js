@@ -76,3 +76,44 @@ test('words: set label without «Классика», hold seconds with a unit, p
   for (const w of ['добавьте отягощение', 'Добавьте отягощение', 'с отягощением', 'подсказка по прогрессии', '3D-вид · 5 ракурсов', 'Цвет — учебная схема', 'Бережный режим: правило боли', 'Последние тренировки · объём'])
     assert(!src.includes(w), w);
 });
+
+/* ---------- английская версия: апостроф между буквами — типографский (Mike 14) ----------
+   «Safari erases a site's data if you don't open it» — прямые апострофы среди типографских. Сборка ставит ’ сама
+   (i18n/translate.js) — и в строках, которые ещё появятся в словаре */
+test('en: apostrophes between letters are typographic in every translated string', () => {
+  const { translateJs } = require('../i18n/translate');
+  const dict = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../i18n/en.json'), 'utf8'));
+  const keys = Object.keys(dict).filter(k => /[А-Яа-яЁё]/.test(k.trim()));
+  const src = keys.map((k, i) => `v${i}=${JSON.stringify(k)};`).join('\n');
+  const out = translateJs(src, dict, new Set(), { quotes: '“”' });
+  const bad = out.split('\n').filter(l => /\p{L}'\p{L}/u.test(l.replace(/\\'/g, "'")));
+  assert.deepEqual(bad.slice(0, 5), []);
+  assert.match(out, /Safari erases a site’s data if you don’t open it/);
+});
+
+/* ---------- английская версия (Mike 6, 11, 12, 13, 16, 18; Кира 14) ---------- */
+test('en: live American wording — rest over, gear names, primary / secondary, goals, constant tension, search', () => {
+  const en = loadApp({ lang: 'en' });
+  const fs = require('node:fs'), path = require('node:path');
+  const dict = JSON.parse(fs.readFileSync(path.join(__dirname, '../i18n/en.json'), 'utf8')), vals = Object.values(dict).join('\n');
+  /* кальки и слова, которые носитель не скажет (Mike 6, 12, 13; Кира 14) */
+  for (const w of ['You can go on', 'volumetric', 'Static-dynamic', 'static-dynamic', 'Main mover', 'main mover', 'mainly works', 'main target', 'Hypertrophy', 'Muscular endurance', 'three focuses', 'in straight arms', 'to a line with', 'mass is going', 'girths', 'Hip adductors'])
+    assert(!vals.includes(w), w);
+  assert.equal(dict['Можно продолжать'], 'Ready for your next set');
+  /* снаряжение не повторяет название упражнения (Mike 11: «Leg extension · Leg extension»); кардиотренажёр — сам упражнение */
+  const dup = en.json(`EX.filter(e=>e.g!=='cardio').map(e=>[e.id,exNameHere(e),previewItem(e.id).eqLine]).filter(([id,n,l])=>l.split(/ · | or /).some(p=>p.trim().toLowerCase()===n.toLowerCase()))`);
+  assert.deepEqual(dup, []);
+  assert.equal(en.json(`previewItem('legext').eqLine`), 'Leg extension machine');
+  assert.equal(en.json(`previewItem('hacksquat').eqLine`), 'Hack squat machine');
+  /* группа и мышца — одно слово (Mike 11) */
+  assert.equal(en.json(`GN.adductors`), 'Adductors'); assert.equal(en.json(`MUSCLE_NAMES.adductors`), 'Adductors');
+  /* цели простыми словами (Кира 14) */
+  assert.deepEqual(en.json(`[GOALS.strength.name,GOALS.mass.name,GOALS.cut.name,GOALS.gentle.name]`), ['Strength', 'Build muscle', 'Endurance', 'Easy']);
+  /* поиск: «plank» — сначала обычная планка (Mike 18) */
+  assert.equal(en.json(`searchExercises('plank').list[0].id`), 'plank');
+  assert.equal(en.json(`searchExercises('plank up down').list[0].id`), 'plankup');
+  /* в русской версии — без повторов «Жим ногами · Жим ногами» */
+  const ru = loadApp({ lang: 'ru' });
+  assert.equal(ru.json(`previewItem('legpress').eqLine`), 'Тренажёр для жима ногами');
+  assert.equal(ru.json(`searchExercises('планка').list[0].id`), 'plank');
+});
