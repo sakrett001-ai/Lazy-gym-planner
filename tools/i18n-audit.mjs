@@ -21,10 +21,21 @@ const errors = [];
 page.on('pageerror', e => errors.push(String(e)));
 /* офлайн-файл распаковывает код приложения асинхронно (DecompressionStream): после события load запуск ещё может идти —
    под нагрузкой 600 мс не хватало, и шаг 9 нажимал кнопки до конца запуска («русская версия не создала имена по умолчанию»).
-   Ждём конца запуска (BOOT.phase, 99-boot.js) и отрисованного плана; опрос по таймеру, не по кадрам */
-const booted = p => p.waitForFunction(() => typeof BOOT === 'object' && BOOT.phase === 'done' && !!document.querySelector('#plan .card, #plan .empty'), null, { timeout: 60000, polling: 100 });
-await page.goto('file://' + file);
-await booted(page); await page.waitForTimeout(600);
+   Ждём конца запуска (BOOT.phase, 99-boot.js) и отрисованного плана.
+   Опрос из Node, а не таймером внутри страницы: под нагрузкой таймер новой страницы шага 9 засыпал почти на две минуты,
+   хотя запуск кончался за 15 с, а событие load второй вкладки не приходило и за 30 с (4.117; ядра заняты другой работой).
+   Поэтому open() не ждёт load — ждёт сам запуск, до трёх минут: это время ожидания, а не допуск проверки */
+const BOOT_WAIT = 180000;
+const booted = async p => {
+  const ready = () => p.evaluate(() => typeof BOOT === 'object' && BOOT.phase === 'done' && !!document.querySelector('#plan .card, #plan .empty')).catch(() => false);
+  const end = Date.now() + BOOT_WAIT;
+  while (!(await ready())) {
+    if (Date.now() > end) throw new Error(`страница не запустилась за ${BOOT_WAIT / 1000} с: ${p.url()}`);
+    await new Promise(r => setTimeout(r, 150));
+  }
+};
+const open = async (p, url) => { await p.goto(url, { waitUntil: 'commit', timeout: BOOT_WAIT }); await booted(p); await p.waitForTimeout(600); };
+await open(page, 'file://' + file);
 const FULL = process.argv.includes('--full');
 if (!FULL) await page.evaluate(() => {
   const fake = (anim, opts = {}) => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'fig'); return { svg, camera: opts.camera || 'side', at() {}, setTrace() {}, setVectors() {}, setJoints() {}, setStress() {}, setMuscles() {}, setRegion() {}, dispose() {} }; };
@@ -514,7 +525,7 @@ await run(`(()=>{closeWorkout();perfStop();})()`);
 step('9. данные из русской версии');
 {
   const ru = await page.context().newPage(); ru.on('pageerror', e => errors.push(String(e)));
-  await ru.goto('file://' + file.replace(/-en\.html$/, '-ru.html')); await booted(ru); await ru.waitForTimeout(600);
+  await open(ru, 'file://' + file.replace(/-en\.html$/, '-ru.html'));
   await ru.evaluate(() => {
     const fake = () => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); return { svg, camera: 'side', at() {}, setTrace() {}, setVectors() {}, setJoints() {}, setStress() {}, setMuscles() {}, setRegion() {}, dispose() {} }; };
     window.buildFigure = fake; window.createMotionFigure = fake;
@@ -531,7 +542,7 @@ step('9. данные из русской версии');
   if (!/Мой план/.test(made) || !/Место \d/.test(made)) errors.push('русская версия не создала имена по умолчанию: ' + made);
   await ru.close();
   const en = await page.context().newPage(); en.on('pageerror', e => errors.push(String(e)));
-  await en.goto('file://' + file); await booted(en); await en.waitForTimeout(600);
+  await open(en, 'file://' + file);
   await en.evaluate(() => { const fake = () => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); return { svg, camera: 'side', at() {}, setTrace() {}, setVectors() {}, setJoints() {}, setStress() {}, setMuscles() {}, setRegion() {}, dispose() {} }; }; window.buildFigure = fake; window.createMotionFigure = fake; });
   for (const c of await en.evaluate(() => S.customs.map(c => c.id))) {
     await en.evaluate(id => { openCustom(id); regen(); document.querySelectorAll('.cp-about').forEach(d => d.open = true); }, c);
