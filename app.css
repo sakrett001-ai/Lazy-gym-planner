@@ -165,7 +165,22 @@ h1, h2, h3, h4 { text-wrap:balance; margin:0; }
 .stats dd small { font:500 .8125rem var(--f-body); color:var(--muted); margin-left:3px; }
 .p-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
 .p-tail { margin-top:24px; }
-.p-tail ~ .p-hint:empty { display:none; }
+/* 4.116 (вопрос 5): на телефоне наверху — «Начать тренировку» во всю ширину, под ней одной строкой «Другой вариант» и «Поделиться
+   планом» (три кнопки — в две строки, как до «Поделиться»: Кира 5 — первая карточка с фигурой и так ниже первого экрана); в своём
+   плане «Другого варианта» нет — «Поделиться планом» во всю ширину */
+@media (max-width:700px) {
+  /* две колонки, пока в каждой помещается 8,5rem; уже (320 px) и при крупном шрифте (150–200 %) — одна колонка: в двух подпись
+     при крупном шрифте рвалась посреди слова («Поделить-ся») */
+  .p-sum > .p-btns { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
+  .p-sum > .p-btns > #start-workout { grid-column:1 / -1; justify-content:center; }
+  .p-sum > .p-btns > .btn-2 { justify-content:center; text-align:center; padding-inline:10px; }
+  /* подпись в две строки («Поделиться / планом» на 390 px): значок — в начале первой строки, а не сбоку от всего блока
+     (во flex-кнопке перенесённая подпись занимает всю ширину, и значок уходил к левому краю) */
+  .p-sum > .p-btns > .btn-2 { display:block; align-content:center; text-wrap:balance; }
+  .p-sum > .p-btns > .btn-2 > svg { display:inline-block; vertical-align:-4px; margin-right:7px; }
+  .p-sum > .p-btns > .btn-2:nth-child(2):last-child { grid-column:1 / -1; }
+}
+.p-tail ~ .p-hint:empty, .p-btns + #copy-msg:empty { display:none; }
 .btn { display:inline-flex; align-items:center; gap:7px; border:0; border-radius:10px; padding:9px 14px; background:var(--ink); color:var(--surface); font-weight:600; font-size:.875rem; }
 .btn svg { width:18px; height:18px; }
 .btn-2 { background:var(--surface-2); color:var(--ink); border:1px solid var(--line); }
@@ -1120,7 +1135,10 @@ button.link { border:0; background:none; padding:0; color:var(--accent); font:in
 .pi-row { display:grid; gap:2px; }
 .pi-items summary { cursor:pointer; font-size:.8125rem; color:var(--accent); font-weight:600; padding:4px 12px; min-height:32px; display:flex; align-items:center; }
 .pi-items ol { margin:2px 0 4px; padding-left:2.4em; display:grid; gap:3px; font-size:.84375rem; color:var(--ink); }
-.pi-items small { color:var(--muted); font-family:var(--f-mono); font-size:.75rem; margin-left:6px; white-space:nowrap; }
+.pi-items small { color:var(--muted); font-family:var(--f-mono); font-size:.75rem; margin-left:6px; }
+/* 4.116: такой план уже есть (Кира 11, Ксения 15); «Что беречь» и «Здоровье» в окне плана при первом запуске (Елена 13) */
+.gear .po-opt small.pi-have { color:var(--ink); font-weight:600; }
+.pi-marks { display:grid; gap:12px; }
 .pi-items .pi-swap { color:var(--warn-ink); font-style:normal; font-size:.75rem; margin-left:6px; white-space:nowrap; }
 .cp-ss { display:flex; align-items:center; gap:10px; min-height:44px; margin:0 0 8px; font-size:.875rem; color:var(--ink); cursor:pointer; }
 .cp-ss input { width:20px; height:20px; margin:0; flex:none; accent-color:var(--accent); }
@@ -1905,6 +1923,20 @@ html.first-run { overflow:hidden; }
 .fr-seg .on { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .fr-seg .on small { color:inherit; }
 .fr-q .chip { min-height:40px; font-size:.9375rem; }
+/* 4.116 (вопрос 7): «Что беречь» и «Здоровье» — кнопки, раскрываются по касанию; под названием — что отмечено */
+.fr-fq { gap:8px; }
+.fr-fh { margin:0; }
+/* первая строка — название и стрелка, вторая — что отмечено */
+.fr-fold { display:flex; flex-wrap:wrap; align-items:center; column-gap:12px; row-gap:2px; width:100%; min-height:56px; text-align:left; border:1px solid var(--line); border-radius:14px; background:var(--surface); padding:9px 16px; color:var(--ink); font:inherit; cursor:pointer; }
+.fr-fold[aria-expanded="true"] { border-color:var(--accent); }
+.fr-fold-t { flex:1 1 0; min-width:0; font-size:1.0625rem; font-weight:600; line-height:1.3; }
+.fr-fold-t em { font-style:normal; font-weight:500; font-size:.875rem; color:var(--muted); }
+.fr-fold .cg-chev { order:2; }
+.fr-fold-s { order:3; flex:1 1 100%; font-size:.875rem; font-weight:500; line-height:1.35; color:var(--muted); }
+/* две кнопки — рядом друг с другом, а не через общий отступ вопросов шага: «Показать план» остаётся на первом экране */
+.fr-marks { display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; }
+.fr-fp { display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; }
+.fr-fp[hidden] { display:none; }
 .fr-note { margin:0; font-size:.875rem; line-height:1.4; color:var(--faint); }
 .fr-note:empty { display:none; }
 .fr-primary { width:100%; min-height:56px; border:0; border-radius:12px; background:var(--accent); color:var(--accent-ink); padding:14px 20px; font:600 1.0625rem var(--f-body); margin-top:4px; }
@@ -1986,7 +2018,10 @@ html.first-run { overflow:hidden; }
    Размеры — в rem: при крупном шрифте текст растёт и переносится. */
 .boot-splash { position:fixed; inset:0; z-index:2000; display:grid; place-items:center; padding:24px; background:var(--bg); color:var(--ink); }
 .bs-in { display:grid; justify-items:center; gap:14px; width:min(100%, 22rem); text-align:center; }
-.bs-logo { margin:0; font:400 2rem/1.1 var(--f-display); letter-spacing:.02em; overflow-wrap:anywhere; }
+/* 4.116 (Кира 13): пока свой шрифт логотипа не пришёл, запасной — жирный, как логотип в шапке, а не тонкий. У Russo One
+   одно начертание (400): при font-weight 800 без синтеза (font-synthesis:none) он рисуется как есть, а запасной шрифт
+   системы берёт своё жирное начертание. Сам шрифт логотипа страница загружает заранее (build.js: preload) */
+.bs-logo { margin:0; font:800 2rem/1.1 var(--f-display); font-synthesis:none; letter-spacing:.02em; overflow-wrap:anywhere; }
 .bs-logo span { color:var(--hot); }
 .bs-text { margin:0; font:500 1rem/1.4 var(--f-body); }
 .bs-note { margin:0; color:var(--muted); font-size:.875rem; line-height:1.4; }
@@ -1998,6 +2033,9 @@ html.first-run { overflow:hidden; }
 .bs-fail { display:grid; justify-items:center; gap:12px; }
 .bs-fail p { margin:0; font-size:1rem; line-height:1.45; }
 .bs-reload { min-height:48px; padding:10px 20px; border:0; border-radius:12px; background:var(--accent); color:var(--accent-ink); font:600 1rem var(--f-body); cursor:pointer; }
+/* загрузка идёт дольше 30 с (Артём 9: соединение есть, ответа нет — кнопки не было): полоса бежит дальше, «Обновить страницу» —
+   второй кнопкой: загрузка ещё может закончиться */
+.bs-reload-2 { background:transparent; color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent); }
 
 /* 4.112: фигура на виду, крупный шрифт и цели нажатия (план qa-plan-4.105.md, раздел 4.112).
    Экран подхода — раскладка в 21-figure.css (.wv-grid); здесь — то, что вокруг неё. */
