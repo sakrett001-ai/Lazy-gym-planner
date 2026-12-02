@@ -18,13 +18,25 @@ export const CAMERA_SETTINGS={above:[35,-55],angle:[55,-15],side:[90,0],front:[0
    боком или спиной (turn в спецификации), и «Сбоку» показывал спину, «Спереди» — бок. Поворот ракурсов — куда смотрит
    грудь в первом кадре (R.chestN, горизонтальная часть), с шагом 90°; лёжа и в глубоком наклоне (горизонтальная часть
    меньше половины) — прежние ракурсы */
+/* 4.117 (замечание анатома 3): куда обращён человек — по тазу (pose.frames.pelvis.z — вперёд от таза), а грудь только решает,
+   стоит ли он (горизонтальная часть нормали груди не меньше половины). В «Дровосеке» грудь в первом кадре развёрнута к
+   верхнему блоку на 60°, таз — на 24°, и ракурсы поворачивались на четверть оборота: «Сбоку» показывал лицо. Таз в лёжа и
+   в глубоком наклоне почти вертикален — тогда прежние ракурсы (так и у «велосипеда»: грудь в первом кадре повёрнута, но
+   человек лежит) */
 export function facingYaw(pose){
  const n=pose?.chestN;if(!n)return 0;const h=Math.hypot(n[0],n[2]);if(h<.5)return 0;
- const yaw=Math.atan2(-n[0],n[2])*180/Math.PI,q=Math.round(yaw/90)*90;return q===-180?180:q||0;
+ const f=pose.frames?.pelvis?.z||n,hf=Math.hypot(f[0],f[2]);if(hf<.5)return 0;
+ const yaw=Math.atan2(-f[0],f[2])*180/Math.PI,q=Math.round(yaw/90)*90;return q===-180?180:q||0;
 }
-export function cameraSettings(yaw=0){
- if(!yaw)return CAMERA_SETTINGS;
- return Object.fromEntries(Object.entries(CAMERA_SETTINGS).map(([id,[y,e]])=>[id,[y+yaw,e]]));
+/* side — рабочая рука упражнения на одну сторону (catalogVolumeData, CATALOG_LATERALITY.upper): ракурсы с боков смотрят с
+   рабочей стороны (4.117, замечание анатома 12: в тяге гири в наклоне одной рукой «Сбоку» показывал свободную руку, рабочая
+   была за корпусом). Ракурсы отражаются относительно направления человека: «Сбоку», «Под углом», «Сверху под углом» и
+   «Сзади под углом» — с той стороны, где рабочая рука; «Спереди» и «Сзади» — прежние. Без стороны и с правой рабочей —
+   как раньше (камера «Сбоку» — справа от человека) */
+export function cameraSettings(yaw=0,side=null){
+ const mirror=side==='L';
+ if(!yaw&&!mirror)return CAMERA_SETTINGS;
+ return Object.fromEntries(Object.entries(CAMERA_SETTINGS).map(([id,[y,e]])=>[id,[(mirror?-y:y)+yaw,e]]));
 }
 function frame(a,b,reference){
  const z=unit(sub(b,a));let x=sub(reference,z.map(v=>v*dot(reference,z)));
@@ -97,6 +109,11 @@ function placeBeam(o,a,b,width){
    GymEquipment.build) — рисуются объединёнными сетками, по одной на материал: вызовов отрисовки и теней меньше в разы.
    Подвижные детали (dyn: гриф, рукояти, трос, каретка, рычаги) — как раньше, сетка на деталь. */
 export const isStaticProp=s=>!s.dyn&&isNewProp(s);
+/* Детали, которые попадают в рамку экрана тренировки вместе с телом (includeBounds(…, 'held'); 4.117, Кира 9: человек крупнее
+   тренажёра): то, что держат руки (рукояти и грифы — grip, свободный и в направляющих снаряд — free, guided), валики на теле
+   (pad) и педали под стопами (pedal). Рама, стойки, стек, сиденья и скамьи (frame, support, guide, carriage, linkage, weight),
+   тросы и ленты до блоков и якорей (cable, strap) — нет: они могут уйти за край кадра. */
+export const HELD_ROLES=new Set(['grip','free','guided','pad','pedal']);
 /* та же деталь (значения, не объекты: деталь копируется из общего запаса в каждом кадре) */
 export function sameProp(a,b){
  if(a===b)return true;
@@ -262,10 +279,10 @@ export function createCatalogScene(first){
   }
   /* неподвижные детали те же, что в объединении, — их не трогаем; иначе — расставить и собрать объединение заново */
   const keep=!!mergedFrom&&data.props.every((s,i)=>!isStaticProp(s)||sameProp(mergedFrom[i],s));
-  data.props.forEach((s,i)=>{if(!keep||!isStaticProp(s))updateProp(propNodes[i],s);});applyStress(options.stress?data.stress||[]:[]);scene.updateMatrixWorld(true);
+  data.props.forEach((s,i)=>{propNodes[i].group.userData.role=s.role||'frame';if(!keep||!isStaticProp(s))updateProp(propNodes[i],s);});applyStress(options.stress?data.stress||[]:[]);scene.updateMatrixWorld(true);
   if(!keep)mergeStatic(data.props);
  }
- const settings=cameraSettings(facingYaw(first?.pose));
+ const settings=cameraSettings(facingYaw(first?.pose),first?.workSide);
  const cameras=Object.fromEntries(Object.entries(settings).map(([id,[yaw,elev]])=>{
   const y=yaw*Math.PI/180,e=elev*Math.PI/180,eye=[-Math.sin(y)*Math.cos(e),-Math.sin(e),Math.cos(y)*Math.cos(e)];
   const c=new THREE.OrthographicCamera(-1,1,1,-1,.01,30);c.position.fromArray(eye.map(v=>v*8));c.lookAt(0,0,0);c.updateMatrixWorld(true);return[id,c];
@@ -276,11 +293,15 @@ export function createCatalogScene(first){
  /* скрытая кожа тела: процедурная при показанной Anny и наоборот (их сетки остаются в сцене) */
  const under=(o,g)=>{for(let p=o;p;p=p.parent)if(p===g)return true;return false;};
  const offBody=o=>(annyShown?under(o,mannequin.group):under(o,anny.group));
- /* visit(x, y, z) — каждая точка рамки в мире (рамка свободной камеры разбора, orbit.mjs) */
- function includeBounds(only,visit){
+ /* visit(x, y, z) — каждая точка рамки в мире (рамка свободной камеры разбора, orbit.mjs); pick='held' — в visit только тело
+    и детали HELD_ROLES (рамка экрана тренировки), рамки ортографических камер — по-прежнему по всему */
+ const heldMesh=o=>{for(let p=o;p&&p!==scene;p=p.parent)if(p.userData.role!==undefined)return HELD_ROLES.has(p.userData.role);return true;};
+ function includeBounds(only,visit,pick){
   const root=only==='body'?(annyShown?anny.group:mannequin.group):scene;
-  const add=p=>{visit?.(p.x,p.y,p.z);for(const[id,c]of Object.entries(cameras)){const q=p.clone().applyMatrix4(c.matrixWorldInverse),e=bounds[id];e.minX=Math.min(e.minX,q.x);e.maxX=Math.max(e.maxX,q.x);e.minY=Math.min(e.minY,q.y);e.maxY=Math.max(e.maxY,q.y);}};
+  let pass=true;
+  const add=p=>{if(pass)visit?.(p.x,p.y,p.z);for(const[id,c]of Object.entries(cameras)){const q=p.clone().applyMatrix4(c.matrixWorldInverse),e=bounds[id];e.minX=Math.min(e.minX,q.x);e.maxX=Math.max(e.maxX,q.x);e.minY=Math.min(e.minY,q.y);e.maxY=Math.max(e.maxY,q.y);}};
   root.traverse(o=>{if(!o.isMesh||!o.visible||o===floor||o.name==='dot-ring'||o.parent?.name==='joint-dots'||o.parent?.parent===stressGroup||o.userData.merged||o.userData.ghostTwin||offBody(o))return;
+   pass=pick!=='held'||heldMesh(o);
    /* кожа Anny — сетка в стойке, скиннинг на видеокарте: её место в кадре — по точкам выборки (сцена, м) */
    if(o.userData.boundsPoints){for(const p of o.userData.boundsPoints)add(p);return;}
    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;

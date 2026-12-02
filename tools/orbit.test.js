@@ -177,4 +177,55 @@ test('presets follow the person: door exercises turn the presets with the body, 
  }
  const view=S.createCatalogScene(catalogVolumeData(m.EX.find(e=>e.id==='bandfacepull').anim,0,0));
  assert.equal(view.settings.front[0],S.facingYaw(catalogVolumeData(m.EX.find(e=>e.id==='bandfacepull').anim,0,0).pose),'the scene carries its own presets');view.dispose();
+ /* 4.117 (замечание анатома 3): «Дровосек» — грудь в первом кадре развёрнута к блоку, таз — нет: ракурсы по тазу; «велосипед»
+    лёжа — прежние ракурсы */
+ for(const id of ['cablewood','bicycle'])assert.equal(yaw(id),0,id+': presets follow the pelvis');
+ {const d=catalogVolumeData(m.EX.find(e=>e.id==='cablewood').anim,0,0),f=d.pose.frames.pelvis.z,h=Math.hypot(f[0],f[2]),a=O.presetAngles(S.cameraSettings(S.facingYaw(d.pose)),'front'),B=O.axes(a.yaw,a.pitch).back;
+  assert(B[0]*f[0]/h+B[2]*f[2]/h>.7,'woodchop: the front camera faces the pelvis');}
+});
+/* 4.117 (замечание анатома 12): упражнение одной рукой — «Сбоку» и остальные боковые ракурсы с рабочей стороны; «Спереди» и
+   «Сзади» прежние; с правой рабочей рукой и без стороны — как раньше */
+test('one-arm exercises: side presets look from the working arm',async()=>{
+ const{S,m}=await setup(),{catalogVolumeData}=m.get('({catalogVolumeData})'),data=id=>catalogVolumeData(m.EX.find(e=>e.id===id).anim,0,0);
+ assert.equal(S.cameraSettings(0,null),S.CAMERA_SETTINGS);assert.equal(S.cameraSettings(0,'R'),S.CAMERA_SETTINGS);
+ const L=S.cameraSettings(0,'L');for(const[id,[y,e]]of Object.entries(S.CAMERA_SETTINGS)){assert.equal(((L[id][0]+y)%360+360)%360,0,id+' mirrored');assert.equal(L[id][1],e);}
+ for(const id of ['kbrow','dbrow','kbpress','concentration']){
+  const d=data(id);assert.equal(d.workSide,'L',id);
+  const view=S.createCatalogScene(d),cam=view.cameras.side;
+  /* камера «Сбоку» — с той стороны, где левая (рабочая) рука: +X сцены у человека, смотрящего вдоль +Z */
+  assert(cam.position.x>0,id+': the side camera is on the working-arm side');view.dispose();
+ }
+ const right=S.createCatalogScene(data('cablelat'));assert(right.cameras.side.position.x<0,'right-arm exercise keeps the right-side camera');right.dispose();
+});
+
+/* 4.117 (Кира 9; решение владельца по 4.114, п. 1): кадр экрана тренировки — по телу и тому, что держат руки
+   (scene.includeBounds(…, 'held'), main.mjs: fit:'held'), без рамы тренажёра. Тело и снаряд — в кадре во всех 25 положениях
+   при каждой предустановке и пропорциях сцены экрана подхода; человек в тренажёре заметно крупнее, чем в кадре по всей
+   сцене (разбор и атлас его не меняют); без тренажёра — не мельче. */
+test('workout frame: the body and what the hands hold stay in every preset frame in all 25 poses; in machines the person is much larger than in the whole-scene frame',async()=>{
+ const{O,S,m}=await setup();
+ const{catalogVolumeData,muscleColor}=m.get('({catalogVolumeData,muscleColor})');
+ const HELD=S.HELD_ROLES;
+ assert(HELD.has('grip')&&HELD.has('free')&&HELD.has('guided')&&!HELD.has('frame')&&!HELD.has('support')&&!HELD.has('cable')&&!HELD.has('strap'),'в рамку — рукояти и снаряд, без рамы, сидений и тросов');
+ const share={};
+ for(const id of ['legpresshigh','latpull','smithsquat','cablefly','pecdeck','squat','dbbench','goblet','pushup']){
+  const anim=m.EX.find(e=>e.id===id).anim,view=S.createCatalogScene(catalogVolumeData(anim,0,0)),opts={settings:view.settings||S.CAMERA_SETTINGS};
+  const full=O.frameCollector(opts.settings),held=O.frameCollector(opts.settings),body=[],kept=[];
+  for(let i=0;i<=24;i++){
+   view.apply(catalogVolumeData(anim,i/24,0),{color:muscleColor});
+   if(i%2===0){view.includeBounds(undefined,full.add);view.includeBounds(undefined,held.add,'held');}
+   view.includeBounds(undefined,(x,y,z)=>kept.push([x,y,z]),'held');view.includeBounds('body',(x,y,z)=>body.push([x,y,z]));
+  }
+  view.dispose();
+  const F=full.data(),H=held.data();
+  for(const cam of Object.keys(opts.settings))for(const aspect of [1.15,2,2.6]){
+   const vh=O.presetView(H,cam,aspect,opts),vf=O.presetView(F,cam,aspect,opts);
+   for(const p of kept){const q=O.projectPoint(H,vh,aspect,p,opts);assert(q[2]>0&&Math.abs(q[0])<=1&&Math.abs(q[1])<=1,`${id}/${cam}/${aspect}: тело и снаряд в кадре экрана тренировки во всех 25 положениях`);}
+   const size=(f,v)=>{let y0=9,y1=-9,x0=9,x1=-9;for(const p of body){const q=O.projectPoint(f,v,aspect,p,opts);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);}return Math.max(y1-y0,x1-x0);};
+   if(aspect===2)(share[id]||(share[id]={}))[cam]=size(H,vh)/size(F,vf);
+  }
+ }
+ const mean=id=>Object.values(share[id]).reduce((a,b)=>a+b,0)/Object.keys(share[id]).length;
+ for(const id of ['legpresshigh','latpull','smithsquat','cablefly','pecdeck'])assert(mean(id)>1.3,`${id}: в тренажёре человек на экране тренировки крупнее, чем в кадре по всей сцене (×${mean(id).toFixed(2)})`);
+ for(const id of ['squat','dbbench','goblet','pushup'])for(const[cam,k]of Object.entries(share[id]))assert(k>=.999,`${id}/${cam}: без тренажёра человек не мельче (×${k.toFixed(3)})`);
 });

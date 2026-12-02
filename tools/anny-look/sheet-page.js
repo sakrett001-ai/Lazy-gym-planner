@@ -9,7 +9,7 @@ window.Sheet = {
       const w = p.w || 300, h = p.h || 360; renderer.setSize(w, h);
       const has = p.has == null || p.has === 'all' ? () => true : p.has === 'none' ? () => false : (k => p.has.split('+').includes(k));
       const rig = p.id === 'stance' ? (() => { const R = Mannequin.catalogPose(Mannequin.neutral()); return () => R; })() : GymEquipment.rig(GymEquipment.variantEntry(entries[p.id], has));
-      const dataFor = t => { const R = rig(t); return { exerciseId: p.id, pose: R, body: Mannequin.bodyData(R), surfaces: [], values: {}, regions: {}, props: (R.props || []).filter(q => GymEquipment.visible(q, has)), torsoRings: [], limbProfiles: {} }; };
+      const dataFor = t => { const R = rig(t); return { exerciseId: p.id, workSide: p.workSide || null, pose: R, body: Mannequin.bodyData(R), surfaces: [], values: {}, regions: {}, props: (R.props || []).filter(q => GymEquipment.visible(q, has)), torsoRings: [], limbProfiles: {} }; };
       const view = createCatalogScene(dataFor(p.t));
       const look = { muscles: false, joints: false, stress: false, color: () => '#a7b3c6' };
       let cam = view.cameras[p.cam];

@@ -567,6 +567,27 @@ const KBS_KEYS = Array.from({ length: 33 }, (_, i) => i / 32);
 const KBS_POLE = [.4, .8, .74, 1], KBS_UP = 0, KBS_BACK = .5;
 const KBC_KEYS = Array.from({ length: 17 }, (_, i) => i / 16);
 
+/* Тяга гантели одной рукой в разножке с упором ладонью в скамью (dbrowst, 4.117): тело и стопы — общие для раскладки и позы.
+   Стойка — как у тяги гири в наклоне одной рукой (kbrow): шаг вперёд ногой, противоположной рабочей руке, наклон от таза; здесь
+   корпус ниже (≈62°), ладонь свободной руки — на конце скамьи перед плечом, а не на бедре. e — ход тяги (корпус чуть
+   раскрывается к рабочей руке, как в dbrow) */
+const DBST_LEAN = 68, DBST_FEET = { R: [-13, 0, 4], L: [15, 0, -42] };
+function dbstBody(C, e) {
+  const q = C.base(), lean = DBST_LEAN;
+  pelvisLean(C, q, [0, 76, -12], lean * .92);
+  q.lumbar = [lean * .03, 0, 0]; q.thoracic = [lean * .05, 0, C.lerp(0, 6, e)]; q.neck = [-26, 0, 0];
+  q.L.girdle = [C.lerp(-2, 0, e), C.lerp(14, -12, e)]; q.R.girdle = [0, 6];
+  plant(C, q, 'R', DBST_FEET.R, { toeOut: 4 }); plant(C, q, 'L', DBST_FEET.L, { toeOut: 18, heel: 14 });
+  return q;
+}
+/* Место ладони на скамье — по плечевому суставу свободной руки в исходной позе (перед плечом и чуть ниже по линии руки);
+   скамья вдоль Z справа так, чтобы ладонь была в 9 см от левого края подушки и в 12 см от ближнего конца */
+const DBST = once(() => {
+  const C = ctx([]), q = dbstBody(C, 0), gh = C.fk(q).P.ghR, W = 29, L = 120, H = 44;
+  const palm = [gh[0] - 1, H, gh[2] + 32];
+  return { palm, bench: [palm[0] - (W / 2 - 9), 0, palm[2] - 12 + L / 2] };
+});
+
 module.exports = {
 
   /* Разгибание руки с гантелью в наклоне (левая рука): правые колено и ладонь на скамье, левая стопа на полу,
@@ -1094,6 +1115,27 @@ module.exports = {
         handOnThigh(C, q, 'R');
       };
       settle(C, q, { lo: -6, hi: 14, loads: loadsIn(C, ['L'], KB_KG), resolve: q => { feet(q); arms(q); } });
+      return q;
+    }
+  },
+
+  /* Тяга гантели одной рукой в разножке с упором рукой в скамью (4.117, решение владельца по ревью 4.113, п. 4: при «Колени»
+     тяга гантели с коленом на скамье не подбирается — вариант без колена на скамье). Работает левая рука; правая нога впереди,
+     левая позади (пятка чуть приподнята), колени мягко согнуты, корпус наклонён от таза, спина нейтральна; правая ладонь
+     упирается в конец скамьи перед плечом. t=0 — рука с гантелью выпрямлена под плечом, лопатка отпущена; t=1 — локоть
+     назад вдоль корпуса, гантель у пояса, лопатка сведена; хват нейтральный. Тяга к поясу и опора — как в dbrow и kbrow. */
+  dbrowst: {
+    keys: [0, .25, .5, .75, 1],
+    get equipment() { return [{ type: 'flatBench', id: 'bench', at: DBST().bench }, { type: 'dumbbell', id: 'db', hand: 'L' }]; },
+    contacts: [{ body: 'soleL', prop: 'floor' }, { body: 'soleR', prop: 'floor' }, { body: 'palmR', prop: 'bench:pad' }, { body: 'gripL', prop: 'db' }],
+    gripRadius: { L: 1.6, R: 1.4 },
+    pose(t, C) {
+      const { V } = C, e = C.ease(t), q = dbstBody(C, e), L = DBST();
+      palmBest(C, q, 'R', [L.palm[0], L.palm[1], L.palm[2]], [0, 1, 0], fan(C, [0, 1, 0], [.3, 0, 1], 10).filter(v => v[2] > .3),
+        [[-.6, .2, -1], [-.8, 0, -.6], [-.4, 0, -1], [-1, .3, -.3]].map(v => V.unit(v)));
+      const T = C.axes(q, 'thorax'), f = C.fk(q), lat = C.lat(q, 'L'), fwd = V.unit(V.perp(T.z, [0, 1, 0]));
+      const bot = V.add(f.P.ghL, [0, -1, 0], 61.5), top = V.add(V.add(V.add(f.P.ghL, T.y, -23), T.z, 12), lat, 8);
+      holdDir(C, q, 'L', V.mix(bot, top, e), V.unit(V.add(V.add(V.scale(T.z, -1), T.y, -.3), lat, .15)), fwd, { signed: true });
       return q;
     }
   },
