@@ -938,7 +938,9 @@ html.workout-open{overflow:hidden}
 .muscle-region-select{display:grid;gap:5px;margin:10px 0;font-size:.75rem;color:var(--muted)}
 .muscle-region-select select{max-width:100%;min-width:0;min-height:42px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
 .muscle-region-row{padding-left:14px;font-size:.75rem}.muscle-region-row small{font-size:.75rem;color:var(--muted)}
-.muscle-list{max-height:360px;overflow:auto;overscroll-behavior:contain}.muscle-region-row[data-deep=true] .muscle-swatch{opacity:.3}
+.muscle-list{max-height:360px;overflow:auto;overscroll-behavior:contain}
+/* глубокая часть мышцы («Камбаловидная мышца · глубже», «Плечевая мышца · глубже»): точка — по участию, как у остальных
+   строк; глубину говорит слово в названии. Бледная точка при «Сильном участии» читалась как «почти не работает» (ревью 4.117) */
 #mv-stage:has(.volume-figure),#mv-second-stage:has(.volume-figure){padding:34px 0 30px}
 @media(max-width:700px){.volume-figure{border-radius:0}.muscle-region-select select{font-size:.875rem}}
 /* свободная камера (разбор, экран тренировки): страница листается вертикальным свайпом, вбок — поворот (controls.mjs) */
@@ -1886,6 +1888,9 @@ body { overflow-wrap:break-word; }
 .wv-quick[aria-disabled="true"]:active { transform:none; }
 /* название упражнения и «Тренировка завершена» получают фокус после перехода (диктор): рамка фокуса — только с клавиатуры */
 #wv-title:focus:not(:focus-visible), #wv-finish-heading:focus:not(:focus-visible) { outline:none; }
+/* 4.118: с клавиатуры (фокус на названии при начале тренировки и после «Перейти к подходу») — та же акцентная рамка, что у
+   выбора упражнения выше, а не чёрная браузерная */
+#wv-title:focus-visible, #wv-finish-heading:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
 
 /* Первый запуск: несколько вопросов по одному на экран (11k-first-run.js). На телефоне — во весь экран, на компьютере —
    окно по центру поверх плана. Крупные варианты-кнопки; выбранный — рамка и подложка акцента с галочкой. Размеры — в rem:
@@ -2004,7 +2009,8 @@ html.first-run { overflow:hidden; }
 .rescue { position:relative; z-index:30; max-width:40rem; margin:16px; padding:18px 16px; border:1.5px solid var(--hot, #C92723); border-radius:14px; background:var(--surface, #fff); color:var(--ink, #111); font:1rem/1.5 system-ui, sans-serif; }
 .rescue h1 { margin:0 0 8px; font-size:1.25rem; }
 .rescue p { margin:0 0 10px; }
-.rescue-err { font-size:.8125rem; color:var(--muted, #555); overflow-wrap:anywhere; }
+.rescue-err { margin-top:14px; font-size:.8125rem; color:var(--muted, #555); overflow-wrap:anywhere; }
+.rescue-err summary { min-height:44px; display:flex; align-items:center; cursor:pointer; }
 .rescue-b { display:flex; flex-wrap:wrap; gap:8px; }
 .rescue-b .btn { min-height:44px; }
 /* «Загрузить план»: в плане больше упражнений, чем помещается, — сколько войдёт и «Разбить» */
@@ -2077,6 +2083,9 @@ html.first-run { overflow:hidden; }
    сцена не прилипает (текст важнее). Два ракурса — тоже без прилипания: две сцены займут весь экран. */
 @media (max-width:700px) and (min-height:44rem) {
   #mv-projections:not(.is-dual) { position:sticky; top:0; z-index:6; background:var(--surface); padding-bottom:2px; }
+  /* прилипла (12-motion-player.js: .stuck) — нижний край виден: то, что листается под ней, уходит под край, а не «просвечивает»
+     под подсказкой (ревью 4.117: «Положение в повторении») */
+  #mv-projections.stuck:not(.is-dual) { padding-bottom:6px; box-shadow:0 1px 0 var(--line), 0 10px 12px -10px rgb(0 0 0 / .3); }
   /* фокус с клавиатуры и диктора не прячется под прилипшей сценой */
   .motion-view:not(.mv-mode-gallery):has(#mv-projections:not(.is-dual)) { scroll-padding-top:calc(clamp(300px, 54svh, 480px) + 92px); }
 }
@@ -2305,3 +2314,31 @@ html.first-run { overflow:hidden; }
   .ml-list .vb-t { grid-row:3; }
   .ml-list .ml-st { grid-row:4; }
 }
+
+/* 4.118, часть А. Кира 8: QR-код ссылки на план под сообщением «Скопировано» (14d-qr.js). Код — тёмный на белом и в тёмной теме:
+   камера читает тёмные модули на светлом поле; размер — 3 точки экрана на модуль (qrSvg), для ссылки на день — около 200 точек */
+.plan-qr[hidden] { display:none; }
+.plan-qr { margin:10px 0 0; }
+.qr-fig { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0; }
+.qr-fig .qr { flex:none; max-width:100%; height:auto; background:#fff; border-radius:6px; }
+.qr-fig figcaption { flex:1 1 12rem; font-size:.8125rem; color:var(--muted); }
+/* 4.118 (Майк 7): ярды при фунтах — мелкой подписью рядом с «3 × 20 м» в карточке плана, одним куском (не рвётся) */
+.rx-big .rx-yd { white-space:nowrap; }
+
+/* ===================== 4.118, часть Б: слова =====================
+   Перенос длинных слов в атласе на узком экране (решение владельца по ревью 4.117, часть Б, вопрос 1): в двух колонках
+   плиток на 320–360 px «Концентрированный подъём на бицепс» рвался посреди слова без знака. Теперь в плитках слова длиннее
+   12 букв переносятся по слогам с дефисом — по словарю переносов браузера для языка страницы (lang="ru" у русской версии,
+   lang="en" у английской); от слова на строке остаётся не меньше 4 букв.
+   Только плитки в две колонки (витрина шире 17,5 rem — обычный шрифт). Перенос по всей странице телефона пробовали: браузер
+   переносит и слово, которое целиком поместилось бы на следующей строке, — при крупном шрифте и масштабе 200 % так
+   разрывались «восстанавливаются», «Горизонтальная», «посоветуйтесь» (проверка слов tools/a11y-check.mjs, п. 9). При крупном
+   шрифте витрина в один столбец, и там — как было. */
+@media (max-width:699px) {
+  @container mvgallery (min-width:17.5001rem) {
+    .mv-tname, .mv-tsub { -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-chars:13 4 4; }
+  }
+}
+/* Значок типа упражнения в карточке («много мышц» / «прицельное»): заглавными моноширинными буквами «МНОГО МЫШЦ» читался как
+   окрик и служебная пометка (Кира 12, Галина 10 — список 4.112). Слова те же — обычными буквами, как подпись рядом */
+.c-type { font:500 .75rem/1.1 var(--f-body); text-transform:none; letter-spacing:0; }

@@ -1,4 +1,4 @@
-window.PODHOD_VERSION='4.117.0';window.PODHOD_BUILD='4.117.0-666fbf548a2c';window.PODHOD_RENDER={"skin":"c9bb2770de","skeleton":"264a70b99a","anatomy":"65a6e2e663"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Отжимания от пола"],"diamond":["Отжимания с узкой постановкой рук"],"dip":["Отжимания на брусьях"],"bbbench":["Жим штанги лёжа"],"dbbench":["Жим гантелей лёжа"],"dbincline":["Жим гантелей на наклонной скамье"],"smithincline":["Жим в машине Смита на наклонной скамье"],"dbfly":["Разводка гантелей лёжа"],"cablefly":["Сведение рук в кроссовере"],"pecdeck":["Сведение рук в тренажёре «бабочка»"],"pullup":["Подтягивания"],"bbrow":["Тяга штанги в наклоне"],"dbrow":["Тяга гантели одной рукой"],"dbrowst":["Тяга гантели одной рукой в разножке"],"latpull":["Тяга верхнего блока"],"latpullv":["Тяга верхнего блока V-рукоятью"],"latpulluh":["Тяга верхнего блока обратным хватом"],"cablerow":["Тяга горизонтального блока"],"cablerowwide":["Тяга горизонтального блока широким хватом"],"deadlift":["Становая тяга"],"hyper":["Гиперэкстензия"],"shrug":["Шраги с гантелями"],"bandrow":["Тяга эспандера к поясу сидя"],"dbpress":["Жим гантелей сидя"],"ohp":["Жим штанги стоя"],"latraise":["Махи гантелями в стороны"],"bandlatraise":["Махи с эспандером в стороны"],"frontraise":["Подъём гантелей перед собой"],"facepull":["Тяга каната к лицу"],"pikepush":["Отжимания в упоре углом"],"bbcurl":["Подъём штанги на бицепс"],"dbcurl":["Подъём гантелей на бицепс"],"hammer":["Молотковые сгибания"],"cablecurl":["Сгибание рук на нижнем блоке"],"ropecurl":["Сгибание рук на нижнем блоке с канатом"],"bandcurl":["Сгибание рук с эспандером"],"chinup":["Подтягивания обратным хватом"],"skull":["Французский жим лёжа"],"pushdown":["Разгибание рук на верхнем блоке"],"ropepushdown":["Разгибание рук на верхнем блоке с канатом"],"bandpushdown":["Разгибание рук с эспандером"],"benchdip":["Обратные отжимания от скамьи"],"ohext":["Разгибание гантели из-за головы"],"wristcurl":["Сгибание запястий со штангой"],"farmer":["Прогулка фермера","Прогулка фермера с гирями"],"hang":["Вис на турнике"],"crunch":["Скручивания"],"plank":["Планка на предплечьях"],"sideplank":["Боковая планка"],"legraise":["Подъём ног в висе"],"lyinglegraise":["Подъём ног лёжа"],"cablecrunch":["Скручивания на блоке стоя на коленях"],"hipthrust":["Ягодичный мост со штангой"],"bridge":["Ягодичный мостик"],"kbswing":["Махи гирей"],"kbdeadlift":["Становая тяга с гирей"],"kbswing1":["Махи гирей одной рукой"],"kbclean":["Взятие гири на грудь"],"kbpress":["Жим гири стоя одной рукой"],"kbfrontsquat":["Фронтальные приседания с гирей"],"kbrow":["Тяга гири в наклоне одной рукой"],"kbfloorpress":["Жим гири лёжа на полу"],"kbsnatch":["Рывок гири"],"kbsllift":["Румынская тяга на одной ноге с гирей"],"kbwindmill":["Мельница с гирей"],"kbhalo":["Гало с гирей"],"kbtgu":["Турецкий подъём с гирей"],"bulgarian":["Болгарские выпады"],"stepup":["Зашагивания на скамью"],"rdl":["Румынская тяга","Румынская тяга со штангой","Румынская тяга с гантелями"],"squat":["Приседания со штангой"],"goblet":["Гоблет-приседания","Гоблет-приседания с гирей"],"airsquat":["Приседания с собственным весом"],"lunge":["Сплит-приседания"],"legpress":["Жим ногами"],"legpresshigh":["Жим ногами с высокой постановкой стоп"],"legpresslow":["Жим ногами с низкой постановкой стоп"],"legext":["Разгибание ног в тренажёре"],"smithsquat":["Приседания в машине Смита"],"legcurl":["Сгибание ног лёжа в тренажёре"],"calfraise":["Подъём на носки стоя"],"lpcalf":["Подъём на носки в тренажёре для жима ногами"],"inclinebb":["Жим штанги на наклонной скамье"],"declinebb":["Жим штанги на скамье с обратным наклоном"],"closegrip":["Жим лёжа узким хватом"],"pullover":["Пуловер с гантелью"],"declinepush":["Отжимания с ногами на скамье"],"invrow":["Австралийские подтягивания"],"straightpull":["Пуловер на блоке прямыми руками"],"goodmorning":["Наклоны со штангой на плечах"],"arnold":["Жим Арнольда"],"cablelat":["Отведение руки на нижнем блоке"],"reversefly":["Обратные разведения в «бабочке»"],"bandfacepull":["Тяга эспандера к лицу"],"cableextrot":["Вращение плеча наружу на блоке"],"bandextrot":["Вращение плеча наружу с эспандером"],"preacher":["Сгибание рук на скамье Скотта"],"inclinecurl":["Сгибание рук на наклонной скамье"],"concentration":["Концентрированный подъём на бицепс"],"kickback":["Разгибание руки с гантелью в наклоне"],"declinecrunch":["Скручивания на скамье для пресса"],"captainraise":["Подъём коленей в упоре на локтях"],"hangknee":["Подъём коленей в висе"],"rollout":["Выкатывание ролика с колен"],"sidebend":["Наклоны в сторону с гантелью"],"glutekick":["Отведение ноги назад на нижнем блоке"],"bandlatpull":["Тяга эспандера сверху на коленях"],"bandlegext":["Разгибание ноги сидя с эспандером"],"bandadduct":["Сведение ноги с эспандером"],"bandabduct":["Отведение ноги с мини-петлёй стоя"],"bandbridge":["Ягодичный мостик с мини-петлёй"],"bandfloorpress":["Жим лёжа на полу с эспандером"],"bandfly":["Сведение рук с эспандером у двери"],"sissysquat":["Сисси-присед с опорой о дверной косяк"],"jumpingjack":["Прыжки «ноги врозь»"],"burpee":["Бёрпи"],"mountain":["Скалолаз"],"jumpsquat":["Приседания с выпрыгиванием"],"thruster":["Трастеры с гантелями"],"wallpush":["Отжимания от стены"],"inclinepush":["Отжимания с руками на возвышении"],"kneepush":["Отжимания с колен"],"widepush":["Отжимания с широкой постановкой рук"],"archer":["Отжимания «лучник»"],"declinepike":["Отжимания в упоре углом с ногами на возвышении"],"superman":["Лодочка"],"ytw":["Разведения лёжа «Y-T-W»"],"towelrow":["Тяга полотенца у двери"],"tablerow":["Тяга под столом"],"reversesnow":["Обратные «снежные ангелы»"],"wallsit":["Стульчик у стены"],"revlunge":["Обратные выпады"],"sidelunge":["Боковые выпады"],"copenhagen":["Копенгагенская планка"],"copenhagenknee":["Копенгагенская планка с опорой коленом"],"pistolbox":["Приседания на одной ноге на скамью"],"sllift":["Румынская тяга на одной ноге"],"glutebridge1":["Ягодичный мостик на одной ноге"],"nordic":["Скандинавские сгибания"],"calf1":["Подъём на носок на одной ноге"],"deadbug":["«Мёртвый жук»"],"birddog":["«Птица-собака»"],"hollow":["Удержание «лодочки» на спине"],"bicycle":["«Велосипед»"],"plankup":["Планка с подъёмом на руки"],"chairdip":["Отжимания от стула"],"towelcurl":["Сгибание рук с полотенцем"],"chestpressm":["Жим от груди в тренажёре"],"smithbench":["Жим лёжа в машине Смита"],"cablelowfly":["Сведение рук в кроссовере снизу"],"leverrowm":["Рычажная тяга к поясу"],"tbarrow":["Тяга Т-грифа в наклоне"],"assistpull":["Подтягивания в гравитроне"],"chestrowdb":["Тяга гантелей лёжа на наклонной скамье"],"shoulderpressm":["Жим сидя в тренажёре"],"smithohp":["Жим сидя в машине Смита"],"assistdip":["Отжимания на брусьях в гравитроне"],"cableohext":["Разгибание рук с канатом над головой"],"cablewood":["«Дровосек» на блоке"],"pullthrough":["Протяжка на блоке между ног"],"cablekickback":["Отведение ноги назад на блоке"],"abduction":["Разведение ног в тренажёре"],"adduction":["Сведение ног в тренажёре"],"cableadduct":["Сведение ноги на нижнем блоке"],"hacksquat":["Приседания в гакк-машине"],"seatedcalf":["Подъём на носки сидя"],"standcalf":["Подъём на носки стоя в тренажёре"],"treadmill":["Беговая дорожка"],"bike":["Велотренажёр"],"rower":["Гребной тренажёр"],"elliptical":["Эллиптический тренажёр"],"stairs":["Степпер / лестница"]},"groups":{"chest":["Грудь"],"back":["Спина"],"shoulders":["Плечи"],"biceps":["Бицепс"],"triceps":["Трицепс"],"forearms":["Предплечья"],"abs":["Пресс"],"glutes":["Ягодицы"],"quads":["Квадрицепс"],"adductors":["Приводящие"],"hams":["Задняя поверхность бедра"],"calves":["Икры"],"cardio":["Кардио"]},"muscles":{"chest":["Грудные"],"delt_f":["Передняя дельта"],"delt_s":["Средняя дельта"],"delt_r":["Задняя дельта"],"biceps":["Бицепс"],"triceps":["Трицепс"],"forearms":["Предплечья"],"abs":["Прямая мышца живота"],"obliques":["Косые мышцы живота"],"traps":["Трапеции"],"midback":["Ромбовидные и середина спины"],"lats":["Широчайшие"],"lowback":["Разгибатели спины"],"glutes":["Ягодичные"],"quads":["Квадрицепс"],"hams":["Задняя поверхность бедра"],"calves":["Икры"],"adductors":["Приводящие бедра"],"hipflex":["Сгибатели бедра"],"serratus":["Передняя зубчатая"],"cuff":["Вращательная манжета"]}},"syn":{"ex":{"pushup":["press-up"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='en';window.PODHOD_LOCALE={"dec":".","plural":"one","dates":"intl","units":"region"};
+window.PODHOD_VERSION='4.118.0';window.PODHOD_BUILD='4.118.0-acb2c1c945c5';window.PODHOD_RENDER={"skin":"c9bb2770de","skeleton":"264a70b99a","anatomy":"65a6e2e663"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Отжимания от пола"],"diamond":["Отжимания с узкой постановкой рук"],"dip":["Отжимания на брусьях"],"bbbench":["Жим штанги лёжа"],"dbbench":["Жим гантелей лёжа"],"dbincline":["Жим гантелей на наклонной скамье"],"smithincline":["Жим в машине Смита на наклонной скамье"],"dbfly":["Разводка гантелей лёжа"],"cablefly":["Сведение рук в кроссовере"],"pecdeck":["Сведение рук в тренажёре «бабочка»"],"pullup":["Подтягивания"],"bbrow":["Тяга штанги в наклоне"],"dbrow":["Тяга гантели одной рукой"],"dbrowst":["Тяга гантели одной рукой в разножке"],"latpull":["Тяга верхнего блока"],"latpullv":["Тяга верхнего блока V-рукоятью"],"latpulluh":["Тяга верхнего блока обратным хватом"],"cablerow":["Тяга горизонтального блока"],"cablerowwide":["Тяга горизонтального блока широким хватом"],"deadlift":["Становая тяга"],"hyper":["Гиперэкстензия"],"shrug":["Шраги с гантелями"],"bandrow":["Тяга эспандера к поясу сидя"],"dbpress":["Жим гантелей сидя"],"ohp":["Жим штанги стоя"],"latraise":["Махи гантелями в стороны"],"bandlatraise":["Махи с эспандером в стороны"],"frontraise":["Подъём гантелей перед собой"],"facepull":["Тяга каната к лицу"],"pikepush":["Отжимания в упоре углом"],"bbcurl":["Подъём штанги на бицепс"],"dbcurl":["Подъём гантелей на бицепс"],"hammer":["Молотковые сгибания"],"cablecurl":["Сгибание рук на нижнем блоке"],"ropecurl":["Сгибание рук на нижнем блоке с канатом"],"bandcurl":["Сгибание рук с эспандером"],"chinup":["Подтягивания обратным хватом"],"skull":["Французский жим лёжа"],"pushdown":["Разгибание рук на верхнем блоке"],"ropepushdown":["Разгибание рук на верхнем блоке с канатом"],"bandpushdown":["Разгибание рук с эспандером"],"benchdip":["Обратные отжимания от скамьи"],"ohext":["Разгибание гантели из-за головы"],"wristcurl":["Сгибание запястий со штангой"],"farmer":["Прогулка фермера","Прогулка фермера с гирями"],"hang":["Вис на турнике"],"crunch":["Скручивания"],"plank":["Планка на предплечьях"],"sideplank":["Боковая планка"],"legraise":["Подъём ног в висе"],"lyinglegraise":["Подъём ног лёжа"],"cablecrunch":["Скручивания на блоке стоя на коленях"],"hipthrust":["Ягодичный мост со штангой"],"bridge":["Ягодичный мостик"],"kbswing":["Махи гирей"],"kbdeadlift":["Становая тяга с гирей"],"kbswing1":["Махи гирей одной рукой"],"kbclean":["Взятие гири на грудь"],"kbpress":["Жим гири стоя одной рукой"],"kbfrontsquat":["Фронтальные приседания с гирей"],"kbrow":["Тяга гири в наклоне одной рукой"],"kbfloorpress":["Жим гири лёжа на полу"],"kbsnatch":["Рывок гири"],"kbsllift":["Румынская тяга на одной ноге с гирей"],"kbwindmill":["Мельница с гирей"],"kbhalo":["Гало с гирей"],"kbtgu":["Турецкий подъём с гирей"],"bulgarian":["Болгарские выпады"],"stepup":["Зашагивания на скамью"],"rdl":["Румынская тяга","Румынская тяга со штангой","Румынская тяга с гантелями"],"squat":["Приседания со штангой"],"goblet":["Гоблет-приседания","Гоблет-приседания с гирей"],"airsquat":["Приседания с собственным весом"],"lunge":["Сплит-приседания"],"legpress":["Жим ногами"],"legpresshigh":["Жим ногами с высокой постановкой стоп"],"legpresslow":["Жим ногами с низкой постановкой стоп"],"legext":["Разгибание ног в тренажёре"],"smithsquat":["Приседания в машине Смита"],"legcurl":["Сгибание ног лёжа в тренажёре"],"calfraise":["Подъём на носки стоя"],"lpcalf":["Подъём на носки в тренажёре для жима ногами"],"inclinebb":["Жим штанги на наклонной скамье"],"declinebb":["Жим штанги на скамье с обратным наклоном"],"closegrip":["Жим лёжа узким хватом"],"pullover":["Пуловер с гантелью"],"declinepush":["Отжимания с ногами на скамье"],"invrow":["Австралийские подтягивания"],"straightpull":["Пуловер на блоке прямыми руками"],"goodmorning":["Наклоны со штангой на плечах"],"arnold":["Жим Арнольда"],"cablelat":["Отведение руки на нижнем блоке"],"reversefly":["Обратные разведения в «бабочке»"],"bandfacepull":["Тяга эспандера к лицу"],"cableextrot":["Вращение плеча наружу на блоке"],"bandextrot":["Вращение плеча наружу с эспандером"],"preacher":["Сгибание рук на скамье Скотта"],"inclinecurl":["Сгибание рук на наклонной скамье"],"concentration":["Концентрированный подъём на бицепс"],"kickback":["Разгибание руки с гантелью в наклоне"],"declinecrunch":["Скручивания на скамье для пресса"],"captainraise":["Подъём коленей в упоре на локтях"],"hangknee":["Подъём коленей в висе"],"rollout":["Выкатывание ролика с колен"],"sidebend":["Наклоны в сторону с гантелью"],"glutekick":["Отведение ноги назад на нижнем блоке"],"bandlatpull":["Тяга эспандера сверху на коленях"],"bandlegext":["Разгибание ноги сидя с эспандером"],"bandadduct":["Сведение ноги с эспандером"],"bandabduct":["Отведение ноги с мини-петлёй стоя"],"bandbridge":["Ягодичный мостик с мини-петлёй"],"bandfloorpress":["Жим лёжа на полу с эспандером"],"bandfly":["Сведение рук с эспандером у двери"],"sissysquat":["Сисси-присед с опорой о дверной косяк"],"jumpingjack":["Прыжки «ноги врозь»"],"burpee":["Бёрпи"],"mountain":["Скалолаз"],"jumpsquat":["Приседания с выпрыгиванием"],"thruster":["Трастеры с гантелями"],"wallpush":["Отжимания от стены"],"inclinepush":["Отжимания с руками на возвышении"],"kneepush":["Отжимания с колен"],"widepush":["Отжимания с широкой постановкой рук"],"archer":["Отжимания «лучник»"],"declinepike":["Отжимания в упоре углом с ногами на возвышении"],"superman":["Лодочка"],"ytw":["Разведения лёжа «Y-T-W»"],"towelrow":["Тяга полотенца у двери"],"tablerow":["Тяга под столом"],"reversesnow":["Обратные «снежные ангелы»"],"wallsit":["Стульчик у стены"],"revlunge":["Обратные выпады"],"sidelunge":["Боковые выпады"],"copenhagen":["Копенгагенская планка"],"copenhagenknee":["Копенгагенская планка с опорой коленом"],"pistolbox":["Приседания на одной ноге на скамью"],"sllift":["Румынская тяга на одной ноге"],"glutebridge1":["Ягодичный мостик на одной ноге"],"nordic":["Скандинавские сгибания"],"calf1":["Подъём на носок на одной ноге"],"deadbug":["«Мёртвый жук»"],"birddog":["«Птица-собака»"],"hollow":["Удержание «лодочки» на спине"],"bicycle":["«Велосипед»"],"plankup":["Планка с подъёмом на руки"],"chairdip":["Отжимания от стула"],"towelcurl":["Сгибание рук с полотенцем"],"chestpressm":["Жим от груди в тренажёре"],"smithbench":["Жим лёжа в машине Смита"],"cablelowfly":["Сведение рук в кроссовере снизу"],"leverrowm":["Рычажная тяга к поясу"],"tbarrow":["Тяга Т-грифа в наклоне"],"assistpull":["Подтягивания в гравитроне"],"chestrowdb":["Тяга гантелей лёжа на наклонной скамье"],"shoulderpressm":["Жим сидя в тренажёре"],"smithohp":["Жим сидя в машине Смита"],"assistdip":["Отжимания на брусьях в гравитроне"],"cableohext":["Разгибание рук с канатом над головой"],"cablewood":["«Дровосек» на блоке"],"pullthrough":["Протяжка на блоке между ног"],"cablekickback":["Отведение ноги назад на блоке"],"abduction":["Разведение ног в тренажёре"],"adduction":["Сведение ног в тренажёре"],"cableadduct":["Сведение ноги на нижнем блоке"],"hacksquat":["Приседания в гакк-машине"],"seatedcalf":["Подъём на носки сидя"],"standcalf":["Подъём на носки стоя в тренажёре"],"treadmill":["Беговая дорожка"],"bike":["Велотренажёр"],"rower":["Гребной тренажёр"],"elliptical":["Эллиптический тренажёр"],"stairs":["Степпер / лестница"]},"groups":{"chest":["Грудь"],"back":["Спина"],"shoulders":["Плечи"],"biceps":["Бицепс"],"triceps":["Трицепс"],"forearms":["Предплечья"],"abs":["Пресс"],"glutes":["Ягодицы"],"quads":["Квадрицепс"],"adductors":["Приводящие"],"hams":["Задняя поверхность бедра"],"calves":["Икры"],"cardio":["Кардио"]},"muscles":{"chest":["Грудные"],"delt_f":["Передняя дельта"],"delt_s":["Средняя дельта"],"delt_r":["Задняя дельта"],"biceps":["Бицепс"],"triceps":["Трицепс"],"forearms":["Предплечья"],"abs":["Прямая мышца живота"],"obliques":["Косые мышцы живота"],"traps":["Трапеции"],"midback":["Ромбовидные и середина спины"],"lats":["Широчайшие"],"lowback":["Разгибатели спины"],"glutes":["Ягодичные"],"quads":["Квадрицепс"],"hams":["Задняя поверхность бедра"],"calves":["Икры"],"adductors":["Приводящие бедра"],"hipflex":["Сгибатели бедра"],"serratus":["Передняя зубчатая"],"cuff":["Вращательная манжета"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='en';window.PODHOD_LOCALE={"dec":".","plural":"one","dates":"intl","units":"region"};
 /* ===================== SVG-ФИГУРА: общие помощники ===================== */
 const D2R = Math.PI / 180;
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -90,7 +90,7 @@ const MUSCLE_NAMES = {chest:'Chest', delt_f:'Front delt', delt_s:'Side delt', de
   /* с 4.33.0 (аудит анатомии): мышцы, без которых состав упражнений был неверен или неполон — приводящие (сведение ног,
      приседания, выпады), сгибатели бедра (подъёмы ног), передняя зубчатая (отжимания, жимы над головой), вращательная
      манжета (разведения назад, «Y-T-W», тяги сверху); «Икры» — икроножная и камбаловидная вместе */
-  adductors:'Hip adductors', hipflex:'Hip flexors', serratus:'Serratus anterior', cuff:'Rotator cuff'};
+  adductors:'Adductors', hipflex:'Hip flexors', serratus:'Serratus anterior', cuff:'Rotator cuff'};
 /* 4.110 (замечание анатома 8): «Бицепс бедра» — лишь одна из трёх мышц задней группы бедра (двуглавая, полусухожильная,
    полуперепончатая), группа называется «Задняя поверхность бедра», как в разделе суставов; английское — Hamstrings.
    Названия во множественном числе — для согласования глагола («Квадрицепс участвует», «Грудные участвуют») */
@@ -332,17 +332,21 @@ function bootSplashOff() {
     const w = document.querySelector('.wrap'); if (w) w.removeAttribute('inert');
   } catch (e) {}
 }
+/* 4.118 (Ксения 11): текст ошибки браузера («Cannot read properties of undefined…») — по-английски и человеку ничего не
+   говорит: он свёрнут в «Подробности для разработчика». Приложение под экраном спасения (шапка, вкладки) скрыто — его кнопки
+   всё равно не работают */
 function rescueScreen(msg) {
   bootSplashOff();
   try {
     const box = document.createElement('section');
     box.className = 'rescue'; box.setAttribute('role', 'alert');
-    box.innerHTML = `<h1>${'The app didn\'t open'}</h1>
-      <p>${'The data saved on this device has not been erased. First save it to a file, then open the app without it and restore the file in “Log” → “Restore from backup”.'}</p>
-      <p class="rescue-err"></p>
+    box.innerHTML = `<h1>${'The app didn’t open'}</h1>
+      <p>${'The app couldn’t read something in the saved data.'} ${'The data saved on this device has not been erased. First save it to a file, then open the app without it and restore the file in “Log” → “Restore from backup”.'}</p>
       <div class="rescue-b"><button type="button" class="btn" data-rescue="save">${'Save all data to a file'}</button>
-      <button type="button" class="btn btn-2" data-rescue="clean">${'Open without saved data'}</button></div>`;
-    box.querySelector('.rescue-err').textContent = msg ? 'Error: ' + msg : '';
+      <button type="button" class="btn btn-2" data-rescue="clean">${'Open without saved data'}</button></div>
+      <details class="rescue-err" hidden><summary>${'Details for the developer'}</summary><p></p></details>`;
+    if (msg) { const d = box.querySelector('.rescue-err'); d.hidden = false; d.querySelector('p').textContent = msg; }
+    const wrap = document.querySelector('.wrap'); if (wrap) { wrap.hidden = true; wrap.setAttribute('inert', ''); }
     box.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-rescue]'); if (!b) return;
       if (b.dataset.rescue === 'save') { rescueDownload('lazy-gym-rescue-' + new Date().toISOString().slice(0, 10) + '.json'); return; }
@@ -432,6 +436,760 @@ const TapGuard = (() => {
   return {mark, zone:() => zone};
 })();
 
+/* 
+ * QR Code generator library (TypeScript)
+ * 
+ * Copyright (c) Project Nayuki. (MIT License)
+ * https://www.nayuki.io/page/qr-code-generator-library
+ * 
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of
+ * this software and associated documentation files (the "Software"), to deal in
+ * the Software without restriction, including without limitation the rights to
+ * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+ * the Software, and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ * - The above copyright notice and this permission notice shall be included in
+ *   all copies or substantial portions of the Software.
+ * - The Software is provided "as is", without warranty of any kind, express or
+ *   implied, including but not limited to the warranties of merchantability,
+ *   fitness for a particular purpose and noninfringement. In no event shall the
+ *   authors or copyright holders be liable for any claim, damages or other
+ *   liability, whether in an action of contract, tort or otherwise, arising from,
+ *   out of or in connection with the Software or the use or other dealings in the
+ *   Software.
+ */
+/* Генерируется: node tools/qr-build.js из third_party/qrcodegen/qrcodegen.ts (v1.8.0). Руками не править.
+   Глобально — qrcodegen.QrCode, qrcodegen.QrSegment; рисует QR-код src/js/14d-qr.js. */
+"use strict";
+var __defProp = Object.defineProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+var qrcodegen;
+((qrcodegen2) => {
+  const _QrCode = class _QrCode {
+    /*-- Constructor (low level) and fields --*/
+    // Creates a new QR Code with the given version number,
+    // error correction level, data codeword bytes, and mask number.
+    // This is a low-level API that most users should not use directly.
+    // A mid-level API is the encodeSegments() function.
+    constructor(version, errorCorrectionLevel, dataCodewords, msk) {
+      this.version = version;
+      this.errorCorrectionLevel = errorCorrectionLevel;
+      /*-- Fields --*/
+      // The width and height of this QR Code, measured in modules, between
+      // 21 and 177 (inclusive). This is equal to version * 4 + 17.
+      __publicField(this, "size");
+      // The index of the mask pattern used in this QR Code, which is between 0 and 7 (inclusive).
+      // Even if a QR Code is created with automatic masking requested (mask = -1),
+      // the resulting object still has a mask value between 0 and 7.
+      __publicField(this, "mask");
+      // The modules of this QR Code (false = light, true = dark).
+      // Immutable after constructor finishes. Accessed through getModule().
+      __publicField(this, "modules", []);
+      // Indicates function modules that are not subjected to masking. Discarded when constructor finishes.
+      __publicField(this, "isFunction", []);
+      if (version < _QrCode.MIN_VERSION || version > _QrCode.MAX_VERSION)
+        throw new RangeError("Version value out of range");
+      if (msk < -1 || msk > 7)
+        throw new RangeError("Mask value out of range");
+      this.size = version * 4 + 17;
+      let row = [];
+      for (let i = 0; i < this.size; i++)
+        row.push(false);
+      for (let i = 0; i < this.size; i++) {
+        this.modules.push(row.slice());
+        this.isFunction.push(row.slice());
+      }
+      this.drawFunctionPatterns();
+      const allCodewords = this.addEccAndInterleave(dataCodewords);
+      this.drawCodewords(allCodewords);
+      if (msk == -1) {
+        let minPenalty = 1e9;
+        for (let i = 0; i < 8; i++) {
+          this.applyMask(i);
+          this.drawFormatBits(i);
+          const penalty = this.getPenaltyScore();
+          if (penalty < minPenalty) {
+            msk = i;
+            minPenalty = penalty;
+          }
+          this.applyMask(i);
+        }
+      }
+      assert(0 <= msk && msk <= 7);
+      this.mask = msk;
+      this.applyMask(msk);
+      this.drawFormatBits(msk);
+      this.isFunction = [];
+    }
+    /*-- Static factory functions (high level) --*/
+    // Returns a QR Code representing the given Unicode text string at the given error correction level.
+    // As a conservative upper bound, this function is guaranteed to succeed for strings that have 738 or fewer
+    // Unicode code points (not UTF-16 code units) if the low error correction level is used. The smallest possible
+    // QR Code version is automatically chosen for the output. The ECC level of the result may be higher than the
+    // ecl argument if it can be done without increasing the version.
+    static encodeText(text, ecl) {
+      const segs = qrcodegen2.QrSegment.makeSegments(text);
+      return _QrCode.encodeSegments(segs, ecl);
+    }
+    // Returns a QR Code representing the given binary data at the given error correction level.
+    // This function always encodes using the binary segment mode, not any text mode. The maximum number of
+    // bytes allowed is 2953. The smallest possible QR Code version is automatically chosen for the output.
+    // The ECC level of the result may be higher than the ecl argument if it can be done without increasing the version.
+    static encodeBinary(data, ecl) {
+      const seg = qrcodegen2.QrSegment.makeBytes(data);
+      return _QrCode.encodeSegments([seg], ecl);
+    }
+    /*-- Static factory functions (mid level) --*/
+    // Returns a QR Code representing the given segments with the given encoding parameters.
+    // The smallest possible QR Code version within the given range is automatically
+    // chosen for the output. Iff boostEcl is true, then the ECC level of the result
+    // may be higher than the ecl argument if it can be done without increasing the
+    // version. The mask number is either between 0 to 7 (inclusive) to force that
+    // mask, or -1 to automatically choose an appropriate mask (which may be slow).
+    // This function allows the user to create a custom sequence of segments that switches
+    // between modes (such as alphanumeric and byte) to encode text in less space.
+    // This is a mid-level API; the high-level API is encodeText() and encodeBinary().
+    static encodeSegments(segs, ecl, minVersion = 1, maxVersion = 40, mask = -1, boostEcl = true) {
+      if (!(_QrCode.MIN_VERSION <= minVersion && minVersion <= maxVersion && maxVersion <= _QrCode.MAX_VERSION) || mask < -1 || mask > 7)
+        throw new RangeError("Invalid value");
+      let version;
+      let dataUsedBits;
+      for (version = minVersion; ; version++) {
+        const dataCapacityBits2 = _QrCode.getNumDataCodewords(version, ecl) * 8;
+        const usedBits = QrSegment.getTotalBits(segs, version);
+        if (usedBits <= dataCapacityBits2) {
+          dataUsedBits = usedBits;
+          break;
+        }
+        if (version >= maxVersion)
+          throw new RangeError("Data too long");
+      }
+      for (const newEcl of [_QrCode.Ecc.MEDIUM, _QrCode.Ecc.QUARTILE, _QrCode.Ecc.HIGH]) {
+        if (boostEcl && dataUsedBits <= _QrCode.getNumDataCodewords(version, newEcl) * 8)
+          ecl = newEcl;
+      }
+      let bb = [];
+      for (const seg of segs) {
+        appendBits(seg.mode.modeBits, 4, bb);
+        appendBits(seg.numChars, seg.mode.numCharCountBits(version), bb);
+        for (const b of seg.getData())
+          bb.push(b);
+      }
+      assert(bb.length == dataUsedBits);
+      const dataCapacityBits = _QrCode.getNumDataCodewords(version, ecl) * 8;
+      assert(bb.length <= dataCapacityBits);
+      appendBits(0, Math.min(4, dataCapacityBits - bb.length), bb);
+      appendBits(0, (8 - bb.length % 8) % 8, bb);
+      assert(bb.length % 8 == 0);
+      for (let padByte = 236; bb.length < dataCapacityBits; padByte ^= 236 ^ 17)
+        appendBits(padByte, 8, bb);
+      let dataCodewords = [];
+      while (dataCodewords.length * 8 < bb.length)
+        dataCodewords.push(0);
+      bb.forEach((b, i) => dataCodewords[i >>> 3] |= b << 7 - (i & 7));
+      return new _QrCode(version, ecl, dataCodewords, mask);
+    }
+    /*-- Accessor methods --*/
+    // Returns the color of the module (pixel) at the given coordinates, which is false
+    // for light or true for dark. The top left corner has the coordinates (x=0, y=0).
+    // If the given coordinates are out of bounds, then false (light) is returned.
+    getModule(x, y) {
+      return 0 <= x && x < this.size && 0 <= y && y < this.size && this.modules[y][x];
+    }
+    /*-- Private helper methods for constructor: Drawing function modules --*/
+    // Reads this object's version field, and draws and marks all function modules.
+    drawFunctionPatterns() {
+      for (let i = 0; i < this.size; i++) {
+        this.setFunctionModule(6, i, i % 2 == 0);
+        this.setFunctionModule(i, 6, i % 2 == 0);
+      }
+      this.drawFinderPattern(3, 3);
+      this.drawFinderPattern(this.size - 4, 3);
+      this.drawFinderPattern(3, this.size - 4);
+      const alignPatPos = this.getAlignmentPatternPositions();
+      const numAlign = alignPatPos.length;
+      for (let i = 0; i < numAlign; i++) {
+        for (let j = 0; j < numAlign; j++) {
+          if (!(i == 0 && j == 0 || i == 0 && j == numAlign - 1 || i == numAlign - 1 && j == 0))
+            this.drawAlignmentPattern(alignPatPos[i], alignPatPos[j]);
+        }
+      }
+      this.drawFormatBits(0);
+      this.drawVersion();
+    }
+    // Draws two copies of the format bits (with its own error correction code)
+    // based on the given mask and this object's error correction level field.
+    drawFormatBits(mask) {
+      const data = this.errorCorrectionLevel.formatBits << 3 | mask;
+      let rem = data;
+      for (let i = 0; i < 10; i++)
+        rem = rem << 1 ^ (rem >>> 9) * 1335;
+      const bits = (data << 10 | rem) ^ 21522;
+      assert(bits >>> 15 == 0);
+      for (let i = 0; i <= 5; i++)
+        this.setFunctionModule(8, i, getBit(bits, i));
+      this.setFunctionModule(8, 7, getBit(bits, 6));
+      this.setFunctionModule(8, 8, getBit(bits, 7));
+      this.setFunctionModule(7, 8, getBit(bits, 8));
+      for (let i = 9; i < 15; i++)
+        this.setFunctionModule(14 - i, 8, getBit(bits, i));
+      for (let i = 0; i < 8; i++)
+        this.setFunctionModule(this.size - 1 - i, 8, getBit(bits, i));
+      for (let i = 8; i < 15; i++)
+        this.setFunctionModule(8, this.size - 15 + i, getBit(bits, i));
+      this.setFunctionModule(8, this.size - 8, true);
+    }
+    // Draws two copies of the version bits (with its own error correction code),
+    // based on this object's version field, iff 7 <= version <= 40.
+    drawVersion() {
+      if (this.version < 7)
+        return;
+      let rem = this.version;
+      for (let i = 0; i < 12; i++)
+        rem = rem << 1 ^ (rem >>> 11) * 7973;
+      const bits = this.version << 12 | rem;
+      assert(bits >>> 18 == 0);
+      for (let i = 0; i < 18; i++) {
+        const color = getBit(bits, i);
+        const a = this.size - 11 + i % 3;
+        const b = Math.floor(i / 3);
+        this.setFunctionModule(a, b, color);
+        this.setFunctionModule(b, a, color);
+      }
+    }
+    // Draws a 9*9 finder pattern including the border separator,
+    // with the center module at (x, y). Modules can be out of bounds.
+    drawFinderPattern(x, y) {
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          const dist = Math.max(Math.abs(dx), Math.abs(dy));
+          const xx = x + dx;
+          const yy = y + dy;
+          if (0 <= xx && xx < this.size && 0 <= yy && yy < this.size)
+            this.setFunctionModule(xx, yy, dist != 2 && dist != 4);
+        }
+      }
+    }
+    // Draws a 5*5 alignment pattern, with the center module
+    // at (x, y). All modules must be in bounds.
+    drawAlignmentPattern(x, y) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++)
+          this.setFunctionModule(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) != 1);
+      }
+    }
+    // Sets the color of a module and marks it as a function module.
+    // Only used by the constructor. Coordinates must be in bounds.
+    setFunctionModule(x, y, isDark) {
+      this.modules[y][x] = isDark;
+      this.isFunction[y][x] = true;
+    }
+    /*-- Private helper methods for constructor: Codewords and masking --*/
+    // Returns a new byte string representing the given data with the appropriate error correction
+    // codewords appended to it, based on this object's version and error correction level.
+    addEccAndInterleave(data) {
+      const ver = this.version;
+      const ecl = this.errorCorrectionLevel;
+      if (data.length != _QrCode.getNumDataCodewords(ver, ecl))
+        throw new RangeError("Invalid argument");
+      const numBlocks = _QrCode.NUM_ERROR_CORRECTION_BLOCKS[ecl.ordinal][ver];
+      const blockEccLen = _QrCode.ECC_CODEWORDS_PER_BLOCK[ecl.ordinal][ver];
+      const rawCodewords = Math.floor(_QrCode.getNumRawDataModules(ver) / 8);
+      const numShortBlocks = numBlocks - rawCodewords % numBlocks;
+      const shortBlockLen = Math.floor(rawCodewords / numBlocks);
+      let blocks = [];
+      const rsDiv = _QrCode.reedSolomonComputeDivisor(blockEccLen);
+      for (let i = 0, k = 0; i < numBlocks; i++) {
+        let dat = data.slice(k, k + shortBlockLen - blockEccLen + (i < numShortBlocks ? 0 : 1));
+        k += dat.length;
+        const ecc = _QrCode.reedSolomonComputeRemainder(dat, rsDiv);
+        if (i < numShortBlocks)
+          dat.push(0);
+        blocks.push(dat.concat(ecc));
+      }
+      let result = [];
+      for (let i = 0; i < blocks[0].length; i++) {
+        blocks.forEach((block, j) => {
+          if (i != shortBlockLen - blockEccLen || j >= numShortBlocks)
+            result.push(block[i]);
+        });
+      }
+      assert(result.length == rawCodewords);
+      return result;
+    }
+    // Draws the given sequence of 8-bit codewords (data and error correction) onto the entire
+    // data area of this QR Code. Function modules need to be marked off before this is called.
+    drawCodewords(data) {
+      if (data.length != Math.floor(_QrCode.getNumRawDataModules(this.version) / 8))
+        throw new RangeError("Invalid argument");
+      let i = 0;
+      for (let right = this.size - 1; right >= 1; right -= 2) {
+        if (right == 6)
+          right = 5;
+        for (let vert = 0; vert < this.size; vert++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const upward = (right + 1 & 2) == 0;
+            const y = upward ? this.size - 1 - vert : vert;
+            if (!this.isFunction[y][x] && i < data.length * 8) {
+              this.modules[y][x] = getBit(data[i >>> 3], 7 - (i & 7));
+              i++;
+            }
+          }
+        }
+      }
+      assert(i == data.length * 8);
+    }
+    // XORs the codeword modules in this QR Code with the given mask pattern.
+    // The function modules must be marked and the codeword bits must be drawn
+    // before masking. Due to the arithmetic of XOR, calling applyMask() with
+    // the same mask value a second time will undo the mask. A final well-formed
+    // QR Code needs exactly one (not zero, two, etc.) mask applied.
+    applyMask(mask) {
+      if (mask < 0 || mask > 7)
+        throw new RangeError("Mask value out of range");
+      for (let y = 0; y < this.size; y++) {
+        for (let x = 0; x < this.size; x++) {
+          let invert;
+          switch (mask) {
+            case 0:
+              invert = (x + y) % 2 == 0;
+              break;
+            case 1:
+              invert = y % 2 == 0;
+              break;
+            case 2:
+              invert = x % 3 == 0;
+              break;
+            case 3:
+              invert = (x + y) % 3 == 0;
+              break;
+            case 4:
+              invert = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 == 0;
+              break;
+            case 5:
+              invert = x * y % 2 + x * y % 3 == 0;
+              break;
+            case 6:
+              invert = (x * y % 2 + x * y % 3) % 2 == 0;
+              break;
+            case 7:
+              invert = ((x + y) % 2 + x * y % 3) % 2 == 0;
+              break;
+            default:
+              throw new Error("Unreachable");
+          }
+          if (!this.isFunction[y][x] && invert)
+            this.modules[y][x] = !this.modules[y][x];
+        }
+      }
+    }
+    // Calculates and returns the penalty score based on state of this QR Code's current modules.
+    // This is used by the automatic mask choice algorithm to find the mask pattern that yields the lowest score.
+    getPenaltyScore() {
+      let result = 0;
+      for (let y = 0; y < this.size; y++) {
+        let runColor = false;
+        let runX = 0;
+        let runHistory = [0, 0, 0, 0, 0, 0, 0];
+        for (let x = 0; x < this.size; x++) {
+          if (this.modules[y][x] == runColor) {
+            runX++;
+            if (runX == 5)
+              result += _QrCode.PENALTY_N1;
+            else if (runX > 5)
+              result++;
+          } else {
+            this.finderPenaltyAddHistory(runX, runHistory);
+            if (!runColor)
+              result += this.finderPenaltyCountPatterns(runHistory) * _QrCode.PENALTY_N3;
+            runColor = this.modules[y][x];
+            runX = 1;
+          }
+        }
+        result += this.finderPenaltyTerminateAndCount(runColor, runX, runHistory) * _QrCode.PENALTY_N3;
+      }
+      for (let x = 0; x < this.size; x++) {
+        let runColor = false;
+        let runY = 0;
+        let runHistory = [0, 0, 0, 0, 0, 0, 0];
+        for (let y = 0; y < this.size; y++) {
+          if (this.modules[y][x] == runColor) {
+            runY++;
+            if (runY == 5)
+              result += _QrCode.PENALTY_N1;
+            else if (runY > 5)
+              result++;
+          } else {
+            this.finderPenaltyAddHistory(runY, runHistory);
+            if (!runColor)
+              result += this.finderPenaltyCountPatterns(runHistory) * _QrCode.PENALTY_N3;
+            runColor = this.modules[y][x];
+            runY = 1;
+          }
+        }
+        result += this.finderPenaltyTerminateAndCount(runColor, runY, runHistory) * _QrCode.PENALTY_N3;
+      }
+      for (let y = 0; y < this.size - 1; y++) {
+        for (let x = 0; x < this.size - 1; x++) {
+          const color = this.modules[y][x];
+          if (color == this.modules[y][x + 1] && color == this.modules[y + 1][x] && color == this.modules[y + 1][x + 1])
+            result += _QrCode.PENALTY_N2;
+        }
+      }
+      let dark = 0;
+      for (const row of this.modules)
+        dark = row.reduce((sum, color) => sum + (color ? 1 : 0), dark);
+      const total = this.size * this.size;
+      const k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
+      assert(0 <= k && k <= 9);
+      result += k * _QrCode.PENALTY_N4;
+      assert(0 <= result && result <= 2568888);
+      return result;
+    }
+    /*-- Private helper functions --*/
+    // Returns an ascending list of positions of alignment patterns for this version number.
+    // Each position is in the range [0,177), and are used on both the x and y axes.
+    // This could be implemented as lookup table of 40 variable-length lists of integers.
+    getAlignmentPatternPositions() {
+      if (this.version == 1)
+        return [];
+      else {
+        const numAlign = Math.floor(this.version / 7) + 2;
+        const step = this.version == 32 ? 26 : Math.ceil((this.version * 4 + 4) / (numAlign * 2 - 2)) * 2;
+        let result = [6];
+        for (let pos = this.size - 7; result.length < numAlign; pos -= step)
+          result.splice(1, 0, pos);
+        return result;
+      }
+    }
+    // Returns the number of data bits that can be stored in a QR Code of the given version number, after
+    // all function modules are excluded. This includes remainder bits, so it might not be a multiple of 8.
+    // The result is in the range [208, 29648]. This could be implemented as a 40-entry lookup table.
+    static getNumRawDataModules(ver) {
+      if (ver < _QrCode.MIN_VERSION || ver > _QrCode.MAX_VERSION)
+        throw new RangeError("Version number out of range");
+      let result = (16 * ver + 128) * ver + 64;
+      if (ver >= 2) {
+        const numAlign = Math.floor(ver / 7) + 2;
+        result -= (25 * numAlign - 10) * numAlign - 55;
+        if (ver >= 7)
+          result -= 36;
+      }
+      assert(208 <= result && result <= 29648);
+      return result;
+    }
+    // Returns the number of 8-bit data (i.e. not error correction) codewords contained in any
+    // QR Code of the given version number and error correction level, with remainder bits discarded.
+    // This stateless pure function could be implemented as a (40*4)-cell lookup table.
+    static getNumDataCodewords(ver, ecl) {
+      return Math.floor(_QrCode.getNumRawDataModules(ver) / 8) - _QrCode.ECC_CODEWORDS_PER_BLOCK[ecl.ordinal][ver] * _QrCode.NUM_ERROR_CORRECTION_BLOCKS[ecl.ordinal][ver];
+    }
+    // Returns a Reed-Solomon ECC generator polynomial for the given degree. This could be
+    // implemented as a lookup table over all possible parameter values, instead of as an algorithm.
+    static reedSolomonComputeDivisor(degree) {
+      if (degree < 1 || degree > 255)
+        throw new RangeError("Degree out of range");
+      let result = [];
+      for (let i = 0; i < degree - 1; i++)
+        result.push(0);
+      result.push(1);
+      let root = 1;
+      for (let i = 0; i < degree; i++) {
+        for (let j = 0; j < result.length; j++) {
+          result[j] = _QrCode.reedSolomonMultiply(result[j], root);
+          if (j + 1 < result.length)
+            result[j] ^= result[j + 1];
+        }
+        root = _QrCode.reedSolomonMultiply(root, 2);
+      }
+      return result;
+    }
+    // Returns the Reed-Solomon error correction codeword for the given data and divisor polynomials.
+    static reedSolomonComputeRemainder(data, divisor) {
+      let result = divisor.map((_) => 0);
+      for (const b of data) {
+        const factor = b ^ result.shift();
+        result.push(0);
+        divisor.forEach((coef, i) => result[i] ^= _QrCode.reedSolomonMultiply(coef, factor));
+      }
+      return result;
+    }
+    // Returns the product of the two given field elements modulo GF(2^8/0x11D). The arguments and result
+    // are unsigned 8-bit integers. This could be implemented as a lookup table of 256*256 entries of uint8.
+    static reedSolomonMultiply(x, y) {
+      if (x >>> 8 != 0 || y >>> 8 != 0)
+        throw new RangeError("Byte out of range");
+      let z = 0;
+      for (let i = 7; i >= 0; i--) {
+        z = z << 1 ^ (z >>> 7) * 285;
+        z ^= (y >>> i & 1) * x;
+      }
+      assert(z >>> 8 == 0);
+      return z;
+    }
+    // Can only be called immediately after a light run is added, and
+    // returns either 0, 1, or 2. A helper function for getPenaltyScore().
+    finderPenaltyCountPatterns(runHistory) {
+      const n = runHistory[1];
+      assert(n <= this.size * 3);
+      const core = n > 0 && runHistory[2] == n && runHistory[3] == n * 3 && runHistory[4] == n && runHistory[5] == n;
+      return (core && runHistory[0] >= n * 4 && runHistory[6] >= n ? 1 : 0) + (core && runHistory[6] >= n * 4 && runHistory[0] >= n ? 1 : 0);
+    }
+    // Must be called at the end of a line (row or column) of modules. A helper function for getPenaltyScore().
+    finderPenaltyTerminateAndCount(currentRunColor, currentRunLength, runHistory) {
+      if (currentRunColor) {
+        this.finderPenaltyAddHistory(currentRunLength, runHistory);
+        currentRunLength = 0;
+      }
+      currentRunLength += this.size;
+      this.finderPenaltyAddHistory(currentRunLength, runHistory);
+      return this.finderPenaltyCountPatterns(runHistory);
+    }
+    // Pushes the given value to the front and drops the last value. A helper function for getPenaltyScore().
+    finderPenaltyAddHistory(currentRunLength, runHistory) {
+      if (runHistory[0] == 0)
+        currentRunLength += this.size;
+      runHistory.pop();
+      runHistory.unshift(currentRunLength);
+    }
+  };
+  /*-- Constants and tables --*/
+  // The minimum version number supported in the QR Code Model 2 standard.
+  __publicField(_QrCode, "MIN_VERSION", 1);
+  // The maximum version number supported in the QR Code Model 2 standard.
+  __publicField(_QrCode, "MAX_VERSION", 40);
+  // For use in getPenaltyScore(), when evaluating which mask is best.
+  __publicField(_QrCode, "PENALTY_N1", 3);
+  __publicField(_QrCode, "PENALTY_N2", 3);
+  __publicField(_QrCode, "PENALTY_N3", 40);
+  __publicField(_QrCode, "PENALTY_N4", 10);
+  __publicField(_QrCode, "ECC_CODEWORDS_PER_BLOCK", [
+    // Version: (note that index 0 is for padding, and is set to an illegal value)
+    //0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40    Error correction level
+    [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    // Low
+    [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+    // Medium
+    [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    // Quartile
+    [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
+    // High
+  ]);
+  __publicField(_QrCode, "NUM_ERROR_CORRECTION_BLOCKS", [
+    // Version: (note that index 0 is for padding, and is set to an illegal value)
+    //0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40    Error correction level
+    [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    // Low
+    [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+    // Medium
+    [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+    // Quartile
+    [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]
+    // High
+  ]);
+  let QrCode = _QrCode;
+  qrcodegen2.QrCode = _QrCode;
+  function appendBits(val, len, bb) {
+    if (len < 0 || len > 31 || val >>> len != 0)
+      throw new RangeError("Value out of range");
+    for (let i = len - 1; i >= 0; i--)
+      bb.push(val >>> i & 1);
+  }
+  function getBit(x, i) {
+    return (x >>> i & 1) != 0;
+  }
+  function assert(cond) {
+    if (!cond)
+      throw new Error("Assertion error");
+  }
+  const _QrSegment = class _QrSegment {
+    /*-- Constructor (low level) and fields --*/
+    // Creates a new QR Code segment with the given attributes and data.
+    // The character count (numChars) must agree with the mode and the bit buffer length,
+    // but the constraint isn't checked. The given bit buffer is cloned and stored.
+    constructor(mode, numChars, bitData) {
+      this.mode = mode;
+      this.numChars = numChars;
+      this.bitData = bitData;
+      if (numChars < 0)
+        throw new RangeError("Invalid argument");
+      this.bitData = bitData.slice();
+    }
+    /*-- Static factory functions (mid level) --*/
+    // Returns a segment representing the given binary data encoded in
+    // byte mode. All input byte arrays are acceptable. Any text string
+    // can be converted to UTF-8 bytes and encoded as a byte mode segment.
+    static makeBytes(data) {
+      let bb = [];
+      for (const b of data)
+        appendBits(b, 8, bb);
+      return new _QrSegment(_QrSegment.Mode.BYTE, data.length, bb);
+    }
+    // Returns a segment representing the given string of decimal digits encoded in numeric mode.
+    static makeNumeric(digits) {
+      if (!_QrSegment.isNumeric(digits))
+        throw new RangeError("String contains non-numeric characters");
+      let bb = [];
+      for (let i = 0; i < digits.length; ) {
+        const n = Math.min(digits.length - i, 3);
+        appendBits(parseInt(digits.substr(i, n), 10), n * 3 + 1, bb);
+        i += n;
+      }
+      return new _QrSegment(_QrSegment.Mode.NUMERIC, digits.length, bb);
+    }
+    // Returns a segment representing the given text string encoded in alphanumeric mode.
+    // The characters allowed are: 0 to 9, A to Z (uppercase only), space,
+    // dollar, percent, asterisk, plus, hyphen, period, slash, colon.
+    static makeAlphanumeric(text) {
+      if (!_QrSegment.isAlphanumeric(text))
+        throw new RangeError("String contains unencodable characters in alphanumeric mode");
+      let bb = [];
+      let i;
+      for (i = 0; i + 2 <= text.length; i += 2) {
+        let temp = _QrSegment.ALPHANUMERIC_CHARSET.indexOf(text.charAt(i)) * 45;
+        temp += _QrSegment.ALPHANUMERIC_CHARSET.indexOf(text.charAt(i + 1));
+        appendBits(temp, 11, bb);
+      }
+      if (i < text.length)
+        appendBits(_QrSegment.ALPHANUMERIC_CHARSET.indexOf(text.charAt(i)), 6, bb);
+      return new _QrSegment(_QrSegment.Mode.ALPHANUMERIC, text.length, bb);
+    }
+    // Returns a new mutable list of zero or more segments to represent the given Unicode text string.
+    // The result may use various segment modes and switch modes to optimize the length of the bit stream.
+    static makeSegments(text) {
+      if (text == "")
+        return [];
+      else if (_QrSegment.isNumeric(text))
+        return [_QrSegment.makeNumeric(text)];
+      else if (_QrSegment.isAlphanumeric(text))
+        return [_QrSegment.makeAlphanumeric(text)];
+      else
+        return [_QrSegment.makeBytes(_QrSegment.toUtf8ByteArray(text))];
+    }
+    // Returns a segment representing an Extended Channel Interpretation
+    // (ECI) designator with the given assignment value.
+    static makeEci(assignVal) {
+      let bb = [];
+      if (assignVal < 0)
+        throw new RangeError("ECI assignment value out of range");
+      else if (assignVal < 1 << 7)
+        appendBits(assignVal, 8, bb);
+      else if (assignVal < 1 << 14) {
+        appendBits(2, 2, bb);
+        appendBits(assignVal, 14, bb);
+      } else if (assignVal < 1e6) {
+        appendBits(6, 3, bb);
+        appendBits(assignVal, 21, bb);
+      } else
+        throw new RangeError("ECI assignment value out of range");
+      return new _QrSegment(_QrSegment.Mode.ECI, 0, bb);
+    }
+    // Tests whether the given string can be encoded as a segment in numeric mode.
+    // A string is encodable iff each character is in the range 0 to 9.
+    static isNumeric(text) {
+      return _QrSegment.NUMERIC_REGEX.test(text);
+    }
+    // Tests whether the given string can be encoded as a segment in alphanumeric mode.
+    // A string is encodable iff each character is in the following set: 0 to 9, A to Z
+    // (uppercase only), space, dollar, percent, asterisk, plus, hyphen, period, slash, colon.
+    static isAlphanumeric(text) {
+      return _QrSegment.ALPHANUMERIC_REGEX.test(text);
+    }
+    /*-- Methods --*/
+    // Returns a new copy of the data bits of this segment.
+    getData() {
+      return this.bitData.slice();
+    }
+    // (Package-private) Calculates and returns the number of bits needed to encode the given segments at
+    // the given version. The result is infinity if a segment has too many characters to fit its length field.
+    static getTotalBits(segs, version) {
+      let result = 0;
+      for (const seg of segs) {
+        const ccbits = seg.mode.numCharCountBits(version);
+        if (seg.numChars >= 1 << ccbits)
+          return Infinity;
+        result += 4 + ccbits + seg.bitData.length;
+      }
+      return result;
+    }
+    // Returns a new array of bytes representing the given string encoded in UTF-8.
+    static toUtf8ByteArray(str) {
+      str = encodeURI(str);
+      let result = [];
+      for (let i = 0; i < str.length; i++) {
+        if (str.charAt(i) != "%")
+          result.push(str.charCodeAt(i));
+        else {
+          result.push(parseInt(str.substr(i + 1, 2), 16));
+          i += 2;
+        }
+      }
+      return result;
+    }
+  };
+  /*-- Constants --*/
+  // Describes precisely all strings that are encodable in numeric mode.
+  __publicField(_QrSegment, "NUMERIC_REGEX", /^[0-9]*$/);
+  // Describes precisely all strings that are encodable in alphanumeric mode.
+  __publicField(_QrSegment, "ALPHANUMERIC_REGEX", /^[A-Z0-9 $%*+.\/:-]*$/);
+  // The set of all legal characters in alphanumeric mode,
+  // where each character value maps to the index in the string.
+  __publicField(_QrSegment, "ALPHANUMERIC_CHARSET", "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:");
+  let QrSegment = _QrSegment;
+  qrcodegen2.QrSegment = _QrSegment;
+})(qrcodegen || (qrcodegen = {}));
+((qrcodegen2) => {
+  let QrCode;
+  ((QrCode2) => {
+    const _Ecc = class _Ecc {
+      // The QR Code can tolerate about 30% erroneous codewords
+      /*-- Constructor and fields --*/
+      constructor(ordinal, formatBits) {
+        this.ordinal = ordinal;
+        this.formatBits = formatBits;
+      }
+    };
+    /*-- Constants --*/
+    __publicField(_Ecc, "LOW", new _Ecc(0, 1));
+    // The QR Code can tolerate about  7% erroneous codewords
+    __publicField(_Ecc, "MEDIUM", new _Ecc(1, 0));
+    // The QR Code can tolerate about 15% erroneous codewords
+    __publicField(_Ecc, "QUARTILE", new _Ecc(2, 3));
+    // The QR Code can tolerate about 25% erroneous codewords
+    __publicField(_Ecc, "HIGH", new _Ecc(3, 2));
+    let Ecc = _Ecc;
+    QrCode2.Ecc = _Ecc;
+  })(QrCode = qrcodegen2.QrCode || (qrcodegen2.QrCode = {}));
+})(qrcodegen || (qrcodegen = {}));
+((qrcodegen2) => {
+  let QrSegment;
+  ((QrSegment2) => {
+    const _Mode = class _Mode {
+      /*-- Constructor and fields --*/
+      constructor(modeBits, numBitsCharCount) {
+        this.modeBits = modeBits;
+        this.numBitsCharCount = numBitsCharCount;
+      }
+      /*-- Method --*/
+      // (Package-private) Returns the bit width of the character count field for a segment in
+      // this mode in a QR Code at the given version number. The result is in the range [0, 16].
+      numCharCountBits(ver) {
+        return this.numBitsCharCount[Math.floor((ver + 7) / 17)];
+      }
+    };
+    /*-- Constants --*/
+    __publicField(_Mode, "NUMERIC", new _Mode(1, [10, 12, 14]));
+    __publicField(_Mode, "ALPHANUMERIC", new _Mode(2, [9, 11, 13]));
+    __publicField(_Mode, "BYTE", new _Mode(4, [8, 16, 16]));
+    __publicField(_Mode, "KANJI", new _Mode(8, [8, 10, 12]));
+    __publicField(_Mode, "ECI", new _Mode(7, [0, 0, 0]));
+    let Mode = _Mode;
+    QrSegment2.Mode = _Mode;
+  })(QrSegment = qrcodegen2.QrSegment || (qrcodegen2.QrSegment = {}));
+})(qrcodegen || (qrcodegen = {}));
+
 /* ===================== БАЗА УПРАЖНЕНИЙ ===================== */
 const EQUIP = [
   {id:'db', name:'Dumbbells', cat:'free'}, {id:'bb', name:'Barbell', cat:'free'}, {id:'kb', name:'Kettlebell', cat:'free'},
@@ -443,8 +1201,8 @@ const EQUIP = [
   {id:'preacher', name:'Preacher bench', cat:'bench', hint:'arm pad for biceps curls'},
   {id:'pullup', name:'Pull-up bar', cat:'bars'}, {id:'dipbars', name:'Dip bars', cat:'bars'},
   {id:'captain', name:'Captain’s chair', cat:'bars', hint:'forearm pads and backrest, legs hang free'},
-  {id:'cable', name:'Cable machine', cat:'mach'}, {id:'smith', name:'Smith machine', cat:'mach'}, {id:'legpress', name:'Leg press', cat:'mach'},
-  {id:'legext', name:'Leg extension', cat:'mach'}, {id:'legcurl', name:'Leg curl', cat:'mach'}, {id:'pecdeck', name:'Pec deck', cat:'mach'},
+  {id:'cable', name:'Cable machine', cat:'mach'}, {id:'smith', name:'Smith machine', cat:'mach'}, {id:'legpress', name:'Leg press machine', cat:'mach'},
+  {id:'legext', name:'Leg extension machine', cat:'mach'}, {id:'legcurl', name:'Leg curl machine', cat:'mach'}, {id:'pecdeck', name:'Pec deck', cat:'mach'},
   {id:'hyper', name:'Back extension bench', cat:'mach'}
 ];
 const EQUIP_CATS = [{id:'free', name:'Free weights & gear'}, {id:'bench', name:'Benches'}, {id:'bars', name:'Bar & stations'}, {id:'mach', name:'Machines'}];
@@ -1051,7 +1809,7 @@ const EX = [
  breath:'Exhale on the way up, inhale on the way down.',
  anim:{}},
 {id:'rdl', name:'Romanian deadlift', nameV:{bb:'Barbell Romanian deadlift', db:'Dumbbell Romanian deadlift'}, eq:[['bb', 'db']], g:'hams', pri:['hams', 'glutes'], sec:['lowback'], type:'c', lvl:1, imp:2, sides:'both',
- tech:['Stand holding the weight in straight arms in front of your thighs, knees slightly bent.',
+ tech:['Stand holding the weight with straight arms in front of your thighs, knees slightly bent.',
    'Push your hips back, hinging forward with a flat back; the weight slides down along your legs.',
    'Lower until you feel a strong stretch in your hamstrings — usually to mid-shin.',
    'Stand back up by driving your hips forward.'],
@@ -1707,14 +2465,14 @@ EX.push(
 /* ===================== ТРЕНАЖЁРЫ И ВАРИАНТЫ ===================== */
 /* Дополнительное оборудование зала и кардио-тренажёры. Подключается после базовой базы: EQUIP.push + EX.push. */
 EQUIP.push(
-  {id:'hack', name:'Hack squat', cat:'mach', hint:'squat with your back braced against an angled sled'},
-  {id:'chestpress', name:'Chest press', cat:'mach', hint:'lever or cable, with back support'},
-  {id:'shoulderpress', name:'Shoulder press', cat:'mach'},
+  {id:'hack', name:'Hack squat machine', cat:'mach', hint:'squat with your back braced against an angled sled'},
+  {id:'chestpress', name:'Chest press machine', cat:'mach', hint:'lever or cable, with back support'},
+  {id:'shoulderpress', name:'Shoulder press machine', cat:'mach'},
   {id:'leverrow', name:'Chest-supported row machine', cat:'mach', hint:'chest-supported row to the waist'},
-  {id:'tbar', name:'T-bar row', cat:'mach', hint:'bent-over row with an anchored bar'},
+  {id:'tbar', name:'T-bar', cat:'mach', hint:'bent-over row with an anchored bar'},
   {id:'gravitron', name:'Assisted pull-up/dip machine', cat:'mach', hint:'pull-ups and dips with a counterweight'},
   {id:'abductor', name:'Hip abduction/adduction machine', cat:'mach'},
-  {id:'calfseat', name:'Seated calf raise', cat:'mach'}, {id:'calfstand', name:'Standing calf raise', cat:'mach'},
+  {id:'calfseat', name:'Seated calf raise machine', cat:'mach'}, {id:'calfstand', name:'Standing calf raise machine', cat:'mach'},
   {id:'treadmill', name:'Treadmill', cat:'cardio'}, {id:'bike', name:'Stationary bike', cat:'cardio'},
   {id:'rower', name:'Rowing machine', cat:'cardio'}, {id:'elliptical', name:'Elliptical', cat:'cardio'}, {id:'stairs', name:'Stair climber', cat:'cardio'}
 );
@@ -2200,7 +2958,7 @@ const MOTION_FOCUS={
  latpulluh:{setup:'Thighs under the pads, underhand grip about shoulder-width apart.',control:'Elbows down along your sides, the handle passes in front of your face to your chest; no torso swing.'},
  bbrow:{setup:'Lean your torso forward and hold that position.',control:'Your arms drive the pull; don’t heave the bar with your torso.'},
  deadlift:{setup:'Weight close to your legs, arms straight.',control:'Extend hips and knees together, keeping the weight close to your body.'},
- rdl:{setup:'Weight held in straight arms, knees slightly bent.',control:'Push your hips back; back control limits the depth.'},
+ rdl:{setup:'Weight held with straight arms, knees slightly bent.',control:'Push your hips back; back control limits the depth.'},
  kbswing:{setup:'Feet stable, hands holding the kettlebell.',control:'Hip extension drives the swing; elbows stay straight.'},
  kbdeadlift:{setup:'Feet wider than shoulder width, kettlebell between the feet under the middle of the foot, arms straight, back straight.',control:'Extend hips and knees together; the kettlebell travels along the legs.'},
  kbswing1:{setup:'Feet stable, the kettlebell in one hand in an overhand grip.',control:'Hip extension drives the swing; the shoulders stay square.'},
@@ -2221,7 +2979,7 @@ DEMO.pushup.anim.cues=['Push the floor away, raising your body as one unit.','Lo
 DEMO.pushup.tech[1]='Bend your elbows and lower your chest, keeping a stable base and torso control. Choose a range you can manage without your hips sagging.';
 DEMO.diamond.anim.cues=['Straighten your arms and raise your body without your hips sagging.','Bend your elbows, keeping your hand position and body line.'];
 DEMO.bridge.anim.cues=['Lift your hips, keeping your shoulders and feet planted.','Lower your hips smoothly to the starting position.'];
-DEMO.hipthrust.anim.cues=['Extend your hips to a line with your torso and thighs without overarching.','Lower your hips smoothly, keeping your back supported on the bench.'];
+DEMO.hipthrust.anim.cues=['Drive your hips up until your torso and thighs form a straight line; don’t overarch.','Lower your hips smoothly, keeping your back supported on the bench.'];
 DEMO.goblet.tech[2]='Lower to a depth where you keep a stable base and back control, then stand up.';
 DEMO.goblet.anim.cues=['Stand up, keeping your feet on the floor and your torso under control.','Bend your knees and hips, keeping the weight close to your chest.'];
 DEMO.lunge.tech[2]='Front knee travels toward the toes. Keeping your balance, rise to the starting position.';
@@ -11111,7 +11869,7 @@ const MUSCLE_REGIONS={
  lowback:[['lowback','Spinal erectors · shared profile','group']],abs:[['abs','Abs (rectus abdominis)','anatomical']],
  obliques:[['obl_ext','External oblique','anatomical'],['obl_int','Internal oblique · deeper','deep']],
  forearms:[['forearm_flex','Wrist and finger flexors','anatomical'],['forearm_ext','Wrist and finger extensors','anatomical'],['brachiorad','Brachioradialis','anatomical']],
- adductors:[['adductors','Hip adductors · shared group profile','group']],hipflex:[['hipflex','Iliopsoas · deeper','deep']],
+ adductors:[['adductors','Adductors · shared group profile','group']],hipflex:[['hipflex','Iliopsoas · deeper','deep']],
  serratus:[['serratus','Serratus anterior','anatomical']],
  cuff:[['cuff_ext','Infraspinatus and teres minor','anatomical'],['cuff_int','Subscapularis · deeper','deep'],['cuff_sup','Supraspinatus · deeper','deep']]
 };
@@ -12019,10 +12777,10 @@ const GOALS = {
     load:{c:'≈ 80–90%', i:''}, rir:[1, 2], rep:3, time:'20–30 s', dist:'20 m',
     circ:{rounds:4, reps:'6–8', work:20, rest:30, roundRest:180}, ss:{rest:150},
     mod:{sets:3, reps:'6–8', rest:120}, ctrl:'5–8', ball:'6–8'},
-  mass:{name:'Hypertrophy', hint:'6–12 reps', about:'Build muscle: moderate weight, 6–12 reps.', reps:{c:'6–10', i:'10–12'}, sets:{c:4, i:3}, rest:{c:120, i:75}, tempo:'3-0-1-0',
+  mass:{name:'Build muscle', hint:'6–12 reps', about:'Bigger muscles: moderate weight, 6–12 reps.', reps:{c:'6–10', i:'10–12'}, sets:{c:4, i:3}, rest:{c:120, i:75}, tempo:'3-0-1-0',
     load:{c:'≈ 70–80%', i:''}, rir:[1, 2], rep:4, time:'30–45 s', dist:'30 m',
     circ:{rounds:3, reps:'10–12', work:30, rest:20, roundRest:120}, ss:{rest:90}, ctrl:'8–12', ball:'8–10'},
-  cut:{name:'Muscular endurance', hint:'12–20 reps', about:'Tone up and build endurance: light weight, 12–20 reps, short rest.', reps:{c:'12–15', i:'15–20'}, sets:{c:3, i:3}, rest:{c:60, i:40}, tempo:'2-0-1-0',
+  cut:{name:'Endurance', hint:'12–20 reps', about:'Tone up and build endurance: light weight, 12–20 reps, short rest.', reps:{c:'12–15', i:'15–20'}, sets:{c:3, i:3}, rest:{c:60, i:40}, tempo:'2-0-1-0',
     load:{c:'≈ 55–65%', i:'until the muscle burns'}, rir:null, rep:3, time:'45–60 s', dist:'40 m',
     circ:{rounds:4, reps:'15–20', work:40, rest:15, roundRest:90}, ss:{rest:60}, ctrl:'10–15', ball:'10–15'},
   /* бережно: суставы болят или идёт восстановление (11g-gentle.js) — Garber et al., MSSE 2011, 43(7):1334–1359 (рекомендации
@@ -12102,7 +12860,7 @@ function tempoWords(code) {
   return [con === 'X' ? 'lift fast' : sec('lift in {t} s', +con), pause(high), ecc === 'X' ? 'lower fast' : sec('lower in {t} s', +ecc), pause(low)].filter(Boolean).join(', ');
 }
 const FORMATS = {classic:{name:'Straight sets', hint:'set by set'}, superset:{name:'Supersets', hint:'pairs without rest'}, circuit:{name:'Circuit', hint:'rounds back to back'},
-  static:{name:'Static-dynamic', hint:'constant tension'}};
+  static:{name:'Constant tension', hint:'slow, no lockout'}};
 /* ask и about — вопрос «Ваш опыт» первого запуска (11k-first-run.js): там уровень называется словами человека */
 const LEVELS = {beg:{name:'Beginner', ask:'Beginner', about:'Just starting or back after a long break'},
   mid:{name:'Intermediate', ask:'Intermediate', about:'I train regularly and know the main exercises'},
@@ -12268,10 +13026,16 @@ const SPLITS = {
     days:{2:['fa', 'fb'], 3:['fa', 'fb', 'fc'], 4:['fa', 'fb', 'fc', 'fa']}},
   ul:{name:'Upper / lower', hint:'alternating', note:'Upper and lower days alternate, so each muscle works twice a week.',
     days:{2:['up', 'lo'], 4:['up', 'lo', 'up', 'lo'], 5:['up', 'lo', 'up', 'lo', 'fa']}},
-  ppl:{name:'Push / pull / legs', hint:'three focuses', note:'Pushing muscles, pulling muscles and legs on separate days. With 5 workouts, upper and lower days are added.',
+  ppl:{name:'Push / pull / legs', hint:'by movement', note:'Pushing muscles, pulling muscles and legs on separate days. With 5 workouts, upper and lower days are added.',
     days:{3:['push', 'pull', 'legs'], 5:['push', 'pull', 'legs', 'up', 'lo']}}
 };
 const DEFAULT_SPLIT = {2:'full', 3:'full', 4:'ul', 5:'ppl'};
+/* «Жим / тяга / ноги» на три дня: у каждой группы — одна тренировка в неделю (решение владельца по ревью 4.115, вопрос 3).
+   Метаанализ Schoenfeld, Ogborn, Krieger 2016 (Sports Med 46:1689–1697; 10 исследований, равный объём; читал аннотацию):
+   две тренировки мышцы в неделю дают больший рост, чем одна; основные группы авторы советуют тренировать хотя бы дважды
+   в неделю. Строка — под переключателем сплита, только при этом выборе; «3» — как «При 5 тренировках» в описании сплита,
+   «Всё тело» — с неразрывным пробелом, чтобы кавычки не расходились по строкам */
+function splitNote(sp, days) { return SPLITS[sp].note + (sp === 'ppl' && days === 3 ? ' ' + 'With 3 workouts, each muscle gets trained only once a week — to build muscle, Full body works better.' : ''); }
 const SCHEDULE = {2:[0, 3], 3:[0, 2, 4], 4:[0, 1, 3, 4], 5:[0, 1, 2, 4, 5]};
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WD_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -12355,12 +13119,12 @@ const SETTINGS_LABEL = {goal:'goal', format:'format', level:'level', count:'numb
    Поэтому человеку — без сравнения с обычными подходами. В выборе формата кнопка недоступна, под ней — причина (renderSetup);
    сохранённое так (настройки, копия, свой план, файл плана) — формат «Классика», и один раз об этом сказано под планом
    (S.fmtNote, warnHtml; снимается первым же действием — regen). */
-const GENTLE_NO_STATIC = 'No static-dynamic format in Easy mode or when high blood pressure, heart disease or chest pain is marked: the muscle stays tense for a long time without relaxing, and with high blood pressure such tension raises blood pressure more than in healthy people.';
-const GENTLE_STATIC_FIXED = 'The format was changed to Straight sets: there is no static-dynamic format in Easy mode or when high blood pressure, heart disease or chest pain is marked — the muscle stays tense for a long time without relaxing.';
+const GENTLE_NO_STATIC = 'No constant tension format in Easy mode or when high blood pressure, heart disease or chest pain is marked: the muscle stays tense for a long time without relaxing, and with high blood pressure such tension raises blood pressure more than in healthy people.';
+const GENTLE_STATIC_FIXED = 'The format was changed to Straight sets: there is no constant tension format in Easy mode or when high blood pressure, heart disease or chest pain is marked — the muscle stays tense for a long time without relaxing.';
 /* Статодинамика: подход — 30–40 с, три подхода — одна серия, и ориентир для неё — одно упражнение на группу мышц (STATIC_ONE,
    sessionCap), а не 11 подходов: у опытного три серии по три подхода, и полоса группы с жимом и разгибанием рук выходит за 11
    (Игорь 23: «трицепс 13,5 — выше потолка 11»). Серии — по уровню (Селуянов, 11c-static.js), под полосами — почему */
-const STATIC_BARS = 'In static-dynamic training a set is shorter (30–40 s) and comes in series of three — the guide here is not 11 sets per group but one exercise per group.';
+const STATIC_BARS = 'In constant tension training a set is shorter (30–40 s) and comes in series of three — the guide here is not 11 sets per group but one exercise per group.';
 /* отметки «Здоровье», при которых статодинамики нет при любой цели (11l-health.js) */
 const HEALTH_NO_STATIC = ['heart', 'chest'];
 /* статодинамика закрыта: цель «Бережно» или отметка о давлении, сердце, боли в груди */
@@ -12372,8 +13136,17 @@ function gentleNoStatic(s = S) {
   if (s === S && typeof storePlanSetting === 'function') storePlanSetting('format');
   return true;
 }
+/* 4.118 (Ксения 4): словари, по которым проверяются коды и значения из хранилища, копии, файла и ссылки на план, — без
+   прототипа. В обычном объекте есть и унаследованные «constructor», «toString», «valueOf», «__proto__»: код упражнения
+   «constructor» в ссылке считался известным упражнением (окно плана падало), такой ключ журнала в копии ронял
+   «Восстановить из копии», в хранилище — запуск приложения, а цель «constructor» проходила проверку настроек. Без прототипа
+   такие коды — просто неизвестные (как любой чужой код); остальные словари — 11g-gentle.js (PROTECT_BY), 11j-duration.js
+   (DURATIONS). Проверка — tools/data-4118.test.js */
+for (const t of [MUSCLE_NAMES, GOALS, FORMATS, LEVELS, MODES, SPLITS, EXI, EQN, GN]) Object.setPrototypeOf(t, null);
 function cleanSettings(raw) {
   const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? {...raw} : {}, bad = new Set();
+  /* ключ «__proto__» из JSON — своё поле объекта; Object.assign ниже сделал бы его прототипом настроек */
+  if (Object.prototype.hasOwnProperty.call(s, '__proto__')) { delete s.__proto__; bad.add('*'); }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) bad.add('*');
   const obj = v => v && typeof v === 'object' && !Array.isArray(v);
   const fix = (k, ok, def = DEFAULTS[k]) => { if (!(k in s)) return; if (!ok(s[k])) { bad.add(k); if (def === undefined) delete s[k]; else s[k] = Array.isArray(def) ? def.slice() : obj(def) ? {...def} : def; } };
@@ -12452,7 +13225,9 @@ function loadSettings() {
   if (cut || bad.length) {
     /* исходное — в отложенные, до того как на его место запишется исправленное */
     Keep.quarantine(STORE, raw, cut ? 'settings: cut' : 'settings: ' + bad.join(','));
-    Keep.note('settings', {fields:cut && !bad.length ? ['other settings'] : bad.filter(k => k !== '*'), whole:o == null});
+    /* whole — это не настройки вовсе: пусто, не читается, массив или число (4.118, Ксения 8: у массива «[1,2,3]» список полей
+       был пуст — «заменена обычными: .») */
+    Keep.note('settings', {fields:cut && !bad.length ? ['other settings'] : bad.filter(k => k !== '*'), whole:!o || typeof o !== 'object' || Array.isArray(o), empty:!raw.trim()});
   }
   return s;
 }
@@ -13079,10 +13854,12 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
   if (typeof treadmillWalk === 'function' && treadmillWalk(ex)) load = 'brisk walking, no running: you can talk without gasping';
   if (ex.kind === 'dist') load = S.goal === 'strength' ? 'heaviest weights you can carry' : S.goal === 'gentle' ? 'moderate weight, steady steps' : 'heavy weights, no stops';
   const notes = [];
-  if (bodyweight && sch === 'mod' && S.goal === 'strength') notes.push('If the range feels easy, add weight or slow the lowering to 4 s.');
+  if (bodyweight && sch === 'mod' && S.goal === 'strength') notes.push('If the range feels easy, add weight (a backpack works) or lower more slowly — over 4 s.');
   if (ex.g === 'cardio' && heartOn) notes.push('You marked high blood pressure, heart disease, chest pain or fainting: keep a steady, moderate pace, with no high-intensity intervals until your doctor clears them.');
   /* дорожка шагом (Елена 10): техника карточки — общая, «быстро» в интервалах здесь — быстрый шаг */
   if (typeof treadmillWalk === 'function' && treadmillWalk(ex)) notes.push('With your marks, walk only: both the warm-up and the intervals are brisk and easy walking, no running.');
+  /* грыжа диска — советы по технике там же (discTip, 11g-gentle.js) */
+  if (typeof discTip === 'function' && discTip(ex)) notes.push(discTip(ex));
   /* махи гирей — отдых не дольше 2 мин: вес средний, подход короткий */
   const rest = ecc ? Math.max(ecc.rest, G.rest.i) : strongMod ? G.mod.rest : sch === 'ballistic' ? Math.min(120, G.rest[t]) : G.rest[t];
   /* время подхода: повтор махов ≈2 с, турецкого подъёма ≈25 с (repSec в каталоге), скандинавских — ≈5 с, остальное — по цели */
@@ -13820,7 +14597,11 @@ function renderSetup() {
   const seg = (name, dict, cur) => Object.entries(dict).map(([k, v]) =>
     `<button type="button" class="seg-b${k === cur ? ' on' : ''}" data-set="${name}" data-v="${k}" aria-pressed="${k === cur}"><b>${v.name}</b>${v.hint ? `<small>${v.hint}</small>` : ''}</button>`).join('');
   const prog = S.mode === 'program', custom = S.mode === 'custom';
+  /* вкладки пересобираются: фокус был на вкладке (выбрали «Журнал» с клавиатуры) — он на выбранной вкладке, а не на всей
+     странице (4.118, Галина 8: дальше Tab шёл с шапки) */
+  const tabFocus = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest('#views'));
   $('#views').innerHTML = viewTabs();
+  if (tabFocus) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); }
   const jv = S.view === 'journal' || S.view === 'atlas';
   $('.setup').hidden = jv; $('.layout').classList.toggle('solo', jv);
   renderSetupFold();
@@ -13839,7 +14620,7 @@ function renderSetup() {
     const opts = Object.entries(SPLITS).filter(([, v]) => v.days[S.days]);
     $('#f-split').style.setProperty('--seg-n', opts.length); /* столбцов — по числу сплитов; при крупном тексте меньше (39-big-text.css) */
     $('#f-split').innerHTML = opts.map(([k, v]) => `<button type="button" class="seg-b${k === sp ? ' on' : ''}" data-split="${k}" aria-pressed="${k === sp}"><b>${v.name}</b><small>${v.hint}</small></button>`).join('');
-    $('#split-note').textContent = SPLITS[sp].note;
+    $('#split-note').textContent = splitNote(sp, S.days);
   }
   $('#f-goal').innerHTML = seg('goal', GOALS, S.goal);
   if (typeof renderGoalAsk === 'function') renderGoalAsk();
@@ -13980,9 +14761,11 @@ function rxHtml(it) {
   const unit = r.unit ? ` <small>${r.unit}</small>` : '';
   const side = r.uni ? '<small> per side</small>' : '';
   if (r.static) return `<div class="rx"><span class="rx-big">${r.series} × 3 × ${r.reps}${unit}${side}</span><span class="rx-rest">${r.series} ${plural(r.series, 'series', 'series', 'series')} of 3 sets · rest ${fmtRest(r.rest)}${r.series > 1 ? `, between series ${fmtRest(r.seriesRest)}` : ''}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">scaled down</span>' : ''}${easedTag(r)}</div>`;
-  if (r.circ) return `<div class="rx"><span class="rx-big">${r.reps}${unit}${side}</span>${rxKgHtml(it)}</div>`;
+  /* дистанция плана при фунтах: крупно — метры плана, рядом мелко — ярды (4.118, 13-log.js: distAltHtml) */
+  const yd = typeof distAltHtml === 'function' ? distAltHtml(r.reps) : '';
+  if (r.circ) return `<div class="rx"><span class="rx-big">${r.reps}${unit}${yd}${side}</span>${rxKgHtml(it)}</div>`;
   const rest = r.restShown !== undefined ? (r.restShown ? `rest ${fmtRest(r.restShown)}` : 'straight to the next one') : `rest ${fmtRest(r.rest)}`;
-  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${side}</span><span class="rx-rest">${rest}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">scaled down</span>' : ''}${easedTag(r)}</div>`;
+  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${yd}${side}</span><span class="rx-rest">${rest}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">scaled down</span>' : ''}${easedTag(r)}</div>`;
 }
 
 /* суставы под пиковой нагрузкой — короткая строка в карточке. Пояснение раскрывается нажатием на строку (касанием и
@@ -14031,8 +14814,9 @@ function cardHtml(it, idx) {
   const meta = [];
   if (r.tempo) meta.push(`<span title="${esc(r.tempo)}: lowering – pause – lifting – pause, seconds; X — fast">tempo: ${tempoWords(r.tempo).replace(/(\d) /g, '$1\u00a0')}</span>`); /* число и «с» не разрываются (Артём 10) */
   if (r.load) meta.push(`<span>${r.load}</span>`);
-  /* «изометрия» в фитнесе — статика (замечание тестера): подпись — объёмный вид */
-  const view = '3D view · 5 angles';
+  /* подпись миниатюры: что даст нажатие. «Изометрия» в фитнесе — статика (замечание тестера); «3D-вид · 5 ракурсов» — слова
+     для знающих (4.118, Галина 10, Кира 12) */
+  const view = 'Zoom in · every angle';
   return `<li class="card${cardFoldClass(ex.id)}" data-ex="${ex.id}" data-slot="${it.slot}">
   <div class="c-top">
     <div class="motion-tile"><button type="button" class="illus" data-fig="${idx}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Zoom in: ${esc(it.name)}, movement breakdown — ${view}"><span class="illus-v">${view}</span><span class="illus-zoom" aria-hidden="true">Zoom ↗</span></button><div class="motion-bar"><span class="motion-caption">Starting position</span><button type="button" data-motion-pause="${idx}" aria-label="Pause: ${esc(it.name)}">Pause</button></div></div>
@@ -14103,8 +14887,8 @@ function blocksHtml(p) {
   html += cardsViewHtml();
   /* в «Бережно» — тот же счёт, что в карточках (staticRx: одна серия, лёгкий вес, без сильного жжения) */
   if (S.format === 'static') html += S.goal === 'gentle'
-    ? `<p class="phase phase-static"><b>Static-dynamic.</b> Light weight. Slowly: 3 s down and 3 s up, no pauses; don’t lock out at the top and don’t relax at the bottom. By the end of the set (30–40 s) the muscle burns slightly, not hard; every rep feels easy and pain-free. Three sets with 30 s rest make one series; in Easy mode there is just one.</p>`
-    : `<p class="phase phase-static"><b>Static-dynamic.</b> Weight — about half of your one-rep max. Slowly: 3 s down and 3 s up, no pauses; don’t lock out at the top and don’t relax at the bottom — the muscle stays tense the whole time. By the end of a set (30–40 s) the muscle burns hard, but you can still do reps. Three sets with 30 s rest make one series.</p>`;
+    ? `<p class="phase phase-static"><b>Constant tension.</b> Light weight. Slowly: 3 s down and 3 s up, no pauses; don’t lock out at the top and don’t relax at the bottom. By the end of the set (30–40 s) the muscle burns slightly, not hard; every rep feels easy and pain-free. Three sets with 30 s rest make one series; in Easy mode there is just one.</p>`
+    : `<p class="phase phase-static"><b>Constant tension.</b> Weight — about half of your one-rep max. Slowly: 3 s down and 3 s up, no pauses; don’t lock out at the top and don’t relax at the bottom — the muscle stays tense the whole time. By the end of a set (30–40 s) the muscle burns hard, but you can still do reps. Three sets with 30 s rest make one series.</p>`;
   let idx = 0;
   cardSeen = new Set();
   /* «Убрано: … Вернуть» — на месте убранной карточки своего плана (12c-swap.js) */
@@ -14142,15 +14926,17 @@ function warnHtml(p) {
   const warn = [];
   const gentle = S.goal === 'gentle' || protectOn(S).length > 0;
   /* меньше упражнений из-за потолка подходов на группу за тренировку (sessionCap) — так и сказано */
-  if (p.items.length < p.count) warn.push(`Selected ${p.items.length} ${plural(p.items.length, 'exercise', 'exercises', 'exercises')} of ${p.count}: ${p.capped ? (S.format === 'static' ? 'static-dynamic uses one exercise per muscle group.' : sessionCap() < 11 ? 'for a beginner and in Easy mode, up to 6 sets per muscle group per workout.' : 'a guide: up to 11 sets per muscle group per workout — beyond that, extra muscle growth is barely noticeable.') : gentle ? 'there are no other options for these muscles and equipment in Easy mode.' : 'there are no other options for these muscles and equipment.'}`);
+  if (p.items.length < p.count) warn.push(`Selected ${p.items.length} ${plural(p.items.length, 'exercise', 'exercises', 'exercises')} of ${p.count}: ${p.capped ? (S.format === 'static' ? 'constant tension training uses one exercise per muscle group.' : sessionCap() < 11 ? 'for a beginner and in Easy mode, up to 6 sets per muscle group per workout.' : 'a guide: up to 11 sets per muscle group per workout — beyond that, extra muscle growth is barely noticeable.') : gentle ? 'there are no other options for these muscles and equipment in Easy mode.' : 'there are no other options for these muscles and equipment.'}`);
   if (p.lost && p.lost.length) warn.push(`No substitute here for: ${p.lost.map(ex => ex.name).join(', ')}. ${p.lost.length > 1 ? 'They' : 'It'} can be done at: ${placeOf(S, S.adapt).name}.`);
   /* мышца без упражнений: не хватает инвентаря — или всё, что есть, нагружает суставы, которые бережём */
   /* группа без своего упражнения здесь, но с работой попутно в этом плане (от подхода и больше, дробный счёт) — не «без
      упражнений»: приводящие в «Всём теле» на улице работают в выпадах и приседаниях (4.109, своя группа) */
   const miss = p.missing.filter(g => (p.gvol[g] || 0) < 1);
   const byBody = miss.filter(g => EX.some(ex => available(ex, p.E) && groupsOf(ex).has(g))), byEq = miss.filter(g => !byBody.includes(g));
-  if (byEq.length) warn.push(`No exercises left for: ${byEq.map(g => GN[g].toLowerCase()).join(', ')}. They need different equipment.`);
-  if (byBody.length) warn.push(`Left without exercises in Easy mode: ${byBody.map(g => GN[g].toLowerCase()).join(', ')}. Everything available for them puts load on what you are protecting.`);
+  /* 4.118 (Галина 9: «Без упражнений осталось: приводящие»): группа — с пояснением «где это», как в карточке (MUSCLE_WHERE) */
+  const gw = g => GN[g].toLowerCase() + (MUSCLE_WHERE[g] ? ` (${MUSCLE_WHERE[g]})` : '');
+  if (byEq.length) warn.push(`No exercises here for: ${byEq.map(gw).join(', ')}. That takes different equipment.`);
+  if (byBody.length) warn.push(`No Easy-mode exercises for: ${byBody.map(gw).join(', ')}. Every option loads what you’re protecting.`);
   if (S.fmtNote) warn.unshift(GENTLE_STATIC_FIXED);
   const dw = durationWarn(p); if (dw) warn.push(dw);
   if (S.goal === 'strength' && S.level === 'beg' && p.items.some(it => begStrength(schemeOf(it.ex)))) warn.push('Beginners on “Strength” do 6–8 reps with some in reserve: move to heavy sets of 3–5 once your technique is steady — pick the “Intermediate” level.');
@@ -14172,6 +14958,7 @@ function headButtons() {
         <button type="button" class="btn btn-2" id="plan-share">${ICON.share}<span>${'Share plan'}</span></button>
       </div>
       <p class="p-hint" id="copy-msg" role="status"></p>
+      <div class="plan-qr" id="plan-qr" hidden></div>
       ${w.own ? `<p class="p-hint wk-own">${'The workout follows the list it was started with.'}</p>` : ''}
       ${typeof rerollHtml === 'function' ? rerollHtml() : ''}`;
 }
@@ -14218,7 +15005,7 @@ function emptyWhyHtml() {
   const body = emptyBodyGroups();
   if (body) {
     const prot = typeof protectShown === 'function' ? protectShown() : [];
-    const what = [S.format === 'static' ? 'in static-dynamic format' : '', S.goal === 'gentle' ? 'in Easy mode' : '', prot.length ? 'with these marked: {list}'.replace('{list}', prot.map(p => p.name.toLowerCase()).join(', ')) : ''].filter(Boolean).join(GROUPS_AND);
+    const what = [S.format === 'static' ? 'in constant tension format' : '', S.goal === 'gentle' ? 'in Easy mode' : '', prot.length ? 'with these marked: {list}'.replace('{list}', prot.map(p => p.name.toLowerCase()).join(', ')) : ''].filter(Boolean).join(GROUPS_AND);
     const why = 'For these muscles ({g}) {what}, there are no suitable exercises with this equipment: all of them put load on what you protect.'.replace('{g}', body.map(g => GN[g].toLowerCase()).join(', ')).replace('{what}', what);
     return `<div class="empty"><h2>Nothing to build a workout from</h2><p>${esc(why)}</p><p>Choose other muscles or another place; you can change what you protect in the settings.</p></div>`;
   }
@@ -14342,7 +15129,7 @@ function renderProgram() {
     <h2>4-week cycle</h2>
     <div class="wk" role="group" aria-label="Cycle week">${WEEKS.map((w, i) => `<button type="button" class="${i + 1 === S.week ? 'on' : ''}" data-week="${i + 1}" aria-pressed="${i + 1 === S.week}"><b>${i + 1}</b><small>${w.name}</small></button>`).join('')}</div>
     <p class="wk-note"><b>${wk.name}.</b> ${esc(wk.note)}</p>
-    <p class="wk-auto">${'The cycle week moves on by itself every Monday. Pick another one, and counting starts from it.'}</p>
+    <p class="wk-auto">${'The cycle week moves on by itself every Monday (program weeks run Monday to Sunday). Pick another one, and counting starts from it.'}</p>
     <details class="rule"><summary>How to add weight</summary><p>Work within the rep range on the card. Once you hit the top of the range in every set, add weight next time — ${unitRange([1, 2.5], [2.5, 5])} for the upper body, ${unitRange([2.5, 5], [5, 10])} for legs — and start again from the bottom of the range. If you log your sets on the cards, the planner will tell you when to increase. After the deload, repeat the cycle with the new weights.</p></details>
   </section>
   ${begDaysHtml()}
@@ -15115,7 +15902,7 @@ function customToolsHtml(it) {
   const c = customOf(), slot = it.slot, o = c.items[slot] || {}, r = it.rx, open = cpOpen.has(slot), n = c.items.length;
   const restOpts = [0, 15, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
   if (!restOpts.includes(r.rest)) restOpts.push(r.rest), restOpts.sort((a, b) => a - b);
-  const edit = r.static ? `<p class="f-note">In static-dynamics the series, tempo and rest are set by the method — change the goal or level instead.</p>`
+  const edit = r.static ? `<p class="f-note">In constant tension the series, tempo and rest are set by the method — change the goal or level instead.</p>`
     : `${cpPairHtml(it)}<div class="cp-fields">
         ${r.circ ? '' : `<div class="cp-f"><span>Sets</span><div class="stepper sm"><button type="button" data-cp-step="${slot}" data-d="-1" aria-label="Fewer sets"${r.sets <= 1 ? ' disabled' : ''}>−</button><output>${r.sets}</output><button type="button" data-cp-step="${slot}" data-d="1" aria-label="More sets"${r.sets >= 10 ? ' disabled' : ''}>+</button></div></div>`}
         ${it.ex.kind ? '' : `<label class="cp-f"><span>Reps</span><input type="text" inputmode="text" maxlength="40" data-cp-reps="${slot}" value="${esc(r.reps)}" aria-label="Reps: 8–12, or per set separated by “/”, e.g. 10/8/6/5" aria-describedby="cp-reps-e-${slot}" autocomplete="off"></label><p class="cp-err cp-reps-err" id="cp-reps-e-${slot}" role="alert" hidden></p>`}
@@ -15567,6 +16354,7 @@ function planOutHtml() {
       <label>From<input id="po-from" type="text" maxlength="${CUSTOM_TEXT}" value="${esc(S.author || '')}" placeholder="Your name" autocomplete="off"></label>
     </div>
     <p class="p-hint" id="po-msg" role="status"></p>
+    <div class="plan-qr" id="po-qr" hidden></div>
     <div class="gear-btns po-btns">
       <button type="button" class="btn btn-2" id="po-close">Close</button>
       <button type="button" class="btn btn-2" id="po-copy">Copy text</button>
@@ -15599,6 +16387,8 @@ async function planOutAction(kind) {
     const r = await clipText(made.then(m => m.text));
     if (r === true) msg.textContent = 'Copied: the plan text and a link. The link opens the plan right away; the whole text can also be pasted into “Import plan”.';
     else clipFallback(msg, r);
+    /* и QR-код ссылки (4.118, 14d-qr.js) */
+    if (typeof qrShow === 'function') qrShow($('#po-qr'), (await made).url);
     return;
   }
   if (kind === 'share') {
@@ -15656,8 +16446,8 @@ function planInHtml() {
     body = `${meta ? `<p class="cp-sub pi-meta">${meta}</p>` : ''}${r.note ? `<p class="c-note">${esc(r.note)}</p>` : ''}
       ${r.newer ? `<p class="warn">${link || r.fromLink ? 'The link was made in a newer version of the app: anything this version doesn’t know will be skipped. Update the app.' : 'The file was made in a newer version of the app: anything this version doesn’t know will be skipped. Update the app.'}</p>` : ''}
       ${r.unknown.length ? `<p class="warn">This version of the app doesn’t know these exercises: ${esc(r.unknown.join(', '))}. They will be skipped.</p>` : ''}
-      ${r.cut ? `<p class="warn">The file has more than ${PLAN_FILE_PLANS} plans — the first ones will be imported: ${PLAN_FILE_PLANS}.</p>` : ''}
-      ${r.plans.filter(p => p.all).map(p => { const i = r.plans.indexOf(p), n = Math.ceil(p.all.length / CUSTOM_MAX); return `<div class="warn pi-over"><p>${`The plan “${esc(p.name)}” — ${p.all.length} ${plural(p.all.length, 'exercise', 'exercises', 'exercises')}, but one custom plan holds ${CUSTOM_MAX}: the first ${CUSTOM_MAX}will be added, the other ${p.all.length - CUSTOM_MAX} won't.`}</p><label class="pi-split"><input type="checkbox" data-pi-split="${i}"> ${`Split into ${n} ${plural(n, 'plan', 'plans', 'plans')} — all exercises will be added`}</label></div>`; }).join('')}
+      ${r.cut ? `<p class="warn">${link || r.fromLink ? `The link has more than ${PLAN_FILE_PLANS} plans — it will open the first ${PLAN_FILE_PLANS}.` : `The file has more than ${PLAN_FILE_PLANS} plans — the first ones will be imported: ${PLAN_FILE_PLANS}.`}</p>` : ''}
+      ${r.plans.filter(p => p.all).map(p => { const i = r.plans.indexOf(p), n = Math.ceil(p.all.length / CUSTOM_MAX); return `<div class="warn pi-over"><p>${`The plan “${esc(p.name)}” — ${p.all.length} ${plural(p.all.length, 'exercise', 'exercises', 'exercises')}, but one custom plan holds ${CUSTOM_MAX}: the first ${CUSTOM_MAX}will be added, the other ${p.all.length - CUSTOM_MAX} won’t.`}</p><label class="pi-split"><input type="checkbox" data-pi-split="${i}"> ${`Split into ${n} ${plural(n, 'plan', 'plans', 'plans')} — all exercises will be added`}</label></div>`; }).join('')}
       <fieldset class="po-set"><legend>${link || r.fromLink ? 'Plans in the link' : 'Plans in the file'}</legend>${r.plans.map((p, i) => { const have = typeof planHave === 'function' ? planHave(p) : null; return `<div class="pi-row"><label class="po-opt pi-plan"><input type="checkbox" data-pi="${i}"${have ? '' : ' checked'}><span><b>${esc(p.name)}</b><small>${p.items.length} ${plural(p.items.length, 'exercise', 'exercises', 'exercises')}${p.all ? ` ${'of'} ${p.all.length}` : ''}${planInSetup(p) ? ` — ${esc(planInSetup(p))}` : ''}</small>${!common && p.group ? `<small>program: ${esc(p.group)}</small>` : ''}${planInHaveHtml(have)}</span></label>`
         + (p.items.length ? `<details class="pi-items"${one ? ' open' : ''}><summary>${'Exercises'}</summary><ol>${planInItems(p)}</ol></details>` : '') + `</div>`; }).join('')}</fieldset>
       ${typeof planInMarksHtml === 'function' ? planInMarksHtml(r) : ''}`;
@@ -15678,7 +16468,14 @@ function openPlanIn(result = null) {
   if (!d) {
     d = document.createElement('dialog'); d.id = 'plan-in'; d.className = 'gear-view'; d.setAttribute('aria-label', 'Import plan'); document.body.appendChild(d);
     /* первый запуск по ссылке: окно закрыли, не добавив план, — вопросы (11m-plan-link.js: planInClosed) */
-    d.addEventListener('close', () => { if (typeof planInClosed === 'function') planInClosed(); });
+    d.addEventListener('close', () => {
+      /* событие close приходит не сразу (12-motion-player.js, окно атласа): окно уже открыто снова — оно не про него */
+      if (d.open) return;
+      if (typeof planInClosed === 'function') planInClosed();
+      /* окно открылось само (ссылка на план при запуске) — фокусу некуда вернуться, и он уходил на всю страницу (4.118,
+         Галина 8: Esc в «План по ссылке», дальше Tab — с шапки). Тогда — на выбранную вкладку */
+      setTimeout(() => { const a = document.activeElement; if ((!a || a === document.body) && !document.querySelector('dialog[open]')) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); } }, 0);
+    });
   }
   d.setAttribute('aria-label', result && result.link ? 'Plan from a link' : 'Import plan');
   d.innerHTML = planInHtml(); if (!d.open) d.showModal();
@@ -15720,7 +16517,8 @@ document.addEventListener('click', e => {
     const wv = $('#workout-view');
     if (wv && wv.open && typeof workout !== 'undefined' && workout) {
       if (typeof renderSetup === 'function') renderSetup();
-      const m = $('#wv-save-status'); if (m) m.textContent = have ? `${'You already have this plan:'} “${have.name}”. ${'Your workout goes on.'}` : `${'Added to your plans:'} “${added.map(c => c.name).join('”, “')}”. ${'Your workout goes on; open the new plan from your plans afterwards.'}`;
+      const t = have ? `${'You already have this plan:'} “${have.name}”. ${'Your workout goes on.'}` : `${'Added to your plans:'} “${added.map(c => c.name).join('”, “')}”. ${'Your workout goes on; open the new plan from your plans afterwards.'}`;
+      if (typeof wvStatus === 'function') wvStatus(t, true); /* строка не живая (4.118) — объявление через #wv-say */
       return;
     }
     showAddedPlan(added[0].id);
@@ -15747,9 +16545,20 @@ document.addEventListener('change', e => {
 const FOLD_CARDS = ['compact', 'full'];
 function ensureFold(s) {
   const f = s.fold && typeof s.fold === 'object' ? s.fold : {};
-  s.fold = {setup:f.setup === true, load:f.load === true, cards:FOLD_CARDS.includes(f.cards) ? f.cards : 'compact', gentle:f.gentle === true, health:f.health === true};
+  /* gentle: true — свернул человек, 'open' — раскрыл сам, false — не выбирал (тогда при крупном тексте свёрнут: foldShut) */
+  s.fold = {setup:f.setup === true, load:f.load === true, cards:FOLD_CARDS.includes(f.cards) ? f.cards : 'compact', gentle:f.gentle === true ? true : f.gentle === 'open' ? 'open' : false, health:f.health === true};
   return s.fold;
 }
+/* Крупный текст: на ширину экрана — меньше 19 строчных «rem» (телефон 390–412 px со шрифтом от ≈150 %, масштаб 200 %).
+   При шрифте 200 % до первого упражнения было восемь экранов (Галина 10): шапка, параметры, сводка, раскрытые «Здоровье»
+   и «Бережный режим», разминка. Теперь при крупном тексте «Бережный режим» сначала свёрнут — видна его строка, раскрывается
+   касанием, выбор запоминается; «Здоровье» остаётся раскрытым (там «посоветуйтесь с врачом» и стоп-сигналы). Нагрузка по
+   мышцам на телефоне свёрнута после первых вопросов и так (11k-first-run.js) */
+function bigText() {
+  try { const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; return innerWidth / rem < 19; } catch (e) { return false; }
+}
+/* свёрнут ли блок: выбор человека, а если его нет — по крупному тексту */
+function foldShut(v) { return v === true || (v !== 'open' && bigText()); }
 ensureFold(S);
 /* После первого плана параметры на телефоне и планшете свёрнуты: при каждом следующем запуске на первом экране —
    план, а не два с половиной экрана параметров (выбранное видно строкой, нажатие ведёт к полю). Самый первый
@@ -15918,7 +16727,8 @@ const PROTECT = [
   {id:'achilles', name:'Achilles tendons', acc:'Achilles tendons', part:'Achilles tendons'},
   {id:'hams', name:'Hamstrings', acc:'hamstrings', part:'hamstrings'}
 ].map(p => ({...p, rules:p.base ? [] : STRESS_RULES.filter(r => r.parts.includes(p.part)).map(r => r.id)}));
-const PROTECT_BY = Object.fromEntries(PROTECT.map(p => [p.id, p]));
+/* без прототипа: отметка «constructor» из копии или хранилища — неизвестная (4.118, Ксения 4; 11-planner.js) */
+const PROTECT_BY = Object.assign(Object.create(null), Object.fromEntries(PROTECT.map(p => [p.id, p])));
 /* ударные и рывковые движения: пиковая нагрузка на суставы в несколько раз больше веса тела */
 const GENTLE_SKIP_PATTERNS = new Set(['jump', 'burpee', 'climb']), GENTLE_SKIP = new Set(['kbswing', 'kbswing1', 'kbclean', 'kbsnatch']);
 /* Строже обычных отметок — правила, которых нет в метках (метка видна всем, а это — только для отмеченного):
@@ -16151,7 +16961,7 @@ function gentleHtml() {
      (Игорь 7: в шапке «12–15 повторов», в карточках «2 × 3 × 5–7, сильно горит») */
   const stat = gentle && S.format === 'static';
   const lead = stat
-    ? `<p><b>Easy.</b> ${'Static-dynamic: one series of three sets of 5–7 slow reps with a light weight; by the end of the set the muscle burns slightly, not hard, and every rep feels easy.'} Jumps, ballistic and advanced exercises, heavy barbell work on the back and head-down exercises are not picked.${prot.length ? ` No peak load on ${hitsText(prot)}.` : ''}</p>`
+    ? `<p><b>Easy.</b> ${'Constant tension: one series of three sets of 5–7 slow reps with a light weight; by the end of the set the muscle burns slightly, not hard, and every rep feels easy.'} Jumps, ballistic and advanced exercises, heavy barbell work on the back and head-down exercises are not picked.${prot.length ? ` No peak load on ${hitsText(prot)}.` : ''}</p>`
     : gentle
     ? `<p><b>Easy.</b> 12–15 reps with a light weight — one that lets every rep feel easy${rir ? ' and ' + '{n} still in the tank'.replace('{n}', reserveReps(rir)) : `, ${NOT_LIMIT}`}; slow, no jerks. Jumps, ballistic and advanced exercises, heavy barbell work on the back and head-down exercises are not picked.${prot.length ? ` No peak load on ${hitsText(prot)}.` : ''}</p>`
     : `<p><b>No peak load on ${hitsText(prot)}.</b> Such exercises are not picked, and in a custom plan they are replaced with similar ones.</p>`;
@@ -16161,7 +16971,7 @@ function gentleHtml() {
   const strict = protectOn(S).filter(id => STRICT_NOTE[id]), health = typeof ensureHealth === 'function' && ensureHealth(S).length > 0;
   const strictHtml = strict.length ? `<p>${esc(strict.map(id => STRICT_NOTE[id]).join(' '))}${!gentle && !health && typeof goalOverLine === 'function' ? ' ' + esc(goalOverLine()) : ''}</p>` : '';
   /* стоп-сигналы — один раз: при отметке «Здоровье» они в её плашке прямо над этой (Михаил Аркадьевич 14) */
-  return `<details class="gentle-box"${ensureFold(S).gentle ? '' : ' open'}><summary>Easy mode: the pain rule and when to stop</summary>${lead}${strictHtml}
+  return `<details class="gentle-box"${foldShut(ensureFold(S).gentle) ? '' : ' open'}><summary>How to take it easy and when to stop</summary>${lead}${strictHtml}
     <p><b>Joint pain during an exercise</b> on a 0–10 scale: up to 2 — keep going; 3–5 — acceptable if it is gone by the next morning and does not build up from week to week; above 5 — stop, reduce the weight or range of motion, or swap the exercise.</p>
     ${health ? '' : `<p class="gentle-stop">${HEART_STOP}</p>`}
     <p class="gentle-warn">The pain rule comes from treating Achilles tendon pain, and the load from guidelines for healthy adults: it is a guide, not a treatment. After an injury or surgery, or with sharp pain, swelling, numbness or a joint that feels unstable, see a doctor or physical therapist first.</p></details>`;
@@ -16170,6 +16980,19 @@ function gentleHtml() {
    давление в диске при беге трусцой до 0,95 МПа против 0,5 стоя (Wilke et al. 1999); после пластики ПКС бег — только после
    критериев (Aspetar, см. 09f-joint-stress.js). На дорожке скорость задаёт человек, поэтому упражнение остаётся — шагом */
 function treadmillWalk(ex) { const on = protectOn(S); return (on.includes('knees') || on.includes('disc')) && typeof stressFlight === 'function' && stressFlight(ex); }
+/* Грыжа диска и поясница — советы по технике в карточке («Техника выполнения», как совет про дорожку), без утверждений о
+   вреде и без замены упражнения (решение владельца по ревью 4.113, вопрос 3; Елена 9 — тяга эспандера сидя с прямыми ногами,
+   Игорь 9 — жим ногами с высокой постановкой стоп). Прямого исследования об этих двух положениях не нашёл (4.113 и 4.118) —
+   это совет техники, а не правило подбора. 4.118 (решение владельца по вопросу 2 ревью части Б): и при одной «Пояснице» —
+   те же советы с началом «Бережём поясницу»; при «Грыже диска» (она включает «Поясницу») — один совет, вариант грыжи */
+const DISC_TIPS = {
+  bandrow:{disc:'With a herniated disc: sit on something raised, like a step or a cushion, or bend your knees, and keep your lower back straight.', lumbar:'Protecting your lower back: sit on something raised, like a step or a cushion, or bend your knees, and keep your lower back straight.'},
+  legpresshigh:{disc:'With a herniated disc: lower the sled only as far as you can without your hips lifting off the back pad.', lumbar:'Protecting your lower back: lower the sled only as far as you can without your hips lifting off the back pad.'}
+};
+function discTip(ex) {
+  const t = ex && DISC_TIPS[ex.id]; if (!t) return '';
+  const on = protectOn(S); return on.includes('disc') ? t.disc : on.includes('lumbar') ? t.lumbar : '';
+}
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -16192,7 +17015,9 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('toggle', e => {
   if (!e.target.classList || !e.target.classList.contains('gentle-box')) return;
-  ensureFold(S).gentle = !e.target.open; saveSettings();
+  /* запоминается только то, что сменил человек: событие toggle приходит и после отрисовки уже раскрытого блока */
+  const shut = !e.target.open, f = ensureFold(S); if (shut === foldShut(f.gentle)) return;
+  f.gentle = shut ? true : 'open'; saveSettings();
 }, true);
 
 /* ===================== ХВАТЫ И ПОСТАНОВКА РУК И СТОП =====================
@@ -16248,7 +17073,7 @@ function variantHistNote(ex) {
   const rows = v.family.items.filter(([id]) => id !== ex.id).map(([id, label]) => {
     const ss = (LOG.data[id] || []).filter(x => x.s.some(Boolean)); if (!ss.length) return '';
     const last = ss[ss.length - 1];
-    return `<li><b>${esc(label)}</b> · ${ss.length} ${plural(ss.length, 'entry', 'entries', 'entries')}, last ${fmtDay(last.d, true)}: ${setsText(last.s, EXI[id])}</li>`;
+    return `<li><b>${esc(label)}</b> · ${ss.length} ${plural(ss.length, 'entry', 'entries', 'entries')}, last ${fmtDay(last.d, true)}: ${setsText(hereSession(last, {ex:EXI[id]}).s, EXI[id])}</li>`;
   }).filter(Boolean);
   return rows.length ? `<div class="h-var"><p class="h-cap">Other grips — logged separately</p><ul>${rows.join('')}</ul></div>` : '';
 }
@@ -16501,6 +17326,8 @@ const DURATIONS = {
   mid:{name:'45', hint:'min', lo:40, hi:50, target:45, say:'45 min'},
   long:{name:'60+', hint:'min', lo:60, hi:80, target:65, say:'60 min or more'}
 };
+/* без прототипа: время «constructor» из копии — неизвестное (4.118, Ксения 4; 11-planner.js) */
+Object.setPrototypeOf(DURATIONS, null);
 const DOSE_MIN_SETS = 2, DOSE_MAX_SETS = 6, DOSE_MAX_ROUNDS = 6, DOSE_MAX_SERIES = 4, DOSE_COUNTS = [3, 4, 5, 6, 7, 8, 9, 10];
 /* новичку — не больше 8 упражнений: за одну тренировку не больше новых названий, остальное время добирается подходами
    (решение владельца 14.11.2026: «Рельеф» на 45 минут давал новичку 10 упражнений по 2 подхода) */
@@ -16630,7 +17457,7 @@ function shownCount() {
 /* потолок подходов на группу (sessionCap): почему тренировка короче заданного времени или упражнений меньше. Фразы с {n}
    переводятся целиком (i18n/en.json) */
 function capWhy(minutes) {
-  if (S.format === 'static') return 'Static-dynamic uses one exercise per muscle group: the workout is ≈{n} min.'.replace('{n}', minutes);
+  if (S.format === 'static') return 'Constant tension uses one exercise per muscle group: the workout is ≈{n} min.'.replace('{n}', minutes);
   return (sessionCap() < 11 ? 'We don’t add more sets for these muscles in one workout: the workout is ≈{n} min. For a beginner and in Easy mode it’s up to 6 sets per group at a time; use the rest of the time to warm up and cool down.'
     : 'We don’t add more sets for these muscles in one workout: the workout is ≈{n} min. A guide is up to 11 sets per group at a time — beyond that the extra gain is barely noticeable; better add another workout per week.').replace('{n}', minutes);
 }
@@ -16996,7 +17823,8 @@ function setupFirstRun() {
   /* Esc и системная «Назад» там, где она закрывает окно (Chrome на Android), — на предыдущий шаг; с первого — пропустить */
   d.addEventListener('cancel', e => { e.preventDefault(); if (FR.i > 0) frBack(); else frFinish(true); });
   /* окно закрылось само (браузер не дал отменить закрытие) — как «Пропустить» */
-  d.addEventListener('close', () => { if (!FR.closing && !FR.done) frFinish(true); });
+  /* событие close приходит не сразу (12-motion-player.js, окно атласа): вопросы уже открыты снова — оно не про них */
+  d.addEventListener('close', () => { if (!d.open && !FR.closing && !FR.done) frFinish(true); });
 }
 
 /* ===================== ЗДОРОВЬЕ: КОРОТКИЙ ВОПРОС И ОГОВОРКИ =====================
@@ -17023,7 +17851,7 @@ const HEALTH = [
   {id:'surgery', name:'Recent surgery or injury'},
   {id:'doctor', name:'A doctor limited your exercise'}
 ];
-const HEALTH_BY = Object.fromEntries(HEALTH.map(h => [h.id, h]));
+const HEALTH_BY = Object.assign(Object.create(null), Object.fromEntries(HEALTH.map(h => [h.id, h])));
 function ensureHealth(s) { s.health = Array.isArray(s.health) ? HEALTH.map(h => h.id).filter(id => s.health.includes(id)) : []; return s.health; }
 ensureHealth(S);
 
@@ -17100,7 +17928,25 @@ function goalOverLine() {
    с врачом, который ведёт беременность (там же: при противопоказаниях занятия меняют или не начинают). Срок не
    спрашиваем (решение владельца). */
 const PREG_STOP = 'During pregnancy, stop exercising and see a doctor if you have vaginal bleeding, fluid leaking, regular painful contractions, shortness of breath or dizziness that does not ease with rest, severe chest pain, a headache, muscle weakness that makes it hard to keep your balance, or calf pain or swelling.';
+/* Лекарства (решение владельца по ревью 4.113, вопрос 5: добавить, только когда прочитан источник; 4.118):
+   · сахароснижающие — ADA, Standards of Care in Diabetes—2026, раздел 5 «Facilitating Positive Health Behaviors…», подраздел
+     «Hypoglycemia» в физической активности (читал текст раздела, PDF): у тех, кто получает инсулин и/или стимуляторы его
+     выделения, занятие может вызвать гипогликемию, если не поменять дозу или углеводы; при сахаре перед занятием ниже
+     90 мг/дл может понадобиться съесть углеводы; подход — индивидуальный. Держать под рукой быстрые углеводы и что падение
+     бывает и через часы после занятия — Indian Health Service, Diabetes Standards of Care, «Physical Activity» (читал страницу;
+     она ссылается на ADA 2025 и консенсус ACSM 2022);
+   · мочегонные — позиция ACSM «Exercise and Hypertension» (Pescatello et al., Med Sci Sports Exerc 2004, 36(3):533–553; читал
+     текст): бета-блокаторы и мочегонные ухудшают способность регулировать температуру тела; знать признаки перегрева, пить
+     воду, в жару и при высокой влажности снижать интенсивность или длительность;
+   · лекарства от давления — та же позиция ACSM «Exercise and Hypertension» (Pescatello et al., MSSE 2004; читал текст):
+     альфа-блокаторы, блокаторы кальциевых каналов и сосудорасширяющие могут вызвать резкое падение давления, если занятие
+     оборвать сразу, — заминку удлинить (4.118, решение владельца по вопросу 3 ревью части Б).
+   Строки — при отметке «Лекарства от хронической болезни»; дозы и еду — с врачом */
+const MEDS_SUGAR = 'If you take insulin or pills that lower blood sugar, your sugar can drop during a workout and for hours afterward: keep fast-acting carbs on hand (juice, sugar, glucose tablets) and ask your doctor whether to adjust your dose or meals on training days.';
+const MEDS_HEAT = 'Diuretics and beta-blockers make it harder for your body to cool down: drink water before, during and after your workout, and go lighter and shorter when it’s hot or humid.';
+const MEDS_BP = 'If you take blood pressure medication, end your workout gradually — finish with a few minutes of easy walking.';
 const HEALTH_TIPS = {
+  meds:[MEDS_SUGAR, MEDS_HEAT, MEDS_BP],
   pregnant:['Agree on your exercise with the doctor who looks after your pregnancy.', 'Exercises lying face down, jumps and balance exercises with a weight are left out.',
     'If you feel unwell lying on your back, do the exercise seated or on your side.', PREG_STOP],
   surgery:'After surgery or an injury, agree on the load and timing with your doctor or physical therapist; mark what is healing under “Anything to protect?”.'
@@ -17318,20 +18164,82 @@ async function inflateBytes(bytes, max) {
   try { return await streamBytes(new Blob([bytes]).stream().pipeThrough(new DS('deflate-raw')), max); } catch (e) { return {bad:true}; }
 }
 
+/* ---------- плотная ссылка (4.118, Кира 8; решение владельца 7.4.116.1) ----------
+   «y» и base64url сжатого JSON-массива: план тот же, что в «z», но по местам, без названий полей. Коды цели, формата, уровня —
+   номерами, мышцы и инвентарь места — битовой маской по замороженным спискам (DENSE_*: порядок не меняется, новое — только
+   в конец; код не из списка идёт строкой), имя плана и места не пишется, если есть ключ имени (получатель берёт имя по ключу на
+   своём языке — cleanPlan, cleanPlaceIn). Типичный план на день — примерно втрое короче «z» (tools/plan-link-dense.test.js).
+   Читается в обычный файл плана (denseToFile) и дальше — тем же readPlanFile: те же проверки и пределы. Личных данных в нём
+   нет, как и в «z»: отметок «Что беречь», здоровья, журнала — нет и в самом плане ссылки (exportPlan, opts.link).
+   Старые ссылки «z» и «j» читаются как раньше. */
+const DENSE_V = 1;
+const DENSE_GOALS = ['strength', 'mass', 'cut', 'gentle'], DENSE_FORMATS = ['classic', 'superset', 'circuit', 'static'], DENSE_LEVELS = ['beg', 'mid', 'adv'];
+const DENSE_GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'glutes', 'quads', 'adductors', 'hams', 'calves', 'cardio'];
+const DENSE_EQUIP = ['db', 'bb', 'kb', 'band', 'abwheel', 'bench', 'incline', 'decline', 'abbench', 'preacher', 'pullup', 'dipbars', 'captain', 'cable', 'smith',
+  'legpress', 'legext', 'legcurl', 'pecdeck', 'hyper', 'hack', 'chestpress', 'shoulderpress', 'leverrow', 'tbar', 'gravitron', 'abductor', 'calfseat', 'calfstand',
+  'treadmill', 'bike', 'rower', 'elliptical', 'stairs'];
+/* хвостовые пустые места массива — долой */
+const denseTrim = a => { while (a.length && a[a.length - 1] == null) a.pop(); return a; };
+const denseCode = (list, v) => { const i = list.indexOf(v); return i >= 0 ? i : v == null ? null : v; };
+const denseWord = (list, v) => Number.isInteger(v) ? list[v] : typeof v === 'string' ? v : undefined;
+/* список кодов → маска (число до 2^53) и коды не из списка строками: [маска, 'новое', …] или одна маска */
+function denseMask(ids, list) {
+  let m = 0; const rest = [];
+  for (const id of Array.isArray(ids) ? ids : []) { const i = list.indexOf(id); if (i >= 0) { if (!(Math.floor(m / 2 ** i) % 2)) m += 2 ** i; } else if (typeof id === 'string') rest.push(id); }
+  return rest.length ? [m, ...rest] : m;
+}
+function denseUnmask(v, list) {
+  const [m, ...rest] = Array.isArray(v) ? v : [v];
+  if (!Number.isSafeInteger(m) || m < 0) return [];
+  return list.filter((id, i) => Math.floor(m / 2 ** i) % 2).concat(rest.filter(x => typeof x === 'string'));
+}
+/* файл плана (planFileObject с link) → плотный массив */
+function denseFromFile(o) {
+  const place = p => p ? denseTrim([p.auto ? null : p.name, p.auto || null, denseMask(p.equip, DENSE_EQUIP), p.dw || null]) : null;
+  const item = it => denseTrim([it.id, it.sets ?? null, it.rest ?? null, it.reps ?? null, it.tempo || null, it.kg ?? null, it.note || null, it.ss === false ? 0 : null]);
+  return denseTrim([DENSE_V, (o.plans || []).map(p => denseTrim([(p.items || []).map(item), p.auto ? null : p.name, p.auto || null, denseCode(DENSE_GOALS, p.goal), denseCode(DENSE_FORMATS, p.format),
+    denseCode(DENSE_LEVELS, p.level), p.groups ? denseMask(p.groups, DENSE_GROUPS) : null, place(p.place), p.week || null, p.group || null, p.gauto || null, p.for || null, p.note || null])), o.from || null]);
+}
+/* плотный массив → файл плана (как его пишет planFileObject); не массив — null */
+function denseToFile(a) {
+  if (!Array.isArray(a) || !Number.isInteger(a[0]) || !Array.isArray(a[1])) return null;
+  const str = v => typeof v === 'string' ? v : undefined, put = (o, k, v) => { if (v !== undefined && v !== null) o[k] = v; return o; };
+  const plans = a[1].filter(Array.isArray).map(p => {
+    const o = {};
+    put(o, 'name', str(p[1])); put(o, 'auto', str(p[2]));
+    if (o.name === undefined && !o.auto) o.name = '';
+    put(o, 'goal', denseWord(DENSE_GOALS, p[3])); put(o, 'format', denseWord(DENSE_FORMATS, p[4])); put(o, 'level', denseWord(DENSE_LEVELS, p[5]));
+    if (p[6] != null) o.groups = denseUnmask(p[6], DENSE_GROUPS);
+    if (Array.isArray(p[7])) { const q = p[7], pl = {}; put(pl, 'name', str(q[0])); put(pl, 'auto', str(q[1])); if (pl.name === undefined) pl.name = ''; pl.equip = denseUnmask(q[2], DENSE_EQUIP); if (q[3] && typeof q[3] === 'object') pl.dw = q[3]; o.place = pl; }
+    put(o, 'week', Number.isInteger(p[8]) ? p[8] : undefined); put(o, 'group', str(p[9])); put(o, 'gauto', str(p[10])); put(o, 'for', str(p[11])); put(o, 'note', str(p[12]));
+    o.items = (Array.isArray(p[0]) ? p[0] : []).filter(Array.isArray).map(it => {
+      const x = {id:String(it[0] ?? '')};
+      put(x, 'sets', it[1]); put(x, 'rest', it[2]); put(x, 'reps', it[3]); put(x, 'tempo', it[4]); put(x, 'kg', it[5]); put(x, 'note', it[6]); if (it[7] === 0) x.ss = false;
+      return x;
+    });
+    return o;
+  });
+  const o = {format:PLAN_FILE, version:a[0] > DENSE_V ? PLAN_FILE_V + 1 : PLAN_FILE_V};
+  if (typeof a[2] === 'string') o.from = a[2];
+  o.plans = plans;
+  return o;
+}
+
 /* ---------- ссылка ---------- */
 async function planLinkEncode(obj) {
-  const raw = new TextEncoder().encode(JSON.stringify(obj)), z = await deflateBytes(raw);
-  return z ? 'z' + b64uEncode(z) : 'j' + b64uEncode(raw);
+  const dense = new TextEncoder().encode(JSON.stringify(denseFromFile(obj))), z = await deflateBytes(dense);
+  /* сжатия нет (старый браузер) — прежний «j»: его читают и прежние версии приложения */
+  return z ? 'y' + b64uEncode(z) : 'j' + b64uEncode(new TextEncoder().encode(JSON.stringify(obj)));
 }
 /* код после «#plan=» → результат readPlanFile или {error} */
 async function readPlanLink(code) {
   if (typeof code !== 'string' || !code) return {error:LINK_BAD};
   if (code.length > PLAN_LINK_MAX) return {error:'The link is too long for a plan.'};
   const kind = code[0];
-  if (kind !== 'z' && kind !== 'j') return {error:'This link is not a Lazy Gym Planner plan, or it was made in a newer version of the app. Update the app.'};
+  if (kind !== 'z' && kind !== 'j' && kind !== 'y') return {error:'This link is not a Lazy Gym Planner plan, or it was made in a newer version of the app. Update the app.'};
   const bytes = b64uDecode(code.slice(1)); if (!bytes || !bytes.length) return {error:LINK_BAD};
   let raw = bytes;
-  if (kind === 'z') {
+  if (kind === 'z' || kind === 'y') {
     const r = await inflateBytes(bytes, PLAN_FILE_MAX);
     if (r.old) return {error:'This browser can’t open compressed plan links. Update the browser — or ask for the plan as a file.'};
     if (r.big) return {error:'The link is too long for a plan.'};
@@ -17340,6 +18248,8 @@ async function readPlanLink(code) {
   }
   let text = '', o = null;
   try { text = new TextDecoder('utf-8', {fatal:true}).decode(raw); o = JSON.parse(text); } catch (e) { return {error:LINK_BAD}; }
+  /* плотная: массив → обычный файл плана, дальше — те же проверки */
+  if (kind === 'y') { o = denseToFile(o); if (!o) return {error:LINK_BAD}; text = JSON.stringify(o); if (text.length > PLAN_FILE_MAX) return {error:'The link is too long for a plan.'}; }
   if (!o || typeof o !== 'object' || Array.isArray(o)) return {error:LINK_NOT_PLAN};
   const r = readPlanFile(text);
   if (r.error) return {error:/резервная копия/.test(r.error) ? r.error : /нет планов/.test(r.error) ? 'The link has no plans.' : LINK_NOT_PLAN};
@@ -17418,9 +18328,12 @@ function clipFallback(msg, text) {
 /* копирование текста плана со ссылкой — «Поделиться планом» там, где нет меню «Поделиться» (компьютер) */
 async function planCopy() {
   const msg = $('#copy-msg'); if (!plan && !prog) return;
-  const text = planText(), r = await clipText(planLinkUrl(currentLinkObject()).then(url => text + '\n\n' + linkLine(url)));
+  /* и QR-код той же ссылки — навести камеру телефона (4.118, Кира 8; 14d-qr.js) */
+  let link = '';
+  const text = planText(), r = await clipText(planLinkUrl(currentLinkObject()).then(url => { link = url; return text + '\n\n' + linkLine(url); }));
   if (r === true) msg.textContent = 'Copied: the plan text and a link to it. The link opens the plan right away — paste it into your notes or a chat.';
   else clipFallback(msg, r);
+  if (typeof qrShow === 'function') qrShow($('#plan-qr'), link);
 }
 /* «Поделиться планом» над планом: меню «Поделиться» телефона — текст плана и ссылка; нет меню — копирование (planCopy).
    Отказ меню (не отмена человеком) — тоже копирование. Ссылка сжимается асинхронно: её начинают готовить при касании
@@ -18153,7 +19066,7 @@ function mountFigures() {
     const F={btn,it,f:null,av:null,card:true,vis:false,far:true,seen:0,active:false,paused:reduceMotion,clock:0,durations:motionDurations(it)};
     figs.push(F);
     const tile=btn.closest('.motion-tile');
-    if(motionProfile(it.ex.anim)){const note=document.createElement('p');note.className='muscle-tile-note';note.textContent='Colors are illustrative';note.hidden=!motionPrefs.muscles;tile.appendChild(note);}
+    if(motionProfile(it.ex.anim)){const note=document.createElement('p');note.className='muscle-tile-note';note.textContent='Muscle colors are approximate';note.hidden=!motionPrefs.muscles;tile.appendChild(note);}
     {const note=document.createElement('p');note.className='figure-tile-note';note.hidden=true;tile.appendChild(note);}
     const pause=tile.querySelector('[data-motion-pause]');
     if(pause){pause.textContent=F.paused?'Start':'Pause';pause.setAttribute('aria-label',`${F.paused?'Start':'Pause'}: ${it.name}`);}
@@ -18198,7 +19111,7 @@ function selectMotion(it, clock=0) {
   $('#mv-tools').innerHTML=cpKeepHtml(it.ex.id,'mv');
   $('#mv-view').textContent=CAMERA3[motionCamera(it.ex)].label;
   $('#mv-speed').value=String(motionPrefs.speed);$('#mv-joints').checked=!!motionPrefs.joints;$('#mv-trace').checked=!!motionPrefs.trace;$('#mv-vectors').checked=!!motionPrefs.vectors;
-  $('#mv-tempo').textContent=it.ex.anim.hold?'Hold the position and breathe steadily.':it.ex.anim.timing||it.ex.g==='cardio'||it.ex.kind?'The rhythm is shown schematically. Slowing it down helps you study the movement.':it.rx.static?`Static-dynamic: ${tempoWords(it.rx.tempo)}, no pauses; the working part of the range is shown — no lockout at the top and no relaxing at the bottom.`:tempoWords(it.rx.tempo)?`Planned tempo: ${tempoWords(it.rx.tempo)}. Playback speed doesn’t change the tempo.`:'Tempo: smooth, no jerking. Playback speed doesn’t change the tempo.';
+  $('#mv-tempo').textContent=it.ex.anim.hold?'Hold the position and breathe steadily.':it.ex.anim.timing||it.ex.g==='cardio'||it.ex.kind?'The rhythm is shown schematically. Slowing it down helps you study the movement.':it.rx.static?`Constant tension: ${tempoWords(it.rx.tempo)}, no pauses; the working part of the range is shown — no lockout at the top and no relaxing at the bottom.`:tempoWords(it.rx.tempo)?`Planned tempo: ${tempoWords(it.rx.tempo)}. Playback speed doesn’t change the tempo.`:'Tempo: smooth, no jerking. Playback speed doesn’t change the tempo.';
   const level={};it.ex.pri.forEach(m=>level[m]=1);it.ex.sec.forEach(m=>{if(!level[m])level[m]=.38;});
   $('#mv-muscles').innerHTML=muscleMapSvg(level,{labels:true,aria:'Primary and secondary muscles'});
   $('#mv-primary').textContent=it.ex.pri.map(m=>muscleLabel(m,it.ex)).join(', ');
@@ -18274,7 +19187,7 @@ function openMotionItem(it,clock=0){
 }
 /* fromBack — закрыт системной «Назад»: запись истории уже снята */
 function closeMotion(fromBack) {
-  const d=$('#motion-view');disposeMotion(detailMotion);detailMotion=null;closeGallery();
+  const d=$('#motion-view');disposeMotion(detailMotion);detailMotion=null;closeGallery();$('#mv-projections')?.classList.remove('stuck');
   if(d&&d.open)d.close();
   if(fromBack!==true)OverlayBack.closed('motion');
   document.documentElement.classList.remove('motion-open');
@@ -18314,7 +19227,18 @@ function setupMotionViewer() {
   for(const prefix of ['mv','wv'])$('#'+prefix+'-stress-toggle').addEventListener('change',e=>changeStressPreference(e.target.checked));
   for(const prefix of ['mv','wv'])$('#'+prefix+'-region').addEventListener('change',e=>selectMuscleRegion(prefix,e.target.value));
   $('#motion-view').addEventListener('cancel',e=>{e.preventDefault();closeMotion();});
-  $('#motion-view').addEventListener('close',()=>{disposeMotion(detailMotion);detailMotion=null;closeGallery();document.documentElement.classList.remove('motion-open');OverlayBack.closed('motion');cpFlush();});
+  /* Событие close приходит не сразу, а отдельной задачей (так по стандарту HTML; под нагрузкой — заметно позже): закрыли разбор и сразу открыли атлас
+     или другой разбор — запоздавшее событие относится к прежнему окну. Без проверки оно гасило новое: витрина «выключалась»,
+     список «В какой план добавить» закрывался, новый разбор пропадал, а запись окна в истории снималась (системная «Назад»
+     потом уводила со страницы). Окно снова открыто — событие не про него (4.118: проверка английской версии под нагрузкой —
+     нажатие «+» на плитке «не открывало» список). Закрытие кнопкой, Esc и «Назад» прибирает всё само (closeMotion). */
+  /* прилипшая сцена разбора на телефоне (43-stage-first.css): пока под ней листается остальное, у неё виден нижний край (тень).
+     Без края строка, уходящая под сцену («Положение в повторении», ползунок), казалась просвечивающей под подсказкой к сцене
+     (замечено при ревью 4.117). Класс — только когда сцена действительно прилипла */
+  {const v=$('#motion-view'),pr=$('#mv-projections');let raf=0;
+   const paint=()=>{raf=0;const on=v.scrollTop>0&&getComputedStyle(pr).position==='sticky'&&pr.getBoundingClientRect().top-v.getBoundingClientRect().top<=1;if(pr.classList.contains('stuck')!==on)pr.classList.toggle('stuck',on);};
+   v.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint);},{passive:true});}
+  $('#motion-view').addEventListener('close',()=>{if($('#motion-view').open)return;disposeMotion(detailMotion);detailMotion=null;closeGallery();document.documentElement.classList.remove('motion-open');OverlayBack.closed('motion');cpFlush();});
   /* объёмная графика грузится после первого экрана (build.js): если разбор или тренировка открыты раньше, показывается
      плоская схема, а с приходом объёма та же фаза перерисовывается в нём */
   window.addEventListener('gym-volume',()=>{
@@ -18380,7 +19304,7 @@ function blocksText(p) {
       const kg = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${planKgText(planKgsHere(it))} ${wUnit()}` : '';
       /* темп, заданный в своём плане (Марина 7: в тексте не было темпа) — словами, как в карточке */
       const tempo = r.tempoOwn && r.tempo ? `, ${'tempo'}: ${tempoWords(r.tempo)}` : '';
-      lines.push(r.circ ? `${it.label}. ${it.name} — ${r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' ? `, rest ${fmtRest(r.rest)}` : ''}${tempo}`);
+      lines.push(r.circ ? `${it.label}. ${it.name} — ${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${typeof distDose === 'function' ? distDose(repsShown(r.reps)) : repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' ? `, rest ${fmtRest(r.rest)}` : ''}${tempo}`);
       /* нагрузка — как в карточке: запас повторов и процент (Игорь 25: в тексте для клиента её не было) */
       if (r.load) lines.push(`   ${'Effort'}: ${r.load}`);
       if (r.coachNote) lines.push(`   Note: ${r.coachNote.replace(/\n+/g, ' ')}`);
@@ -18811,7 +19735,7 @@ function swapNote(a, b, E) {
   /* новая основная мышца уже работала в прежнем упражнении — analogNote о ней молчит («добавляется» — только о новых) */
   if (b.pri[0] !== a.pri[0] && a.pri.concat(a.sec).includes(b.pri[0])) {
     const other = PATTERN[b.id] && PATTERN[a.id] !== PATTERN[b.id] ? 1 : 0;   /* «другое движение» analogNote ставит первым */
-    parts.splice(other, 0, 'main muscle: ' + MUSCLE_NAMES[b.pri[0]].toLowerCase());
+    parts.splice(other, 0, 'primary muscle: ' + MUSCLE_NAMES[b.pri[0]].toLowerCase());
   }
   if (parts.length) return parts.slice(0, 3).join('; ');
   const had = new Set(chosenEquip(a, E)), eq = id => EQUIP.find(e => e.id === id) || {}, name = id => { const v = eq(id).name || ''; return v.charAt(0).toLowerCase() + v.slice(1); };
@@ -19229,6 +20153,38 @@ const parseKg = v => { const n = parseNum(v); return n == null ? null : fromU(n)
 /* «1–2,5 кг» или «2,5–5 фнт»: пара чисел для килограммов и для фунтов */
 const unitRange = (kg, lb) => { const [a, b] = isLb() ? lb : kg; return `${fmtU(a)}–${fmtU(b)} ${wUnit()}`; };
 
+/* ---------- дистанция при фунтах (4.118, Майк 7; решение владельца 6.4.2) ----------
+   Хранится в метрах, как раньше. При фунтах: дистанция плана (задана в метрах) — «20 м (22 ярда)», в английской версии —
+   «20 m (22 yd)»; свои записи вписываются и показываются в ярдах — как вес в фунтах (hereSet, readSetInput); журнал, график,
+   таблица для Excel и свой план — теми же числами. 1 ярд = 0,9144 м ровно (международный ярд, соглашение 1959 года).
+   Проверка — tools/yards.test.js */
+const YD_M = 0.9144;
+const isDist = ex => !!ex && ex.kind === 'dist';
+/* «ярд, ярда, ярдов»; дробное — «22,5 ярда» */
+const ydWord = v => Number.isInteger(v) ? plural(v, 'yd', 'yd', 'yd') : plural(2, 'yd', 'yd', 'yd');
+const distYd = m => Math.round(m / YD_M * 10) / 10;
+/* вписанное в ярдах — в метры (с запасом точности: 22 ярда остаются 22) */
+const ydToM = v => Math.round(v * YD_M * 1e4) / 1e4;
+/* слово единицы после числа v в выбранных единицах: «м» или «22 ярда» */
+const distUnit = v => isLb() ? ydWord(v) : 'm';
+/* число метров плана в тексте («20 м», «20–30 м») — с ярдами в скобках при фунтах; only — вместо скобок только ярды (поле
+   ввода). Между числом и словом — неразрывный пробел: «(22 ярда)» не рвётся на две строки */
+const DIST_RE = /(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*[мm](?![\p{L}\d])/u;
+function distYdText(t) {
+  const m = DIST_RE.exec(String(t)); if (!m) return '';
+  const y = v => Math.round(parseFloat(v.replace(',', '.')) / YD_M), ya = y(m[1]), yb = m[2] ? y(m[2]) : null;
+  return `${ya}${yb != null ? '–' + yb : ''}\u00a0${ydWord(yb ?? ya)}`;
+}
+function distDose(t, only = false) {
+  if (!isLb()) return t;
+  return String(t).replace(DIST_RE, all => only ? distYdText(all) : `${all} (${distYdText(all)})`);
+}
+/* карточка плана: крупно — «3 × 20 м», рядом мелко — «22 ярда» (как подпись «повт.»), одним куском */
+function distAltHtml(t) {
+  if (!isLb() || !DIST_RE.test(String(t))) return '';
+  return ` <small class="rx-yd">${esc(distYdText(t))}</small>`;
+}
+
 /* ---------- единица ввода веса (замечания 4.108: Руслан 3, Mike 1 и 13) ----------
    Журнал и планы хранят килограммы, как прежние версии. У записи дня — u: в какой единице вписаны веса ('kg', 'lb'; 'mix' —
    в один день вписывали и в той, и в другой); у веса в своём плане — ku. Вес, вписанный в другой единице, показывается
@@ -19265,6 +20221,8 @@ function hereKg(v, u, it) {
 function hereSet(x, u, it) {
   if (!Array.isArray(x)) return x;
   const c = x.slice(); if (x[0] != null) c[0] = hereKg(x[0], u, it);
+  /* дистанция — в ярдах при фунтах (4.118) */
+  if (isLb() && isDist(it && it.ex) && typeof x[1] === 'number') c[1] = u === 'lb' ? distYd(x[1]) : Math.round(x[1] / YD_M); /* вписанное в метрах — целыми ярдами, как дистанция плана */
   const sd = x[3]; if (sd && typeof sd === 'object' && Array.isArray(sd.l) && Array.isArray(sd.r)) c[3] = {l:[sd.l[0] == null ? null : hereKg(sd.l[0], u, it), sd.l[1]], r:[sd.r[0] == null ? null : hereKg(sd.r[0], u, it), sd.r[1]]};
   return c;
 }
@@ -19272,7 +20230,9 @@ function hereSet(x, u, it) {
 function hereSession(s, it) {
   if (!s || !Array.isArray(s.s)) return s;
   const ctx = it && it.ex ? (Array.isArray(it.eqIds) ? it : {ex:it.ex, impl:sessionImpl(it.ex, s)}) : it, out = s.s.map(x => x && hereSet(x, s.u, ctx));
-  return out.every((x, k) => JSON.stringify(x) === JSON.stringify(s.s[k])) ? s : {...s, s:out, conv:true};
+  if (out.every((x, k) => JSON.stringify(x) === JSON.stringify(s.s[k]))) return s;
+  /* conv — пересчитан вес (подпись «прошлая запись в килограммах»); метры в ярды — не пересчёт записи, а показ */
+  return {...s, s:out, conv:out.some((x, k) => x && (x[0] !== s.s[k][0] || JSON.stringify(x[3]) !== JSON.stringify(s.s[k][3])))};
 }
 /* что было в плане и в каких единицах вписано — в запись дня (rp, u: 15-autoreg.js, hereKg); k — номер записанного подхода */
 function markSession(s, it, n, k) {
@@ -19304,14 +20264,18 @@ function logParse(text) {
   const c = checkLog(o);
   return {...c, cut, whole:c.whole || o === null};
 }
+/* 4.118 (Ксения 1): исходный текст отложен — на его место сразу записывается исправленный журнал. Раньше исправленный
+   записывался только с новым подходом: до него плашка «Журнал был обрезан» и испорченное в отложенных возвращались при каждом
+   запуске, даже после «Удалить». Не удалось отложить (хранилище полно) — хранилище не трогаем */
 function logLoadLocal() {
   const raw = Keep.get(LOG_KEY); logBase = raw;
   if (raw == null) return;
   const p = logParse(raw);
   LOG.data = p.data; LOG.foreign = p.foreign;
   if (p.cut || p.whole || p.r.sets || p.r.sessions) {
-    Keep.quarantine(LOG_KEY, raw, p.cut ? 'log: cut' : 'log: ' + JSON.stringify(p.r.why));
-    Keep.note('log', {cut:p.cut, whole:p.whole && !Object.keys(p.data).length, drops:p.r, kept:Object.values(p.data).reduce((a, ss) => a + ss.length, 0)});
+    const kept = Keep.quarantine(LOG_KEY, raw, p.cut ? 'log: cut' : 'log: ' + JSON.stringify(p.r.why));
+    Keep.note('log', {cut:p.cut, whole:p.whole && !Object.keys(p.data).length, empty:!raw.trim(), drops:p.r, kept:Object.values(p.data).reduce((a, ss) => a + ss.length, 0)});
+    if (kept) { const text = JSON.stringify(logStoreObject()); if (Keep.set(LOG_KEY, text)) logBase = text; }
   }
 }
 const logStoreObject = () => ({...LOG.foreign, ...LOG.data});
@@ -19341,7 +20305,7 @@ function logMergeDisk(diskText) {
     else out = mergeThree(mine, was, th);
     if (J(out) !== J(LOG.data[id] || [])) { changed.push(id); if (out.length) LOG.data[id] = out; else delete LOG.data[id]; }
   }
-  for (const [id, ss] of Object.entries(theirs.foreign)) if (!LOG.foreign[id]) LOG.foreign[id] = ss;
+  for (const [id, ss] of Object.entries(theirs.foreign)) if (!Object.prototype.hasOwnProperty.call(LOG.foreign, id)) LOG.foreign[id] = ss;
   return changed;
 }
 function mergeThree(mine, was, th) {
@@ -19482,7 +20446,7 @@ function loadType(ex) {
   if (ex.g === 'cardio' || ex.eq.some(g => g.includes('band') || g.includes('abwheel'))) return 'none';
   return 'extra';
 }
-function repLabel(ex) { return ex.kind === 'time' ? 'Seconds' : ex.kind === 'dist' ? 'Meters' : 'Reps'; }
+function repLabel(ex) { return ex.kind === 'time' ? 'Seconds' : ex.kind === 'dist' ? (isLb() ? 'Yards' : 'Meters') : 'Reps'; }
 /* шаг прибавки, кг. В фунтах — свои шаги (блины 2,5 и 5 фнт, гантели через 5 фнт): штанга и тренажёры +5 фнт на верх тела,
    +10 на ноги, жим ногами +20, гантели и гири +5; в килограммах они хранятся точно — показываются целыми фунтами */
 function stepFor(it) {
@@ -19576,10 +20540,10 @@ function suggestBase(it) {
     const last = all[all.length - 1], kgs = last ? last.s.filter(Boolean).map(x => x[0]).filter(v => v > 0) : [];
     if (lt === 'kg' && kgs.length) {
       const w = Math.max(...kgs); res.kg = roundTo(w * .6, step);
-      res.text = `Static-dynamic: about ${fmtKg(res.kg)} ${wUnit()} — roughly 60% of your last working weight (${fmtKg(w)} ${wUnit()}). The muscle burns hard by the end of the set, but you can still do reps.`;
-    } else res.text = lt === 'kg' ? 'No static-dynamic history yet. Take about half of your usual working weight: the muscle burns hard by the end of the set, but you can still do reps.'
-      : lt === 'assist' ? 'No static-dynamic history yet. Choose a counterweight that makes the muscle burn hard by the end of the set while you can still do reps.'
-      : 'No static-dynamic history yet. Note how many slow reps you managed in each set.';
+      res.text = `Constant tension: about ${fmtKg(res.kg)} ${wUnit()} — roughly 60% of your last working weight (${fmtKg(w)} ${wUnit()}). The muscle burns hard by the end of the set, but you can still do reps.`;
+    } else res.text = lt === 'kg' ? 'No constant tension sets logged yet. Take about half of your usual working weight: the muscle burns hard by the end of the set, but you can still do reps.'
+      : lt === 'assist' ? 'No constant tension sets logged yet. Choose a counterweight that makes the muscle burn hard by the end of the set while you can still do reps.'
+      : 'No constant tension sets logged yet. Note how many slow reps you managed in each set.';
     return res;
   }
   if (!past.length) {
@@ -19674,10 +20638,10 @@ function suggestBase(it) {
       res.text = rp ? `Reduce the counterweight to ${fmtKg(res.kg)} ${wUnit()} (−${fmtKg(work - res.kg)}). Last time all sets matched the plan: ${prevList}.` : `Reduce the counterweight to ${fmtKg(res.kg)} ${wUnit()} (−${fmtKg(work - res.kg)}). Last time all sets were at the top of the range: ${prevList}.`;
     } else if (ex.kind === 'time') {
       res.tone = 'up'; res.kg = work; res.reps = sets.map(() => hi + 10);
-      res.text = `All sets at the top of the range. Hold 10 s longer${lt === 'extra' ? ' or add weight' : ''}.`;
+      res.text = `All sets at the top of the range. Hold 10 s longer${lt === 'extra' ? ' or add weight (a backpack works)' : ''}.`;
     } else {
       res.tone = 'up'; res.kg = work; res.reps = sets.map((x, k) => x[1] + 1);
-      res.text = lt === 'extra' ? `All sets at the top of the range (${prevList}). Add weight or slow the lowering to 4 s.` : `All sets at the top of the range (${prevList}). Use a stronger band.`;
+      res.text = lt === 'extra' ? `All sets at the top of the range (${prevList}). Add weight (a backpack works) or lower more slowly — over 4 s.` : `All sets at the top of the range (${prevList}). Use a stronger band.`;
     }
     return res;
   }
@@ -19784,7 +20748,7 @@ function todayNote(it, lt) {
   if (!done.length) return '';
   const total = Math.max(it.rx.circ ? (it.rounds || it.rx.sets) : it.rx.sets, done.length), n = done.length;
   const head = `Today: ${n} of ${total}.`;
-  if (n >= total) return `${head} Exercise done — next time you’ll see a progression tip here.`;
+  if (n >= total) return `${head} Exercise done — next time this is where you’ll see what to change.`;
   const kgs = done.map(x => x[0]);
   if (lt !== 'none' && kgs[0] > 0 && kgs.every(v => v === kgs[0])) return `${head} Next set: ${lt === 'assist' ? 'same counterweight' : 'same weight'} (${fmtKg(kgs[0])} ${wUnit()}).`;
   return head;
@@ -19823,7 +20787,9 @@ function logRows(it) {
   const kq = kgAsk[ex.id];
   if (kq && (kq.edit || kq.k >= n || tset[kq.k])) delete kgAsk[ex.id];
   const prevSets = sg.prev ? sg.prev.s.filter(Boolean) : [], own = ownKgs(it, prevSets, sg);
-  const [lo, hi] = parseRange(it.rx.reps), rp = repsPlanOf(it.rx.reps);
+  let [lo, hi] = parseRange(it.rx.reps); const rp = repsPlanOf(it.rx.reps);
+  /* дистанция плана (метры) — подсказкой в поле в ярдах при фунтах (4.118) */
+  if (isLb() && isDist(ex)) [lo, hi] = [lo, hi].map(v => Math.round(v / YD_M));
   const SIDE = {l:'left', r:'right'};
   /* поле веса и повторов; side — 'l' | 'r' в режиме Л/П. Подсказка веса — вес последнего записанного сегодня подхода
      выше (carriedKg), иначе свой вес подхода (план, пирамида прошлого раза) или прогрессия; data-ph — она же без переноса
@@ -20152,7 +21118,8 @@ function metricOf(ex) {
      расч. максимум 161 кг») */
   if (loadType(ex) === 'kg' && ex.kind !== 'dist') return {name:'Est. 1RM', unit:wUnit(), w:true, f:s => { if (s.fmt === 'static') return null; const v = hereSession(s, {ex}).s.filter(x => x && x[0] > 0).map(x => e1rm(x[0], x[1])); return v.length ? Math.max(...v) : null; }};
   if (ex.kind === 'time') return {name:'Best set', unit:'s', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
-  if (ex.kind === 'dist') return {name:'Best distance', unit:'m', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
+  /* в ярдах при фунтах (hereSession), подпись — как у веса: «Лучшая дистанция, ярд» (4.118) */
+  if (ex.kind === 'dist') return {name:'Best distance', unit:isLb() ? 'yd' : 'm', f:s => { const v = hereSession(s, {ex}).s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
   return {name:'Best set', unit:'reps', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
 }
 /* самый тяжёлый подход записи: вес и лучшие повторы с ним (статодинамика и записи без веса — null) */
@@ -20245,7 +21212,7 @@ function histList(ex) {
 }
 function histRowHtml(ex, s) {
   if (s.gone) return undoLineHtml(`Entry deleted: ${fmtDay(s.d, true)}.`, `data-hist-undo="${ex.id}"`, `h-gone-${ex.id}`);
-  return `<li><span class="h-d">${fmtDay(s.d, true)}${s.wk ? `<small>wk ${s.wk}</small>` : ''}${s.fmt === 'static' ? '<small>static-dynamic</small>' : ''}</span>
+  return `<li><span class="h-d">${fmtDay(s.d, true)}${s.wk ? `<small>wk ${s.wk}</small>` : ''}${s.fmt === 'static' ? '<small>constant tension</small>' : ''}</span>
     <span class="h-s">${histSets(ex, s)}</span>
     <button type="button" class="h-del" data-del="${ex.id}" data-d="${s.d}" aria-label="Delete entry for ${fmtDay(s.d, true)}">Delete</button></li>`;
 }
@@ -20285,7 +21252,7 @@ function refreshCard(card) {
 }
 function logRefresh(ids) {
   const st = $('#log-status'); if (st) st.innerHTML = statusHtml();
-  const tab = document.querySelector('[data-view="journal"] small'); if (tab) tab.textContent = journalDays() || '';
+  journalTabPaint();
   if (S.view === 'journal') { if (!$('#plan').contains(document.activeElement) || document.activeElement === document.body) renderJournal(); return; }
   document.querySelectorAll('.card').forEach(c => { if (!ids || ids.includes(c.dataset.ex)) refreshCard(c); });
 }
@@ -20326,7 +21293,7 @@ function daysHtml(by = trainingDays(), limit = 5) {
   if (typeof ensurePain === 'function') for (const x of ensurePain(S).log) if (!all[x.d]) all[x.d] = {d:x.d, ex:0, sets:0, t:0};
   const today = todayKey(), days = Object.values(all).sort((a, b) => recentKey(a.d, today) < recentKey(b.d, today) ? 1 : -1).slice(0, limit);
   if (!days.length) return '';
-  return `<div class="j-days"><p class="lb-h">${'Recent workouts · volume'}</p><ul>${days.map(x => `<li><span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'exercise', 'exercises', 'exercises')} · ${x.sets} ${plural(x.sets, 'set', 'sets', 'sets')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnit()}</small>` : '—'}</b></li>`).join('')}</ul></div>`;
+  return `<div class="j-days"><p class="lb-h">${'Recent workouts · volume'}</p><ul>${days.map(x => `<li><span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'exercise', 'exercises', 'exercises')} · ${x.sets} ${plural(x.sets, 'set', 'sets', 'sets')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnit()}</small>` : x.sets ? `<small>${'bodyweight'}</small>` : '—'}</b></li>`).join('')}</ul></div>`;
 }
 /* Неделя календаря активности начинается с воскресенья там, где так принято (Mike 18: en-US). Только в сборке с датами
    по языку браузера (английская; русская — всегда с понедельника): по региону из navigator.language — США, Канада,
@@ -20444,7 +21411,17 @@ function tonnageExample() {
 function viewTabs() {
   const n = journalDays(), v = ['atlas', 'journal'].includes(S.view) ? S.view : 'plan';
   const tab = (id, label, extra = '') => `<button type="button" role="tab" data-view="${id}" aria-selected="${v === id}" class="${v === id ? 'on' : ''}">${label}${extra}</button>`;
-  return tab('plan', 'Plan') + tab('atlas', 'Muscles') + tab('journal', 'Log', n ? ` <small aria-hidden="true" title="${n} ${plural(n, 'workout', 'workouts', 'workouts')} ${'in the log'}">${n}</small><span class="vh">, ${n} ${plural(n, 'workout', 'workouts', 'workouts')}</span>` : ' <small></small>');
+  return tab('plan', 'Plan') + tab('atlas', 'Muscles') + tab('journal', 'Log', journalTabExtra(n));
+}
+/* число тренировок у вкладки «Журнал»: цифра, всплывающая подпись и слова для диктора — одним куском (4.118, Галина 4: после
+   нового подхода менялась только цифра, а диктору оставалось «Журнал, 1 тренировка» до перезагрузки) */
+function journalTabExtra(n) {
+  return n ? ` <small aria-hidden="true" title="${n} ${plural(n, 'workout', 'workouts', 'workouts')} ${'in the log'}">${n}</small><span class="vh">, ${n} ${plural(n, 'workout', 'workouts', 'workouts')}</span>` : ' <small></small>';
+}
+function journalTabPaint() {
+  const b = document.querySelector('[data-view="journal"]'); if (!b) return;
+  const label = b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.textContent.trim() : '', html = esc(label) + journalTabExtra(journalDays());
+  if (b.innerHTML !== html) b.innerHTML = html;
 }
 
 /* ---------- экспорт и восстановление ---------- */
@@ -20473,7 +21450,7 @@ function csvText() {
   /* вес и общий вес — в выбранных единицах, единица — в заголовке столбца */
   /* 4.114 (Руслан 2, Майк 9): вес, стороны и объём — теми же числами, что на экране (вписанное в другой единице — шагом
      снаряда в выбранной), а вписанное — в двух последних столбцах: в чём и каким числом (столбцы прежних версий на местах) */
-  const rows = [['Date', 'Exercise', 'Muscle group', 'Set', `Weight, ${wUnit()}`, 'Reps / seconds / meters', 'Cycle week', 'Rest after the set, s', 'Left', 'Right', `Volume per set, ${wUnit()}`, 'Weight logged in', 'Weight as logged']];
+  const rows = [['Date', 'Exercise', 'Muscle group', 'Set', `Weight, ${wUnit()}`, isLb() ? 'Reps / seconds / yards' : 'Reps / seconds / meters', 'Cycle week', 'Rest after the set, s', 'Left', 'Right', `Volume per set, ${wUnit()}`, 'Weight logged in', 'Weight as logged']];
   const all = [], side = p => (p[0] != null ? fmtKgRaw(p[0]) + '×' : '') + p[1];
   const own = (v, u) => { const uu = unitOfKg(v, u); return [uu === 'lb' ? 'lb' : 'kg', fmtU(Math.round((uu === 'lb' ? v / LB_KG : v) * 100) / 100)]; };
   let order = 0;
@@ -20485,7 +21462,7 @@ function csvText() {
       s.s.forEach((x0, k) => {
         if (!x0) return;
         const x = shown[k] || x0, sd = setSides(x, ex), t = setTonnage(ex, x, impl), o = x0[0] > 0 ? own(x0[0], s.u) : ['', ''];
-        all.push({key:[s.d, at, order, k], row:[s.d, ex.name, GN[ex.g], k + 1, x[0] != null ? fmtKgRaw(x[0]) : '', x[1], s.wk || '', restField(x[2]) ?? '', sd ? side(sd.l) : '', sd ? side(sd.r) : '', t > 0 ? fmtKgRaw(t) : '', o[0], o[1]]});
+        all.push({key:[s.d, at, order, k], row:[s.d, ex.name, GN[ex.g], k + 1, x[0] != null ? fmtKgRaw(x[0]) : '', isDist(ex) ? fmtU(x[1]) : x[1], s.wk || '', restField(x[2]) ?? '', sd ? side(sd.l) : '', sd ? side(sd.r) : '', t > 0 ? fmtKgRaw(t) : '', o[0], o[1]]});
       });
     }
   }
@@ -20532,16 +21509,17 @@ function restorePanelHtml() {
   const L = p.log, made = typeof p.obj.exported === 'string' && realDay(p.obj.exported.slice(0, 10)) ? fmtDay(p.obj.exported.slice(0, 10), true) : '';
   const inCopy = [L.added + L.joined + L.same ? `log entries — ${L.added + L.joined + L.same}` : '', p.body.added ? `measurements — ${p.body.added}` : '', p.heart ? `days with heart rate — ${p.heart}` : '', p.settings ? 'plans and settings' : '',
     p.settings && Array.isArray(p.settings.s.health) && p.settings.s.health.length ? '“Health” answers' : ''].filter(Boolean).join(', ');
-  const warn = [];
+  const warn = [], newer = backupNewer(p.obj);
+  if (newer) warn.push('The backup was made in a newer version of the app: anything this version doesn’t know will be skipped. Update the app.');
   if (p.cut) warn.push('The file is cut off or damaged (for example, while being sent): the part that survived will be restored.');
   const drop = logDropText(L.drops); if (drop) warn.push(`Invalid and will be skipped: ${drop}.`);
   if (p.body.dropped) warn.push(`Measurement values skipped: ${p.body.dropped} — the date or number is invalid.`);
-  if (L.foreign.length) warn.push(`Exercises this version of the app doesn't know: ${L.foreign.length}. Their entries will be kept (and go into the next backup) but won't be shown.`);
-  if (p.settings && p.settings.bad.length) warn.push(`Damaged in the backup settings: ${settingsBadText(p.settings.bad)} — these won't be taken; the ones here stay.`);
+  if (L.foreign.length) warn.push(`Exercises this version of the app doesn’t know: ${L.foreign.length}. Their entries will be kept (and go into the next backup) but won’t be shown.`);
+  if (p.settings && p.settings.bad.length) warn.push(newer ? `${'This version doesn’t understand some backup settings:'} ${settingsBadText(p.settings.bad)} ${'— these won’t be taken; the ones here stay.'}` : `Damaged in the backup settings: ${settingsBadText(p.settings.bad)} — these won’t be taken; the ones here stay.`);
   const radio = (v, label, sum) => `<label class="po-opt"><input type="radio" name="jr-set" value="${v}"${p.choice === v ? ' checked' : ''}><span><b>${label}</b>${sum ? `<small>${esc(sum)}</small>` : ''}</span></label>`;
   /* что станет с отметками — в каждом варианте (4.113; Михаил 13, Елена 2): они объединяются, восстановление их не снимает */
   const M = p.marks, keepMarks = 'Restoring never clears your “Protect”, “Health” and “it hurts” marks: the ones here stay, and the ones from the backup are added.';
-  const choice = p.settings && p.settings.differs ? `<fieldset class="po-set"><legend>${'Plans and settings'}</legend>${radio('mine', 'Keep mine', settingsSummary(S, M))}${radio('copy', 'Take from the backup', settingsSummary(p.settings.s, M))}<p class="f-note">${keepMarks}</p></fieldset>` : '';
+  const choice = p.settings && p.settings.differs ? `<fieldset class="po-set"><legend>${'Plans and settings'}</legend>${radio('mine', 'Keep mine', settingsSummary(S, M))}${radio('copy', 'Take from the backup', settingsSummary(p.settings.s, M, p.settings.present))}<p class="f-note">${keepMarks}</p></fieldset>` : '';
   const add = M ? [M.add.protect.length ? `${'“Protect”:'} ${marksProtectText(M.add.protect)}` : '', M.add.health.length ? `${'“Health”:'} ${marksHealthText(M.add.health)}` : '',
     M.add.pain.length ? `${'removed because they hurt —'} ${M.add.pain.length}` : ''].filter(Boolean) : [];
   const marksLine = add.length && !choice ? `<p>${esc(`${'Marks to be added from the backup —'} ${add.join('; ')}. ${'Restoring never clears the marks set here.'}`)}</p>` : '';
@@ -20620,7 +21598,8 @@ function readSetInput(kgRaw, repsRaw, ex) {
   /* потолок — одно правило с весом в своём плане (kgMaxOf): «5000» не записывается и после «Записать» (Руслан 4) */
   if (kg !== null && kg > kgMaxShown(ex)) return {bad:'kg', msg:`${'Weight not accepted: the log takes up to'} ${kgMaxShown(ex)} ${wUnit()}.`};
   if (reps === null || reps <= 0 || (!ex.kind && !Number.isInteger(reps))) return {bad:'reps', msg:ex.kind ? 'Enter the actual result as a number greater than zero.' : 'Enter a whole number of reps completed.'};
-  return {kg:kg == null ? null : fromU(kg), reps:Math.round(reps * 10) / 10};
+  /* дистанция при фунтах вписана в ярдах — в журнал метрами (4.118) */
+  return {kg:kg == null ? null : fromU(kg), reps:isLb() && isDist(ex) ? ydToM(reps) : Math.round(reps * 10) / 10};
 }
 /* значения полей строки (пустое — подсказка в поле, если в ней число; у диапазона «8–12» — нижняя граница, как и раньше:
    ✓ без ввода записывает её); bad — поле с ошибкой, msg — что не так */
@@ -20823,7 +21802,7 @@ function refreshHist(id) {
   const h = card.querySelector('.c-hist'); if (h && !h.hidden) h.innerHTML = histHtml(EXI[id]);
   const hb = card.querySelector('[data-hist] small'); if (hb) { const n = histCount(id); hb.textContent = n || ''; }
   logBarUpdate(card);
-  const tab = document.querySelector('[data-view="journal"] small'); if (tab) tab.textContent = journalDays() || '';
+  journalTabPaint();
 }
 /* ---------- «Удалить запись» (Галина 3) ----------
    Первое нажатие — переспрос: надпись «Точно удалить?», имя кнопки для диктора — «Точно удалить запись за 16 ноя?», фокус на месте;
@@ -21068,6 +22047,11 @@ function cleanSet(v, ex) {
    подходов не съезжают). Что не прошло — не молча: r.sets, r.sessions и причины r.why для сообщения (logDropText).
    Упражнения, которых нет в этой версии (новые версии, переименование), не теряются: foreign — хранятся и уходят в копию. */
 const LOG_DAY_MIN = '2000-01-01', LOG_KG_MAX = 2000, LOG_REPS_MAX = {reps:1000, time:36000, dist:200000};
+/* 4.118 (Ксения 6): и из хранилища вес — не больше LOG_KG_MAX (само приложение пишет не больше 1000 кг — kgMaxOf, 13-log.js):
+   вес 1e308, вписанный в хранилище руками, давал в журнале «Infinityкг» и «−Infinity кг», а сообщение о нём молчало.
+   Повторы, секунды и метры из хранилища — меньше LOG_SOFT_MAX: после переспроса «необычно много» приложение запишет и 99999
+   повторов, их не теряем; такое число — уже не запись приложения */
+const LOG_SOFT_MAX = 1e6;
 function realDay(d) {
   if (typeof d !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(d)) return false;
   const [y, m, n] = d.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, n));
@@ -21086,8 +22070,8 @@ function checkSet(v, ex, strict, r) {
     if (kg !== null && !(Number.isFinite(kg) && kg >= 0 && kg <= LOG_KG_MAX)) why = 'kg';
     else if (!(Number.isFinite(reps) && reps > 0 && reps <= max)) why = 'reps';
     else out = cleanSet([kg, reps, v[2], v[3]], ex);
-  } else if (!(typeof v[1] === 'number' && Number.isFinite(v[1]) && v[1] > 0)) why = 'reps';
-  else if (!(v[0] == null || (typeof v[0] === 'number' && Number.isFinite(v[0]) && v[0] >= 0))) why = 'kg';
+  } else if (!(typeof v[1] === 'number' && Number.isFinite(v[1]) && v[1] > 0 && v[1] < LOG_SOFT_MAX)) why = 'reps';
+  else if (!(v[0] == null || (typeof v[0] === 'number' && Number.isFinite(v[0]) && v[0] >= 0 && v[0] <= LOG_KG_MAX))) why = 'kg';
   else out = v;
   if (why) { r.sets++; dropWhy(r, why); }
   return out;
@@ -21130,6 +22114,8 @@ function checkLog(obj, opts = {}) {
   const r = logDrops(), data = {}, foreign = {};
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {data, foreign, r, whole:obj != null};
   for (const [id, ss] of Object.entries(obj)) {
+    /* «__proto__» — не код упражнения: присваивание такого ключа меняет прототип объекта, а не добавляет запись (Ксения 4) */
+    if (id === '__proto__') { r.sessions++; dropWhy(r, 'shape'); continue; }
     if (!EXI[id]) { if (Array.isArray(ss) && ss.length) foreign[id] = ss; continue; }
     if (!Array.isArray(ss)) { r.sessions++; dropWhy(r, 'shape'); continue; }
     const by = new Map();
@@ -21197,6 +22183,8 @@ function setText(x, ex) { const sd = setSides(x, ex); return sd ? `${'L'} ${pair
    подход с Л/П не переносится посередине */
 function setsText(sets, ex) {
   const xs = sets.filter(Boolean), lr = xs.some(x => setSides(x, ex));
+  /* удержание — секунды с единицей: «20 с · 20 с», а не «20 · 20» (Галина 10) */
+  if (ex && ex.kind === 'time' && !lr) return xs.map(x => `${setText(x, ex)}\u00a0${'s'}`).join(' · ');
   /* «;» — внутри неразрывного куска: со словами «лев.» и «прав.» подход занимает всю строку, и точка с запятой не должна
      переноситься на свою */
   return xs.map((x, i) => lr ? `<span class="h-lr">${setText(x, ex)}${i < xs.length - 1 ? ';' : ''}</span>` : setText(x, ex)).join(lr ? ' ' : ' · ');
@@ -21254,7 +22242,7 @@ const MUSCLE_INFO = {
   hams:'Bend the knee and extend the hip. Work in hip hinges and leg curls.',
   calves:'Raise you onto your toes. The gastrocnemius works harder with a straight knee, the soleus with a bent one.',
   adductors:'Bring the legs together. Adductor magnus also extends the hip: in a deep squat and a lunge it works together with the glutes. Targeted work: hip adduction and the Copenhagen plank.',
-  hipflex:'Lift the thigh toward the trunk — iliopsoas, rectus femoris, sartorius. The main movers in leg and knee raises.',
+  hipflex:'Lift the thigh toward the trunk — iliopsoas, rectus femoris, sartorius. The primary muscles in leg and knee raises.',
   serratus:'Holds the shoulder blade against the ribs, moves it forward and rotates it upward. Works in push-ups and overhead presses.',
   cuff:'Four deep muscles around the shoulder joint: they keep the head of the humerus in its socket and rotate the arm. Targeted work: shoulder external rotation; they also assist in reverse flyes, Y-T-W raises and overhead pulls.'
 };
@@ -21355,7 +22343,7 @@ function atlasMapSvg(sel, counts) {
 function atlasRow(r, m, sel) {
   const ex = r.ex, E = effEquip(S.equip), name = exName(ex, E);
   const others = ex.pri.filter(x => x !== m).map(x => MUSCLE_NAMES[x].toLowerCase());
-  const how = r.role === 'pri' ? (others.length ? 'together with: ' + others.slice(0, 2).join(', ') : 'main target') : 'mainly works: ' + ex.pri.slice(0, 2).map(x => MUSCLE_NAMES[x].toLowerCase()).join(', ');
+  const how = r.role === 'pri' ? (others.length ? 'together with: ' + others.slice(0, 2).join(', ') : 'primary muscle') : 'primary: ' + ex.pri.slice(0, 2).map(x => MUSCLE_NAMES[x].toLowerCase()).join(', ');
   return `<li class="at-row${sel ? ' on' : ''}">${favButton(ex.id)}<button type="button" class="at-ex" data-atlas-ex="${ex.id}" aria-pressed="${sel}"><span class="at-sw" style="background:${muscleColor(r.v)}" title="${MUSCLE_BANDS[muscleBand(r.v)]}"></span><span class="at-n"><b>${esc(name)}</b><small>${esc(equipLine(ex, E))} · ${esc(how)}${ex.lvl >= 3 ? ' · advanced' : ''}${unfitHtml(ex)}</small></span></button>`
     + `<button type="button" class="at-open" data-atlas-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Break down the movement: ${esc(name)}">↗</button></li>`;
 }
@@ -21385,14 +22373,14 @@ function renderAtlas() {
     <section class="at-pick" aria-label="Muscles">
       <div class="at-map">${atlasMapSvg(m, counts)}</div>
       ${ATLAS_GROUPS.map(([g, ids]) => `<h2 class="at-gh">${g}</h2><div class="at-chips">${ids.map(id => `<button type="button" class="at-chip${id === m ? ' on' : ''}${counts[id] ? '' : ' none'}" data-atlas-m="${id}" aria-pressed="${id === m}"><span>${esc(MUSCLE_NAMES[id])}</span><small>${counts[id] || '—'}</small></button>`).join('')}</div>`).join('')}
-      <p class="f-note">The number is how many exercises target the muscle as the main mover at “${esc(place.name)}”.</p>
+      <p class="f-note">The number is how many exercises have it as the primary muscle at “${esc(place.name)}”.</p>
     </section>
     <section class="at-detail" id="at-detail" aria-labelledby="at-name">
       <h2 class="at-name" id="at-name">${esc(name)}</h2>
       <p class="at-desc">${esc(MUSCLE_INFO[m])}</p>
-      <div class="at-where"><span class="at-wl">Exercises for this muscle</span><div class="places at-places" role="group" aria-label="Where you train">${S.places.map(p => { const n = here(p); return `<button type="button" class="place${p.id === S.place ? ' on' : ''}" data-place="${p.id}" aria-pressed="${p.id === S.place}"><b>${esc(p.name)}</b><small>${n.main} ${plural(n.main, 'main', 'main', 'main')} · ${n.all} total</small></button>`; }).join('')}</div></div>
+      <div class="at-where"><span class="at-wl">Exercises for this muscle</span><div class="places at-places" role="group" aria-label="Where you train">${S.places.map(p => { const n = here(p); return `<button type="button" class="place${p.id === S.place ? ' on' : ''}" data-place="${p.id}" aria-pressed="${p.id === S.place}"><b>${esc(p.name)}</b><small>${n.main} ${plural(n.main, 'primary', 'primary', 'primary')} · ${n.all} total</small></button>`; }).join('')}</div></div>
       <div class="at-acts">
-        ${ATLAS_SUPPORT.has(m) ? '<p class="f-note">This muscle assists the main movers and needs no separate workout: it works in the exercises below.</p>' : `<button type="button" class="btn" data-atlas-focus="${m}">Workout focused on this muscle →</button>
+        ${ATLAS_SUPPORT.has(m) ? '<p class="f-note">This is a secondary muscle and needs no separate workout: it works in the exercises below.</p>' : `<button type="button" class="btn" data-atlas-focus="${m}">Workout focused on this muscle →</button>
         ${S.focus === m ? '<span class="at-focus-on">Already in focus</span>' : ''}`}
       </div>`;
   if (first) {
@@ -21404,14 +22392,14 @@ function renderAtlas() {
       <div class="at-under"><p class="at-pv"><b id="at-pv-name">${esc(it.name)}</b></p><div class="at-cams" role="group" aria-label="View">${Object.entries(ATLAS_CAMS).map(([c, label]) => `<button type="button" data-atlas-cam="${c}" aria-pressed="false">${label}</button>`).join('')}</div></div>
       <div class="at-keep" id="at-keep">${atlasKeepHtml(atlasEx)}</div>
       <p class="at-hint">The chosen muscle is shown in orange: the brighter the color, the harder it works at that moment of the rep.</p>`;
-    if (A.pri.length) html += `<h3 class="at-h">Main mover <small>${A.pri.length}</small></h3>${atlasList(A.pri, m, atlasEx, 8)}`;
-    else if (!ATLAS_SUPPORT.has(m)) html += `<p class="warn-inline">No exercise here has ${esc(lower)} as its main target. Below are exercises where it assists, and what the others need.</p>`;
-    if (A.sec.length) html += `<h3 class="at-h">Assists <small>${A.sec.length}</small></h3>${atlasList(A.sec, m, atlasEx, 5)}`;
+    if (A.pri.length) html += `<h3 class="at-h">Primary <small>${A.pri.length}</small></h3>${atlasList(A.pri, m, atlasEx, 8)}`;
+    else if (!ATLAS_SUPPORT.has(m)) html += `<p class="warn-inline">No exercise here has ${esc(lower)} as the primary muscle. Below are exercises where it’s a secondary muscle, and what the others need.</p>`;
+    if (A.sec.length) html += `<h3 class="at-h">Secondary <small>${A.sec.length}</small></h3>${atlasList(A.sec, m, atlasEx, 5)}`;
   } else {
     html += `<div class="empty"><h2>Nothing here loads this muscle</h2><p>“${esc(place.name)}” has no suitable equipment. Below is what you would need.</p></div>`;
   }
   if (A.other.length) {
-    html += `<details class="at-other"><summary>Needs other equipment <small>${A.other.length}</small></summary><ul class="at-olist">${A.other.map(r => `<li><button type="button" class="at-open at-orow" data-atlas-open="${r.ex.id}" aria-haspopup="dialog" aria-controls="motion-view"><b>${esc(r.ex.name)}</b><small>${r.role === 'pri' ? 'main mover' : 'assists'} · needs: ${esc(r.need.join('; '))}${r.places.length ? ` · available at: ${esc(r.places.join(', '))}` : ''}</small></button></li>`).join('')}</ul></details>`;
+    html += `<details class="at-other"><summary>Needs other equipment <small>${A.other.length}</small></summary><ul class="at-olist">${A.other.map(r => `<li><button type="button" class="at-open at-orow" data-atlas-open="${r.ex.id}" aria-haspopup="dialog" aria-controls="motion-view"><b>${esc(r.ex.name)}</b><small>${r.role === 'pri' ? 'primary' : 'secondary'} · needs: ${esc(r.need.join('; '))}${r.places.length ? ` · available at: ${esc(r.places.join(', '))}` : ''}</small></button></li>`).join('')}</ul></details>`;
   }
   html += `<p class="legend">The map and colors illustrate muscle involvement for teaching; they are not measured muscle activity.</p></section></div>`;
   $('#plan').innerHTML = html;
@@ -21537,7 +22525,7 @@ function galleryEmptyHtml() {
 /* Разделы витрины — группы плана; упражнения на приводящие (сведение ног, копенгагенская планка) — своим разделом после
    квадрицепса (4.110; Alex 18, замечание анатома: приводящие — не квадрицепс). С 4.109 приводящие — и своя группа плана
    (GROUPS, 01-exercises-base.js); название раздела — полное, как в атласе */
-const GALLERY_GROUPS = GROUPS.map(g => g.id === 'adductors' ? {...g, name:'Hip adductors'} : g);
+const GALLERY_GROUPS = GROUPS.map(g => g.id === 'adductors' ? {...g, name:'Adductors'} : g);
 const galleryGroup = ex => ex.g;
 function galleryHtml() {
   const E = effEquip(S.equip), all = effEquip(EQUIP.map(e => e.id)), list = galleryList(), R = searchExercises(gallery.q);
@@ -21911,7 +22899,7 @@ function muscleLoadHtml(load = muscleLoad()) {
       <p>A set counts in full for the exercise’s target group and as half a set for the other working groups — the same as the weekly chart in the plan (Pelland et al., 2026). Only logged sets count; “10 per side” is one set.</p>
       <p>Target: 10–20 sets per muscle group per week — on average, muscle growth increases with the number of sets (Schoenfeld, Ogborn, Krieger, 2017). For beginners and in Easy mode: 4–12 — 2–4 sets per group 2–3 times a week (Garber et al., 2011).</p>
       <p>Below the target: how many sets are left to its lower end — after the first workout of the week this is usually almost every group.</p>
-      <p>Status comes from the last workout in which the group did 2 or more sets as a main mover (next to it — that day’s sets, counted as in the bar): under 48 h ago — fatigued, 48–72 h — recovering, 72 h or more — ready. If you don’t take sets to your limit, muscles mostly recover in 24–48 h; after sets to your limit — in up to 72 h (Morán-Navarro et al., 2017). Work as a secondary muscle and cardio don’t change the status. The log stores dates only, so hours are counted in days: yesterday — 24 h, 2 days ago — 48 h, 3 days ago — 72 h.</p>
+      <p>Status comes from the last workout in which the group did 2 or more sets as a primary muscle (next to it — that day’s sets, counted as in the bar): under 48 h ago — fatigued, 48–72 h — recovering, 72 h or more — ready. If you don’t take sets to your limit, muscles mostly recover in 24–48 h; after sets to your limit — in up to 72 h (Morán-Navarro et al., 2017). Work as a secondary muscle and cardio don’t change the status. The log stores dates only, so hours are counted in days: yesterday — 24 h, 2 days ago — 48 h, 3 days ago — 72 h.</p>
       <p>Today’s workout: groups with the biggest shortfall to the lower end of the target come first — 10 sets, 4 for beginners and in Easy mode (big muscles before small ones), fatigued groups are skipped, recovering groups get one exercise with one set fewer. Gear, level and number of exercises come from the plan settings.</p>
     </details>
   </section>`;
@@ -22454,10 +23442,15 @@ const ScreenAwake=(()=>{
 })();
 /* удержания с таймером — упражнения на время, кроме кардио (беговая дорожка, прыжки — не удержание) */
 const isHold=ex=>ex.kind==='time'&&ex.g!=='cardio';
+/* Подпись подхода. «Классика» перед номером ничего не говорит (4.118, Галина 9: «Классика · подход 1 из 2»): у обычных подходов —
+   «Подход 1 из 2»; у суперсета, круговой и статодинамики — их слова, как раньше. Слово формата хранится и в начатой тренировке
+   (на языке, где её начали), поэтому — регулярным выражением на обоих языках */
+const CLASSIC_PHASE=/^(?:Классика|Straight sets)$/;
+function setLabel(s){return s.phase&&!CLASSIC_PHASE.test(s.phase)?`${s.phase} · set ${s.k+1} of ${s.n}`:`Set ${s.k+1} of ${s.n}`;}
 function workoutQueue(p){
   const q=[];
   for(const b of p.blocks){
-    if(b.kind==='list')for(const it of b.items)for(let k=0;k<it.rx.sets;k++)q.push({it,k,n:it.rx.sets,rest:restAfter(it.rx,k),phase:it.rx.static?`Static-dynamic · series ${Math.floor(k/3)+1} of ${it.rx.series}`:'Straight sets'});
+    if(b.kind==='list')for(const it of b.items)for(let k=0;k<it.rx.sets;k++)q.push({it,k,n:it.rx.sets,rest:restAfter(it.rx,k),phase:it.rx.static?`Constant tension · series ${Math.floor(k/3)+1} of ${it.rx.series}`:'Straight sets'});
     if(b.kind==='pair')for(let k=0;k<Math.max(b.sets,...b.items.map(it=>it.rx.sets));k++){
       const active=b.items.filter(it=>k<it.rx.sets);active.forEach((it,j)=>q.push({it,k,n:it.rx.sets,rest:j===active.length-1?b.rest:0,phase:`Superset ${b.letter} · round ${k+1}`}));
     }
@@ -22524,7 +23517,7 @@ function workoutStartHtml(w=workoutPlanState()){
 }
 /* вопрос в плане: тренировка прошлого дня не закончена — её подходы уже в журнале */
 function workoutAskHtml(w=workoutPlanState()){
-  if(w.kind==='lost')return `<section class="wip-ask" id="wip-ask" aria-labelledby="wip-ask-h"><h2 id="wip-ask-h">${'The workout you started can’t be continued'}</h2><p>${w.fmt?'It used the Static-dynamic format, which Easy mode no longer has.':'The plan has changed since then and no longer has its exercises.'} ${doneOfText(w.done,w.total)} ${'— they’re already in the log. “Start workout” starts a new one from the plan below.'}</p>`
+  if(w.kind==='lost')return `<section class="wip-ask" id="wip-ask" aria-labelledby="wip-ask-h"><h2 id="wip-ask-h">${'The workout you started can’t be continued'}</h2><p>${w.fmt?'It used the Constant tension format, which Easy mode no longer has.':'The plan has changed since then and no longer has its exercises.'} ${doneOfText(w.done,w.total)} ${'— they’re already in the log. “Start workout” starts a new one from the plan below.'}</p>`
     +`<div class="wip-ask-b"><button type="button" class="btn btn-2" data-wip="ok">${'Got it'}</button></div></section>`;
   if(w.kind!=='ask')return '';
   const y=yesterdayKey()===w.day,when=y?'Yesterday’s workout isn’t finished':`${'Workout'} ${fmtDay(w.day,true)} ${'isn’t finished'}`;
@@ -22582,7 +23575,15 @@ function startWorkout(id,opts={}){
   if(first<0&&!id)workoutFinish();
   else if(workout.restUntil&&workout.next>=0&&workout.next<queue.length){RestAlarm.unlock();if(!workout.restPaused)RestAlarm.arm(workout.restUntil,{from:workout.restFrom||undefined});workoutShowRest();}
   else workoutShow(workout.index);
-  clearInterval(workoutTimer);workoutTimer=setInterval(workoutTick,250);workoutTick();saveWorkout();$('#wv-close').focus();scheduleMotionLoop();
+  clearInterval(workoutTimer);workoutTimer=setInterval(workoutTick,250);workoutTick();saveWorkout();workoutOpenSay(keep);scheduleMotionLoop();
+}
+/* 4.118 (Галина 7): открыли тренировку — фокус не на «К плану», а там, где дело: на названии упражнения (на отдыхе — «Перейти
+   к подходу», на итоге — «Тренировка завершена», их ставят workoutShowRest и workoutFinish); диктору — что началось и задание
+   первого подхода. Раньше первым звучало «Запись появится в общем журнале», а задание — только после «Перейти к подходу» */
+function workoutOpenSay(cont){
+  const lead=cont?'Your workout goes on.':'Workout started.';
+  if(!$('#wv-active').hidden){const s=workout.queue[workout.index];workoutToTitle();wvSay(`${lead} ${stepSay(s)}. ${'Target:'} ${$('#wv-target').textContent}.`);}
+  else if(!$('#wv-rest').hidden&&workout.queue[workout.next])wvSay(`${lead} ${'Resting. Up next:'} ${stepSay(workout.queue[workout.next])}.`);
 }
 /* список упражнений в выборе: пропущенные — с пометкой */
 function workoutOptions(){
@@ -22609,6 +23610,16 @@ function closeWorkout(fromBack){
    фраза подряд («Подход записан…») тоже звучит. Настоящий звук — дело диктора; здесь только слова. */
 let wvSayT=0;
 function wvSay(text){const el=$('#wv-say');if(!el)return;clearTimeout(wvSayT);el.textContent='';wvSayT=setTimeout(()=>{el.textContent=text;},60);}
+/* Строка под «Подход выполнен» — что записано или изменено. С 4.118 (Галина 7, 8) она не живая область: одно и то же звучало
+   дважды («Изменения сохранены» строкой и в #wv-say, «Записано: …» и «Подход записан…»), а подсказка «Запись появится в общем
+   журнале» — первой фразой каждой тренировки. say — объявить строку через #wv-say (там, где своего объявления нет) */
+function wvStatus(text,say){$('#wv-save-status').textContent=text;if(say)wvSay(text);}
+/* имя окна — заголовок того, что на экране: подход, отдых или итог (Галина 7: на «Тренировка завершена» окно называлось по
+   последнему упражнению) */
+/* стрелки «←» и «→»: фокус остаётся на стрелке, а экран сменился — диктору, какой это подход и записан ли он (раньше об этом
+   говорила живая строка «Этот подход уже записан.») */
+function workoutMovedSay(){const s=workout&&workout.queue[workout.index];if(!s||$('#wv-active').hidden)return;wvSay(`${stepSay(s)}. ${workoutValue(s)?'This set is already logged.':`${'Target:'} ${$('#wv-target').textContent}.`}`);}
+function wvName(id){const d=$('#workout-view');if(d&&d.getAttribute('aria-labelledby')!==id)d.setAttribute('aria-labelledby',id);}
 const stepSay=s=>`${s.it.name}, ${'set'} ${s.k+1} ${'of'} ${s.n}`;
 /* перешли к подходу (после отдыха, с экрана итога): экран — с начала, фокус — на название упражнения, диктору — «Следующее: …»
    и задание. stay — подход без отдыха (первое упражнение суперсета): экран и фокус остаются у полей (название следующего
@@ -22637,18 +23648,19 @@ function workoutShow(index){
   const s=workout.queue[workout.index],it=s.it,ex=it.ex,stored=workoutValue(s),sg=suggest(it),hold=isHold(ex);
   workout.shown=JSON.stringify(stored||null); /* что было записано у подхода, когда его показали (запись из другой вкладки — workoutTaken) */
   const prev=sg.prev?.s[s.k]||sg.prev?.s.filter(Boolean).slice(-1)[0];
-  $('#wv-active').hidden=false;$('#wv-rest').hidden=true;$('#wv-finish').hidden=true;
+  $('#wv-active').hidden=false;$('#wv-rest').hidden=true;$('#wv-finish').hidden=true;wvName('wv-title');
   $('#wv-title').textContent=it.name;$('#wv-exercise').value=ex.id;paintExerciseTools();
-  $('#wv-set-label').textContent=`${s.phase} · set ${s.k+1} of ${s.n}`;
+  $('#wv-set-label').textContent=setLabel(s);
   $('#wv-equipment').textContent=it.eqLine;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */
-  $('#wv-target').textContent=planReps(it.rx,s.k)+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
+  /* дистанция при фунтах — «20 м (22 ярда)» (4.118, 13-log.js: distDose) */
+  $('#wv-target').textContent=distDose(planReps(it.rx,s.k))+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
   /* на телефоне задание — в строке над названием (как «Далее» на экране отдыха), блок «Задание» скрыт (43-stage-first.css) */
   $('#wv-set-aim').textContent=' · '+$('#wv-target').textContent;
-  const unit=ex.kind==='time'?'s':ex.kind==='dist'?'m':'reps',psd=prev&&setSides(prev,ex);
+  const unit=ex.kind==='time'?'s':ex.kind==='dist'?distUnit(prev?.[1]):'reps',psd=prev&&setSides(prev,ex);
   /* прошлых тренировок нет: «Первая запись», пока в тренировке ничего не записано, потом — «—» */
   const todayN=workoutSetsOf(ex.id).filter(Boolean).length;
-  $('#wv-previous').textContent=psd?`${setText(prev,ex)} ${unit}`:prev?`${prev[0]!=null?fmtW(prev[0])+' × ':''}${prev[1]} ${unit}`:todayN?'—':'None yet';
+  $('#wv-previous').textContent=psd?`${setText(prev,ex)} ${unit}`:prev?`${prev[0]!=null?fmtW(prev[0])+' × ':''}${isDist(ex)?fmtU(prev[1]):prev[1]} ${unit}`:todayN?'—':'None yet';
   $('#wv-previous-date').textContent=sg.prev?fmtDay(sg.prev.d,true):'';
   $('#wv-set-chips').innerHTML=workout.queue.map((x,i)=>x.it.ex.id===ex.id?`<button type="button" data-wv-index="${i}" class="${workoutValue(x)?'is-done ':''}${i===workout.index?'is-current':''}" aria-label="Set ${x.k+1}${workoutValue(x)?', done':''}" aria-current="${i===workout.index?'step':'false'}">${workoutValue(x)?'✓ ':''}${x.k+1}</button>`:'').join('');
   workoutFill(s,sg,prev);
@@ -22701,7 +23713,7 @@ function workoutDefaults(s,sg,prev){
      диапазон без истории — поле пустое: впишите, сколько сделали. Удержание — секунды пишет таймер */
   /* 4.114 (решение владельца): со второго подхода — повторы последнего записанного сегодня подхода, если ступень плана та
      же (carriedReps, 13-log.js); у пирамиды плана — число подхода, как раньше */
-  const goal='goal '+planReps(it.rx,s.k),aim=workoutRepsAim(it,sg,s.k),cr=isHold(ex)?null:carriedReps(it,today,s.k,null,own);
+  const goal='goal '+distDose(planReps(it.rx,s.k),true),aim=workoutRepsAim(it,sg,s.k),cr=isHold(ex)?null:carriedReps(it,today,s.k,null,own);
   const out={from,goal,aim,kg,reps:draft?draft.reps:here?String(here[1]):cr!=null?String(cr):aim,repsFrom:draft||here?'':cr!=null?'carried':'aim'};
   /* Л/П: записанные стороны, иначе — общий вес; вес стороны по умолчанию — из подхода выше по своей стороне, из прошлых
      сторон, если они были; правая сторона идёт за левой, пока её не правили (workout.rFollow — Руслан 2: одна гантель
@@ -22830,7 +23842,7 @@ function commitWorkout(e,sure){
        (Руслан 1, Артём 4); правка подхода, открытого стрелками или номером, — остаётся на нём */
     const f=workout.fix;workout.fix=null;
     if(f&&f.index===workout.index&&workoutFixBack(f))return;
-    workoutShow(workout.index);$('#wv-save-status').textContent='Changes saved.'+(plateNote?' '+plateNote:'');return;
+    workoutShow(workout.index);wvStatus('Changes saved.'+(plateNote?' '+plateNote:''),true);return;
   }
   Heart.setDone(step);
   const next=workoutFirstOpen(workout.queue,workout.index);
@@ -22878,9 +23890,9 @@ function workoutRestTaken(){
 /* o.recorded — только что записан подход: диктору «Подход записан. Отдых 1 мин 30 с. Далее: …»; o.quick — записан кнопкой
    экрана отдыха: фокус остаётся на ней */
 function workoutShowRest(o={}){
-  holdStop();TapGuard.mark();$('#wv-active').hidden=true;$('#wv-rest').hidden=false;$('#wv-finish').hidden=true;RestAlarm.paintButton($('#wv-sound'));RestAlarm.paintPrefs();
+  holdStop();TapGuard.mark();$('#wv-active').hidden=true;$('#wv-rest').hidden=false;$('#wv-finish').hidden=true;wvName('wv-rest-heading');RestAlarm.paintButton($('#wv-sound'));RestAlarm.paintPrefs();
   const next=workout.queue[workout.next];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · set ${next.k+1} of ${next.n} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${distDose(planReps(next.it.rx,next.k))}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=workout.sideNote||restNote();workout.sideNote='';workout.restOver=null;paintRestPause();workoutTick();
   /* экран отдыха — с начала, фокус на «Перейти к подходу»; при крупном масштабе кнопка докручивается в окно, а таймер
      остаётся сверху (.wv-rest-clock прилипает к верху — 40-workout-flow.css) */
@@ -22921,13 +23933,15 @@ function workoutQuickSet(){
   const r=readSetInput(loadType(ex)==='none'?'':D.kg,D.reps,ex);
   if(r.bad||setDoubt(it,[r.kg],[r.reps],s.k))return null;
   /* числа — как в полях подхода (вес — в выбранной единице) */
-  return{s,text:r.kg!=null?`${String(D.kg).trim()} ${wUnit()} × ${String(D.reps).trim()}`:`${String(D.reps).trim()} ${ex.kind==='time'?'s':ex.kind==='dist'?'m':'reps'}`};
+  /* say — для диктора: «14 повторов», а не «14 повт.» с точкой перед точкой фразы (Галина 9: «14 повт.. Отдых») */
+  const reps=String(D.reps).trim();
+  return{s,text:r.kg!=null?`${String(D.kg).trim()} ${wUnit()} × ${reps}${isDist(ex)?' '+distUnit(parseNum(D.reps)):''}`:`${reps} ${ex.kind==='time'?'s':ex.kind==='dist'?distUnit(parseNum(D.reps)):'reps'}`,say:r.kg==null&&!ex.kind?`${reps} ${repsWord(reps)}`:null};
 }
 function paintQuick(){
   const b=$('#wv-quick'),note=$('#wv-quick-note');if(!b)return;
   const q=workoutQuickSet();b.hidden=!q;if(note)note.hidden=!q;
   if(q){const t=`${'Log next set:'} ${q.text}`;if(b.textContent!==t)b.textContent=t;}
-  workout.quickText=q?q.text:'';
+  workout.quickText=q?(q.say||q.text):'';
   /* защита считается от показа экрана отдыха (после перерисовки, Артём 1): до этого — выключена */
   const w=workout,mark=w.quickMark=(w.quickMark||0)+1;w.quickAt=Infinity;b.setAttribute('aria-disabled','true');clearTimeout(w.quickT);
   afterPaint(()=>{if(workout!==w||w.quickMark!==mark)return;w.quickAt=Date.now();w.quickT=setTimeout(()=>{if(workout===w&&w.quickMark===mark)b.removeAttribute('aria-disabled');},WV_QUICK_GUARD);});
@@ -22953,7 +23967,7 @@ function workoutRestOther(){
   const n=workoutNextOpen();if(n===workout.next)return;
   if(n<0){workoutFinish();return;}
   const was=workout.queue[workout.next];workout.next=n;const next=workout.queue[n];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · set ${next.k+1} of ${next.n} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${distDose(planReps(next.it.rx,next.k))}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=`${'Set'} ${was.k+1} ${'was logged in another tab.'} ${'Up next:'} ${stepSay(next)}.`;
   paintQuick();saveWorkout();
 }
@@ -22974,14 +23988,14 @@ function workoutTonnage(ex){return workoutDays().reduce((a,d)=>a+sessionTonnage(
 function paintRestPhase(over){
   if(!workout)return;workout.restOver=over;
   $('#wv-rest').classList.toggle('is-done',over);$('#wv-rest-done').hidden=!over;
-  $('#wv-rest-say').textContent=over?'You can go on':'';$('#wv-rest-minus').disabled=over;paintRestPause();
+  $('#wv-rest-say').textContent=over?'Ready for your next set':'';$('#wv-rest-minus').disabled=over;paintRestPause();
 }
 /* ⏸ — пауза отдыха: время стоит, сигналов нет; ▶ — дальше с того же места. После нуля паузы нет. Имя кнопки одно —
    «Пауза отдыха», нажата — отдых на паузе (как 🔔 «Звук таймеров») */
 function paintRestPause(){
   if(!workout)return;
   const p=!!workout.restPaused,over=!!workout.restOver,b=$('#wv-rest-pause');
-  $('#wv-rest-heading').textContent=over?'You can go on':p?'Rest paused':'Rest';
+  $('#wv-rest-heading').textContent=over?'Ready for your next set':p?'Rest paused':'Rest';
   $('#wv-rest-over').textContent=p?'The clock is stopped — ▶ resumes the rest':'';$('#wv-rest').classList.toggle('is-paused',p);
   if(b){b.setAttribute('aria-pressed',String(p));b.textContent=p?'▶':'⏸';b.disabled=over&&!p;}
 }
@@ -22994,13 +24008,13 @@ function workoutRestPause(){
   paintRestPause();saveWorkout();workoutTick();
 }
 function workoutFinish(){
-  TapGuard.mark();workout.restUntil=0;workout.restFrom=0;workout.restPaused=0;workout.next=-1;workout.ended=true;RestAlarm.cancel();holdStop();paintRestPhase(false);$('#wv-active').hidden=true;$('#wv-rest').hidden=true;$('#wv-finish').hidden=false;
+  TapGuard.mark();workout.restUntil=0;workout.restFrom=0;workout.restPaused=0;workout.next=-1;workout.ended=true;RestAlarm.cancel();holdStop();paintRestPhase(false);$('#wv-active').hidden=true;$('#wv-rest').hidden=true;$('#wv-finish').hidden=false;wvName('wv-finish-heading');
   const skip=new Set(workout.skipped),its=[...new Map(workout.queue.map(s=>[s.it.ex.id,s.it])).values()],doneOf=id=>workout.queue.filter(s=>s.it.ex.id===id&&workoutValue(s)).length;
   /* заменённые в тренировке упражнения с записанными подходами — тоже в итогах */
   const inQ=new Set(its.map(it=>it.ex.id)),days=workoutDays(),gone=workout.gone.filter(g=>!inQ.has(g.id)&&EXI[g.id]).map(g=>({ex:EXI[g.id],name:g.name||EXI[g.id].name,n:g.ks.filter(k=>wkSet(LOG.data,g.id,k,days)).length})).filter(g=>g.n);
   const rows=its.map(it=>({ex:it.ex,name:it.name,n:doneOf(it.ex.id),skip:skip.has(it.ex.id)})).concat(gone.map(g=>({...g,swapped:true})));
   const n=rows.reduce((a,r)=>a+r.n,0),worked=rows.filter(r=>r.n).length,tons=rows.map(r=>r.n?workoutTonnage(r.ex):0),total=tons.reduce((a,b)=>a+b,0);
-  $('#wv-finish-text').textContent=`Completed ${n} ${plural(n,'set','sets','sets')} in ${worked} ${plural(worked,'exercise','exercises','exercises')}.`+(total>0?` Volume — ${fmtTon(total)} ${wUnit()}.`:'');
+  $('#wv-finish-text').textContent=`Completed ${n} ${plural(n,'set','sets','sets')} in ${worked} ${plural(worked,'exercise','exercises','exercises')}.`+(total>0?` Total volume: ${fmtTon(total)} ${wUnit()}.`:'');
   Heart.finish();
   $('#wv-summary').innerHTML=rows.map((r,i)=>`<p><span>${esc(r.name)}${r.swapped?` <small>${'swapped'}</small>`:''}</span><strong>${tons[i]>0?`<small>${fmtTon(tons[i])+' '+wUnit()}</small>`:''}${!r.n&&r.skip?`<small>${'skipped'}</small>`:r.n+' ✓'}</strong></p>`).join('');saveWorkout();workoutTick();
   /* картинка итога для «Поделиться» (14c-share-card.js): дата, название, упражнения, подходы, объём — без пульса и веса тела */
@@ -23137,7 +24151,7 @@ function painBoxToggle(open){
 function workoutPainOff(){
   const id=$('#wv-pain-box').dataset.id;if(!id||!EXI[id])return;
   painMark(id,'removed',todayKey(),null,true);painBoxToggle(false);$('#wv-pain').hidden=true;
-  $('#wv-save-status').textContent='Removed from the plan: {name}. It won’t come back on its own; to bring it back, go to Settings, “Protect joints & tendons”.'.replace('{name}',exNameHere(EXI[id]));
+  wvStatus('Removed from the plan: {name}. It won’t come back on its own; to bring it back, go to Settings, “Protect joints & tendons”.'.replace('{name}',exNameHere(EXI[id])),true);
   $('#wv-skip').focus();
 }
 function workoutPainSwap(){
@@ -23174,7 +24188,7 @@ function workoutSwap(nextId){
   workout.skipped=workout.skipped.filter(x=>x!==from);workoutOptions();
   const i=queue.findIndex(x=>x.it.ex.id===nextId&&!workoutValue(x)),j=Math.max(0,i>=0?i:queue.findIndex(x=>x.it.ex.id===nextId));
   workoutShow(j);
-  $('#wv-save-status').textContent=`${'Swapped:'} ${it.name} → ${queue[j].it.name}.`+(r.gone?` ${'Logged sets stay in the log.'}`:'');
+  wvStatus(`${'Swapped:'} ${it.name} → ${queue[j].it.name}.`+(r.gone?` ${'Logged sets stay in the log.'}`:''),true);
   $('#wv-swap').focus();
 }
 function setupWorkout(){
@@ -23205,7 +24219,7 @@ function setupWorkout(){
     if(t.id==='start-workout'||t.dataset.workout!==undefined){startWorkout(t.dataset.workout);return;}
     if(!workout||!$('#workout-view').open)return;
     if(t.id==='wv-close'||t.id==='wv-finish-close'){closeWorkout();return;}
-    if(t.id==='wv-prev'||t.id==='wv-next'){workoutCapture();workoutShow(workout.index+(t.id==='wv-next'?1:-1));return;}
+    if(t.id==='wv-prev'||t.id==='wv-next'){workoutCapture();workoutShow(workout.index+(t.id==='wv-next'?1:-1));workoutMovedSay();return;}
     if(t.dataset.wvIndex!==undefined){workoutCapture();workoutShow(Number(t.dataset.wvIndex));$('#wv-set-chips [aria-current="step"]')?.focus();return;}
     if(t.id==='wv-review'){workoutShow(0);workoutAnnounceStep();return;}
     if(t.id==='wv-undo'||t.id==='wv-undo-set'){workoutUndo(t.id==='wv-undo-set');return;}
@@ -24104,6 +25118,8 @@ let shareSum = null, shareBlob = null, shareMaking = null;
 /* итог для картинки: {day, title, min, rows:[{name, n, ton, skip, best}], n, worked, total} — из workoutFinish (14-workout-mode.js) */
 function shareSummarySet(sum) {
   shareSum = sum && sum.n > 0 ? sum : null; shareBlob = null; shareMaking = null;
+  /* 4.118 (Кира 8): ссылка на план этой тренировки — для QR-кода на картинке (14d-qr.js); готовится вместе с картинкой */
+  if (shareSum && shareSum.link === undefined) { const obj = typeof dayLinkObject === 'function' ? dayLinkObject() : null; shareSum.link = obj ? planLinkUrl(obj).catch(() => null) : null; }
   paintShareButton();
   if (shareSum) { const mine = shareSum; shareMaking = shareCardBlob(mine).then(b => { if (shareSum === mine) shareBlob = b; return b; }, () => null); }
 }
@@ -24161,6 +25177,53 @@ function cardBestText(b, ex) {
 /* строки упражнений: крупнее, когда их мало (Галина 12); не помещаются — меньше, потом в одну строку и «и ещё N» */
 const CARD_ROWS = [{rh:128, name:48, det:34}, {rh:108, name:42, det:31}, {rh:92, name:38, det:28}, {rh:74, name:34, det:0}];
 function cardRowsLayout(n, avail) { return CARD_ROWS.find(L => n * L.rh <= avail) || CARD_ROWS[CARD_ROWS.length - 1]; }
+/* текст — в строки по ширине w (по словам; слово длиннее строки — по буквам), не больше max строк; не поместилось — «…» только
+   в конце последней (4.118) */
+function cardWrap(g, text, w, max = 2) {
+  const out = []; let cur = '';
+  for (let word of String(text).split(/\s+/).filter(Boolean)) {
+    const t = cur ? `${cur} ${word}` : word;
+    if (g.measureText(t).width <= w) { cur = t; continue; }
+    if (cur) out.push(cur);
+    while (word.length > 1 && g.measureText(word).width > w) { let k = word.length - 1; while (k > 1 && g.measureText(word.slice(0, k)).width > w) k--; out.push(word.slice(0, k)); word = word.slice(k); }
+    cur = word;
+  }
+  if (cur) out.push(cur);
+  return out.length <= max ? out : out.slice(0, max - 1).concat(cardFit(g, out.slice(max - 1).join(' '), w));
+}
+/* Строки упражнений картинки итога (4.118): размер — самый крупный из CARD_ROWS, при котором помещаются все; строка — название
+   (до двух строк) и под ним «2 подхода · лучший: 20 кг × 8»; в самом мелком размере — в одну строку, если и название, и цифры
+   помещаются целиком. Строка, которая заходит на высоту QR-кода (qrTop), — уже (narrow). Не помещаются все и в мелком — сколько
+   влезло и «и ещё N». Вернёт {L, items:[{y, h, w, one, lines, right, det, dpx}], more, end} */
+function cardRowsFit(g, rows, {top, bottom, W, narrow, qrTop, font}) {
+  const texts = rows.map(r => { const best = cardBestText(r.best, r.ex), sets = `${r.n} ${plural(r.n, 'set', 'sets', 'sets')}`;
+    return {name:cardClean(r.name), right:best ? `${sets} · ${best}` : sets, det:best ? `${sets} · ${'best:'} ${best}` : sets}; });
+  const make = (t, L, w) => {
+    g.font = `500 ${L.name}px ${font}`;
+    if (!L.det) {
+      const nw = g.measureText(t.name).width; g.font = `500 30px ${font}`; const rw = g.measureText(t.right).width;
+      if (nw + 32 + rw <= w) return {w, one:true, lines:[t.name], right:t.right, h:L.rh};
+      g.font = `500 ${L.name}px ${font}`;
+    }
+    const lines = cardWrap(g, t.name, w, 2), dpx = L.det || 28;
+    /* высота — как у прежних строк этого размера (rh), в мелком — название, подходы и 10 точек снизу; вторая строка названия —
+       ещё одна строка */
+    return {w, one:false, lines, det:L.det ? t.det : t.right, dpx, h:(L.det ? L.rh : L.name + dpx + 32) + (lines.length - 1) * Math.round(L.name * 1.18)};
+  };
+  const place = (L, lim) => {
+    const items = []; let y = top;
+    for (const t of texts) {
+      let it = make(t, L, W); if (narrow < W && y + it.h > qrTop - 24) it = make(t, L, narrow);
+      if (y + it.h > lim) break;
+      items.push({...it, y}); y += it.h;
+    }
+    return {items, end:y};
+  };
+  for (const L of CARD_ROWS) { const p = place(L, bottom); if (p.items.length === texts.length) return {L, ...p, more:0}; }
+  /* все не помещаются: самый мелкий размер, место под «и ещё N» */
+  const L = CARD_ROWS[CARD_ROWS.length - 1], p = place(L, bottom - 46);
+  return {L, ...p, more:texts.length - p.items.length};
+}
 async function cardFonts() {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) return;
   const sample = 'Workout Lazy Gym 0123456789';
@@ -24199,27 +25262,37 @@ async function shareCardBlob(sum) {
     g.fillStyle = C.good; g.font = `400 ${vpx}px ${DISP}`; g.fillText(v, tx + pad, ty + 100);
     g.fillStyle = C.ink; cardSize(g, l, tw - 2 * pad, `500 {px}px ${BODY}`, 30, 22); g.fillText(cardFit(g, l, tw - 2 * pad), tx + pad, ty + 146);
   });
+  /* 4.118 (Кира 8): QR-код плана этой тренировки — в правом нижнем углу, если он читается (14d-qr.js: qrCardPlace); строки
+     упражнений рядом с ним — уже, над подписью сайта — строка «Наведите камеру…» */
+  const link = sum.link ? await sum.link : null, qr = link && typeof qrMake === 'function' ? qrMake(link) : null, qp = qr ? qrCardPlace(qr) : null;
+  const qrTop = qp ? CARD_H - 72 - qp.size : CARD_H;
   /* упражнения — сделанные (на экране итога видны и пропущенные, на картинке — то, что сделано): название крупно, под ним —
-     подходы и лучший подход (Руслан 21); строк много — мельче и в одну строку */
-  const rows = sum.rows.filter(r => r.n > 0), top = ty + th + 40, bottom = CARD_H - 150, L = cardRowsLayout(rows.length, bottom - top);
-  const fit = Math.floor((bottom - top) / L.rh), shown = rows.length > fit ? rows.slice(0, fit - 1) : rows;
+     подходы и лучший подход (Руслан 21); строк много — мельче. 4.118: название не режется посередине («Жим сидя в тр…» рядом с
+     кодом) — переносится до двух строк, «…» — только в конце второй; в одну строку — только если и название, и цифры
+     помещаются целиком (cardRowsFit) */
+  /* с кодом — до строки «Наведите камеру…» (её верх — около CARD_H − 172) */
+  const rows = sum.rows.filter(r => r.n > 0), top = ty + th + 40, bottom = CARD_H - (qp ? 176 : 150);
+  const lay = cardRowsFit(g, rows, {top, bottom, W, narrow:qp ? W - qp.size - 32 : W, qrTop, font:BODY}), L = lay.L;
   g.strokeStyle = C.line; g.lineWidth = 2;
-  shown.forEach((r, i) => {
-    const y = top + i * L.rh, best = cardBestText(r.best, r.ex), sets = `${r.n} ${plural(r.n, 'set', 'sets', 'sets')}`;
-    if (i) { g.beginPath(); g.moveTo(X, y); g.lineTo(X + W, y); g.stroke(); }
-    const name = cardClean(r.name);
-    if (L.det) {
-      g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; g.fillText(cardFit(g, name, W), X, y + L.name + 10);
-      g.font = `500 ${L.det}px ${BODY}`; g.fillStyle = C.muted; g.fillText(cardFit(g, best ? `${sets} · ${'best:'} ${best}` : sets, W), X, y + L.name + L.det + 22);
-    } else {
-      /* в одну строку — и подходы, и лучший подход (раньше здесь стояли подходы и объём; без подходов строка теряла их) */
-      const right = best ? `${sets} · ${best}` : sets; g.font = `500 30px ${BODY}`; const rw = g.measureText(right).width;
-      g.fillStyle = C.muted; g.textAlign = 'right'; g.fillText(right, X + W, y + 48); g.textAlign = 'left';
-      g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; g.fillText(cardFit(g, name, W - rw - 32), X, y + 48);
+  lay.items.forEach((it, i) => {
+    const y = it.y;
+    if (i) { g.beginPath(); g.moveTo(X, y); g.lineTo(X + (y < qrTop - 8 ? W : W - qp.size - 32), y); g.stroke(); }
+    if (it.one) {
+      g.font = `500 30px ${BODY}`; g.fillStyle = C.muted; g.textAlign = 'right'; g.fillText(it.right, X + it.w, y + 48); g.textAlign = 'left';
+      g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; g.fillText(it.lines[0], X, y + 48);
+      return;
     }
+    const nlh = Math.round(L.name * 1.18), base = y + L.name + 10;
+    g.font = `500 ${L.name}px ${BODY}`; g.fillStyle = C.ink; it.lines.forEach((t, k) => g.fillText(t, X, base + k * nlh));
+    g.font = `500 ${it.dpx}px ${BODY}`; g.fillStyle = C.muted; g.fillText(cardFit(g, it.det, it.w), X, base + (it.lines.length - 1) * nlh + it.dpx + 12);
   });
-  if (shown.length < rows.length) { const y = top + shown.length * L.rh; g.fillStyle = C.muted; g.font = `500 34px ${BODY}`; g.fillText('and {n} more'.replace('{n}', rows.length - shown.length), X, y + 48); }
-  g.fillStyle = C.muted; g.font = `500 28px ${MONO}`; g.fillText(CARD_SITE, X, CARD_H - 92);
+  if (lay.more) { const y = lay.end; g.fillStyle = C.muted; g.font = `500 34px ${BODY}`; g.fillText('and {n} more'.replace('{n}', lay.more), X, y + 40); }
+  if (qp) {
+    qrCardDraw(g, qr, X + W - qp.size, qrTop, qp.px);
+    const cap = 'Point a camera here to open this plan'; g.fillStyle = C.muted; cardSize(g, cap, W - qp.size - 32, `500 {px}px ${BODY}`, 28, 18); g.fillText(cardFit(g, cap, W - qp.size - 32), X, CARD_H - 140);
+  }
+  /* адрес сайта рядом с кодом — мельче, чтобы не заходить на код (иначе код не читается) */
+  g.fillStyle = C.muted; g.font = `500 28px ${MONO}`; if (qp) cardSize(g, CARD_SITE, W - qp.size - 32, `500 {px}px ${MONO}`, 28, 16); g.fillText(CARD_SITE, X, CARD_H - 92);
   return await new Promise(res => { try { cv.toBlob(b => res(b), 'image/png'); } catch (e) { res(null); } });
 }
 /* сохранить картинку файлом: ссылка с download (как журнал, 13-log.js: saveFile) */
@@ -24244,6 +25317,60 @@ async function shareCard() {
   if (msg) msg.textContent = r === 'ok' ? 'Picture saved: {name}. It’s usually in your Downloads folder — share or post it from there.'.replace('{name}', name) : 'Couldn’t save the picture.';
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wv-share'); if (t) shareCard(); });
+
+/* ===================== QR-КОД ССЫЛКИ НА ПЛАН (4.118, Кира 8; решение владельца 7.4.116.1) =====================
+   Без сервера и внешних сервисов: код рисует само приложение. Кодировщик — готовая библиотека QR Code generator library
+   (Project Nayuki, MIT): third_party/qrcodegen, в сборке — src/js/00c-qrcodegen.js (генерируется tools/qr-build.js).
+   · «Поделиться планом» там, где меню «Поделиться» нет (компьютер): текст со ссылкой копируется, а под сообщением — QR-код той
+     же ссылки: навести камеру телефона — план откроется на нём (11m-plan-link.js: planCopy). То же — «Скопировать текст» в окне
+     «Выгрузить план» (11e-plan-files.js).
+   · Картинка итога тренировки — QR-код плана этой тренировки в правом нижнем углу, если код на ней читается: модуль не мельче
+     QR_CARD_MIN точек картинки 1080 × 1350 (14c-share-card.js). Длинная ссылка (неделя) — без кода, как раньше.
+   Код — с малым запасом на ошибки (LOW; библиотека поднимает запас, если он помещается в тот же размер): ссылку читают с экрана,
+   а не с мятой бумаги, и чем меньше модулей, тем крупнее каждый. Проверки — tools/qr.test.js (образцы), в браузере —
+   tools/ui-check-4118a.mjs; картинки расшифрованы OpenCV (заметки ревью 4.118). */
+const QR_CARD_BOX = 372, QR_CARD_MIN = 4;
+function qrMake(text) {
+  try { return typeof qrcodegen === 'undefined' ? null : qrcodegen.QrCode.encodeText(String(text), qrcodegen.QrCode.Ecc.LOW); } catch (e) { return null; }
+}
+/* SVG: тёмные модули — один путь (подряд идущие в строке — одним прямоугольником), вокруг — белое поле в 4 модуля (тихая зона) */
+function qrSvg(text, label = '') {
+  const q = qrMake(text); if (!q) return '';
+  const n = q.size, b = 4, N = n + 2 * b; let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (!q.getModule(x, y) || (x && q.getModule(x - 1, y))) continue;
+    let r = 1; while (x + r < n && q.getModule(x + r, y)) r++;
+    d += `M${x + b} ${y + b}h${r}v1h-${r}z`;
+  }
+  /* ровно 3 точки экрана на модуль: края модулей чёткие и при масштабе 100 % (камера читает код с экрана компьютера) */
+  return `<svg class="qr" viewBox="0 0 ${N} ${N}" width="${N * 3}" height="${N * 3}" role="img" aria-label="${esc(label)}" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+/* блок с кодом под сообщением о копировании: el — контейнер, url — ссылка; пустой url — убрать */
+function qrShow(el, url) {
+  if (!el) return;
+  const svg = url ? qrSvg(url, 'QR code of the plan link') : '';
+  el.hidden = !svg;
+  el.innerHTML = svg ? `<figure class="qr-fig">${svg}<figcaption>${'Point your phone camera at the code — the plan will open on it.'}</figcaption></figure>` : '';
+}
+/* на холсте картинки итога: q — код (qrMake), правый нижний угол поля box; null — код не поместится читаемым */
+function qrCardPlace(q, box = QR_CARD_BOX) {
+  if (!q) return null;
+  const px = Math.floor(box / q.size);
+  return px >= QR_CARD_MIN ? {px, size:px * q.size} : null;
+}
+function qrCardDraw(g, q, x, y, px) {
+  g.fillStyle = '#000';
+  for (let r = 0; r < q.size; r++) for (let c = 0; c < q.size; c++) if (q.getModule(c, r)) g.fillRect(x + c * px, y + r * px, px, px);
+}
+/* ссылка на план тренировки дня: обычная тренировка и свой план — как «Поделиться планом»; день недели программы — только он */
+function dayLinkObject() {
+  try {
+    if (S.mode !== 'program') return plan && plan.items ? currentLinkObject() : null;
+    const d = prog && prog.days && prog.days[S.day]; if (!d || !d.plan || !d.plan.items) return null;
+    const want = `day:${d.wd}:${d.tid}${d.li ? ':' + d.li : ''}`, c = frozenPlans([]).find(p => p.auto === want);
+    return c ? planFileObject([c], S.author || '', {link:true}) : null;
+  } catch (e) { return null; }
+}
 
 /* ===================== АВТОРЕГУЛИРОВКА ===================== */
 /* Решения принимаются по журналу. Правила:
@@ -24711,7 +25838,7 @@ function placeWeightsHtml(place) {
   return rows.map(([id, name]) => {
     const a = availOf(place, id), u = a ? a.u : wu(), unit = u === 'lb' ? 'lb' : 'kg', step = GEAR_UNITS[u][id === 'kb' ? 'kbStep' : 'dbStep'];
     return `<label class="place-w">${name} ${'at this place'}, ${unit}<input id="place-w-${id}" data-place-w="${id}" data-u="${u}" type="text" autocomplete="off" value="${esc(availText(a))}" placeholder="${'any, by'} ${fmtU(step)}" aria-describedby="place-w-${id}-h"></label>`
-      + `<p class="f-note" id="place-w-${id}-h">${'Separated by spaces: 5 — one pair; 4 6 8 10; or a range: 2–30 by 2. “Add weight” goes up to the heaviest in the list, then by reps. Empty — any, in steps of'} ${fmtU(step)} ${unit}.</p>`;
+      + `<p class="f-note" id="place-w-${id}-h">${'Separated by spaces: 5 — one pair; 10 15 20 25; or a range: 5–50 by 5. “Add weight” goes up to the heaviest in the list, then by reps. Empty — any, in steps of'} ${fmtU(step)} ${unit}.</p>`;
   }).join('');
 }
 document.addEventListener('change', e => {
@@ -24720,7 +25847,7 @@ document.addEventListener('change', e => {
   const hint = document.getElementById(`place-w-${impl}-h`);
   if (r.bad) {
     t.setAttribute('aria-invalid', 'true');
-    if (hint) hint.textContent = 'Couldn’t read that. Enter the weights separated by spaces, e.g. 4 6 8, or a range: 2–30 by 2.';
+    if (hint) hint.textContent = 'Couldn’t read that. Enter the weights separated by spaces, e.g. 10 15 20, or a range: 5–50 by 5.';
     return;
   }
   t.removeAttribute('aria-invalid');
@@ -24775,13 +25902,17 @@ function bodyParse(text) {
   return {rows:mergeBodyRows([], rows), dropped:dropped.n, cut, whole:false};
 }
 let bodyBase = null;
+/* испорченное отложено — на его место сразу записываются уцелевшие замеры (4.118, Ксения 1: как у журнала, 13-log.js:
+   logLoadLocal); не удалось отложить — хранилище не трогаем */
 function bodyLoad() {
   const raw = Keep.get(BODY_KEY); bodyBase = raw;
   if (raw == null) return;
   const p = bodyParse(raw);
-  if (!p) { Keep.quarantine(BODY_KEY, raw, 'body: unreadable'); Keep.note('body', {dropped:'all'}); return; }
-  BODY.rows = p.rows;
-  if (p.dropped || p.cut) { Keep.quarantine(BODY_KEY, raw, 'body'); Keep.note('body', {dropped:p.whole ? 'all' : p.dropped}); }
+  if (p) BODY.rows = p.rows;
+  if (p && !p.dropped && !p.cut) return;
+  const kept = Keep.quarantine(BODY_KEY, raw, p ? 'body' : 'body: unreadable');
+  Keep.note('body', !p || p.whole ? {whole:true, empty:!raw.trim()} : {dropped:p.dropped, cut:p.cut, kept:p.rows.length});
+  if (kept) { const text = JSON.stringify({rows:BODY.rows}); if (Keep.set(BODY_KEY, text)) bodyBase = text; }
 }
 /* запись поверх хранилища: замеры, записанные в другой вкладке, остаются (по дате: строка, которую эта вкладка не меняла, —
    из хранилища; удалённая другой вкладкой — удалена) */
@@ -24866,7 +25997,7 @@ function bodyHtml() {
     ${BODY_FIELDS.map(f => { const l = bodyLatest(f.k), u = bodyUnit(f); return `<label${f.main ? ' class="b-main"' : ''}>${f.name}, ${u}<input class="lt-in" type="text" inputmode="decimal" data-bf="${f.k}" placeholder="${l ? fmtBody(f, l[f.k]) : '—'}" aria-label="${f.name}, ${u}"></label>`; }).join('')}
     <button type="submit" class="btn">Save</button>
     <p class="b-msg" id="b-msg" role="status">${bodyAskHtml()}</p>
-    <p class="b-hint">Fill in what you measured: weight in the morning before eating, girths with a tape measure without pulling it tight, always at the same spots. Leave the rest empty.</p>
+    <p class="b-hint">Fill in what you measured: weight in the morning before eating, body measurements with a tape, snug but not tight, always at the same spots. Leave the rest empty.</p>
   </form>`;
   /* удалённый замер — на его месте «Удалено · Вернуть», пока не истекло время (bodyDelete) */
   const u = BODY.undo && BODY.undo.until > Date.now() ? BODY.undo : null;
@@ -24879,7 +26010,7 @@ function bodyHtml() {
       <div>
         <p class="eyebrow">Body</p>
         <h2 id="b-title">Weight and measurements</h2>
-        ${last ? `<p class="b-now"><b>${fmtBody(BODY_FIELDS[0], last.kg)}<small>${wUnit()}</small></b>${deltaShown(d4) ? `<em class="${deltaClass(d4.v)}">${fmtDelta(d4.v)} over 4 wk</em>` : `<em>${fmtDay(last.d, true)}</em>`}</p>` : `<p class="b-empty">No weight entries yet. Weigh yourself once a week at the same time — the chart will show where your mass is going, not daily water swings.</p>`}
+        ${last ? `<p class="b-now"><b>${fmtBody(BODY_FIELDS[0], last.kg)}<small>${wUnit()}</small></b>${deltaShown(d4) ? `<em class="${deltaClass(d4.v)}">${fmtDelta(d4.v)} over 4 wk</em>` : `<em>${fmtDay(last.d, true)}</em>`}</p>` : `<p class="b-empty">No weight entries yet. Weigh yourself once a week at the same time — the chart will show where your weight is heading, not daily water swings.</p>`}
         ${chips ? `<ul class="b-chips">${chips}</ul>` : ''}
       </div>
       ${pts.length > 1 ? `<div class="h-chart b-chart"><p class="h-cap">Weight, ${wUnit()} · ${pts.length} ${plural(pts.length, 'entry', 'entries', 'entries')}</p>${sparkSvg(pts, wUnit(), v => fmtBody(BODY_FIELDS[0], v))}</div>` : ''}
@@ -24906,9 +26037,9 @@ function bodyRead(form) {
     const raw = inp.value.trim(), f = BODY_FIELDS.find(x => x.k === inp.dataset.bf); if (!raw || !f) continue;
     const u = bodyUnit(f), v = /^[+-]?\d+([.,]\d+)?$/.test(raw) ? parseNum(raw) : null;
     if (v == null) return {bad:inp, text:`${f.name}: “${raw.slice(0, 20)}” — enter a number, for example ${f.w ? (isLb() ? '176' : '80' + DEC + '5') : (isLb() ? '32' : '82')}.`};
-    if (v <= 0) return {bad:inp, text:`${f.name} can't be zero or less.`};
+    if (v <= 0) return {bad:inp, text:`${f.name} can’t be zero or less.`};
     const x = bodyFromU(f, v), L = BODY_LIMITS[f.k];
-    if (x < L.hard[0] || x > L.hard[1]) return {bad:inp, text:`${f.name} ${fmtU(v)} ${u} — that can't be right. Check the number: a digit may be extra or missing.`};
+    if (x < L.hard[0] || x > L.hard[1]) return {bad:inp, text:`${f.name} ${fmtU(v)} ${u} — that can’t be right. Check the number: a digit may be extra or missing.`};
     if (x < L.ask[0] || x > L.ask[1]) ask.push({inp, t:`${f.name.toLowerCase()} ${fmtU(v)} ${u}`});
     row[f.k] = x;
   }
@@ -24916,7 +26047,7 @@ function bodyRead(form) {
 }
 function bodySubmit(form, sure = false) {
   const d = $('#b-date').value;
-  if (!realDay(d) || d > todayKey() || d < LOG_DAY_MIN) { bodyMsg(d > todayKey() ? 'The measurement date can\'t be later than today.' : 'Enter the measurement date.'); $('#b-date').focus(); return; }
+  if (!realDay(d) || d > todayKey() || d < LOG_DAY_MIN) { bodyMsg(d > todayKey() ? 'The measurement date can’t be later than today.' : 'Enter the measurement date.'); $('#b-date').focus(); return; }
   const r = bodyRead(form);
   if (r.bad) { bodyAsk = null; bodyMsg(r.text, r.bad); return; }
   if (!bodyHasValues(r.row)) { bodyAsk = null; bodyMsg('Enter at least one number — for example, your weight.', form.querySelector('[data-bf="kg"]')); return; }
@@ -24988,7 +26119,7 @@ function readBackupText(text) {
   let obj = null, cut = false;
   try { obj = JSON.parse(text); }
   catch (e) {
-    if (!/"app"\s*:\s*"podhod"/.test(text.slice(0, 4000))) return {error:'This is not a Lazy Gym Planner backup: the file can\'t be read. Choose a lazy-gym-backup-….json file.'};
+    if (!/"app"\s*:\s*"podhod"/.test(text.slice(0, 4000))) return {error:'This is not a Lazy Gym Planner backup: the file can’t be read. Choose a lazy-gym-backup-….json file.'};
     const r = repairJson(text);
     if (!r || !r.value || r.value.app !== 'podhod' || !(r.value.log || r.value.body || r.value.settings)) return {error:'The backup file is damaged or cut off (for example, while being sent) — nothing can be read from it. Make the backup again on the device where it was made.'};
     obj = r.value; cut = true;
@@ -25007,7 +26138,7 @@ function restoreMaxDay(obj) {
 /* журнал из копии и здешний: {next — объединённый по упражнениям, added — новых записей, joined — дополненных подходами из копии,
    same — уже были здесь, conflicts — дни, где подходы в копии и здесь различаются (оставлены здешние), drops, foreign} */
 function restoreLogPlan(obj) {
-  const c = checkLog(obj && obj.log, {strict:true, maxDay:restoreMaxDay(obj)}), out = {next:{}, added:0, joined:0, same:0, conflicts:new Set(), exercises:0, drops:c.r, foreign:Object.keys(c.foreign).filter(id => !LOG.foreign[id]), foreignData:c.foreign};
+  const c = checkLog(obj && obj.log, {strict:true, maxDay:restoreMaxDay(obj)}), out = {next:{}, added:0, joined:0, same:0, conflicts:new Set(), exercises:0, drops:c.r, foreign:Object.keys(c.foreign).filter(id => !Object.prototype.hasOwnProperty.call(LOG.foreign, id)), foreignData:c.foreign};
   const J = v => JSON.stringify(v ?? null);
   for (const [id, ss] of Object.entries(c.data)) {
     const cur = LOG.data[id] || [];
@@ -25042,7 +26173,20 @@ function restoreSettingsPlan(obj) {
   const differs = RESTORE_KEYS.some(k => k in obj.settings && J(s[k]) !== J(S[k]));
   /* новое устройство: здесь нет ни журнала, ни своих планов — по умолчанию берём из копии */
   const fresh = !journalDays() && S.customs.every(c => !c.items.length);
-  return {s, bad:bad.filter(k => k !== '*'), differs, fresh};
+  /* present — что из видимого человеку в копии есть (4.118, Ксения 13: в копии без цели «Взять из копии» называло цель
+     по умолчанию — «цель — Масса, своих планов — 0», хотя ни цели, ни планов копия не меняет) */
+  return {s, bad:bad.filter(k => k !== '*'), differs, fresh, present:RESTORE_KEYS.filter(k => k in obj.settings && !bad.includes(k))};
+}
+/* Копия сделана более новой версией приложения (4.118, Ксения 14): номер формата копии больше 2 или версия приложения новее
+   этой — как у файла плана, сказать, что непонятное будет пропущено, а не называть его «испорченным» */
+const verNums = v => typeof v === 'string' && /^\d+\.\d+\.\d+$/.test(v) ? v.split('.').map(Number) : null;
+function backupNewer(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  if (Number(obj.v) > 2) return true;
+  const a = verNums(obj.version), b = verNums(typeof window !== 'undefined' ? window.PODHOD_VERSION : '');
+  if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return false;
 }
 /* Отметки «Что беречь», «Здоровье» и «больно» восстановление не снимает (4.113; Михаил 1, 13; Елена 2): при любом выборе
    остаются здешние и добавляются из копии. Раньше «Взять из копии» молча заменяло «Что беречь» отметками копии (у Елены
@@ -25065,11 +26209,13 @@ function restoreMarksPlan(sp) {
 /* отметки словами: «колено после операции, грыжа диска (поясница)»; «давление или сердце» */
 const marksProtectText = list => protectShown(list).map(p => p.name.toLowerCase()).join(', ');
 const marksHealthText = list => list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; ');
-/* «цель — Сила, своих планов — 2, мест — 4»; marks — что станет с отметками (restoreMarksPlan) */
-function settingsSummary(s, marks = null) {
+/* «цель — Сила, своих планов — 2, мест — 4»; marks — что станет с отметками (restoreMarksPlan); present — у копии: только то,
+   что в ней есть (restoreSettingsPlan), а нет ни цели, ни планов, ни мест — что есть: «мышцы, единицы веса» */
+function settingsSummary(s, marks = null, present = null) {
   const plans = (Array.isArray(s.customs) ? s.customs : []).filter(c => c && Array.isArray(c.items) && c.items.length).length;
-  const places = Array.isArray(s.places) ? s.places.length : 0, g = GOALS[s.goal];
-  const head = [g ? `goal — ${g.name}` : '', `custom plans — ${plans}`, places ? `places — ${places}` : ''];
+  const places = Array.isArray(s.places) ? s.places.length : 0, g = GOALS[s.goal], has = k => !present || present.includes(k);
+  const head = [g && has('goal') ? `goal — ${g.name}` : '', has('customs') ? `custom plans — ${plans}` : '', places && has('places') ? `places — ${places}` : ''];
+  if (present && !head.some(Boolean)) head.push(settingsBadText(present));
   if (!marks) return head.concat(Array.isArray(s.protect) && s.protect.length ? `joints protected — ${s.protect.length}` : '').filter(Boolean).join(', ');
   return head.filter(Boolean).join(', ') + '. '
     + `${'Protect:'} ${marks.protect.length ? marksProtectText(marks.protect) : 'nothing'}. `
@@ -25213,6 +26359,18 @@ function legacyCtxSame(stamp) {
   try { const a = JSON.parse(stamp); return Array.isArray(a) && a[0] === S.mode && a[1] === S.day && a[2] === S.week && a[3] === S.format && a[4] === S.goal; } catch (e) { return false; }
 }
 
+/* Начатая тренировка, которая не читается (4.118, Ксения 7): мусор или обрезанный текст вместо неё — «Продолжить тренировку»
+   раньше просто пропадала, молча. Теперь исходное отложено (его можно скачать), на плашке сказано, что продолжить её нельзя,
+   а подходы — в журнале. Отложить не удалось (хранилище полно) — не трогаем, плашка та же */
+function workoutKeepCheck() {
+  const raw = Keep.get(WORKOUT_STORE); if (raw == null) return;
+  let o; try { o = JSON.parse(raw); } catch (e) { o = undefined; }
+  if (o === null || wkNormalize(o, Date.now(), todayKey())) return;
+  if (Keep.quarantine(WORKOUT_STORE, raw, 'workout: unreadable')) Keep.remove(WORKOUT_STORE);
+  Keep.note('workout', {empty:!raw.trim()});
+}
+workoutKeepCheck();
+
 /* ---------- подход, который записала другая вкладка ---------- */
 /* у подхода на экране сейчас запись, которой не было, когда его показали: её сделала другая вкладка */
 function workoutTaken(step) {
@@ -25234,7 +26392,7 @@ function workoutCommitTaken(step, got, taken) {
   const next = workoutFirstOpen(workout.queue, workout.index);
   if (next < 0) { workoutFinish(); return; }
   workoutShow(next);
-  $('#wv-save-status').textContent = `${'Set'} ${step.k + 1} ${'is already logged in another tab:'} ${setText(taken, ex)}. ${'This one is logged as set'} ${k + 1}.`;
+  wvStatus(`${'Set'} ${step.k + 1} ${'is already logged in another tab:'} ${setText(taken, ex)}. ${'This one is logged as set'} ${k + 1}.`, true);
   saveWorkout();
 }
 /* журнал изменила другая вкладка: экран тренировки — по журналу. Подход на экране записан там, а здесь в полях ничего
@@ -25249,16 +26407,22 @@ function workoutOtherTab() {
     const next = workoutFirstOpen(workout.queue, workout.index);
     if (next < 0) { workoutFinish(); return; }
     workoutShow(next);
-    $('#wv-save-status').textContent = `${'Set'} ${step.k + 1} ${'was logged in another tab:'} ${setText(v, step.it.ex)}.`;
+    wvStatus(`${'Set'} ${step.k + 1} ${'was logged in another tab:'} ${setText(v, step.it.ex)}.`, true);
   } else if (typeof workoutTick === 'function') workoutTick();
 }
 
 /* короткое объявление для диктора (переспрос «Точно удалить запись за …?» — смена имени кнопки в фокусе озвучивается не везде) */
+/* Живая область — с запуска (keepPaint), а не в момент первого объявления (4.118, Галина 8): область, вставленная в страницу
+   вместе с текстом, многие дикторы не слышат — «Точно удалить запись за …?» звучало только сменой имени кнопки */
+function keepLive() {
+  if (typeof document === 'undefined' || !document.body || !document.getElementById) return null;
+  let el = document.getElementById('keep-live');
+  if (!el) { el = document.createElement('p'); el.id = 'keep-live'; el.className = 'vh'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  return el;
+}
 function keepSay(text) {
-  if (typeof document === 'undefined' || !document.body || !document.getElementById) return;
   try {
-    let el = document.getElementById('keep-live');
-    if (!el) { el = document.createElement('p'); el.id = 'keep-live'; el.className = 'vh'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    const el = keepLive(); if (!el) return;
     el.textContent = ''; setTimeout(() => { el.textContent = text; }, 30);
   } catch (e) {}
 }
@@ -25302,25 +26466,34 @@ const KEEP_DISMISSED = new Set();
 function keepBadHtml() {
   const st = Keep.state(); if (st === 'ok') return '';
   return `<div class="keep-note keep-bad" role="alert"><p><b>${st === 'full' ? 'Entries are not being saved: the browser storage is full.' : 'Entries are not being saved on this device: the browser does not let the site store data.'}</b> `
-    + `${st === 'full' ? 'Other pages of this site may have used up the space too.' : 'This happens in a private window or when saving site data is blocked.'} ${'While the page is open, your entries are in memory — save a full backup to a file so you don\'t lose them.'}</p>`
+    + `${st === 'full' ? 'Other pages of this site may have used up the space too.' : 'This happens in a private window or when saving site data is blocked.'} ${'While the page is open, your entries are in memory — save a full backup to a file so you don’t lose them.'}</p>`
     + `<div class="keep-b"><button type="button" class="btn" data-keep="backup">${'Save a backup to a file'}</button></div></div>`;
 }
+/* Плашка о спасённых данных (4.118, Ксения 8): что не читалось — по каждому ключу своими словами (пустое значение — «оказалось
+   пустым», настройки-массив — «не читались», а не «заменена обычными: .»), что сохранено и что делать. «Испорченное не
+   стёрто…» и «Скачать испорченное» — только когда отложенное есть: пустые значения отложить нечего. */
+const KEEP_NOTE_IDS = ['settings', 'log', 'body', 'workout', 'safe'];
 function keepNoteHtml() {
   const notes = Keep.notes(), parts = [keepBadHtml()];
   const fixed = [];
-  const s = notes.get('settings'); if (s && !KEEP_DISMISSED.has('settings')) fixed.push(s.whole ? 'The saved settings couldn\'t be read — the default ones are open.' : `Some saved settings were damaged and replaced with the defaults: ${settingsBadText(s.fields)}.`);
-  const l = notes.get('log'); if (l && !KEEP_DISMISSED.has('log')) fixed.push(l.whole ? 'The log in the browser storage couldn\'t be read.' : l.cut ? `The log in the browser storage was cut off — entries that survived: ${l.kept}.` : `The log in the browser storage had damaged entries — they are not shown: ${logDropText(l.drops)}.`);
-  const b = notes.get('body'); if (b && !KEEP_DISMISSED.has('body')) fixed.push(`Some measurements in the browser storage couldn't be read — skipped: ${b.dropped}.`);
-  const safe = notes.get('safe'); if (safe && !KEEP_DISMISSED.has('safe')) fixed.push('The app didn\'t open with the saved settings and was started with the defaults. The log and measurements are in place.');
-  if (fixed.length) parts.push(`<div class="keep-note" role="status"><p>${fixed.map(esc).join(' ')} ${'The damaged data is not erased: it is kept separately, and you can download it as a file.'}</p>`
-    + `<div class="keep-b"><button type="button" class="btn btn-2" data-keep="broken">${'Download damaged data'}</button>`
+  const s = notes.get('settings'); if (s && !KEEP_DISMISSED.has('settings')) fixed.push(s.empty ? 'The saved settings were empty — the default ones are open.' : s.whole ? 'The saved settings couldn’t be read — the default ones are open.'
+    : s.fields.length ? `Some saved settings were damaged and replaced with the defaults: ${settingsBadText(s.fields)}.` : 'Some saved settings were damaged and replaced with the defaults.');
+  const l = notes.get('log'); if (l && !KEEP_DISMISSED.has('log')) fixed.push(l.empty ? 'The log in the browser storage was empty.' : l.whole ? 'The log in the browser storage couldn’t be read.' : l.cut ? `The log in the browser storage was cut off — entries that survived: ${l.kept}.` : `The log in the browser storage had damaged entries — they are not shown: ${logDropText(l.drops)}.`);
+  const b = notes.get('body'); if (b && !KEEP_DISMISSED.has('body')) fixed.push(b.empty ? 'The measurements in the browser storage were empty.' : b.whole ? 'The measurements in the browser storage couldn’t be read.'
+    : b.cut && !b.dropped ? `The measurements in the browser storage were cut off — entries that survived: ${b.kept}.` : `Some measurements in the browser storage couldn’t be read — skipped: ${b.dropped}.`);
+  const w = notes.get('workout'); if (w && !KEEP_DISMISSED.has('workout')) fixed.push(`${w.empty ? 'The started workout in the browser storage was empty — it can’t be continued.' : 'The started workout in the browser storage couldn’t be read — it can’t be continued.'} ${'The logged sets are in the log.'}`);
+  const safe = notes.get('safe'); if (safe && !KEEP_DISMISSED.has('safe')) fixed.push('The app didn’t open with the saved settings and was started with the defaults. The log and measurements are in place.');
+  const kept = Keep.broken().length;
+  if (fixed.length) parts.push(`<div class="keep-note" role="status"><p>${fixed.map(esc).join(' ')} ${kept ? 'The damaged data is not erased: it is kept separately, and you can download it as a file.' : 'There was nothing to keep separately: it was empty.'} ${'If you have a backup, you can bring everything back from it: “Log” → “Restore from backup”.'}</p>`
+    + `<div class="keep-b">${kept ? `<button type="button" class="btn btn-2" data-keep="broken">${'Download damaged data'}</button>` : ''}`
     /* «Удалить» — только когда испорченное действительно лежит отдельно (решение владельца по 4.107, вопрос 6) */
-    + (Keep.broken().length ? `<button type="button" class="btn btn-2" data-keep="drop" aria-label="${'Delete damaged data'}">${'Delete'}</button>` : '')
+    + (kept ? `<button type="button" class="btn btn-2" data-keep="drop" aria-label="${'Delete damaged data'}">${'Delete'}</button>` : '')
     + `<button type="button" class="btn btn-2" data-keep="ok">${'Got it'}</button></div></div>`);
   return parts.join('');
 }
 function keepPaint() {
   if (typeof document === 'undefined' || !document.body || !document.querySelector) return;
+  try { keepLive(); } catch (e) {}
   const html = keepNoteHtml();
   let box = document.getElementById('keep-notes');
   if (!box) { if (!html) return; box = document.createElement('div'); box.id = 'keep-notes'; const main = document.querySelector('main'); if (main && main.parentNode) main.parentNode.insertBefore(box, main); else document.body.prepend(box); }
@@ -25353,7 +26526,7 @@ document.addEventListener('click', e => {
   else if (a === 'drop' && !t.classList.contains('armed')) armDelete(t, 'Delete the damaged data for sure?', 'Delete damaged data');
   else if (a === 'ok' || a === 'drop') {
     if (a === 'drop') Keep.clearBroken();
-    for (const k of ['settings', 'log', 'body', 'safe']) KEEP_DISMISSED.add(k); keepPaint();
+    for (const k of KEEP_NOTE_IDS) KEEP_DISMISSED.add(k); keepPaint();
     if (a === 'drop') keepSay('Damaged data deleted.');
     const f = $('#views button[aria-selected="true"]') || $('#views button'); if (f) f.focus();
   }
@@ -25384,7 +26557,7 @@ function storageLineHtml() {
   const parts = [];
   if (KEEP_STORE.persisted === true) parts.push('The browser promised not to erase them on its own.');
   else if (KEEP_STORE.persisted === false) parts.push('The browser may erase them on its own if the device runs out of space.');
-  if (isIOS() && !isStandalone()) parts.push('On iPhone and iPad, Safari erases a site\'s data if you don\'t open it for 7 days — add the app to the Home Screen (“Share” → “Add to Home Screen”) and make backups.');
+  if (isIOS() && !isStandalone()) parts.push('On iPhone and iPad, Safari erases a site’s data if you don’t open it for 7 days — add the app to the Home Screen (“Share” → “Add to Home Screen”) and make backups.');
   const big = Keep.usage(); if (big > 3.5e6) parts.push(`App data takes ${(big / 1e6).toFixed(1).replace('.', DEC)} million characters of the roughly 5 million the browser gives a site — save a full backup to a file.`);
   return parts.length ? ' ' + parts.join(' ') : '';
 }
