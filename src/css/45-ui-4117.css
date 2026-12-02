@@ -1,0 +1,99 @@
+/* 4.117, часть Б: цели нажатия от 44 px там, где они остались мельче (план qa-plan-4.112.md, раздел 4.117, п. 7;
+   Галина 5, Артём 11, Майк 15, Руслан 17, Кира 10), и атлас при крупном шрифте и масштабе 200 % (п. 6; Галина 1, 6).
+   Цели нажатия — только для пальца (pointer:coarse), как в 43-stage-first.css: на компьютере с мышью раскладка прежняя.
+   Проверка — tools/a11y-check.mjs (п. 8: все экраны, телефон с касаниями). */
+
+/* ---------- цели нажатия не меньше 44 px ---------- */
+@media (pointer:coarse) {
+  /* четвёртый шаг вопросов и окно «План по ссылке»: отметки «Что беречь» и «Здоровье» (были 40 px) */
+  .fr-q .chip, .fr-marks .chip { min-height:44px; }
+  /* «Упражнения» в окне «План по ссылке» (было 32 px) */
+  .pi-items summary { min-height:44px; }
+  /* карточка: «−» и «+» числа подходов под таблицей (были 42 × 38) */
+  .lt-st { width:44px; height:44px; }
+  /* разбор: «Старт · Середина · Конечная точка · Возврат» (были 38 px) */
+  .mv-poses button { min-height:44px; }
+  /* атлас «Все упражнения»: «Всё 171» и другие фильтры, «Только то, что есть…», поиск (были 38 и 40 px) */
+  .mv-gkinds button, .mv-ghere { min-height:44px; }
+  .mv-gsearch input { height:44px; }
+  /* «Мышцы»: кнопки мышц под схемой (36 px), ракурсы (34 px), «Показать все» (38 px). Сама схема — области по форме
+     мышц: та же кнопка есть в списке под ней (WCAG 2.5.8, исключение «равноценная кнопка рядом») */
+  .at-chip, .at-cams button, .at-show { min-height:44px; }
+  /* «Пуск» под фигурой (при «уменьшить движение» фигура стоит, и надпись короче «Паузы»: было 43 px в ширину) */
+  .motion-bar button { min-width:44px; }
+  /* журнал, замеры: поле даты (38 px) */
+  .b-form input[type=date] { height:44px; }
+  /* свой план: «Программа, для кого, заметка» (20 px), «↑ ↓» (34 × 44), «+ В план» и «✓ В плане» (38 px) */
+  /* (треугольник раскрытия остаётся: summary — по-прежнему элемент списка; поле растёт внутрь отступов блока) */
+  .cp-about summary { box-sizing:border-box; min-height:44px; padding-block:12px; margin-block:-8px; }
+  .cp-tools .btn-ghost { min-width:44px; }
+  .cp-addb { min-height:44px; }
+  /* кнопки-ссылки в строке: «Ещё 18», «Открыть атлас мышц →», «Собрать свой план →», «Открыть →» (были 19–21 px) —
+     поле нажатия 44 px, текст и подчёркивание прежние */
+  button.link { display:inline-flex; align-items:center; min-height:44px; vertical-align:middle; }
+}
+
+/* ---------- крупный шрифт и масштаб 200 %: слова целиком, без прокрутки вбок (Галина 1, 6) ----------
+   Пороги — в rem, как в 39-big-text.css: раскладка меняется, когда текст крупный относительно ширины (шрифт 150–200 %
+   или масштаб 150–200 %), при обычном шрифте на телефоне от 320 px всё прежнее. Проверка — tools/a11y-check.mjs (п. 9). */
+
+/* атлас «Все упражнения»: в узкой витрине плитки — в один столбец (две колонки по 70–170 px налезали друг на друга,
+   названия рвались посреди слова); «Всё 171 · Свободные веса…» переносится рядами, а не уходит за край без намёка */
+#mv-gallery { container:mvgallery / inline-size; }
+@container mvgallery (max-width:17.5rem) {
+  .mv-ggrid { grid-template-columns:minmax(0, 1fr); }
+  .mv-tname { overflow-wrap:break-word; }
+  .mv-gkinds { flex-wrap:wrap; overflow-x:visible; margin:0; padding:0; }
+  .mv-gkinds button { flex:0 1 auto; }
+}
+
+/* первый вопрос: «Где вы будете тренироваться?» — заголовок не крупнее, чем помещается его самое длинное слово
+   («тренироваться?» — 8,35 em шрифта заголовка): при шрифте 200 % он всё равно крупнее основного текста */
+.fr-shell { container:frshell / inline-size; }
+#fr-title { font-size:min(clamp(1.5rem, 5.5vw, 1.875rem), 11.5cqi); }
+/* «Что беречь» и «Здоровье»: «Необязательно» под заголовком помещается целиком */
+@container frshell (max-width:11rem) {
+  .fr-fold { padding-inline:12px; column-gap:8px; }
+}
+
+/* параметры: «Тренировку · Программу · Свой план» и «Новичок · Уже тренируюсь · Опытный» — столбец не уже самого длинного
+   слова («Тренировку», «тренируюсь», «избранного» — 5,7 rem с полями кнопки); на 320 px при обычном шрифте — два столбца
+   и третья кнопка ниже, с 360 px — три, как было */
+#f-mode, #f-level { --seg-min:5.75rem; }
+
+/* разбор: «Скорость» — отдельной строкой под шагами, а не в трети ширины */
+@container mvdemo (max-width:17rem) {
+  .mv-controls { grid-template-columns:repeat(2, minmax(0, 1fr)); grid-template-areas:"play play" "back fwd" "speed speed"; }
+}
+
+/* «Мышцы», упражнения мышцы: в узком списке «☆» и «↗» — строкой над названием, название — во всю ширину строки;
+   цвет нагрузки — полосой у левого края названия */
+@container atlist (max-width:13rem) {
+  .at-row { grid-template-columns:auto minmax(0, 1fr); }
+  .at-row > .fav { grid-row:1; grid-column:1; }
+  .at-row > .at-open { grid-row:1; grid-column:2; justify-self:end; min-width:48px; min-height:44px; border-top:0; border-left:1px solid var(--line); border-bottom:1px solid var(--line); border-bottom-left-radius:9px; }
+  .at-row > .at-ex { grid-row:2; grid-column:1 / -1; position:relative; grid-template-columns:minmax(0, 1fr); padding:6px 6px 10px 14px; }
+  .at-ex > .at-sw { position:absolute; left:5px; top:8px; bottom:12px; width:5px; height:auto; border-radius:3px; }
+}
+
+/* журнал: история упражнения — дата и «Удалить» строкой, подходы под ними во всю ширину (столбец подходов сжимался до нуля,
+   «80 × 5 объём 400 кг» стояли по одной букве) */
+.h-list { container:hlist / inline-size; }
+@container hlist (max-width:13rem) {
+  .h-list li { grid-template-columns:minmax(0, 1fr) auto; }
+  .h-list li > .h-s { grid-row:2; grid-column:1 / -1; }
+}
+/* «Загрузка мышц»: в узком блоке поля внутри уже (14 → 6 px с каждой стороны) — «Восстанавливаются»,
+   «восстанавливающиеся» помещаются в строку */
+.ml { container:ml / inline-size; }
+@container ml (max-width:11rem) {
+  .ml > * { margin-inline:-8px; }
+}
+/* подходы за 7 дней: «Задняя поверхность бедра» во всю ширину, число — строкой ниже */
+.vbars { container:vbars / inline-size; }
+@container vbars (max-width:11rem) {
+  .vbars li { grid-template-columns:minmax(0, 1fr); }
+  .vbars .vb-v { grid-row:2; grid-column:1; }
+  .vbars .vb-t { grid-row:3; }
+  .vbars .ml-st { grid-row:4; }
+}

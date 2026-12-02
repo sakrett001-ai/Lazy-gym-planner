@@ -16,7 +16,9 @@
    6. Атлас движений: «+» на плитке — имя «Добавить в план: …», цель 44×44; выбор плана и сообщение «Добавлено в …» —
       имена, раскладка, контраст (обычный и крупный шрифт, тёмная тема).
    7. Мастер первого запуска: каждый шаг — раскладка при крупном шрифте и масштабе, контраст в обеих темах, имена кнопок,
-      фокус на заголовке шага. */
+      фокус на заголовке шага.
+   8. Цели нажатия не меньше 44 × 44 на сенсорном экране — на всех экранах (4.117).
+   9. При масштабе и шрифте 150–200 % слова не рвутся посреди, плитки атласа не налезают друг на друга (4.117). */
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -63,6 +65,8 @@ const SCREENS = {
     S.view = 'journal'; renderSetup(); renderPlan(); scrollTo(0, 0);
   }),
   detail: p => p.evaluate(() => { LOG.data = {}; S.view = 'plan'; regen(); openMotion(0); }),
+  /* 4.117 (Галина 1): атлас «Все упражнения» — плитки, фильтры и поиск */
+  gallery: p => p.evaluate(() => { closeMotion(); openGallery(); }),
   workout: p => p.evaluate(() => { closeMotion(); document.querySelector('#start-workout').click(); }),
   rest: async p => {
     await p.fill('#wv-reps', '10'); await p.fill('#wv-kg', '20').catch(() => {});
@@ -343,8 +347,118 @@ for (const cfg of [{ width: 390 }, { width: 390, font: 150 }, { width: 390, font
     check(!names.length, `${tag}, ${name}: имя кнопки содержит её видимую надпись: ${names.join('; ')}`);
     check(!low.length, `${tag}, ${name}: контраст текста: ${low.join('; ')}`);
     const f = await page.evaluate(() => ({ open: document.querySelector('#first-run').open, focus: document.activeElement.id, desc: document.activeElement.getAttribute('aria-describedby'),
-      count: document.querySelector('#fr-count').textContent, small: [...document.querySelectorAll('#first-run .fr-opt, #first-run .fr-seg button, #first-run .fr-primary, #first-run .fr-link, #first-run .fr-fold')].filter(b => b.offsetHeight && b.getBoundingClientRect().height < 44).length }));
+      count: document.querySelector('#fr-count').textContent, small: [...document.querySelectorAll('#first-run .fr-opt, #first-run .fr-seg button, #first-run .fr-primary, #first-run .fr-link, #first-run .fr-fold, #first-run .chip')].filter(b => b.offsetHeight && b.getBoundingClientRect().height < 44).length }));
     check(f.open && f.focus === 'fr-title' && f.desc === 'fr-count' && /^Шаг \d из \d$/.test(f.count) && !f.small, `${tag}, ${name}: фокус на заголовке шага с «Шаг N из M», цели не ниже 44 px (${JSON.stringify(f)})`);
+  }
+  await ctx.close();
+}
+
+/* 8. 4.117 (Галина 5, Артём 11, Майк 15, Руслан 17, Кира 10): на сенсорном экране (телефон 390 × 844, касания) цели нажатия
+   не меньше 44 × 44 на всех экранах, а не только на плане и в тренировке (ui-check.mjs): карточка с таблицей подходов,
+   разбор, атлас «Все упражнения», «Мышцы», журнал, свой план и «Добавить упражнение», «Сохранить как свой план», окно
+   «План по ссылке» (с раскрытыми «Что беречь» и «Здоровье»). Флажок в подписи — цель вся подпись. Не считаются области схемы
+   мышц на «Мышцах» (.am-m — по форме мышц; та же кнопка есть в списке под схемой: WCAG 2.5.8, «равноценная кнопка»). */
+const TOUCH = () => {
+  const top = document.querySelector('dialog[open]') || document, bad = [];
+  for (const e of top.querySelectorAll('button, a[href], select, summary, input:not([type=hidden]), textarea, [role=button], [role=tab]')) {
+    if (!e.getClientRects().length || (e.checkVisibility && !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) || e.closest('[inert], [aria-hidden=true], .am-m, .vh')) continue;
+    const t = e.matches('input[type=checkbox], input[type=radio]') ? e.closest('label') || e : e, r = t.getBoundingClientRect();
+    if (r.width < 43.5 || r.height < 43.5) bad.push(`${(e.getAttribute('aria-label') || t.innerText || e.placeholder || e.type || '').trim().replace(/\s+/g, ' ').slice(0, 24)} ${Math.round(r.width)}×${Math.round(r.height)}`);
+  }
+  return [...new Set(bad)].slice(0, 8);
+};
+{
+  const { ctx, page } = await open({ width: 390 });
+  check(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), 'цели нажатия: страница считает экран сенсорным (pointer: coarse)');
+  const TOUCH_SCREENS = [
+    ['план, таблица подходов раскрыта', () => { S.view = 'plan'; regen(); document.querySelector('.card [data-cfold="log"]').click(); }],
+    ['разбор', () => { openMotion(0); }],
+    ['атлас «Все упражнения»', () => { closeMotion(); openGallery(); }],
+    ['«Мышцы»', () => { closeMotion(); S.view = 'atlas'; S.atlasM = 'chest'; regen(); }],
+    ['журнал', () => {
+      const d = n => dayKey(new Date(Date.now() - n * 864e5));
+      LOG.data = { dbcurl: [{ d: d(9), s: [[5, 12], [5, 12]] }, { d: d(2), s: [[5, 15], [5, 14]] }], bbbench: [{ d: d(3), s: [[60, 8], [60, 8]] }] };
+      S.view = 'journal'; renderSetup(); renderPlan();
+      for (const s of document.querySelectorAll('#plan details:not([open]) > summary')) s.click();
+    }],
+    ['свой план и «Добавить упражнение»', () => {
+      LOG.data = {}; S.customs = [{ id: 't1', name: 'Проверка', items: [{ id: 'dbbench', sets: 3, reps: '8' }, { id: 'dbrow', sets: 3, reps: '8' }] }, { id: 't2', name: 'Второй', items: [] }]; S.custom = 't1'; ensureCustoms(S);
+      Object.assign(S, { view: 'plan', mode: 'custom' }); regen(); document.querySelector('.cp-about summary').click();
+    }],
+    ['«Сохранить как свой план» → «Открыть →»', () => { S.mode = 'single'; regen(); $('#save-plan').click(); }],
+  ];
+  for (const [name, go] of TOUCH_SCREENS) {
+    await page.evaluate(go); await page.waitForTimeout(120);
+    const bad = await page.evaluate(TOUCH);
+    check(!bad.length, `цели нажатия не меньше 44 px (сенсорный экран), ${name}: ${bad.join('; ')}`);
+  }
+  check(await page.evaluate(() => /Открыть →/.test($('#save-msg')?.textContent || '')), 'после «Сохранить как свой план» видна кнопка «Открыть →» (её размер проверен)');
+  /* окно «План по ссылке»: ссылка на тот же файл, новая страница */
+  const link = await page.evaluate(() => { Object.assign(S, { mode: 'custom', customs: [{ id: 'pa', name: 'Всё тело', items: [{ id: 'squat', sets: 5, reps: '3' }, { id: 'bbbench', sets: 4, reps: '8' }] }], custom: 'pa' }); ensureCustoms(S); regen(); return planLinkUrl(currentLinkObject()); });
+  await ctx.close();
+  const c2 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), p2 = await c2.newPage();
+  p2.on('pageerror', e => errors.push(String(e)));
+  await p2.goto('file://' + file + link.slice(link.indexOf('#'))); await p2.waitForSelector('#plan-in[open]', { timeout: 15000 });
+  for (const f of ['joint', 'health']) await p2.click(`#plan-in [data-fr-fold="${f}"]`);
+  await p2.waitForTimeout(100);
+  const bad = await p2.evaluate(TOUCH), n = await p2.evaluate(() => document.querySelectorAll('#plan-in .chip').length);
+  check(n > 10 && !bad.length, `цели нажатия не меньше 44 px (сенсорный экран), окно «План по ссылке» с раскрытыми «Что беречь» и «Здоровье» (${n} отметок): ${bad.join('; ')}`);
+  await c2.close();
+}
+
+/* 9. 4.117 (Галина 1, 6): при масштабе 200 % (окно 206 px — Pixel 7, как у тестера), 150 % (260 px) и шрифте 150 и 200 %
+   слова не рвутся посреди: ни одно слово (буквы и цифры подряд) не начинается на одной строке и не кончается на другой —
+   в мастере (все шаги, «Что беречь» и «Здоровье» раскрыты), параметрах и плане, разборе, атласе «Все упражнения»,
+   «Мышцах», журнале и на экране подхода. Плитки атласа не налезают друг на друга и не выходят за свою рамку.
+   Окно 195 px и шрифт 200 % на 320 px — без этой проверки (раскладка — в п. 1): там поле уже одного слова
+   «восстанавливающиеся» при любых отступах. */
+const WORDS = () => {
+  const top = document.querySelector('dialog[open]') || document.body, out = [];
+  const tw = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    const p = n.parentElement;
+    if (!p || p.closest('svg,script,style,.vh,[aria-hidden=true],option,select,textarea') || !p.getClientRects().length || (p.checkVisibility && !p.checkVisibility({ visibilityProperty: true, opacityProperty: true }))) continue;
+    for (const m of n.textContent.matchAll(/[\p{L}\p{N}]{2,}/gu)) {
+      const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+      const rs = [...rg.getClientRects()].filter(r => r.width > .5);
+      if (rs.length > 1 && Math.abs(rs[rs.length - 1].top - rs[0].top) > 2) out.push(m[0]);
+    }
+  }
+  return [...new Set(out)].slice(0, 12);
+};
+const TILES = () => {
+  const ts = [...document.querySelectorAll('#mv-gallery .mv-tw')].filter(t => t.getClientRects().length).slice(0, 40), rs = ts.map(t => t.getBoundingClientRect()), bad = [];
+  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i], b = rs[j]; if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) bad.push(`плитки ${i + 1} и ${j + 1} налезают`); }
+  for (const t of ts) { const b = t.querySelector('.mv-tile'); if (b.scrollWidth > b.clientWidth + 1) bad.push(`«${t.querySelector('.mv-tname').textContent.trim().slice(0, 24)}» шире плитки`); }
+  return { n: ts.length, bad: bad.slice(0, 6) };
+};
+for (const cfg of [{ width: 206 }, { width: 260 }, { width: 390, font: 150 }, { width: 390, font: 200 }, { width: 412, font: 200 }]) {
+  const tag = cfg.font ? `шрифт ${cfg.font} %, ${cfg.width} px` : `масштаб ${Math.round(cfg.width === 206 ? 200 : 390 / cfg.width * 100)} % (${cfg.width} px)`;
+  {
+    const { page, ctx } = await open({ ...cfg, firstRun: true });
+    for (const [name, go] of FR_WALK) {
+      await page.waitForFunction(() => Date.now() - FR.at >= FR_GUARD);
+      await go(page); await page.waitForTimeout(80);
+      const bad = await page.evaluate(WORDS);
+      check(!bad.length, `${tag}, мастер, ${name}: слова разорваны посреди: ${bad.join(', ')}`);
+    }
+    await ctx.close();
+  }
+  const { page, ctx } = await open(cfg);
+  const steps = [
+    ['параметры', () => { S.fold = { setup: false }; regen(); scrollTo(0, 0); }],
+    ['план', () => { S.fold = null; regen(); }],
+    ['«Мышцы»', SCREENS.atlas], ['журнал', SCREENS.journal],
+    ['журнал, всё раскрыто', () => { for (const s of document.querySelectorAll('#plan details:not([open]) > summary')) s.click(); }],
+    ['разбор', SCREENS.detail], ['атлас «Все упражнения»', SCREENS.gallery],
+    ['тренировка', SCREENS.workout],
+  ];
+  for (const [name, go] of steps) {
+    if (typeof go === 'function' && go.length) await go(page); else await page.evaluate(go);
+    await page.waitForTimeout(100);
+    const bad = await page.evaluate(WORDS);
+    check(!bad.length, `${tag}, ${name}: слова разорваны посреди: ${bad.join(', ')}`);
+    if (name === 'атлас «Все упражнения»') { const t = await page.evaluate(TILES); check(t.n > 10 && !t.bad.length, `${tag}, атлас «Все упражнения», плитки: ${t.n} плиток, ${t.bad.join('; ')}`); }
   }
   await ctx.close();
 }
