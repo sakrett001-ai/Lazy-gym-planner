@@ -229,3 +229,19 @@ test('испорченные и «не того вида» настройки: �
   x.get('keepDismiss(false)');
   assert.equal(h.storage.get('podhod.settings.v1'), JSON.stringify({goal:'cut'}));
 });
+
+/* ---------- английская версия: новые строки переведены ---------- */
+test('английская версия: плашки, панель восстановления и сообщение о файле — без кириллицы', async () => {
+  const CYR = /[А-Яа-яЁё]/;
+  const en = loadApp({lang:'en'});
+  en.context.sessionStorage = {getItem:k => (k === 'podhod.rescued' ? '1' : null), setItem() {}, removeItem() {}};
+  const lines = en.json(`restoreLostLines({keys:Object.keys(RESTORE_LOST_LABEL), workout:true})`).join(' ');
+  assert.match(lines, /^Can’t be read and won’t be restored: settings \(goal, custom plans, places, “Protect”, “Health”\), log, measurements/); assert.doesNotMatch(lines, CYR);
+  assert.doesNotMatch((await en.get(`readPlanAny('just text', {file:true})`)).error, CYR);
+  en.get(`Keep.quarantine('podhod.log.v1', '{}', 'rescue'); keepBootNotes()`);
+  assert.doesNotMatch(en.get('keepNoteHtml()'), CYR);
+  en.get(`Keep.note('rescued', null); Keep.note('safe', {keys:['podhod.settings.v1']})`);
+  const safe = en.get('keepNoteHtml()'); assert.match(safe, /set aside and not in effect now/); assert.doesNotMatch(safe, CYR);
+  en.get(`restoreRead(${JSON.stringify(JSON.stringify({app:'podhod', broken:true, items:[]}))})`);
+  assert.equal(en.get('LOG.msg'), 'There’s nothing to restore from this file.');
+});
