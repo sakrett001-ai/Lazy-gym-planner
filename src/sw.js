@@ -72,8 +72,12 @@ function notDownloaded(lang) {
 }
 /* Файлы оболочки — из сети, мимо HTTP-кеша браузера (cache: 'reload'). Иначе новая версия могла положить в свой кеш старые
    «/», «/index.html», «/en/» из кеша браузера (сервер без Cache-Control или max-age=600 у GitHub Pages) и навсегда остаться на
-   старом app.js: полоса «Обновить» больше не появлялась (Ксения 2). Адреса в кеше — прежние (без параметров запроса). */
-const fresh = files => typeof Request === 'function' ? files.map(f => new Request(new URL(f, SCOPE).href, {cache:'reload'})) : files;
+   старом app.js: полоса «Обновить» больше не появлялась (Ксения 2). Адреса в кеше — прежние (без параметров запроса).
+   4.116 (Кира 1): файлы с «?v=» в адресе — мимо этого правила, из кеша браузера. Их адрес меняется с содержимым (номер сборки
+   с хэшем всех исходников, у иконок — хэш файла, build.js), старого файла по новому адресу в кеше браузера быть не может.
+   С 'reload' первый вход качал app.js, volume.js и app.css дважды — страницей и сервис-воркером: ≈8 МБ вместо ≈4. */
+const versioned = f => /[?&]v=/.test(f);
+const fresh = files => typeof Request === 'function' ? files.map(f => versioned(f) ? new URL(f, SCOPE).href : new Request(new URL(f, SCOPE).href, {cache:'reload'})) : files;
 /* оболочка в новый кеш: иконки — из кеша прежней версии, если там есть тот же адрес (тот же хэш — тот же файл), остальное — из сети */
 async function fillShell(files) {
   const c = await caches.open(CACHE), old = (await caches.keys()).filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE), net = [];

@@ -377,18 +377,37 @@ await page.close();
     check(s.step === 'more' && s.count === 'Шаг 4 из 4' && !s.skip, 'последний шаг — время и опыт, без «Пропустить»');
     check(await p.evaluate(() => ['fr-q-dur', 'fr-q-lvl', 'fr-q-joint'].every(id => document.querySelector(`[aria-labelledby="${id}"][role="group"]`)) && $('[data-fr-protect="knees"]') === $('[data-fr-protect]')),
       'время, опыт и «Что беречь» — группы с заголовками; колени — первыми');
+    /* 4.116 (решение владельца, вопрос 7; Кира 3, Галина 17, Михаил Аркадьевич 10): «Что беречь» и «Здоровье» — две свёрнутые
+       кнопки, «Показать план» — на первом экране телефона 390 × 844 без прокрутки (было: на 1473 px) */
+    {
+      const f = await p.evaluate(() => ({ next: Math.round($('#fr-next').getBoundingClientRect().bottom), vh: innerHeight, scroll: $('#first-run').scrollTop,
+        folds: [...document.querySelectorAll('[data-fr-fold]')].map(b => b.dataset.frFold + ':' + b.getAttribute('aria-expanded') + ':' + b.getAttribute('aria-controls')).join(),
+        hidden: ['joint', 'health'].every(k => $('#fr-fp-' + k).hidden), chips: [...document.querySelectorAll('[data-fr-protect], [data-fr-health]')].filter(b => b.offsetParent).length,
+        sum: [...document.querySelectorAll('.fr-fold-s')].map(x => x.textContent).join(' | '), h: Math.min(...[...document.querySelectorAll('.fr-fold')].map(b => b.getBoundingClientRect().height)) }));
+      check(f.next <= f.vh && f.scroll === 0 && f.folds === 'joint:false:fr-fp-joint,health:false:fr-fp-health' && f.hidden && !f.chips && f.sum === 'Ничего не отмечено | Ничего не отмечено' && f.h >= 44,
+        `шаг 4 на 390 × 844: «Что беречь» и «Здоровье» свёрнуты, «Показать план» на экране без прокрутки (${JSON.stringify(f)})`);
+    }
+    await p.click('[data-fr-fold="joint"]');
+    check(await p.evaluate(() => $('[data-fr-fold="joint"]').getAttribute('aria-expanded') === 'true' && !$('#fr-fp-joint').hidden && $('#fr-fp-health').hidden && !!$('[data-fr-protect="knees"]').offsetParent),
+      '«Что беречь» раскрывается по касанию, «Здоровье» остаётся свёрнутым');
     await p.click('#fr-back'); s = await st(p);
     check(s.step === 'goal' && await pressed(p, '[data-fr-goal]') === 'cut' && s.focus === 'fr-title', 'кнопка «Назад» — на цель, выбор отмечен');
     await p.click('[data-fr-goal="cut"]'); await p.keyboard.press('Escape'); s = await st(p);
     check(s.open && s.step === 'goal', 'Esc — тоже на шаг назад, окно открыто');
     await p.click('[data-fr-goal="cut"]');
+    check(await p.evaluate(() => $('[data-fr-fold="joint"]').getAttribute('aria-expanded') === 'false' && $('#fr-fp-joint').hidden), 'вернулся на шаг 4 — «Что беречь» снова свёрнуто');
+    await p.click('[data-fr-fold="joint"]');
     await p.click('[data-fr-dur="short"]'); await p.click('[data-fr-level="mid"]'); await p.click('[data-fr-protect="knees"]'); await p.click('[data-fr-protect="lumbar"]'); await p.click('[data-fr-protect="lumbar"]');
     check(await pressed(p, '[data-fr-dur]') === 'short' && await pressed(p, '[data-fr-level]') === 'mid' && await pressed(p, '[data-fr-protect]') === 'knees', 'время и опыт — один ответ, суставы — отметки');
     /* 4.113, Елена 1: «Грыжа диска» включает «Поясницу» и держит её — касание «Поясницы» ничего не снимает и говорит, как снять */
     await p.click('[data-fr-protect="disc"]'); await p.click('[data-fr-protect="lumbar"]');
     check(await pressed(p, '[data-fr-protect]') === 'disc,knees,lumbar' && /остаётся, пока отмечено «Грыжа диска \(поясница\)»/.test(await p.textContent('#fr-held')), 'первые вопросы: строгая отметка держит обычную, сказано, как снять');
+    check(await p.textContent('#fr-fs-joint') === 'Отмечено: колени, поясница, грыжа диска (поясница). План будет бережным.', `на кнопке «Что беречь» — что отмечено и что план бережный (${await p.textContent('#fr-fs-joint')})`);
     await p.click('[data-fr-protect="disc"]'); await p.click('[data-fr-protect="lumbar"]');
     check(await pressed(p, '[data-fr-protect]') === 'knees' && !(await p.textContent('#fr-held')), 'строгая снимается своим касанием, затем обычная');
+    /* свернуть — не спрятать: отмеченное видно на свёрнутой кнопке */
+    await p.click('[data-fr-fold="joint"]');
+    check(await p.evaluate(() => $('#fr-fp-joint').hidden && $('#fr-fs-joint').textContent === 'Отмечено: колени' && $('#fr-fs-health').textContent === 'Ничего не отмечено'), 'свёрнутое «Что беречь» — «Отмечено: колени»');
     await p.click('#fr-next'); await p.waitForTimeout(400);
     const after = await p.evaluate(() => ({ open: $('#first-run').open, goal: S.goal, level: S.level, dur: S.dur, place: S.place, equip: S.equip.slice().sort().join(), protect: S.protect.join(),
       groups: S.groups.length, fold: S.fold.setup, folded: $('.setup').classList.contains('folded'), planTop: $('#plan').getBoundingClientRect().top, vh: innerHeight, min: plan.minutes,
@@ -2046,11 +2065,12 @@ const fakeBluetooth = () => {
   check(JSON.stringify(got.names) === JSON.stringify(sent) && got.place === 'Дом' && got.mine === 0, 'по ссылке — те же упражнения, что у тренера, в месте «Дом»; свои отметки не тронуты');
   check(Math.abs(got.top) < 100 && got.folded && got.plans.join() === 'Анна, низ', `после «Добавить»: план вверху (${Math.round(got.top)}), параметры свёрнуты, пустого «Мой план» нет`);
   await R.ctx.close();
-  /* первый запуск со ссылкой: сначала вопросы, потом план */
+  /* первый запуск со ссылкой (4.116, Кира 6; было: сначала вопросы): сначала окно плана, вопросы — если окно закрыли; подробно —
+     ui-check-4116.mjs */
   const F = await phone({ firstRun: true }); await F.pg.goto(base + link.slice(link.indexOf('#'))); await F.pg.waitForTimeout(1200);
-  check(await F.pg.evaluate(() => document.documentElement.classList.contains('first-run') && !document.querySelector('#plan-in[open]') && /откроется план, который вам прислали/.test(document.querySelector('#fr-lead').textContent)), 'первый запуск со ссылкой: сначала вопросы, о плане сказано');
-  await F.pg.click('#fr-skip'); await F.pg.waitForTimeout(300);
-  check(await F.pg.evaluate(() => !!document.querySelector('#plan-in[open]')), 'после вопросов — окно плана по ссылке');
+  check(await F.pg.evaluate(() => !document.documentElement.classList.contains('first-run') && !!document.querySelector('#plan-in[open]')), 'первый запуск со ссылкой: сначала окно плана, без вопросов');
+  await F.pg.click('#pi-close'); await F.pg.waitForTimeout(300);
+  check(await F.pg.evaluate(() => document.querySelector('#first-run').open && document.documentElement.classList.contains('first-run')), 'закрыл окно плана — первые вопросы');
   await F.ctx.close();
   /* обрезанная ссылка; вставленный текст со ссылкой и без */
   const X = await phone(); await X.pg.goto(base + link.slice(link.indexOf('#'), link.length - 40)); await loaded(X.pg); await X.pg.waitForTimeout(500);
@@ -2296,6 +2316,10 @@ const fakeBluetooth = () => {
 /* 4.114, тренировка: запись подхода — отдельным модулем (быстрая кнопка на отдыхе, «Исправить последнюю запись», экран
    подхода, двойные касания, проверка веса, килограммы и фунты, середина тренировки) */
 await (await import('./ui-check-4114.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+
+/* 4.116, первый вход и «Поделиться» — отдельным модулем (сервис-воркер, заставка, «Поделиться планом» наверху, ссылка на план,
+   свой план, системная «Назад» и «Журнал» при запуске, картинка итога); четвёртый шаг вопросов — в блоке мастера выше */
+await (await import('./ui-check-4116.mjs')).default({ browser, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

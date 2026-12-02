@@ -62,8 +62,11 @@ await scan('first run: where');
 await page.click('[data-fr-place="home"]'); await scan('first run: equipment');
 await page.click('[data-fr-eq="db"]'); await page.click('[data-fr-eq="band"]'); await page.click('[data-fr-eq="abwheel"]'); await scan('first run: nothing checked');
 await page.click('#fr-next'); await scan('first run: goal');
-await page.click('[data-fr-goal="gentle"]'); await page.click('[data-fr-dur="short"]'); await page.click('[data-fr-level="beg"]'); await page.click('[data-fr-protect="knees"]');
-await scan('first run: time and experience');
+await page.click('[data-fr-goal="gentle"]'); await scan('first run: time and experience, folded');
+/* 4.116: «Что беречь» и «Здоровье» свёрнуты — раскрываем оба, отмечаем колени и давление: подписи на свёрнутой кнопке тоже */
+await page.click('[data-fr-dur="short"]'); await page.click('[data-fr-level="beg"]'); await page.click('[data-fr-fold="joint"]'); await page.click('[data-fr-fold="health"]'); await page.click('[data-fr-protect="knees"]');
+await page.click('[data-fr-health="heart"]'); await scan('first run: time and experience');
+await page.click('[data-fr-health="heart"]');
 await page.click('#fr-next'); await page.waitForTimeout(200);
 await run(`(()=>{setSetupFold(false);})()`); await scan('first run: plan after');
 for (const dur of ['short', 'mid', 'long']) for (const mode of ['single', 'program']) {
