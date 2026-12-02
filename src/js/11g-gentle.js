@@ -284,7 +284,7 @@ function gentleHtml() {
   const strict = protectOn(S).filter(id => STRICT_NOTE[id]), health = typeof ensureHealth === 'function' && ensureHealth(S).length > 0;
   const strictHtml = strict.length ? `<p>${esc(strict.map(id => STRICT_NOTE[id]).join(' '))}${!gentle && !health && typeof goalOverLine === 'function' ? ' ' + esc(goalOverLine()) : ''}</p>` : '';
   /* стоп-сигналы — один раз: при отметке «Здоровье» они в её плашке прямо над этой (Михаил Аркадьевич 14) */
-  return `<details class="gentle-box"${ensureFold(S).gentle ? '' : ' open'}><summary>Бережный режим: правило боли и когда остановиться</summary>${lead}${strictHtml}
+  return `<details class="gentle-box"${foldShut(ensureFold(S).gentle) ? '' : ' open'}><summary>Как заниматься бережно и когда остановиться</summary>${lead}${strictHtml}
     <p><b>Боль в суставах во время упражнения</b> по шкале от 0 до 10: до 2 — продолжайте; 3–5 — можно, если к утру боль проходит и от недели к неделе не нарастает; больше 5 — остановитесь, уменьшите вес или амплитуду либо замените упражнение.</p>
     ${health ? '' : `<p class="gentle-stop">${HEART_STOP}</p>`}
     <p class="gentle-warn">Правило боли взято из лечения боли в ахилловом сухожилии, нагрузка — из рекомендаций для здоровых взрослых: это ориентир, а не лечение. После травмы или операции, при острой боли, отёке, онемении, ощущении нестабильности сустава — сначала к врачу или реабилитологу.</p></details>`;
@@ -324,5 +324,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('toggle', e => {
   if (!e.target.classList || !e.target.classList.contains('gentle-box')) return;
-  ensureFold(S).gentle = !e.target.open; saveSettings();
+  /* запоминается только то, что сменил человек: событие toggle приходит и после отрисовки уже раскрытого блока */
+  const shut = !e.target.open, f = ensureFold(S); if (shut === foldShut(f.gentle)) return;
+  f.gentle = shut ? true : 'open'; saveSettings();
 }, true);

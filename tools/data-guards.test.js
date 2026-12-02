@@ -168,7 +168,7 @@ test('no history, sets logged today: «Сегодня: 1 из 3…» instead of 
   a.todaySession('dbbench', true).s = [[20, 10], [22, 8]];
   assert.equal(a.suggest(a.item('dbbench')).text, 'Сегодня: 2 из 3.', 'different weights — no «same weight» advice');
   a.todaySession('dbbench', true).s = [[20, 10], [20, 10], [20, 9]];
-  assert.equal(a.suggest(a.item('dbbench')).text, 'Сегодня: 3 из 3. Упражнение выполнено — в следующий раз здесь будет подсказка по прогрессии.');
+  assert.equal(a.suggest(a.item('dbbench')).text, 'Сегодня: 3 из 3. Упражнение выполнено — в следующий раз здесь будет подсказка, что изменить.');
   assert(!a.logRows(a.item('dbbench')).html.includes('Первая запись'));
   /* с историей подсказка прежняя — по прошлой тренировке */
   const b = app({ past: { dbbench: [[20, 8], [20, 8], [20, 8]] }, today: { dbbench: [[20, 9]] } });

@@ -9,3 +9,7 @@
   body { -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-chars:13 4 4; }
   .logo, .bs-logo, input, select, textarea, code, kbd { -webkit-hyphens:manual; hyphens:manual; }
 }
+
+/* Значок типа упражнения в карточке («много мышц» / «прицельное»): заглавными моноширинными буквами «МНОГО МЫШЦ» читался как
+   окрик и служебная пометка (Кира 12, Галина 10 — список 4.112). Слова те же — обычными буквами, как подпись рядом */
+.c-type { font:500 .75rem/1.1 var(--f-body); text-transform:none; letter-spacing:0; }

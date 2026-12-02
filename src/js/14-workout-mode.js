@@ -19,6 +19,11 @@ const ScreenAwake=(()=>{
 })();
 /* удержания с таймером — упражнения на время, кроме кардио (беговая дорожка, прыжки — не удержание) */
 const isHold=ex=>ex.kind==='time'&&ex.g!=='cardio';
+/* Подпись подхода. «Классика» перед номером ничего не говорит (4.118, Галина 9: «Классика · подход 1 из 2»): у обычных подходов —
+   «Подход 1 из 2»; у суперсета, круговой и статодинамики — их слова, как раньше. Слово формата хранится и в начатой тренировке
+   (на языке, где её начали), поэтому — регулярным выражением на обоих языках */
+const CLASSIC_PHASE=/^(?:Классика|Straight sets)$/;
+function setLabel(s){return s.phase&&!CLASSIC_PHASE.test(s.phase)?`${s.phase} · подход ${s.k+1} из ${s.n}`:`Подход ${s.k+1} из ${s.n}`;}
 function workoutQueue(p){
   const q=[];
   for(const b of p.blocks){
@@ -204,7 +209,7 @@ function workoutShow(index){
   const prev=sg.prev?.s[s.k]||sg.prev?.s.filter(Boolean).slice(-1)[0];
   $('#wv-active').hidden=false;$('#wv-rest').hidden=true;$('#wv-finish').hidden=true;
   $('#wv-title').textContent=it.name;$('#wv-exercise').value=ex.id;paintExerciseTools();
-  $('#wv-set-label').textContent=`${s.phase} · подход ${s.k+1} из ${s.n}`;
+  $('#wv-set-label').textContent=setLabel(s);
   $('#wv-equipment').textContent=it.eqLine;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */
   $('#wv-target').textContent=planReps(it.rx,s.k)+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
@@ -445,7 +450,7 @@ function workoutRestTaken(){
 function workoutShowRest(o={}){
   holdStop();TapGuard.mark();$('#wv-active').hidden=true;$('#wv-rest').hidden=false;$('#wv-finish').hidden=true;RestAlarm.paintButton($('#wv-sound'));RestAlarm.paintPrefs();
   const next=workout.queue[workout.next];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · подход ${next.k+1} из ${next.n} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=workout.sideNote||restNote();workout.sideNote='';workout.restOver=null;paintRestPause();workoutTick();
   /* экран отдыха — с начала, фокус на «Перейти к подходу»; при крупном масштабе кнопка докручивается в окно, а таймер
      остаётся сверху (.wv-rest-clock прилипает к верху — 40-workout-flow.css) */
@@ -486,13 +491,15 @@ function workoutQuickSet(){
   const r=readSetInput(loadType(ex)==='none'?'':D.kg,D.reps,ex);
   if(r.bad||setDoubt(it,[r.kg],[r.reps],s.k))return null;
   /* числа — как в полях подхода (вес — в выбранной единице) */
-  return{s,text:r.kg!=null?`${String(D.kg).trim()} ${wUnit()} × ${String(D.reps).trim()}`:`${String(D.reps).trim()} ${ex.kind==='time'?'с':ex.kind==='dist'?'м':'повт.'}`};
+  /* say — для диктора: «14 повторов», а не «14 повт.» с точкой перед точкой фразы (Галина 9: «14 повт.. Отдых») */
+  const reps=String(D.reps).trim();
+  return{s,text:r.kg!=null?`${String(D.kg).trim()} ${wUnit()} × ${reps}`:`${reps} ${ex.kind==='time'?'с':ex.kind==='dist'?'м':'повт.'}`,say:r.kg==null&&!ex.kind?`${reps} ${repsWord(reps)}`:null};
 }
 function paintQuick(){
   const b=$('#wv-quick'),note=$('#wv-quick-note');if(!b)return;
   const q=workoutQuickSet();b.hidden=!q;if(note)note.hidden=!q;
   if(q){const t=`${'Записать следующий подход:'} ${q.text}`;if(b.textContent!==t)b.textContent=t;}
-  workout.quickText=q?q.text:'';
+  workout.quickText=q?(q.say||q.text):'';
   /* защита считается от показа экрана отдыха (после перерисовки, Артём 1): до этого — выключена */
   const w=workout,mark=w.quickMark=(w.quickMark||0)+1;w.quickAt=Infinity;b.setAttribute('aria-disabled','true');clearTimeout(w.quickT);
   afterPaint(()=>{if(workout!==w||w.quickMark!==mark)return;w.quickAt=Date.now();w.quickT=setTimeout(()=>{if(workout===w&&w.quickMark===mark)b.removeAttribute('aria-disabled');},WV_QUICK_GUARD);});
@@ -518,7 +525,7 @@ function workoutRestOther(){
   const n=workoutNextOpen();if(n===workout.next)return;
   if(n<0){workoutFinish();return;}
   const was=workout.queue[workout.next];workout.next=n;const next=workout.queue[n];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · подход ${next.k+1} из ${next.n} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=`${'Подход'} ${was.k+1} ${'записан в другой вкладке.'} ${'Далее:'} ${stepSay(next)}.`;
   paintQuick();saveWorkout();
 }

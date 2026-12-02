@@ -52,3 +52,27 @@ test('medications: blood sugar and diuretics lines in the Health box only with t
     if (lang === 'en') assert.doesNotMatch(on.replace(/<[^>]+>/g, ' '), /[А-Яа-яЁё]/);
   }
 });
+
+/* ---------- слова (п. 2 плана 4.118: Галина 9, 10; тон — Кира; список 4.112) ---------- */
+test('words: set label without «Классика», hold seconds with a unit, plain warnings and hints', () => {
+  const ru = loadApp({ lang: 'ru' }), en = loadApp({ lang: 'en' });
+  /* «Классика · подход 1 из 2» → «Подход 1 из 2»; у суперсета, круговой и статодинамики — их слова */
+  assert.deepEqual(ru.json(`[setLabel({phase:'Классика',k:0,n:2}),setLabel({phase:'Статодинамика · серия 1 из 2',k:1,n:6}),setLabel({phase:'Круг 2 из 3',k:1,n:3})]`),
+    ['Подход 1 из 2', 'Статодинамика · серия 1 из 2 · подход 2 из 6', 'Круг 2 из 3 · подход 2 из 3']);
+  assert.equal(en.json(`setLabel({phase:workoutQueue(buildPlan())[0].phase,k:0,n:2})`), 'Set 1 of 2');
+  assert.equal(en.json(`setLabel({phase:'Классика',k:0,n:2})`), 'Set 1 of 2', 'тренировка, начатая в русской версии');
+  assert.equal(ru.json(`workoutQueue(buildPlan())[0].phase`), 'Классика', 'в сохранённой тренировке формат прежний');
+  /* удержание в журнале: «20 с · 20 с», а не «20 · 20» (Галина 10); подходы с повторами — как были */
+  const strip = s => s.replace(/<[^>]+>/g, '').replace(/ /g, ' ');
+  assert.equal(strip(ru.json(`setsText([[0,20],null,[0,25]],EXI.plank)`)), '20 с · 25 с');
+  assert.equal(strip(en.json(`setsText([[0,20],[0,25]],EXI.plank)`)), '20 s · 25 s');
+  assert.equal(strip(ru.json(`setsText([[0,12],[0,10]],EXI.pushup)`)), '12 · 10');
+  /* «Без упражнений осталось: приводящие» → с пояснением «где это» */
+  ru.get(`S.places=PLACE_DEFAULTS.map(p=>({...p,equip:p.equip.slice()}));S.places.push({id:'none',name:'Пусто',equip:[]});S.place='none';S.adapt=null;ensurePlaces(S);Object.assign(S,{mode:'single',format:'classic',goal:'mass',level:'mid',groups:['chest','adductors'],count:6,seed:7,protect:[],dur:null});LOG.data={};`);
+  assert.match(ru.json(`warnHtml(buildPlan())`), /Здесь нечем нагрузить: приводящие \(внутренняя поверхность бедра\)\. Для этого нужно другое оборудование\./);
+  /* «отягощение», «подсказка по прогрессии», «3D-вид · 5 ракурсов», «Цвет — учебная схема» — нигде в коде интерфейса */
+  const fs = require('node:fs'), path = require('node:path'), dir = path.join(__dirname, '../src/js');
+  const src = fs.readdirSync(dir).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const w of ['добавьте отягощение', 'Добавьте отягощение', 'с отягощением', 'подсказка по прогрессии', '3D-вид · 5 ракурсов', 'Цвет — учебная схема', 'Бережный режим: правило боли', 'Последние тренировки · объём'])
+    assert(!src.includes(w), w);
+});

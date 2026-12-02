@@ -388,7 +388,7 @@ function mountFigures() {
     const F={btn,it,f:null,av:null,card:true,vis:false,far:true,seen:0,active:false,paused:reduceMotion,clock:0,durations:motionDurations(it)};
     figs.push(F);
     const tile=btn.closest('.motion-tile');
-    if(motionProfile(it.ex.anim)){const note=document.createElement('p');note.className='muscle-tile-note';note.textContent='Цвет — учебная схема';note.hidden=!motionPrefs.muscles;tile.appendChild(note);}
+    if(motionProfile(it.ex.anim)){const note=document.createElement('p');note.className='muscle-tile-note';note.textContent='Цвет мышц — примерный';note.hidden=!motionPrefs.muscles;tile.appendChild(note);}
     {const note=document.createElement('p');note.className='figure-tile-note';note.hidden=true;tile.appendChild(note);}
     const pause=tile.querySelector('[data-motion-pause]');
     if(pause){pause.textContent=F.paused?'Пуск':'Пауза';pause.setAttribute('aria-label',`${F.paused?'Пуск':'Пауза'}: ${it.name}`);}

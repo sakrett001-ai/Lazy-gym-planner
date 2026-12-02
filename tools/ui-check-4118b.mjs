@@ -32,6 +32,50 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await p.close();
   }
 
+  /* ---------- слова на экране тренировки (Галина 9) ----------
+     «Классика · подход 1 из 2» → «Подход 1 из 2»; быстрая запись подхода без веса — диктору «12 повторов», без «12 повт..» */
+  {
+    const p = await open(390, 844);
+    await p.evaluate(() => { S.customs = [{ id: 't1', name: 'Проверка', items: [{ id: 'pushup' }, { id: 'plank' }] }]; S.custom = 't1'; ensureCustoms(S); Object.assign(S, { mode: 'custom', goal: 'mass', level: 'mid', format: 'classic' }); LOG.data = {}; regen(); });
+    await p.click('#start-workout'); await tick(200);
+    const label = await p.evaluate(() => $('#wv-set-label').textContent);
+    await p.evaluate(() => { $('#wv-reps').value = '12'; $('#wv-done').click(); }); await tick(1700);
+    const next = await p.evaluate(() => $('#wv-next-detail').textContent);
+    await p.evaluate(() => $('#wv-quick').click()); await tick(150);
+    const said = await p.evaluate(() => $('#wv-say').textContent), btn = await p.evaluate(() => $('#wv-quick').textContent);
+    check(/^Подход 1 из \d+$/.test(label) && /^Подход 2 из \d+ · /.test(next) && /^Записан следующий подход: 12 повторов\. Отдых /.test(said) && !/\.\./.test(said) && /12 повт\.$/.test(btn),
+      `тренировка: «Подход 1 из N» без «Классика», диктору «12 повторов» без двух точек, на кнопке — «12 повт.» (${JSON.stringify({ label, next, said, btn })})`);
+    await p.evaluate(() => closeWorkout());
+    await p.close();
+  }
+
+  /* ---------- восемь экранов до первого упражнения при шрифте 200 % (Галина 10) ----------
+     План Галины Ивановны: дом без снаряжения, «Бережно», 20–30 мин, новичок, колени и поясница, давление. На 4.117.0 при шрифте
+     200 % на 412 px первая карточка — на 8-м экране (6735 px). Теперь при крупном тексте «Бережный режим» сначала свёрнут
+     (раскрывается касанием, выбор запоминается), «Здоровье» раскрыто */
+  {
+    const p = await open(412, 839, { isMobile: true, hasTouch: true });
+    const setup = () => p.evaluate(() => { firstRunApply({ place: 'home', equip: [], equipFor: 'home', goal: 'gentle', dur: 'short', level: 'beg', protect: ['knees', 'lumbar'], health: ['heart'] }); S.fold = null; ensureFold(S).setup = true; S.fold.load = true; regen(); scrollTo(0, 0); });
+    await setup();
+    const normal = await p.evaluate(() => ({ gentle: document.querySelector('.gentle-box').open, health: document.querySelector('.health-box').open }));
+    await p.addStyleTag({ content: 'html{font-size:200%}' }); await setup(); await tick(150);
+    const big = await p.evaluate(() => ({ gentle: document.querySelector('.gentle-box').open, health: document.querySelector('.health-box').open, summary: document.querySelector('.gentle-box summary').textContent, screens: +((document.querySelector('#plan .card').getBoundingClientRect().top + scrollY) / innerHeight).toFixed(1), stored: S.fold.gentle }));
+    await p.evaluate(() => { const s = document.querySelector('.gentle-box summary'); s.scrollIntoView({ block: 'center' }); s.click(); }); await tick(150);
+    await p.evaluate(() => regen()); await tick(100);
+    const reopened = await p.evaluate(() => ({ open: document.querySelector('.gentle-box').open, stored: S.fold.gentle }));
+    check(normal.gentle && normal.health && !big.gentle && big.health && big.stored === false && big.screens < 7 && /^Как заниматься бережно и когда остановиться$/.test(big.summary.trim()) && reopened.open && reopened.stored === 'open',
+      `шрифт 200 %: «Бережный режим» сначала свёрнут, «Здоровье» раскрыто, первая карточка ближе (было 8 экранов); раскрытый касанием — запоминается (${JSON.stringify({ normal, big, reopened })})`);
+    await p.close();
+  }
+
+  /* ---------- карточка: значок типа и подпись миниатюры (список слов 4.112: «МНОГО МЫШЦ», «3D-вид · 5 ракурсов») ---------- */
+  {
+    const p = await open(390, 844);
+    const c = await p.evaluate(() => { const t = document.querySelector('#plan .card .c-type'), cs = getComputedStyle(t); return { text: t.textContent, shown: t.innerText, tt: cs.textTransform, v: document.querySelector('#plan .card .illus-v').textContent }; });
+    check(['много мышц', 'прицельное'].includes(c.text) && c.shown === c.text && c.tt === 'none' && c.v === 'Крупно, со всех сторон', `карточка: значок «много мышц» обычными буквами, подпись миниатюры «Крупно, со всех сторон» (${JSON.stringify(c)})`);
+    await p.close();
+  }
+
   /* ---------- перенос длинных слов на узком экране (решение по ревью 4.117, часть Б, вопрос 1) ----------
      На телефоне — перенос по слогам с дефисом для слов длиннее 12 букв, по языку страницы; на компьютере — как раньше.
      Словарей переносов в безголовом Chromium нет: здесь проверяются правило и язык страницы, сам перенос — на телефоне */
