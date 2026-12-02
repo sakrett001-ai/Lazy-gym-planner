@@ -509,7 +509,7 @@ function openMotionItem(it,clock=0){
 }
 /* fromBack — закрыт системной «Назад»: запись истории уже снята */
 function closeMotion(fromBack) {
-  const d=$('#motion-view');disposeMotion(detailMotion);detailMotion=null;closeGallery();
+  const d=$('#motion-view');disposeMotion(detailMotion);detailMotion=null;closeGallery();$('#mv-projections')?.classList.remove('stuck');
   if(d&&d.open)d.close();
   if(fromBack!==true)OverlayBack.closed('motion');
   document.documentElement.classList.remove('motion-open');

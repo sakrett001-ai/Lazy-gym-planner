@@ -128,7 +128,10 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await at(400);
     const down = await p.evaluate(() => { const v = $('#motion-view'), lab = document.querySelector('.mv-range-label'), pr = $('#mv-projections'); return v.scrollTop + lab.getBoundingClientRect().top - pr.getBoundingClientRect().bottom + 12; });
     const under = await at(down);
-    check(rest.pos === 'sticky' && !rest.stuck && rest.shadow === 'none' && under.stuck && under.under && under.shadow !== 'none', `разбор: прилипшая сцена с нижним краем, пока под неё уходит «Положение в повторении»; в начале — без края (${JSON.stringify({ rest, under })})`);
+    /* закрыли прокрученный разбор и открыли снова — край не остаётся от прошлого раза */
+    await p.evaluate(() => { closeMotion(); openMotionItem(previewItem('squat')); }); await tick(200);
+    const again = await p.evaluate(() => ({ stuck: $('#mv-projections').classList.contains('stuck'), top: $('#motion-view').scrollTop }));
+    check(rest.pos === 'sticky' && !rest.stuck && rest.shadow === 'none' && under.stuck && under.under && under.shadow !== 'none' && !again.stuck, `разбор: прилипшая сцена с нижним краем, пока под неё уходит «Положение в повторении»; в начале и после повторного открытия — без края (${JSON.stringify({ rest, under, again })})`);
     await p.evaluate(() => closeMotion());
     await p.close();
   }
