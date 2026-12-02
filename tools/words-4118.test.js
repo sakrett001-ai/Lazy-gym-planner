@@ -9,10 +9,11 @@ const { loadApp } = require('./lang-model');
 test('split note: push / pull / legs on three days says each muscle works once a week, Full body is better for growth', () => {
   const ru = loadApp({ lang: 'ru' }), en = loadApp({ lang: 'en' });
   const r = ru.json(`[splitNote('ppl',3),splitNote('ppl',5),splitNote('full',3),splitNote('ul',4)]`);
-  assert.match(r[0], /^Толкающие мышцы.*При трёх тренировках каждая мышца работает раз в неделю — для роста лучше «Всё тело»\.$/);
-  for (const t of r.slice(1)) assert.doesNotMatch(t, /При трёх тренировках/);
+  /* «3», как «При 5 тренировках» в описании сплита; «Всё тело» — с неразрывным пробелом (кавычки не расходятся по строкам) */
+  assert.match(r[0], /^Толкающие мышцы.*При 5 тренировках.* При 3 тренировках каждая мышца работает раз в неделю — для роста лучше «Всё\u00a0тело»\.$/);
+  for (const t of r.slice(1)) assert.doesNotMatch(t, /При 3 тренировках/);
   const e = en.json(`[splitNote('ppl',3),splitNote('ppl',5)]`);
-  assert.match(e[0], /each muscle gets trained only once — to build muscle, Full body works better\.$/);
+  assert.match(e[0], /With 5 workouts.* With 3 workouts, each muscle gets trained only once a week — to build muscle, Full\u00a0body works better\.$/);
   assert.doesNotMatch(e[1], /only once/);
   assert.doesNotMatch(e.join(' '), /[А-Яа-яЁё]/);
 });
