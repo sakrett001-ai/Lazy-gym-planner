@@ -67,20 +67,82 @@ async function inflateBytes(bytes, max) {
   try { return await streamBytes(new Blob([bytes]).stream().pipeThrough(new DS('deflate-raw')), max); } catch (e) { return {bad:true}; }
 }
 
+/* ---------- плотная ссылка (4.118, Кира 8; решение владельца 7.4.116.1) ----------
+   «y» и base64url сжатого JSON-массива: план тот же, что в «z», но по местам, без названий полей. Коды цели, формата, уровня —
+   номерами, мышцы и инвентарь места — битовой маской по замороженным спискам (DENSE_*: порядок не меняется, новое — только
+   в конец; код не из списка идёт строкой), имя плана и места не пишется, если есть ключ имени (получатель берёт имя по ключу на
+   своём языке — cleanPlan, cleanPlaceIn). Типичный план на день — примерно втрое короче «z» (tools/plan-link-dense.test.js).
+   Читается в обычный файл плана (denseToFile) и дальше — тем же readPlanFile: те же проверки и пределы. Личных данных в нём
+   нет, как и в «z»: отметок «Что беречь», здоровья, журнала — нет и в самом плане ссылки (exportPlan, opts.link).
+   Старые ссылки «z» и «j» читаются как раньше. */
+const DENSE_V = 1;
+const DENSE_GOALS = ['strength', 'mass', 'cut', 'gentle'], DENSE_FORMATS = ['classic', 'superset', 'circuit', 'static'], DENSE_LEVELS = ['beg', 'mid', 'adv'];
+const DENSE_GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'glutes', 'quads', 'adductors', 'hams', 'calves', 'cardio'];
+const DENSE_EQUIP = ['db', 'bb', 'kb', 'band', 'abwheel', 'bench', 'incline', 'decline', 'abbench', 'preacher', 'pullup', 'dipbars', 'captain', 'cable', 'smith',
+  'legpress', 'legext', 'legcurl', 'pecdeck', 'hyper', 'hack', 'chestpress', 'shoulderpress', 'leverrow', 'tbar', 'gravitron', 'abductor', 'calfseat', 'calfstand',
+  'treadmill', 'bike', 'rower', 'elliptical', 'stairs'];
+/* хвостовые пустые места массива — долой */
+const denseTrim = a => { while (a.length && a[a.length - 1] == null) a.pop(); return a; };
+const denseCode = (list, v) => { const i = list.indexOf(v); return i >= 0 ? i : v == null ? null : v; };
+const denseWord = (list, v) => Number.isInteger(v) ? list[v] : typeof v === 'string' ? v : undefined;
+/* список кодов → маска (число до 2^53) и коды не из списка строками: [маска, 'новое', …] или одна маска */
+function denseMask(ids, list) {
+  let m = 0; const rest = [];
+  for (const id of Array.isArray(ids) ? ids : []) { const i = list.indexOf(id); if (i >= 0) { if (!(Math.floor(m / 2 ** i) % 2)) m += 2 ** i; } else if (typeof id === 'string') rest.push(id); }
+  return rest.length ? [m, ...rest] : m;
+}
+function denseUnmask(v, list) {
+  const [m, ...rest] = Array.isArray(v) ? v : [v];
+  if (!Number.isSafeInteger(m) || m < 0) return [];
+  return list.filter((id, i) => Math.floor(m / 2 ** i) % 2).concat(rest.filter(x => typeof x === 'string'));
+}
+/* файл плана (planFileObject с link) → плотный массив */
+function denseFromFile(o) {
+  const place = p => p ? denseTrim([p.auto ? null : p.name, p.auto || null, denseMask(p.equip, DENSE_EQUIP), p.dw || null]) : null;
+  const item = it => denseTrim([it.id, it.sets ?? null, it.rest ?? null, it.reps ?? null, it.tempo || null, it.kg ?? null, it.note || null, it.ss === false ? 0 : null]);
+  return denseTrim([DENSE_V, (o.plans || []).map(p => denseTrim([(p.items || []).map(item), p.auto ? null : p.name, p.auto || null, denseCode(DENSE_GOALS, p.goal), denseCode(DENSE_FORMATS, p.format),
+    denseCode(DENSE_LEVELS, p.level), p.groups ? denseMask(p.groups, DENSE_GROUPS) : null, place(p.place), p.week || null, p.group || null, p.gauto || null, p.for || null, p.note || null])), o.from || null]);
+}
+/* плотный массив → файл плана (как его пишет planFileObject); не массив — null */
+function denseToFile(a) {
+  if (!Array.isArray(a) || !Number.isInteger(a[0]) || !Array.isArray(a[1])) return null;
+  const str = v => typeof v === 'string' ? v : undefined, put = (o, k, v) => { if (v !== undefined && v !== null) o[k] = v; return o; };
+  const plans = a[1].filter(Array.isArray).map(p => {
+    const o = {};
+    put(o, 'name', str(p[1])); put(o, 'auto', str(p[2]));
+    if (o.name === undefined && !o.auto) o.name = '';
+    put(o, 'goal', denseWord(DENSE_GOALS, p[3])); put(o, 'format', denseWord(DENSE_FORMATS, p[4])); put(o, 'level', denseWord(DENSE_LEVELS, p[5]));
+    if (p[6] != null) o.groups = denseUnmask(p[6], DENSE_GROUPS);
+    if (Array.isArray(p[7])) { const q = p[7], pl = {}; put(pl, 'name', str(q[0])); put(pl, 'auto', str(q[1])); if (pl.name === undefined) pl.name = ''; pl.equip = denseUnmask(q[2], DENSE_EQUIP); if (q[3] && typeof q[3] === 'object') pl.dw = q[3]; o.place = pl; }
+    put(o, 'week', Number.isInteger(p[8]) ? p[8] : undefined); put(o, 'group', str(p[9])); put(o, 'gauto', str(p[10])); put(o, 'for', str(p[11])); put(o, 'note', str(p[12]));
+    o.items = (Array.isArray(p[0]) ? p[0] : []).filter(Array.isArray).map(it => {
+      const x = {id:String(it[0] ?? '')};
+      put(x, 'sets', it[1]); put(x, 'rest', it[2]); put(x, 'reps', it[3]); put(x, 'tempo', it[4]); put(x, 'kg', it[5]); put(x, 'note', it[6]); if (it[7] === 0) x.ss = false;
+      return x;
+    });
+    return o;
+  });
+  const o = {format:PLAN_FILE, version:a[0] > DENSE_V ? PLAN_FILE_V + 1 : PLAN_FILE_V};
+  if (typeof a[2] === 'string') o.from = a[2];
+  o.plans = plans;
+  return o;
+}
+
 /* ---------- ссылка ---------- */
 async function planLinkEncode(obj) {
-  const raw = new TextEncoder().encode(JSON.stringify(obj)), z = await deflateBytes(raw);
-  return z ? 'z' + b64uEncode(z) : 'j' + b64uEncode(raw);
+  const dense = new TextEncoder().encode(JSON.stringify(denseFromFile(obj))), z = await deflateBytes(dense);
+  /* сжатия нет (старый браузер) — прежний «j»: его читают и прежние версии приложения */
+  return z ? 'y' + b64uEncode(z) : 'j' + b64uEncode(new TextEncoder().encode(JSON.stringify(obj)));
 }
 /* код после «#plan=» → результат readPlanFile или {error} */
 async function readPlanLink(code) {
   if (typeof code !== 'string' || !code) return {error:LINK_BAD};
   if (code.length > PLAN_LINK_MAX) return {error:'Ссылка слишком длинная для плана.'};
   const kind = code[0];
-  if (kind !== 'z' && kind !== 'j') return {error:'Эта ссылка — не план Lazy Gym Planner или сделана в более новой версии приложения. Обновите приложение.'};
+  if (kind !== 'z' && kind !== 'j' && kind !== 'y') return {error:'Эта ссылка — не план Lazy Gym Planner или сделана в более новой версии приложения. Обновите приложение.'};
   const bytes = b64uDecode(code.slice(1)); if (!bytes || !bytes.length) return {error:LINK_BAD};
   let raw = bytes;
-  if (kind === 'z') {
+  if (kind === 'z' || kind === 'y') {
     const r = await inflateBytes(bytes, PLAN_FILE_MAX);
     if (r.old) return {error:'Этот браузер не открывает сжатые ссылки на план. Обновите браузер — или попросите прислать план файлом.'};
     if (r.big) return {error:'Ссылка слишком длинная для плана.'};
@@ -89,6 +151,8 @@ async function readPlanLink(code) {
   }
   let text = '', o = null;
   try { text = new TextDecoder('utf-8', {fatal:true}).decode(raw); o = JSON.parse(text); } catch (e) { return {error:LINK_BAD}; }
+  /* плотная: массив → обычный файл плана, дальше — те же проверки */
+  if (kind === 'y') { o = denseToFile(o); if (!o) return {error:LINK_BAD}; text = JSON.stringify(o); if (text.length > PLAN_FILE_MAX) return {error:'Ссылка слишком длинная для плана.'}; }
   if (!o || typeof o !== 'object' || Array.isArray(o)) return {error:LINK_NOT_PLAN};
   const r = readPlanFile(text);
   if (r.error) return {error:/резервная копия/.test(r.error) ? r.error : /нет планов/.test(r.error) ? 'В ссылке нет планов.' : LINK_NOT_PLAN};
@@ -167,9 +231,12 @@ function clipFallback(msg, text) {
 /* копирование текста плана со ссылкой — «Поделиться планом» там, где нет меню «Поделиться» (компьютер) */
 async function planCopy() {
   const msg = $('#copy-msg'); if (!plan && !prog) return;
-  const text = planText(), r = await clipText(planLinkUrl(currentLinkObject()).then(url => text + '\n\n' + linkLine(url)));
+  /* и QR-код той же ссылки — навести камеру телефона (4.118, Кира 8; 14d-qr.js) */
+  let link = '';
+  const text = planText(), r = await clipText(planLinkUrl(currentLinkObject()).then(url => { link = url; return text + '\n\n' + linkLine(url); }));
   if (r === true) msg.textContent = 'Скопировано: текст плана и ссылка на него. По ссылке план откроется сразу — можно вставить в заметки или мессенджер.';
   else clipFallback(msg, r);
+  if (typeof qrShow === 'function') qrShow($('#plan-qr'), link);
 }
 /* «Поделиться планом» над планом: меню «Поделиться» телефона — текст плана и ссылка; нет меню — копирование (planCopy).
    Отказ меню (не отмена человеком) — тоже копирование. Ссылка сжимается асинхронно: её начинают готовить при касании

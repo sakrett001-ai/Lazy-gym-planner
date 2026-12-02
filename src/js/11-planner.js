@@ -2180,6 +2180,7 @@ function headButtons() {
         <button type="button" class="btn btn-2" id="plan-share">${ICON.share}<span>${'Поделиться планом'}</span></button>
       </div>
       <p class="p-hint" id="copy-msg" role="status"></p>
+      <div class="plan-qr" id="plan-qr" hidden></div>
       ${w.own ? `<p class="p-hint wk-own">${'Тренировка идёт по списку, с которого её начали.'}</p>` : ''}
       ${typeof rerollHtml === 'function' ? rerollHtml() : ''}`;
 }

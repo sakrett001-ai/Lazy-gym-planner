@@ -2069,7 +2069,7 @@ const fakeBluetooth = () => {
   await T.pg.evaluate(() => document.querySelector('#plan-export').click()); await T.pg.waitForTimeout(150);
   await T.pg.evaluate(() => document.querySelector('#po-copy').click()); await T.pg.waitForFunction(() => window.__copied, null, { timeout: 10000 });
   const text = await T.pg.evaluate(() => window.__copied), link = (text.match(/https?:\/\/\S+#plan=[A-Za-z0-9_-]+/) || [''])[0];
-  check(link.startsWith(base + '#plan=z') && /Место: Дом/.test(text) && /Локти под 45°/.test(text) && !sent.some(n => /Гоблет/.test(n)), `«Скопировать текст»: читаемый план и ссылка на этот сайт (${link.length} знаков)`);
+  check(link.startsWith(base + '#plan=y') && /Место: Дом/.test(text) && /Локти под 45°/.test(text) && !sent.some(n => /Гоблет/.test(n)), `«Скопировать текст»: читаемый план и ссылка на этот сайт (${link.length} знаков)`);
   check(/Скопировано: текст плана и ссылка/.test(await T.pg.textContent('#po-msg')), 'сообщение о копировании текста со ссылкой');
   await T.ctx.close();
   /* получатель: чистый телефон, не первый запуск */

@@ -172,6 +172,7 @@ function planOutHtml() {
       <label>От кого<input id="po-from" type="text" maxlength="${CUSTOM_TEXT}" value="${esc(S.author || '')}" placeholder="Ваше имя" autocomplete="off"></label>
     </div>
     <p class="p-hint" id="po-msg" role="status"></p>
+    <div class="plan-qr" id="po-qr" hidden></div>
     <div class="gear-btns po-btns">
       <button type="button" class="btn btn-2" id="po-close">Закрыть</button>
       <button type="button" class="btn btn-2" id="po-copy">Скопировать текст</button>
@@ -204,6 +205,8 @@ async function planOutAction(kind) {
     const r = await clipText(made.then(m => m.text));
     if (r === true) msg.textContent = 'Скопировано: текст плана и ссылка. По ссылке план откроется сразу; текст целиком можно вставить и в «Загрузить план».';
     else clipFallback(msg, r);
+    /* и QR-код ссылки (4.118, 14d-qr.js) */
+    if (typeof qrShow === 'function') qrShow($('#po-qr'), (await made).url);
     return;
   }
   if (kind === 'share') {
