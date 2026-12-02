@@ -263,6 +263,11 @@ const SPLITS = {
     days:{3:['push', 'pull', 'legs'], 5:['push', 'pull', 'legs', 'up', 'lo']}}
 };
 const DEFAULT_SPLIT = {2:'full', 3:'full', 4:'ul', 5:'ppl'};
+/* «Жим / тяга / ноги» на три дня: у каждой группы — одна тренировка в неделю (решение владельца по ревью 4.115, вопрос 3).
+   Метаанализ Schoenfeld, Ogborn, Krieger 2016 (Sports Med 46:1689–1697; 10 исследований, равный объём; читал аннотацию):
+   две тренировки мышцы в неделю дают больший рост, чем одна; основные группы авторы советуют тренировать хотя бы дважды
+   в неделю. Строка — под переключателем сплита, только при этом выборе */
+function splitNote(sp, days) { return SPLITS[sp].note + (sp === 'ppl' && days === 3 ? ' ' + 'При трёх тренировках каждая мышца работает раз в неделю — для роста лучше «Всё тело».' : ''); }
 const SCHEDULE = {2:[0, 3], 3:[0, 2, 4], 4:[0, 1, 3, 4], 5:[0, 1, 2, 4, 5]};
 const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 const WD_FULL = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
@@ -1830,7 +1835,7 @@ function renderSetup() {
     const opts = Object.entries(SPLITS).filter(([, v]) => v.days[S.days]);
     $('#f-split').style.setProperty('--seg-n', opts.length); /* столбцов — по числу сплитов; при крупном тексте меньше (39-big-text.css) */
     $('#f-split').innerHTML = opts.map(([k, v]) => `<button type="button" class="seg-b${k === sp ? ' on' : ''}" data-split="${k}" aria-pressed="${k === sp}"><b>${v.name}</b><small>${v.hint}</small></button>`).join('');
-    $('#split-note').textContent = SPLITS[sp].note;
+    $('#split-note').textContent = splitNote(sp, S.days);
   }
   $('#f-goal').innerHTML = seg('goal', GOALS, S.goal);
   if (typeof renderGoalAsk === 'function') renderGoalAsk();
