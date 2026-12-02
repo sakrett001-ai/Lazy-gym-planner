@@ -18,38 +18,46 @@ test('split note: push / pull / legs on three days says each muscle works once a
   assert.doesNotMatch(e.join(' '), /[А-Яа-яЁё]/);
 });
 
-/* ---------- грыжа диска — советы по технике (решение 6.4.113.3) ----------
+/* ---------- грыжа диска и поясница — советы по технике (решение 6.4.113.3; 4.118 — решение по вопросу 2) ----------
    Там же, где совет «на дорожке — только шаг» при отметке: в «Технике выполнения» карточки (rx.notes). Без замены упражнения
-   и без утверждений о вреде; без отметки «Грыжа диска» (и при одной «Пояснице») совета нет */
-test('herniated disc: technique tips for the seated band row and the high-foot leg press, only with the disc mark', () => {
+   и без утверждений о вреде. «Грыжа диска» — вариант «При грыже диска: …»; одна «Поясница» — «Бережём поясницу: …»; обе —
+   один совет, вариант грыжи; без этих отметок совета нет */
+test('herniated disc and lower back: technique tips for the seated band row and the high-foot leg press', () => {
+  const TIP = /грыже диска|herniated disc|Бережём поясницу|Protecting your lower back/;
   for (const lang of ['ru', 'en']) {
     const a = loadApp({ lang });
-    const tips = mark => a.json(`(()=>{S.protect=${JSON.stringify(mark)};ensureProtect(S);return ['bandrow','legpresshigh','legpress','squat'].map(id=>previewItem(id).rx.notes.filter(n=>/грыже диска|herniated disc/.test(n)));})()`);
-    const on = tips(['disc']);
-    assert.deepEqual(on.map(n => n.length), [1, 1, 0, 0], lang);
+    const tips = mark => a.json(`(()=>{S.protect=${JSON.stringify(mark)};ensureProtect(S);return ['bandrow','legpresshigh','legpress','squat'].map(id=>previewItem(id).rx.notes.filter(n=>${TIP}.test(n)));})()`);
+    const disc = tips(['disc']), back = tips(['lumbar']), both = tips(['lumbar', 'disc']);
+    for (const [name, got] of [['disc', disc], ['lumbar', back], ['both', both]]) assert.deepEqual(got.map(n => n.length), [1, 1, 0, 0], `${lang} ${name}: ровно один совет`);
+    assert.deepEqual(both, disc, `${lang}: при обеих отметках — вариант грыжи`);
     if (lang === 'ru') {
-      assert.equal(on[0][0], 'При грыже диска: сядьте на возвышение или согните колени, поясница ровная.');
-      assert.equal(on[1][0], 'При грыже диска: опускайте платформу, пока таз не отрывается от спинки.');
-    } else assert.doesNotMatch(on.flat().join(' '), /[А-Яа-яЁё]/);
-    for (const mark of [[], ['lumbar'], ['knees']]) assert.deepEqual(tips(mark).flat(), [], `${lang}: ${mark}`);
+      assert.deepEqual(disc.flat(), ['При грыже диска: сядьте на возвышение или согните колени, поясница ровная.', 'При грыже диска: опускайте платформу, пока таз не отрывается от спинки.']);
+      assert.deepEqual(back.flat(), ['Бережём поясницу: сядьте на возвышение или согните колени, поясница ровная.', 'Бережём поясницу: опускайте платформу, пока таз не отрывается от спинки.']);
+    } else {
+      assert(disc.flat().every(t => t.startsWith('With a herniated disc: ')) && back.flat().every(t => t.startsWith('Protecting your lower back: ')));
+      assert.doesNotMatch(disc.concat(back).flat().join(' '), /[А-Яа-яЁё]/);
+    }
+    for (const mark of [[], ['knees'], ['shoulders', 'neck']]) assert.deepEqual(tips(mark).flat(), [], `${lang}: ${mark}`);
     /* в карточке — в «Технике выполнения», как совет про дорожку */
     const card = a.get(`(()=>{S.protect=['disc'];ensureProtect(S);const it=previewItem('bandrow');return cardHtml({...it,slot:0,label:'1',eqLine:'',name:it.ex.name},0);})()`);
     assert.match(card, lang === 'ru' ? /<details class="tech">[\s\S]*<p class="t-tip">При грыже диска: сядьте на возвышение/ : /<details class="tech">[\s\S]*<p class="t-tip">With a herniated disc: sit on/);
   }
 });
 
-/* ---------- лекарства: сахароснижающие и мочегонные (решение 6.4.113.5) ----------
+/* ---------- лекарства: сахароснижающие, мочегонные, от давления (решение 6.4.113.5; 4.118 — по вопросу 3) ----------
    Строки — в плашке «Здоровье» при отметке «Лекарства от хронической болезни» (источники — 11l-health.js: ADA 2026, раздел 5;
    IHS; позиция ACSM 2004 «Exercise and Hypertension»); без неё — нет */
-test('medications: blood sugar and diuretics lines in the Health box only with the medications mark', () => {
+test('medications: blood sugar, diuretics and blood pressure lines in the Health box only with the medications mark', () => {
   for (const lang of ['ru', 'en']) {
     const a = loadApp({ lang });
     const box = h => a.get(`(()=>{S.health=${JSON.stringify(h)};ensureHealth(S);return healthHtml();})()`);
     const sugar = lang === 'ru' ? /инсулин или таблетки, которые снижают сахар/ : /insulin or pills that lower blood sugar/;
     const heat = lang === 'ru' ? /Мочегонные и бета-блокаторы мешают телу охлаждаться/ : /Diuretics and beta-blockers make it harder for your body to cool down/;
+    /* 4.118 (решение по вопросу 3): лекарства от давления — заканчивать постепенно (ACSM 2004, Pescatello et al.) */
+    const bp = lang === 'ru' ? /Если вы принимаете лекарства от давления, заканчивайте занятие постепенно — несколько минут спокойного шага\./ : /If you take blood pressure medication, end your workout gradually — finish with a few minutes of easy walking\./;
     const on = box(['meds']);
-    assert.match(on, sugar); assert.match(on, heat);
-    for (const h of [['heart'], ['chronic'], ['pregnant', 'surgery']]) { const t = box(h); assert.doesNotMatch(t, sugar, `${lang} ${h}`); assert.doesNotMatch(t, heat, `${lang} ${h}`); }
+    assert.match(on, sugar); assert.match(on, heat); assert.match(on, bp);
+    for (const h of [['heart'], ['chronic'], ['pregnant', 'surgery']]) { const t = box(h); for (const r of [sugar, heat, bp]) assert.doesNotMatch(t, r, `${lang} ${h}`); }
     if (lang === 'en') assert.doesNotMatch(on.replace(/<[^>]+>/g, ' '), /[А-Яа-яЁё]/);
   }
 });
