@@ -123,8 +123,8 @@ export default async function run({ browser, check, fakeFigures, file, errors })
     check(await p.textContent('#pi-add') === 'Добавить в свои планы', 'отметил флажок — «Добавить в свои планы»');
     await tap(p, '#plan-in [data-pi]'); await tap(p, '#pi-add'); await tick(600);
     check(await p.evaluate(() => S.customs.length === 1 && S.mode === 'custom' && customOf().name === 'Всё тело' && !document.querySelector('#plan-in[open]')), '«Открыть мой план» — открыт свой, копии нет');
-    /* обрезанная ссылка — только сообщение (Кира 12) */
-    await p.goto(base + hash.slice(0, 300)); await p.waitForSelector('#plan-in[open]', { timeout: 15000 }); await tick(300);
+    /* обрезанная ссылка — только сообщение (Кира 12); с 4.118 ссылка плотная и короче 300 знаков — режем пополам */
+    await p.goto(base + hash.slice(0, Math.floor(hash.length / 2))); await p.waitForSelector('#plan-in[open]', { timeout: 15000 }); await tick(300);
     check(await p.evaluate(() => /повреждена/.test($('#plan-in .warn')?.textContent || '') && !/Вам прислали/.test($('#plan-in').textContent)), 'обрезанная ссылка: сообщение без «Вам прислали план…»');
     await ctx.close();
   }
