@@ -89,11 +89,12 @@
 @container ml (max-width:11rem) {
   .ml > * { margin-inline:-8px; }
 }
-/* подходы за 7 дней: «Задняя поверхность бедра» во всю ширину, число — строкой ниже */
-.vbars { container:vbars / inline-size; }
-@container vbars (max-width:11rem) {
-  .vbars li { grid-template-columns:minmax(0, 1fr); }
-  .vbars .vb-v { grid-row:2; grid-column:1; }
-  .vbars .vb-t { grid-row:3; }
-  .vbars .ml-st { grid-row:4; }
+/* журнал, подходы за 7 дней: «Задняя поверхность бедра» во всю ширину, число — строкой ниже (только в журнале: полосы
+   недели в шапке программы при крупном шрифте и так встают под схему во всю ширину) */
+.ml-list { container:mllist / inline-size; }
+@container mllist (max-width:11rem) {
+  .ml-list li { grid-template-columns:minmax(0, 1fr); }
+  .ml-list .vb-v { grid-row:2; grid-column:1; }
+  .ml-list .vb-t { grid-row:3; }
+  .ml-list .ml-st { grid-row:4; }
 }
