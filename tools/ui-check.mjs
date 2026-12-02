@@ -2340,6 +2340,8 @@ await (await import('./ui-check-4116.mjs')).default({ browser, check, fakeFigure
 
 /* 4.118, часть А — прочность данных, диктор, ярды, QR-код и плотная ссылка — отдельным модулем */
 await (await import('./ui-check-4118a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.119, часть Б — защита данных: экран спасения и его файл, файл отложенного, две вкладки, плашка настроек — отдельным модулем */
+await (await import('./ui-check-4119b.mjs')).default({ browser, check, fakeFigures, file, errors });
 /* 4.118, часть Б: слова, английская версия, тексты о здоровье, мелочи из ревью 4.117 — отдельным модулем */
 await (await import('./ui-check-4118b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 

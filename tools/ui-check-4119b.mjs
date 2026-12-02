@@ -1,0 +1,138 @@
+/* Проверки выпуска 4.119, часть Б (план qa-plan-4.118.md, раздел 4.119, п. 9; 4.120, п. 10; замечания Ксении 1–6 и Артёма 1
+   к 4.118.0) в браузере: экран спасения → файл → «Открыть без сохранённых данных» → «Восстановить из копии»; файл отложенного
+   после однократного падения; две вкладки; плашка испорченных настроек после «Понятно» и перезагрузки; «Загрузить план» с
+   файлом не-JSON. Вызывается из tools/ui-check.mjs: run({browser, check, file, errors}). Расчёты — tools/rescue-4119.test.js. */
+import fs from 'node:fs';
+const tick = ms => new Promise(r => setTimeout(r, ms));
+
+export default async function run({ browser, check, fakeFigures, file, errors }) {
+  /* Перезагрузка file:// сразу после записи в localStorage изредка читает хранилище до неё (как в ui-check-4118a.mjs): перед
+     перезагрузкой — пауза дольше задержки, с которой Chromium сохраняет записи */
+  const settle = () => tick(6000);
+  /* страница с хранилищем, заданным до запуска (один раз: отметка — в localStorage, не в sessionStorage: под нагрузкой
+     sessionStorage изредка терялся при перезагрузке, и хранилище засевалось заново), и сценарием до кода приложения */
+  const seed = async (store, { init = '', ctx = null } = {}) => {
+    const c = ctx || await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    if (!ctx) await c.addInitScript(([s, x]) => { if (!localStorage.getItem('lgp-seeded')) { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); localStorage.setItem('lgp-seeded', '1'); } if (x) (0, eval)(x); }, [store, init]);
+    const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e)));
+    if (!ctx) p.on('close', () => c.close().catch(() => {}));
+    await p.goto('file://' + file);
+    await ready(p);
+    return p;
+  };
+  const ready = p => p.waitForFunction(() => !window.__lgpOld && ((typeof BOOT === 'object' && BOOT.phase === 'done') || document.querySelector('.rescue')), null, { timeout: 120000 }).catch(() => {}).then(() => tick(300));
+  /* перезагрузка: после паузы (settle) и с ожиданием именно нового документа (отметка на старом) */
+  const reload = async p => { await settle(); await p.evaluate(() => { window.__lgpOld = 1; }); await p.reload(); await ready(p); };
+  const note = p => p.evaluate(() => ($('#keep-notes')?.textContent || '').replace(/\s+/g, ' ').trim());
+  const d = n => { const x = new Date(Date.now() - n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  /* все виды данных: цель, свои планы, место, «Что беречь», «Здоровье», «больно», журнал, замеры, гриф, календарь */
+  const DATA = {
+    'podhod.settings.v1': JSON.stringify({ goal: 'strength', level: 'adv', protect: ['knees'], health: ['heart'], pain: { off: ['bbbench'], log: [{ d: d(3), id: 'bbbench', how: 'removed' }], pend: [] },
+      customs: [{ id: 'c1', name: 'Ноги дома', items: [{ id: 'squat', sets: 4, reps: '6' }] }, { id: 'c2', name: 'Верх зал', items: [{ id: 'bbrow', sets: 3, reps: '8' }] }], custom: 'c1',
+      places: [{ id: 'gym', name: 'Зал', auto: 'gym', equip: ['bb', 'db', 'bench'] }, { id: 'p9', name: 'Дача', equip: ['db', 'band'] }], place: 'gym', placesV: 99 }),
+    'podhod.log.v1': JSON.stringify({ squat: [{ d: d(5), s: [[80, 5], [80, 5]] }], bbrow: [{ d: d(2), s: [[50, 8]] }] }),
+    'podhod.body.v1': JSON.stringify({ rows: [{ d: d(4), kg: 82.5 }] }),
+    'podhod.gear.v1': JSON.stringify({ bar: 15, plates: [20, 10, 5] }),
+    'podhod.ics.v1': JSON.stringify({ time: '07:30', weeks: 6, alarm: 30 }),
+    'podhod.workout.v3': JSON.stringify({ stamp: '[]', day: d(0), days: [d(0)], index: 1, done: 1, total: 10 }),
+    'podhod.planSeen.v1': '1'
+  };
+  const STATE = () => ({ goal: S.goal, customs: S.customs.map(c => c.name), places: S.places.map(p => p.name), protect: S.protect, health: S.health, pain: S.pain.off,
+    log: Object.keys(LOG.data).sort().join(), body: BODY.rows.length, bar: GEAR_UNITS.kg.bar, ics: ICS.time });
+  const WANT = { goal: 'strength', customs: ['Ноги дома', 'Верх зал'], places: ['Зал', 'Дача'], protect: ['knees'], health: ['heart'], pain: ['bbbench'], log: 'bbrow,squat', body: 1, bar: 15, ics: '07:30' };
+  /* падение при запуске (как подмена app.js у Ксении), пока выполняется условие when */
+  const BOOM = when => `Object.defineProperty(window, 'PODHOD_LOCALE', { configurable: true, set(v) { this.__loc = v; }, get() { if (${when}) throw new Error('boom'); return this.__loc; } });`;
+  const restoreFile = async (p, path) => {
+    await p.evaluate(() => { S.view = 'journal'; renderSetup(); renderPlan(); });
+    await p.setInputFiles('#imp-file', path);
+    await p.waitForFunction(() => document.querySelector('.j-restore') || ($('#j-msg')?.textContent || '').trim(), null, { timeout: 10000 }).catch(() => {});
+    return p.evaluate(() => ({ panel: ($('.j-restore')?.textContent || '').replace(/\s+/g, ' '), msg: $('#j-msg')?.textContent || '', copy: !!document.querySelector('input[name="jr-set"][value="copy"]:checked') }));
+  };
+  const before = errors.length;
+
+  /* ---------- п.1: экран «Приложение не открылось» → файл → без данных → восстановление (Ксения 1) ---------- */
+  {
+    const p = await seed(DATA, { init: BOOM(`!localStorage.getItem('lgp-nocrash')`) });
+    await p.waitForSelector('.rescue', { timeout: 20000 }).catch(() => {});
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-rescue="save"]')]);
+    const path = await dl.path(), saved = JSON.parse(fs.readFileSync(path, 'utf8'));
+    check(saved.settings?.goal === 'strength' && saved.settings?.health?.[0] === 'heart' && saved.gear?.bar === 15 && saved.ics?.time === '07:30' && saved.raw?.['podhod.log.v1'] && saved.broken?.some(x => x.key === 'podhod.settings.v1'),
+      `файл с экрана спасения: настройки (из отложенного перезапуском), гриф, календарь, исходные тексты и отложенное (${JSON.stringify(Object.keys(saved))})`);
+    await p.evaluate(() => localStorage.setItem('lgp-nocrash', '1'));
+    /* «Открыть без сохранённых данных»: кнопка — rescueClean() и перезагрузка; здесь перезагрузка — после паузы (settle) */
+    check(await p.evaluate(() => document.querySelector('[data-rescue="clean"]')?.textContent === 'Открыть без сохранённых данных'), 'на экране спасения — «Открыть без сохранённых данных»');
+    await p.evaluate(() => rescueClean()); await reload(p);
+    const n = await note(p), clean = await p.evaluate(() => ({ goal: S.goal, health: S.health, log: Object.keys(LOG.data).length }));
+    check(/^Приложение открыто без сохранённых данных\. Они не стёрты, а отложены отдельно\..*«Журнал» → «Восстановить из копии»/.test(n) && /Скачать испорченное/.test(n) && !/Удалить/.test(n) && clean.goal !== 'strength' && !clean.health.length && !clean.log,
+      `«Открыть без сохранённых данных»: плашка — как вернуть данные (${n}; ${JSON.stringify(clean)})`);
+    const r = await restoreFile(p, path);
+    check(r.copy && /планы и настройки, ответы «Здоровье»/.test(r.panel) && /Начатая тренировка не вернётся — продолжить её нельзя/.test(r.panel), `панель восстановления: что вернётся и что нет, «Взять из копии» (${r.panel})`);
+    await p.click('#jr-go'); await tick(400);
+    const msg = await p.evaluate(() => $('#j-msg').textContent), st = await p.evaluate(STATE);
+    check(/^Восстановлено: .*планы и настройки — из копии \(цель — Сила, своих планов — 2, мест — 2\).*отметки «Здоровье» из копии — повышенное давление или болезни сердца.*Начатая тренировка не вернётся/.test(msg), `итог восстановления (${msg})`);
+    check(JSON.stringify(st) === JSON.stringify(WANT), `вернулось всё: цель, свои планы, места, «Что беречь», «Здоровье», «больно», журнал, замеры, гриф, календарь (${JSON.stringify(st)})`);
+    await reload(p);
+    const st2 = await p.evaluate(STATE);
+    check(JSON.stringify(st2) === JSON.stringify(WANT), `и после перезагрузки (${JSON.stringify(st2)})`);
+    await p.close();
+  }
+
+  /* ---------- п.2: однократное падение → «Скачать испорченное» → «Восстановить из копии» этим файлом (Ксения 2) ---------- */
+  {
+    /* падает только первое открытие; перезапуск приложения (location.reload) — уже нет */
+    const p = await seed(DATA, { init: BOOM(`performance.getEntriesByType('navigation')[0]?.type !== 'reload'`) });
+    await p.waitForFunction(() => typeof BOOT === 'object' && BOOT.phase === 'done', null, { timeout: 60000 }).catch(() => {}); await tick(300);
+    const n = await note(p);
+    check(/запущено с обычными\..*Прежние настройки — цель, свои планы, места, отметки «Что беречь» и «Здоровье» — отложены и сейчас не действуют\./.test(n) && !/Испорченное не стёрто/.test(n) && await p.evaluate(() => S.goal === 'mass' && !S.health.length),
+      `однократное падение: плашка — отметки сейчас не действуют и как их вернуть (${n})`);
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#keep-notes [data-keep="broken"]')]);
+    const r = await restoreFile(p, await dl.path());
+    check(r.copy && !/не резервная копия/.test(r.msg) && /В копии: планы и настройки, ответы «Здоровье»/.test(r.panel), `файл отложенного принимается, по умолчанию «Взять из копии» (${r.msg || r.panel})`);
+    await p.click('#jr-go'); await tick(400);
+    const st = await p.evaluate(() => ({ goal: S.goal, customs: S.customs.map(c => c.name), protect: S.protect, health: S.health }));
+    check(st.goal === 'strength' && st.customs.join() === 'Ноги дома,Верх зал' && st.protect.join() === 'knees' && st.health.join() === 'heart', `из файла отложенного вернулись цель, свои планы и отметки (${JSON.stringify(st)})`);
+    await p.close();
+  }
+  errors.splice(before); /* ошибки подменённого запуска — нарочно */
+
+  /* ---------- п.6: две вкладки — тренировка в B, кнопка в A (Ксения 6) ---------- */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const st = { ...DATA }; delete st['podhod.workout.v3']; st['podhod.settings.v1'] = JSON.stringify({ goal: 'mass', groups: ['chest', 'back'] });
+    await ctx.addInitScript(s => { if (!localStorage.getItem('lgp-seeded')) { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); localStorage.setItem('lgp-seeded', '1'); } }, st);
+    const A = await seed(null, { ctx }), B = await seed(null, { ctx });
+    const btn = pg => pg.evaluate(() => $('#start-workout').textContent.replace(/\s+/g, ' ').trim());
+    const a0 = await btn(A);
+    await fakeFigures(A); await fakeFigures(B);
+    await B.evaluate(() => $('#start-workout').click()); await tick(300);
+    for (let i = 0; i < 2; i++) { await B.evaluate(() => { const k = $('#wv-kg'), r = $('#wv-reps'); if (k && !k.value) k.value = '20'; if (!r.value) r.value = '8'; $('#wv-done').click(); }); await tick(250); await B.evaluate(() => { const c = $('#wv-continue'); if (c && c.offsetParent) c.click(); }); await tick(150); }
+    await A.waitForFunction(() => /^Продолжить тренировку/.test($('#start-workout').textContent), null, { timeout: 5000 }).catch(() => {});
+    const a1 = await btn(A), b1 = await B.evaluate(() => { closeWorkout(); return $('#start-workout').textContent.replace(/\s+/g, ' ').trim(); });
+    check(/^Начать тренировку/.test(a0) && /^Продолжить тренировку → ?2 из \d+ подход/.test(a1) && a1 === b1, `вкладка A без перезагрузки — «Продолжить тренировку», как в B (A: ${a0} → ${a1}; B: ${b1})`);
+    await ctx.close();
+  }
+
+  /* ---------- п.7: плашка испорченных настроек после «Понятно» и перезагрузки (Артём 1) ---------- */
+  for (const raw of ['мусор{{', JSON.stringify({ goal: 5, customs: 7, groups: 'chest' })]) {
+    const p = await seed({ 'podhod.settings.v1': raw, 'podhod.log.v1': DATA['podhod.log.v1'], 'podhod.planSeen.v1': '1' });
+    const n0 = await note(p);
+    await p.click('#keep-notes [data-keep="ok"]'); await tick(300);
+    /* исправленные записаны сразу (перезагрузка — после паузы, settle) */
+    const fixed = await p.evaluate(() => (localStorage.getItem('podhod.settings.v1') || '').startsWith('{"goal":"mass"'));
+    await reload(p);
+    const r = await p.evaluate(() => ({ note: ($('#keep-notes')?.textContent || '').trim(), stored: localStorage.getItem('podhod.settings.v1'), broken: JSON.parse(localStorage.getItem('podhod.broken.v1') || '[]').map(x => x.raw) }));
+    check(/настро/.test(n0) && fixed && !r.note && r.stored.startsWith('{"goal":"mass"') && r.broken.includes(raw), `${raw}: после «Понятно» и перезагрузки плашки нет, в памяти — исправленные, исходное отложено (${JSON.stringify({ n0: n0.slice(0, 60), fixed, ...r, stored: r.stored.slice(0, 30) })})`);
+    await p.close();
+  }
+
+  /* ---------- п.4: «Загрузить план» с файлом не-JSON (Ксения 4) ---------- */
+  {
+    const p = await seed({ 'podhod.planSeen.v1': '1', 'podhod.settings.v1': '{"goal":"mass","mode":"custom"}' });
+    await p.evaluate(() => openPlanIn()); await tick(200);
+    await p.setInputFiles('#pi-file', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Это обычный текст, а не план.\n') });
+    await p.waitForFunction(() => /Это не файл плана/.test($('#plan-in')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
+    const t = await p.evaluate(() => $('#plan-in').textContent.replace(/\s+/g, ' '));
+    check(/Это не файл плана: в нём нет ни плана, ни ссылки на план\./.test(t) && !/В тексте нет ссылки/.test(t), `«Загрузить план» с файлом не-JSON — про файл (${t.slice(0, 200)})`);
+    await p.close();
+  }
+}
