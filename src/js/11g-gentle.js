@@ -293,6 +293,15 @@ function gentleHtml() {
    давление в диске при беге трусцой до 0,95 МПа против 0,5 стоя (Wilke et al. 1999); после пластики ПКС бег — только после
    критериев (Aspetar, см. 09f-joint-stress.js). На дорожке скорость задаёт человек, поэтому упражнение остаётся — шагом */
 function treadmillWalk(ex) { const on = protectOn(S); return (on.includes('knees') || on.includes('disc')) && typeof stressFlight === 'function' && stressFlight(ex); }
+/* Грыжа диска — советы по технике в карточке («Техника выполнения», как совет про дорожку), без утверждений о вреде и без
+   замены упражнения (решение владельца по ревью 4.113, вопрос 3; Елена 9 — тяга эспандера сидя с прямыми ногами, Игорь 9 —
+   жим ногами с высокой постановкой стоп). Прямого исследования об этих двух положениях не нашёл (4.113 и 4.118) — это совет
+   техники, а не правило подбора */
+const DISC_TIPS = {
+  bandrow:'При грыже диска: сядьте на возвышение или согните колени, поясница ровная.',
+  legpresshigh:'При грыже диска: опускайте платформу, пока таз не отрывается от спинки.'
+};
+function discTip(ex) { return ex && DISC_TIPS[ex.id] && protectOn(S).includes('disc') ? DISC_TIPS[ex.id] : ''; }
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;

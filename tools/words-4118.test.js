@@ -16,3 +16,23 @@ test('split note: push / pull / legs on three days says each muscle works once a
   assert.doesNotMatch(e[1], /only once/);
   assert.doesNotMatch(e.join(' '), /[А-Яа-яЁё]/);
 });
+
+/* ---------- грыжа диска — советы по технике (решение 6.4.113.3) ----------
+   Там же, где совет «на дорожке — только шаг» при отметке: в «Технике выполнения» карточки (rx.notes). Без замены упражнения
+   и без утверждений о вреде; без отметки «Грыжа диска» (и при одной «Пояснице») совета нет */
+test('herniated disc: technique tips for the seated band row and the high-foot leg press, only with the disc mark', () => {
+  for (const lang of ['ru', 'en']) {
+    const a = loadApp({ lang });
+    const tips = mark => a.json(`(()=>{S.protect=${JSON.stringify(mark)};ensureProtect(S);return ['bandrow','legpresshigh','legpress','squat'].map(id=>previewItem(id).rx.notes.filter(n=>/грыже диска|herniated disc/.test(n)));})()`);
+    const on = tips(['disc']);
+    assert.deepEqual(on.map(n => n.length), [1, 1, 0, 0], lang);
+    if (lang === 'ru') {
+      assert.equal(on[0][0], 'При грыже диска: сядьте на возвышение или согните колени, поясница ровная.');
+      assert.equal(on[1][0], 'При грыже диска: опускайте платформу, пока таз не отрывается от спинки.');
+    } else assert.doesNotMatch(on.flat().join(' '), /[А-Яа-яЁё]/);
+    for (const mark of [[], ['lumbar'], ['knees']]) assert.deepEqual(tips(mark).flat(), [], `${lang}: ${mark}`);
+    /* в карточке — в «Технике выполнения», как совет про дорожку */
+    const card = a.get(`(()=>{S.protect=['disc'];ensureProtect(S);const it=previewItem('bandrow');return cardHtml({...it,slot:0,label:'1',eqLine:'',name:it.ex.name},0);})()`);
+    assert.match(card, lang === 'ru' ? /<details class="tech">[\s\S]*<p class="t-tip">При грыже диска: сядьте на возвышение/ : /<details class="tech">[\s\S]*<p class="t-tip">With a herniated disc: sit on/);
+  }
+});

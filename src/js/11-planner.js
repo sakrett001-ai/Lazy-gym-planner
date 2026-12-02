@@ -1079,6 +1079,8 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
   if (ex.g === 'cardio' && heartOn) notes.push('Вы отметили давление, болезни сердца, боль в груди или обмороки: ровный умеренный темп, без интервалов с высокой нагрузкой, пока их не разрешил врач.');
   /* дорожка шагом (Елена 10): техника карточки — общая, «быстро» в интервалах здесь — быстрый шаг */
   if (typeof treadmillWalk === 'function' && treadmillWalk(ex)) notes.push('При ваших отметках — только шаг: и разминка, и интервалы — быстрым и спокойным шагом, без бега.');
+  /* грыжа диска — советы по технике там же (discTip, 11g-gentle.js) */
+  if (typeof discTip === 'function' && discTip(ex)) notes.push(discTip(ex));
   /* махи гирей — отдых не дольше 2 мин: вес средний, подход короткий */
   const rest = ecc ? Math.max(ecc.rest, G.rest.i) : strongMod ? G.mod.rest : sch === 'ballistic' ? Math.min(120, G.rest[t]) : G.rest[t];
   /* время подхода: повтор махов ≈2 с, турецкого подъёма ≈25 с (repSec в каталоге), скандинавских — ≈5 с, остальное — по цели */
