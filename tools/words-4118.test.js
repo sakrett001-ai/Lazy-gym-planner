@@ -36,3 +36,19 @@ test('herniated disc: technique tips for the seated band row and the high-foot l
     assert.match(card, lang === 'ru' ? /<details class="tech">[\s\S]*<p class="t-tip">При грыже диска: сядьте на возвышение/ : /<details class="tech">[\s\S]*<p class="t-tip">With a herniated disc: sit on/);
   }
 });
+
+/* ---------- лекарства: сахароснижающие и мочегонные (решение 6.4.113.5) ----------
+   Строки — в плашке «Здоровье» при отметке «Лекарства от хронической болезни» (источники — 11l-health.js: ADA 2026, раздел 5;
+   IHS; позиция ACSM 2004 «Exercise and Hypertension»); без неё — нет */
+test('medications: blood sugar and diuretics lines in the Health box only with the medications mark', () => {
+  for (const lang of ['ru', 'en']) {
+    const a = loadApp({ lang });
+    const box = h => a.get(`(()=>{S.health=${JSON.stringify(h)};ensureHealth(S);return healthHtml();})()`);
+    const sugar = lang === 'ru' ? /инсулин или таблетки, которые снижают сахар/ : /insulin or pills that lower blood sugar/;
+    const heat = lang === 'ru' ? /Мочегонные и бета-блокаторы мешают телу охлаждаться/ : /Diuretics and beta-blockers make it harder for your body to cool down/;
+    const on = box(['meds']);
+    assert.match(on, sugar); assert.match(on, heat);
+    for (const h of [['heart'], ['chronic'], ['pregnant', 'surgery']]) { const t = box(h); assert.doesNotMatch(t, sugar, `${lang} ${h}`); assert.doesNotMatch(t, heat, `${lang} ${h}`); }
+    if (lang === 'en') assert.doesNotMatch(on.replace(/<[^>]+>/g, ' '), /[А-Яа-яЁё]/);
+  }
+});
