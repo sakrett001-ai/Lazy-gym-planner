@@ -34,7 +34,8 @@ const SOURCES_BY_EX = {
   ropecurl:[['Бицепс и плечелучевая при разном хвате — Kleiber и др., 2015','https://doi.org/10.3389/fphys.2015.00215']],
   legpresshigh:[['Жим ногами и его варианты: обзор замеров мышц — Martín-Fuentes и др., 2020','https://doi.org/10.3390/ijerph17134626'],['Техника в приседе и жиме ногами и нагрузка на колено — Escamilla и др., 2001','https://pubmed.ncbi.nlm.nih.gov/11528346/']],
   legpresslow:[['Жим ногами и его варианты: обзор замеров мышц — Martín-Fuentes и др., 2020','https://doi.org/10.3390/ijerph17134626'],['Техника в приседе и жиме ногами и нагрузка на колено — Escamilla и др., 2001','https://pubmed.ncbi.nlm.nih.gov/11528346/']],
-  chinup:[['Подтягивания обратным хватом — ACE','https://www.acefitness.org/resources/everyone/exercise-library/190/chin-ups/']]
+  chinup:[['Подтягивания обратным хватом — ACE','https://www.acefitness.org/resources/everyone/exercise-library/190/chin-ups/']],
+  cablewood:[['Широчайшая мышца спины: разгибание и приведение плеча — StatPearls, Jeno и Varacallo, 2023','https://www.ncbi.nlm.nih.gov/books/NBK448120/']]
 };
 const MOTION_FOCUS={
  pushup:{setup:'Ладони на полу, корпус собран.',control:'Ладони и носки сохраняют опору; таз движется вместе с грудью.'},

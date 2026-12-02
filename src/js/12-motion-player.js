@@ -57,7 +57,7 @@ function motionFrame(F, clock=F.clock) {
      «Опускание» у ползунка, «Подъём» у кнопки «Конечная точка». Последние и первые 8 % фазы рядом с разворотом, где пауза
      короче 250 мс, подписаны самой точкой разворота */
   const turn=!a.hold&&!a.loop&&(index===0||index===2)?(q>=.92&&d[index+1]<250?index+1:q<=.08&&d[(index+3)%4]<250?(index+3)%4:index):index;
-  return {t,index,label:a.hold?'Удержание':labels[turn],cue:a.hold?a.cues[0]:a.cues[(index<2)!==!!a.eccFirst?0:1],progress:((clock%total)+total)%total/total,total};
+  return {t,index,turn,label:a.hold?'Удержание':labels[turn],cue:a.hold?a.cues[0]:a.cues[(index<2)!==!!a.eccFirst?0:1],progress:((clock%total)+total)%total/total,total};
 }
 /* Часы рисунка карточки — по сетке ≈30 кадров в секунду, целое число кадров на повторение: каждый круг проходит те же
    фазы, и готовые кадры берутся из памяти (FIGURE_FRAMES, 07-rigs-core.js). Кадр отстаёт от точного времени
@@ -92,7 +92,7 @@ function configureMusclePanel(prefix,it){
  if(!profile){$('#'+prefix+'-muscle-list').replaceChildren();return;}
  const rows=[];
  for(const[id,m]of Object.entries(profile.muscles)){
-  rows.push(`<li data-muscle-row="${id}"><span class="muscle-swatch" aria-hidden="true"></span><span class="muscle-row-copy"><strong>${esc(MUSCLE_NAMES[id])}</strong><span>${MUSCLE_ROLES[m.role]}</span></span><span class="muscle-level"></span></li>`);
+  rows.push(`<li data-muscle-row="${id}"><span class="muscle-swatch" aria-hidden="true"></span><span class="muscle-row-copy"><strong>${esc(muscleLabel(id,it.ex))}</strong><span>${MUSCLE_ROLES[m.role]}</span></span><span class="muscle-level"></span></li>`);
   for(const[key,r]of Object.entries(profile.regions||{}).filter(([,r])=>r.parent===id&&r.id!==id)){
    if(key===id)continue;
    rows.push(`<li class="muscle-region-row" data-muscle-row="${key}" data-deep="${!r.visible}"><span class="muscle-swatch" aria-hidden="true"></span><span class="muscle-row-copy"><span>${esc(r.label)}</span><small>${r.profileBasis==='shared-group'?'Как вся мышца':'Своя доля работы, примерно'}</small></span><span class="muscle-level"></span></li>`);
@@ -106,7 +106,10 @@ function configureMusclePanel(prefix,it){
 function paintMusclePanel(prefix,F,m){
  const panel=$('#'+prefix+'-muscle-panel');if(panel.hidden)return;
  const state=muscleFrame(F.it.ex.anim,m.t,m.index);if(!state)return;
- const note=$('#'+prefix+'-muscle-note');if(note.textContent!==state.note)note.textContent=state.note;
+ /* пояснение — той фазы, что в подписи (motionFrame, turn): у разворота без паузы последние и первые 8 % фазы подписаны точкой
+    разворота — «Верхняя точка» в 0 % приседа, — и пояснение там её, а не опускания (прошлое замечание анатома 13) */
+ const text=m.turn!=null&&m.turn!==m.index?muscleFrame(F.it.ex.anim,m.t,m.turn).note:state.note;
+ const note=$('#'+prefix+'-muscle-note');if(note.textContent!==text)note.textContent=text;
  for(const row of panel.querySelectorAll('[data-muscle-row]')){
   /* у глубокой части — тоже её участие (4.110, замечание анатома 4: подлопаточная в наружном вращении — «Нейтрально»); что
      она глубже, говорит её название («· глубже»), а в «Анатомии» она видна среди мышц */
