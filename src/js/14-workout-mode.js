@@ -225,13 +225,14 @@ function workoutShow(index){
   $('#wv-set-label').textContent=`${s.phase} · подход ${s.k+1} из ${s.n}`;
   $('#wv-equipment').textContent=it.eqLine;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */
-  $('#wv-target').textContent=planReps(it.rx,s.k)+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
+  /* дистанция при фунтах — «20 м (22 ярда)» (4.118, 13-log.js: distDose) */
+  $('#wv-target').textContent=distDose(planReps(it.rx,s.k))+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
   /* на телефоне задание — в строке над названием (как «Далее» на экране отдыха), блок «Задание» скрыт (43-stage-first.css) */
   $('#wv-set-aim').textContent=' · '+$('#wv-target').textContent;
-  const unit=ex.kind==='time'?'с':ex.kind==='dist'?'м':'повт.',psd=prev&&setSides(prev,ex);
+  const unit=ex.kind==='time'?'с':ex.kind==='dist'?distUnit(prev?.[1]):'повт.',psd=prev&&setSides(prev,ex);
   /* прошлых тренировок нет: «Первая запись», пока в тренировке ничего не записано, потом — «—» */
   const todayN=workoutSetsOf(ex.id).filter(Boolean).length;
-  $('#wv-previous').textContent=psd?`${setText(prev,ex)} ${unit}`:prev?`${prev[0]!=null?fmtW(prev[0])+' × ':''}${prev[1]} ${unit}`:todayN?'—':'Первая запись';
+  $('#wv-previous').textContent=psd?`${setText(prev,ex)} ${unit}`:prev?`${prev[0]!=null?fmtW(prev[0])+' × ':''}${isDist(ex)?fmtU(prev[1]):prev[1]} ${unit}`:todayN?'—':'Первая запись';
   $('#wv-previous-date').textContent=sg.prev?fmtDay(sg.prev.d,true):'';
   $('#wv-set-chips').innerHTML=workout.queue.map((x,i)=>x.it.ex.id===ex.id?`<button type="button" data-wv-index="${i}" class="${workoutValue(x)?'is-done ':''}${i===workout.index?'is-current':''}" aria-label="Подход ${x.k+1}${workoutValue(x)?', выполнен':''}" aria-current="${i===workout.index?'step':'false'}">${workoutValue(x)?'✓ ':''}${x.k+1}</button>`:'').join('');
   workoutFill(s,sg,prev);
@@ -284,7 +285,7 @@ function workoutDefaults(s,sg,prev){
      диапазон без истории — поле пустое: впишите, сколько сделали. Удержание — секунды пишет таймер */
   /* 4.114 (решение владельца): со второго подхода — повторы последнего записанного сегодня подхода, если ступень плана та
      же (carriedReps, 13-log.js); у пирамиды плана — число подхода, как раньше */
-  const goal='цель '+planReps(it.rx,s.k),aim=workoutRepsAim(it,sg,s.k),cr=isHold(ex)?null:carriedReps(it,today,s.k,null,own);
+  const goal='цель '+distDose(planReps(it.rx,s.k),true),aim=workoutRepsAim(it,sg,s.k),cr=isHold(ex)?null:carriedReps(it,today,s.k,null,own);
   const out={from,goal,aim,kg,reps:draft?draft.reps:here?String(here[1]):cr!=null?String(cr):aim,repsFrom:draft||here?'':cr!=null?'carried':'aim'};
   /* Л/П: записанные стороны, иначе — общий вес; вес стороны по умолчанию — из подхода выше по своей стороне, из прошлых
      сторон, если они были; правая сторона идёт за левой, пока её не правили (workout.rFollow — Руслан 2: одна гантель
@@ -463,7 +464,7 @@ function workoutRestTaken(){
 function workoutShowRest(o={}){
   holdStop();TapGuard.mark();$('#wv-active').hidden=true;$('#wv-rest').hidden=false;$('#wv-finish').hidden=true;wvName('wv-rest-heading');RestAlarm.paintButton($('#wv-sound'));RestAlarm.paintPrefs();
   const next=workout.queue[workout.next];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · подход ${next.k+1} из ${next.n} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · подход ${next.k+1} из ${next.n} · ${distDose(planReps(next.it.rx,next.k))}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=workout.sideNote||restNote();workout.sideNote='';workout.restOver=null;paintRestPause();workoutTick();
   /* экран отдыха — с начала, фокус на «Перейти к подходу»; при крупном масштабе кнопка докручивается в окно, а таймер
      остаётся сверху (.wv-rest-clock прилипает к верху — 40-workout-flow.css) */
@@ -504,7 +505,7 @@ function workoutQuickSet(){
   const r=readSetInput(loadType(ex)==='none'?'':D.kg,D.reps,ex);
   if(r.bad||setDoubt(it,[r.kg],[r.reps],s.k))return null;
   /* числа — как в полях подхода (вес — в выбранной единице) */
-  return{s,text:r.kg!=null?`${String(D.kg).trim()} ${wUnit()} × ${String(D.reps).trim()}`:`${String(D.reps).trim()} ${ex.kind==='time'?'с':ex.kind==='dist'?'м':'повт.'}`};
+  return{s,text:r.kg!=null?`${String(D.kg).trim()} ${wUnit()} × ${String(D.reps).trim()}${isDist(ex)?' '+distUnit(parseNum(D.reps)):''}`:`${String(D.reps).trim()} ${ex.kind==='time'?'с':ex.kind==='dist'?distUnit(parseNum(D.reps)):'повт.'}`};
 }
 function paintQuick(){
   const b=$('#wv-quick'),note=$('#wv-quick-note');if(!b)return;
@@ -536,7 +537,7 @@ function workoutRestOther(){
   const n=workoutNextOpen();if(n===workout.next)return;
   if(n<0){workoutFinish();return;}
   const was=workout.queue[workout.next];workout.next=n;const next=workout.queue[n];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · подход ${next.k+1} из ${next.n} · ${planReps(next.it.rx,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${next.phase} · подход ${next.k+1} из ${next.n} · ${distDose(planReps(next.it.rx,next.k))}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=`${'Подход'} ${was.k+1} ${'записан в другой вкладке.'} ${'Далее:'} ${stepSay(next)}.`;
   paintQuick();saveWorkout();
 }

@@ -94,6 +94,30 @@ const parseKg = v => { const n = parseNum(v); return n == null ? null : fromU(n)
 /* «1–2,5 кг» или «2,5–5 фнт»: пара чисел для килограммов и для фунтов */
 const unitRange = (kg, lb) => { const [a, b] = isLb() ? lb : kg; return `${fmtU(a)}–${fmtU(b)} ${wUnit()}`; };
 
+/* ---------- дистанция при фунтах (4.118, Майк 7; решение владельца 6.4.2) ----------
+   Хранится в метрах, как раньше. При фунтах: дистанция плана (задана в метрах) — «20 м (22 ярда)», в английской версии —
+   «20 m (22 yd)»; свои записи вписываются и показываются в ярдах — как вес в фунтах (hereSet, readSetInput); журнал, график,
+   таблица для Excel и свой план — теми же числами. 1 ярд = 0,9144 м ровно (международный ярд, соглашение 1959 года).
+   Проверка — tools/yards.test.js */
+const YD_M = 0.9144;
+const isDist = ex => !!ex && ex.kind === 'dist';
+/* «ярд, ярда, ярдов»; дробное — «22,5 ярда» */
+const ydWord = v => Number.isInteger(v) ? plural(v, 'ярд', 'ярда', 'ярдов') : plural(2, 'ярд', 'ярда', 'ярдов');
+const distYd = m => Math.round(m / YD_M * 10) / 10;
+/* вписанное в ярдах — в метры (с запасом точности: 22 ярда остаются 22) */
+const ydToM = v => Math.round(v * YD_M * 1e4) / 1e4;
+/* слово единицы после числа v в выбранных единицах: «м» или «22 ярда» */
+const distUnit = v => isLb() ? ydWord(v) : 'м';
+/* число метров плана в тексте («20 м», «20–30 м») — с ярдами в скобках при фунтах; to — вместо скобок только ярды (поле ввода) */
+const DIST_RE = /(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*[мm](?![\p{L}\d])/u;
+function distDose(t, only = false) {
+  if (!isLb()) return t;
+  return String(t).replace(DIST_RE, (all, a, b) => {
+    const y = v => Math.round(parseFloat(v.replace(',', '.')) / YD_M), ya = y(a), yb = b ? y(b) : null, yd = `${ya}${yb != null ? '–' + yb : ''} ${ydWord(yb ?? ya)}`;
+    return only ? yd : `${all} (${yd})`;
+  });
+}
+
 /* ---------- единица ввода веса (замечания 4.108: Руслан 3, Mike 1 и 13) ----------
    Журнал и планы хранят килограммы, как прежние версии. У записи дня — u: в какой единице вписаны веса ('kg', 'lb'; 'mix' —
    в один день вписывали и в той, и в другой); у веса в своём плане — ku. Вес, вписанный в другой единице, показывается
@@ -130,6 +154,8 @@ function hereKg(v, u, it) {
 function hereSet(x, u, it) {
   if (!Array.isArray(x)) return x;
   const c = x.slice(); if (x[0] != null) c[0] = hereKg(x[0], u, it);
+  /* дистанция — в ярдах при фунтах (4.118) */
+  if (isLb() && isDist(it && it.ex) && typeof x[1] === 'number') c[1] = u === 'lb' ? distYd(x[1]) : Math.round(x[1] / YD_M); /* вписанное в метрах — целыми ярдами, как дистанция плана */
   const sd = x[3]; if (sd && typeof sd === 'object' && Array.isArray(sd.l) && Array.isArray(sd.r)) c[3] = {l:[sd.l[0] == null ? null : hereKg(sd.l[0], u, it), sd.l[1]], r:[sd.r[0] == null ? null : hereKg(sd.r[0], u, it), sd.r[1]]};
   return c;
 }
@@ -137,7 +163,9 @@ function hereSet(x, u, it) {
 function hereSession(s, it) {
   if (!s || !Array.isArray(s.s)) return s;
   const ctx = it && it.ex ? (Array.isArray(it.eqIds) ? it : {ex:it.ex, impl:sessionImpl(it.ex, s)}) : it, out = s.s.map(x => x && hereSet(x, s.u, ctx));
-  return out.every((x, k) => JSON.stringify(x) === JSON.stringify(s.s[k])) ? s : {...s, s:out, conv:true};
+  if (out.every((x, k) => JSON.stringify(x) === JSON.stringify(s.s[k]))) return s;
+  /* conv — пересчитан вес (подпись «прошлая запись в килограммах»); метры в ярды — не пересчёт записи, а показ */
+  return {...s, s:out, conv:out.some((x, k) => x && (x[0] !== s.s[k][0] || JSON.stringify(x[3]) !== JSON.stringify(s.s[k][3])))};
 }
 /* что было в плане и в каких единицах вписано — в запись дня (rp, u: 15-autoreg.js, hereKg); k — номер записанного подхода */
 function markSession(s, it, n, k) {
@@ -351,7 +379,7 @@ function loadType(ex) {
   if (ex.g === 'cardio' || ex.eq.some(g => g.includes('band') || g.includes('abwheel'))) return 'none';
   return 'extra';
 }
-function repLabel(ex) { return ex.kind === 'time' ? 'Секунды' : ex.kind === 'dist' ? 'Метры' : 'Повторы'; }
+function repLabel(ex) { return ex.kind === 'time' ? 'Секунды' : ex.kind === 'dist' ? (isLb() ? 'Ярды' : 'Метры') : 'Повторы'; }
 /* шаг прибавки, кг. В фунтах — свои шаги (блины 2,5 и 5 фнт, гантели через 5 фнт): штанга и тренажёры +5 фнт на верх тела,
    +10 на ноги, жим ногами +20, гантели и гири +5; в килограммах они хранятся точно — показываются целыми фунтами */
 function stepFor(it) {
@@ -692,7 +720,9 @@ function logRows(it) {
   const kq = kgAsk[ex.id];
   if (kq && (kq.edit || kq.k >= n || tset[kq.k])) delete kgAsk[ex.id];
   const prevSets = sg.prev ? sg.prev.s.filter(Boolean) : [], own = ownKgs(it, prevSets, sg);
-  const [lo, hi] = parseRange(it.rx.reps), rp = repsPlanOf(it.rx.reps);
+  let [lo, hi] = parseRange(it.rx.reps); const rp = repsPlanOf(it.rx.reps);
+  /* дистанция плана (метры) — подсказкой в поле в ярдах при фунтах (4.118) */
+  if (isLb() && isDist(ex)) [lo, hi] = [lo, hi].map(v => Math.round(v / YD_M));
   const SIDE = {l:'левая', r:'правая'};
   /* поле веса и повторов; side — 'l' | 'r' в режиме Л/П. Подсказка веса — вес последнего записанного сегодня подхода
      выше (carriedKg), иначе свой вес подхода (план, пирамида прошлого раза) или прогрессия; data-ph — она же без переноса
@@ -1021,7 +1051,8 @@ function metricOf(ex) {
      расч. максимум 161 кг») */
   if (loadType(ex) === 'kg' && ex.kind !== 'dist') return {name:'Расчётный максимум', unit:wUnit(), w:true, f:s => { if (s.fmt === 'static') return null; const v = hereSession(s, {ex}).s.filter(x => x && x[0] > 0).map(x => e1rm(x[0], x[1])); return v.length ? Math.max(...v) : null; }};
   if (ex.kind === 'time') return {name:'Лучший подход', unit:'с', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
-  if (ex.kind === 'dist') return {name:'Лучшая дистанция', unit:'м', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
+  /* в ярдах при фунтах (hereSession), подпись — как у веса: «Лучшая дистанция, ярд» (4.118) */
+  if (ex.kind === 'dist') return {name:'Лучшая дистанция', unit:isLb() ? 'ярд' : 'м', f:s => { const v = hereSession(s, {ex}).s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
   return {name:'Лучший подход', unit:'повт.', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
 }
 /* самый тяжёлый подход записи: вес и лучшие повторы с ним (статодинамика и записи без веса — null) */
@@ -1352,7 +1383,7 @@ function csvText() {
   /* вес и общий вес — в выбранных единицах, единица — в заголовке столбца */
   /* 4.114 (Руслан 2, Майк 9): вес, стороны и объём — теми же числами, что на экране (вписанное в другой единице — шагом
      снаряда в выбранной), а вписанное — в двух последних столбцах: в чём и каким числом (столбцы прежних версий на местах) */
-  const rows = [['Дата', 'Упражнение', 'Группа мышц', 'Подход', `Вес, ${wUnit()}`, 'Повторы / секунды / метры', 'Неделя цикла', 'Отдых после подхода, с', 'Левая', 'Правая', `Объём за подход, ${wUnit()}`, 'Вес вписан в', 'Вписанный вес']];
+  const rows = [['Дата', 'Упражнение', 'Группа мышц', 'Подход', `Вес, ${wUnit()}`, isLb() ? 'Повторы / секунды / ярды' : 'Повторы / секунды / метры', 'Неделя цикла', 'Отдых после подхода, с', 'Левая', 'Правая', `Объём за подход, ${wUnit()}`, 'Вес вписан в', 'Вписанный вес']];
   const all = [], side = p => (p[0] != null ? fmtKgRaw(p[0]) + '×' : '') + p[1];
   const own = (v, u) => { const uu = unitOfKg(v, u); return [uu === 'lb' ? 'фунт' : 'кг', fmtU(Math.round((uu === 'lb' ? v / LB_KG : v) * 100) / 100)]; };
   let order = 0;
@@ -1364,7 +1395,7 @@ function csvText() {
       s.s.forEach((x0, k) => {
         if (!x0) return;
         const x = shown[k] || x0, sd = setSides(x, ex), t = setTonnage(ex, x, impl), o = x0[0] > 0 ? own(x0[0], s.u) : ['', ''];
-        all.push({key:[s.d, at, order, k], row:[s.d, ex.name, GN[ex.g], k + 1, x[0] != null ? fmtKgRaw(x[0]) : '', x[1], s.wk || '', restField(x[2]) ?? '', sd ? side(sd.l) : '', sd ? side(sd.r) : '', t > 0 ? fmtKgRaw(t) : '', o[0], o[1]]});
+        all.push({key:[s.d, at, order, k], row:[s.d, ex.name, GN[ex.g], k + 1, x[0] != null ? fmtKgRaw(x[0]) : '', isDist(ex) ? fmtU(x[1]) : x[1], s.wk || '', restField(x[2]) ?? '', sd ? side(sd.l) : '', sd ? side(sd.r) : '', t > 0 ? fmtKgRaw(t) : '', o[0], o[1]]});
       });
     }
   }
@@ -1500,7 +1531,8 @@ function readSetInput(kgRaw, repsRaw, ex) {
   /* потолок — одно правило с весом в своём плане (kgMaxOf): «5000» не записывается и после «Записать» (Руслан 4) */
   if (kg !== null && kg > kgMaxShown(ex)) return {bad:'kg', msg:`${'Вес не принят: в журнале — до'} ${kgMaxShown(ex)} ${wUnit()}.`};
   if (reps === null || reps <= 0 || (!ex.kind && !Number.isInteger(reps))) return {bad:'reps', msg:ex.kind ? 'Укажите фактический результат числом больше нуля.' : 'Укажите целое количество выполненных повторов.'};
-  return {kg:kg == null ? null : fromU(kg), reps:Math.round(reps * 10) / 10};
+  /* дистанция при фунтах вписана в ярдах — в журнал метрами (4.118) */
+  return {kg:kg == null ? null : fromU(kg), reps:isLb() && isDist(ex) ? ydToM(reps) : Math.round(reps * 10) / 10};
 }
 /* значения полей строки (пустое — подсказка в поле, если в ней число; у диапазона «8–12» — нижняя граница, как и раньше:
    ✓ без ввода записывает её); bad — поле с ошибкой, msg — что не так */
