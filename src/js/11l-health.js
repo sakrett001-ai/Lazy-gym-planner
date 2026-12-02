@@ -176,16 +176,25 @@ function healthHtml() {
    Esc и «Отмена» — цель прежняя, фокус на её кнопке. Цель, пришедшая со своим планом, копией или ссылкой, переспроса
    не вызывает — о ней говорит строка в плашке. */
 let goalAsk = null; /* {to: цель, которую выбрали} */
-/* что отмечено — для переспроса: «давление или болезни сердца; после операции на колене» */
-function goalAskMarks() {
-  const strict = protectOn(S).filter(id => PROTECT_BY[id].base).map(id => PROTECT_BY[id].name.toLowerCase());
-  return ensureHealth(S).map(id => HEALTH_BY[id].name.toLowerCase()).concat(strict);
+/* что отмечено — для переспроса: «давление или болезни сердца; после операции на колене». add — отметки, которых ещё нет
+   в параметрах: из окна плана по ссылке при первом запуске, из копии при восстановлении ({protect, health}) */
+function goalAskMarks(add = null) {
+  const protect = protectNorm(protectOn(S).concat(add && add.protect || [])), hl = ensureHealth(S).concat(add && add.health || []);
+  const strict = protect.filter(id => PROTECT_BY[id] && PROTECT_BY[id].base).map(id => PROTECT_BY[id].name.toLowerCase());
+  return HEALTH.filter(h => hl.includes(h.id)).map(h => h.name.toLowerCase()).concat(strict);
 }
 function goalNeedsAsk(to) { return to !== 'gentle' && to !== S.goal && GOALS[to] && goalAskMarks().length > 0; }
+/* текст вопроса: «Цель «Сила» — стать сильнее: тяжёлый вес…» (4.119, Михаил Аркадьевич 7: было «Цель «Сила»: Стать сильнее:» —
+   два двоеточия и прописная после двоеточия). Несколько целей (планы по ссылке) — списком */
+function goalAskText(goals, marks) {
+  const G = goals.map(g => GOALS[g]).filter(Boolean);
+  const head = G.length === 1 ? 'Цель «{goal}» — {about}'.replace('{goal}', G[0].name).replace('{about}', lowFirst(G[0].about)) : 'Цели планов: {goals}.'.replace('{goals}', G.map(g => `«${g.name}»`).join(', '));
+  return head + ' ' + 'Вы отметили: {marks}.'.replace('{marks}', marks.join('; '));
+}
 function goalAskHtml() {
   if (!goalAsk || !GOALS[goalAsk.to]) return '';
   const G = GOALS[goalAsk.to];
-  return `<p id="goal-ask-q"><b>${'Врач разрешил такую нагрузку?'}</b> ${esc('Цель «{goal}»: {about} Вы отметили: {marks}.'.replace('{goal}', G.name).replace('{about}', G.about).replace('{marks}', goalAskMarks().join('; ')))}</p>
+  return `<p id="goal-ask-q"><b>${'Врач разрешил такую нагрузку?'}</b> ${esc(goalAskText([goalAsk.to], goalAskMarks()))}</p>
     <div class="goal-ask-b"><button type="button" class="btn" data-goal-ok="${goalAsk.to}" aria-describedby="goal-ask-q">${esc('Да, врач разрешил — «{goal}»'.replace('{goal}', G.name))}</button><button type="button" class="btn btn-2" data-goal-no="1">${'Отмена'}</button></div>`;
 }
 function renderGoalAsk() {
@@ -208,6 +217,94 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && goalAsk && e.target.closest && e.target.closest('#goal-ask')) { e.preventDefault(); goalAskClose(); } });
 }
+
+/* ---------- тот же переспрос, когда цель не «Бережно» приходит планом по ссылке или из файла и через «Взять из копии» ----------
+   4.119 (Елена 2, 4): в окне плана по ссылке при первом запуске отметили «После операции на колене» и «Грыжа диска», окно
+   писало «План будет бережным», а добавлялся план тренера с целью «Масса» (3 × 6–10) — без вопроса о враче, который задают
+   в параметрах; из копии с целью «Масса» цель приходила так же молча. Теперь при строгих отметках («После операции на колене»,
+   «Грыжа диска») и при отметках «Здоровье» — здешних, из окна плана или из копии — сначала тот же вопрос: «Да, врач
+   разрешил» — цель как в плане или копии, «Отмена» — цель «Бережно» (план добавится, планы и настройки возьмутся из копии).
+   Окно ссылки — без «План будет бережным», пока это не так (11k-first-run.js: frMarksSum, frMarksHtml). */
+const ASK_GENTLE_PLAN = 'Если нет — «Отмена»: план добавится, а цель будет «Бережно».';
+const ASK_GENTLE_COPY = 'Если нет — «Отмена»: планы и настройки возьмутся из копии, а цель будет «Бережно».';
+function askBlockHtml(id, goals, marks, note, okAttr, noAttr) {
+  const G = goals.map(g => GOALS[g]).filter(Boolean);
+  const ok = G.length === 1 ? 'Да, врач разрешил — «{goal}»'.replace('{goal}', G[0].name) : 'Да, врач разрешил';
+  return `<div class="goal-ask" id="${id}" role="group" aria-labelledby="${id}-h"><p id="${id}-q"><b id="${id}-h">${'Врач разрешил такую нагрузку?'}</b> ${esc(goalAskText(goals, marks))} ${esc(note)}</p>
+    <div class="goal-ask-b"><button type="button" class="btn" ${okAttr} aria-describedby="${id}-q">${esc(ok)}</button><button type="button" class="btn btn-2" ${noAttr}>${'Отмена'}</button></div></div>`;
+}
+/* план по ссылке или из файла: цели выбранных планов, которые не «Бережно» (план без цели берёт цель параметров — её
+   человек уже выбрал сам) и отметки — здешние и отмеченные в окне при первом запуске */
+const planInFirstMarks = () => typeof planInFirst === 'function' && planInFirst() && typeof FR !== 'undefined' ? FR.A : null;
+function planInGoalNeed(pick, marksAdd = planInFirstMarks()) {
+  const goals = [...new Set(pick.map(p => p.goal).filter(g => g && g !== 'gentle' && GOALS[g]))];
+  const marks = goals.length ? goalAskMarks(marksAdd) : [];
+  return goals.length && marks.length ? {goals, marks} : null;
+}
+/* ответ: 'gentle' — у этих планов цель «Бережно»; 'ok' — как в плане */
+function planInGoalApply(pick, answer) { if (answer === 'gentle') for (const p of pick) if (p.goal && p.goal !== 'gentle') p.goal = 'gentle'; return pick; }
+/* «Добавить в свои планы» (11e-plan-files.js): нужен вопрос — он появляется вместо кнопок окна, и добавления пока нет (true).
+   Ответили — то же нажатие ещё раз, с ответом */
+function planInGoalAsk(pick) {
+  if (!planIn) return false;
+  if (planIn.goalAnswer) { planInGoalApply(pick, planIn.goalAnswer); return false; }
+  const need = planInGoalNeed(pick); if (!need) return false;
+  const btns = document.querySelector('#plan-in .gear-btns'); if (!btns) return false;
+  const old = document.querySelector('#pi-goal-ask'); if (old) old.remove();
+  btns.hidden = true;
+  btns.insertAdjacentHTML('beforebegin', askBlockHtml('pi-goal-ask', need.goals, need.marks, ASK_GENTLE_PLAN, 'data-pi-goal="ok"', 'data-pi-goal="gentle"'));
+  const b = document.querySelector('#pi-goal-ask [data-pi-goal="ok"]'); if (b) b.focus();
+  return true;
+}
+/* «Взять из копии» (13-log.js: restoreApply): цель копии — не «Бережно» и не здешняя, а отметки (здешние и из копии) — те,
+   при которых спрашиваем */
+function restoreGoalNeed(p, choice) {
+  if (choice !== 'copy' || !p || !p.settings || !p.settings.s || !(p.settings.present || []).includes('goal')) return null;
+  const to = p.settings.s.goal; if (!to || to === 'gentle' || !GOALS[to] || to === S.goal) return null;
+  const marks = goalAskMarks(p.marks ? {protect:p.marks.protect, health:p.marks.health} : null);
+  return marks.length ? {goals:[to], marks} : null;
+}
+function restoreGoalAsk(p, choice) {
+  if (p.goalAnswer) return false;
+  const need = restoreGoalNeed(p, choice); if (!need) return false;
+  const btns = document.querySelector('.j-restore-b'); if (!btns) return false;
+  const old = document.querySelector('#jr-goal-ask'); if (old) old.remove();
+  p.choice = choice; btns.hidden = true;
+  btns.insertAdjacentHTML('beforebegin', askBlockHtml('jr-goal-ask', need.goals, need.marks, ASK_GENTLE_COPY, 'data-jr-goal="ok"', 'data-jr-goal="gentle"'));
+  const b = document.querySelector('#jr-goal-ask [data-jr-goal="ok"]'); if (b) b.focus();
+  return true;
+}
+/* «Отмена» при восстановлении: цель — «Бережно» и у открытого, и у обычной тренировки с неделей (S.gen) */
+function restoreKeepGentle() {
+  S.goal = 'gentle'; delete S.frSkipped; storePlanSetting('goal');
+  if (S.gen && typeof S.gen === 'object' && S.gen.goal) S.gen.goal = 'gentle';
+  if (gentleNoStatic()) { S.fmtNote = true; fmtNoteFresh = true; }
+  saveSettings();
+  return 'Цель — «Бережно».';
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button'); if (!t) return;
+  if (t.dataset.piGoal && planIn) {
+    planIn.goalAnswer = t.dataset.piGoal === 'ok' ? 'ok' : 'gentle';
+    const add = document.querySelector('#pi-add'); if (add) add.click();
+    return;
+  }
+  if (t.dataset.jrGoal && typeof restorePending !== 'undefined' && restorePending) {
+    restorePending.goalAnswer = t.dataset.jrGoal === 'ok' ? 'ok' : 'gentle';
+    restoreApply();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !e.target.closest) return;
+  /* Esc в вопросе окна плана — к кнопкам окна, ничего не добавлено; в вопросе восстановления — к кнопкам восстановления */
+  for (const [box, btns, focus] of [['#pi-goal-ask', '#plan-in .gear-btns', '#pi-add'], ['#jr-goal-ask', '.j-restore-b', '#jr-go']]) {
+    if (!e.target.closest(box)) continue;
+    e.preventDefault(); e.stopPropagation();
+    const b = document.querySelector(box); if (b) b.remove();
+    const g = document.querySelector(btns); if (g) g.hidden = false;
+    const f = document.querySelector(focus); if (f) f.focus();
+  }
+}, true);
 
 /* ---------- боль в груди, головокружения и обмороки: до осмотра врача — не тренироваться ----------
    Решение владельца 29.11.2026 (вопрос 1 плана 4.112; Михаил Аркадьевич 4): при этих отметках не «посоветуйтесь», а «до

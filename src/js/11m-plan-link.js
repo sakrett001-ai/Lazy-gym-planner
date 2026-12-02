@@ -293,7 +293,9 @@ function planInHint(r, link) {
 }
 /* отметки «Что беречь» из окна первого запуска — для пометки «нужна замена» (planInSwap) */
 function planInMarks() { return planInFirst() ? (FR.A.protect || []) : []; }
-function planInMarksHtml(r) { return planInFirst() && r && r.plans ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD)}</div>` : ''; }
+function planInMarksHtml(r) { return planInFirst() && r && r.plans ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD, planInGoalNames(r))}</div>` : ''; }
+/* цели присланных планов, которые не «Бережно», — «Масса», «Сила» (4.119: строка под отметками говорит правду) */
+function planInGoalNames(r = planIn) { return r && r.plans ? [...new Set(r.plans.map(p => p.goal).filter(g => g && g !== 'gentle' && GOALS[g]))].map(g => `«${GOALS[g].name}»`).join(', ') : ''; }
 /* тот же план: упражнения с дозировкой, весом, темпом и заметками, цель, формат, уровень, неделя, программа, мышцы — имя и
    место не в счёт (имя у второго получило бы «(2)», место подбирается то же) */
 function planKey(c) {

@@ -2342,6 +2342,8 @@ await (await import('./ui-check-4116.mjs')).default({ browser, check, fakeFigure
 await (await import('./ui-check-4118a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 /* 4.118, часть Б: слова, английская версия, тексты о здоровье, мелочи из ревью 4.117 — отдельным модулем */
 await (await import('./ui-check-4118b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.119, часть А: здоровье — «Больно» на последнем упражнении, переспрос о враче по ссылке и из копии, совет при грыже */
+await (await import('./ui-check-4119a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

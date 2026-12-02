@@ -505,6 +505,8 @@ function suggestBase(it) {
         : nr === 'deload' ? say('Первая запись. Подберите вес, с которым {r} даются не до предела.')
         : nr === 'burn' ? say('Первая запись. Подберите вес, с которым {r} доводят мышцу до сильного жжения.')
         : say('Первая запись. Подберите вес, с которым {r} получаются чисто, а больше — уже нет.'))
+      /* кардио одним отрезком (11-planner.js: rx.run) — без «в каждом подходе» (4.119, Михаил Аркадьевич 6) */
+      : it.rx.run && it.rx.sets === 1 ? 'Первая запись. Отметьте, сколько секунд получилось.'
       : `Первая запись. Отметьте, сколько ${ex.kind === 'time' ? 'секунд' : ex.kind === 'dist' ? 'метров' : 'повторов'} получилось в каждом подходе.`;
     return res;
   }
@@ -1472,6 +1474,8 @@ function restorePanelHtml() {
 function restoreApply() {
   const p = restorePending; if (!p) return;
   const pick = document.querySelector('input[name="jr-set"]:checked'), choice = pick ? pick.value : p.choice;
+  /* 4.119 (Елена 4): цель из копии не «Бережно» при строгих отметках или «Здоровье» — сначала «Врач разрешил?» (11l-health.js) */
+  if (typeof restoreGoalAsk === 'function' && restoreGoalAsk(p, choice)) return;
   restorePending = null;
   const r = restoreBackup(p.obj, {settings:choice});
   const parts = [];
@@ -1484,6 +1488,7 @@ function restoreApply() {
   if (r.marks.health.length) parts.push(`${'отметки «Здоровье» из копии —'} ${marksHealthText(r.marks.health)}`);
   if (r.marks.pain.length) parts.push(`${'убранных, потому что было больно, —'} ${r.marks.pain.length}`);
   let text = parts.length ? `${'Восстановлено:'} ${parts.join(', ')}.` : 'Нового в копии нет — всё из неё уже есть.';
+  if (p.goalAnswer === 'gentle' && r.settings && typeof restoreKeepGentle === 'function') text += ' ' + restoreKeepGentle();
   if (p.obj.v >= 2 && p.settings && choice === 'mine') text += ' ' + 'Планы и настройки — здешние.';
   if (r.same) text += ` ${'Уже были здесь, без изменений:'} ${r.same}.`;
   if (r.conflicts.length) text += ` ${'Подходы в копии отличались от записанных здесь'} (${r.conflicts.length} ${plural(r.conflicts.length, 'день', 'дня', 'дней')}: ${r.conflicts.slice(0, 5).map(d => fmtDay(d, true)).join(', ')}${r.conflicts.length > 5 ? '…' : ''}) ${'— оставлены здешние.'}`;

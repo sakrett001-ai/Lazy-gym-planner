@@ -327,6 +327,8 @@ document.addEventListener('click', e => {
     /* 4.116 (Кира 11, Ксения 15): ничего не отмечено, а такой план уже есть — открыть свой, а не добавлять копию */
     const have = !pick.length && typeof planHave === 'function' ? planIn.plans.map(planHave).find(Boolean) : null;
     if (!pick.length && !have) { $('#pi-msg').textContent = 'Отметьте хотя бы один план.'; return; }
+    /* 4.119 (Елена 2): цель плана не «Бережно» при строгих отметках или «Здоровье» — сначала «Врач разрешил?» (11l-health.js) */
+    if (pick.length && typeof planInGoalAsk === 'function' && planInGoalAsk(pick)) return;
     /* первый запуск по ссылке: план добавлен — вопросы не нужны, отметки из окна — в параметры (11k-first-run.js) */
     if (planIn.link && typeof firstRunFromLink === 'function') firstRunFromLink();
     const added = have ? [have] : addPlans(pick); $('#plan-in').close(); planIn = null;

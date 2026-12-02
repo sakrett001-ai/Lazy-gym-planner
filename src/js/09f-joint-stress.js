@@ -530,6 +530,65 @@ function stressFallCatch(ex) { return stressFeats(ex).fall; }
 function stressBallistic(ex) { return ex.dose === 'ballistic' && stressFeats(ex).held; }
 function stressRearFoot(ex) { return stressFeats(ex).rear; }
 function stressKneeSupport(ex) { return stressFeats(ex).knee; }
+/* ---------- то же движение (для «Больно», 11g-gentle.js: painOff) ----------
+   4.119 (Елена 3): «Больно» на «Ягодичном мостике» убирало только его, а «Ягодичный мостик с мини-петлёй» вставал первым в
+   плане: человеку больно от движения, а не от названия. То же движение — упражнения одного вида движения (PATTERN) и одной
+   целевой группы, у которых тело по позе манекена движется так же: по 21 положению повторения сравниваются направления
+   плеча, предплечья, бедра и голени в осях таза (ось x — линия тазобедренных, y — к плечам) и наклон корпуса к вертикали;
+   средний квадратичный угол расхождения не больше 12° (STRESS_SAME_DEG; повтор может идти в обратную сторону, одностороннее —
+   другой стороной). Снаряд, хват и постановка рук и стоп не в счёт, если тело движется так же: мостик и мостик с мини-петлёй
+   (1°), жим штанги, гантелей и в машине Смита лёжа (7–11°), сгибания рук штангой, гантелями, на блоке и с эспандером,
+   жим ногами с разной постановкой стоп (5–10°). Остаются: мостик на одной ноге и ягодичный мост со штангой (ноги и корпус
+   движутся иначе), румынская и становая тяга (разные целевые группы), сплит-приседания и обратные выпады (15°), гоблет-присед
+   и присед со штангой (18°). «То же движение» — по связности: если A как B, а B как C, то и A как C (наклонные жимы:
+   гантели и машина Смита — 12,1°, но оба как штанга — 8,5° и 11,5°). Это не метка нагрузки и порогов меток не меняет. */
+const STRESS_SAME_DEG = 12, STRESS_SAME = new Map(), STRESS_POSE_DESC = new Map();
+function stressPoseDesc(ex) {
+  if (STRESS_POSE_DESC.has(ex.id)) return STRESS_POSE_DESC.get(ex.id);
+  const rig = ex.anim && ex.anim.catalogRig, out = [];
+  if (rig && typeof CATALOG_POSES !== 'undefined' && CATALOG_POSES[ex.id]) {
+    const V = Mannequin.V, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    for (let i = 0; i <= 20; i++) {
+      const R = rig(i / 20); if (!R.frames || !R.hipL || !R.shL) break;
+      const x = V.unit(V.sub(R.hipL, R.hipR)), y0 = V.sub(R.sh, R.hip), y = V.unit(V.sub(y0, V.scale(x, dot(x, y0)))), z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+      const loc = v => { const u = V.unit(v); return [dot(x, u), dot(y, u), dot(z, u)]; }, f = [];
+      for (const s of ['L', 'R']) f.push(loc(V.sub(R['el' + s], R['sh' + s])), loc(V.sub(R['wr' + s], R['el' + s])), loc(V.sub(R['kn' + s], R['hip' + s])), loc(V.sub(R['an' + s], R['kn' + s])));
+      f.push(V.unit(y0));
+      out.push(f);
+    }
+  }
+  STRESS_POSE_DESC.set(ex.id, out); return out;
+}
+function stressPoseDist(a, b) {
+  const A = stressPoseDesc(a), B = stressPoseDesc(b); if (!A.length || A.length !== B.length) return Infinity;
+  const ang = (u, v) => Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))) * 180 / Math.PI;
+  let best = Infinity;
+  for (const rev of [false, true]) for (const mir of [false, true]) {
+    let sum = 0, n = 0;
+    for (let k = 0; k < A.length; k++) {
+      const x = A[k], y = B[rev ? B.length - 1 - k : k];
+      for (let q = 0; q < x.length; q++) {
+        /* другой стороной: левая и правая меняются местами, ось x — в обратную сторону */
+        const yy = mir && q < 8 ? y[(q + 4) % 8] : y[q], yv = mir && q < 8 ? [-yy[0], yy[1], yy[2]] : yy;
+        sum += ang(x[q], yv) ** 2; n++;
+      }
+    }
+    best = Math.min(best, Math.sqrt(sum / n));
+  }
+  return best;
+}
+/* упражнения того же движения, что ex (без него самого) */
+function stressSameMove(ex) {
+  if (STRESS_SAME.has(ex.id)) return STRESS_SAME.get(ex.id);
+  const pat = typeof PATTERN !== 'undefined' && PATTERN[ex.id];
+  if (!pat) { STRESS_SAME.set(ex.id, []); return []; }
+  const group = EX.filter(e => PATTERN[e.id] === pat && e.g === ex.g), par = new Map(group.map(e => [e.id, e.id]));
+  const root = id => { while (par.get(id) !== id) id = par.get(id); return id; };
+  for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++)
+    if (stressPoseDist(group[i], group[j]) <= STRESS_SAME_DEG) par.set(root(group[i].id), root(group[j].id));
+  for (const e of group) STRESS_SAME.set(e.id, group.filter(o => o !== e && root(o.id) === root(e.id)).map(o => o.id));
+  return STRESS_SAME.get(ex.id);
+}
 function stressExercise(anim) { return anim.catalogId ? (typeof EXI !== 'undefined' ? EXI[anim.catalogId] : EX.find(e => e.id === anim.catalogId)) : null; }
 /* активные правила в положении t; index 2 и 3 — обратный ход (кроме замкнутых циклов) */
 function jointStressAt(ex, t, index = 0) {
