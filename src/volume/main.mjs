@@ -244,8 +244,8 @@ export function createVolumeFigure(options){
  if(savedBounds&&Object.keys(scene.bounds).every(key=>savedBounds[key])&&validFrame(savedBounds._view,VIEW)&&Array.isArray(savedBounds._fade)&&Array.isArray(savedBounds._fadeLimbs)&&savedBounds._fadeMove&&typeof savedBounds._fadeMove==='object'){for(const key of Object.keys(scene.bounds))Object.assign(scene.bounds[key],savedBounds[key]);fit=savedBounds._view;fadePoints=savedBounds._fade.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeLimbs=savedBounds._fadeLimbs.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeMove=savedBounds._fadeMove;}
  else{
   const collect=frameCollector(SETTINGS,VIEW);
-   fadePoints=[];fadeLimbs=[];fadeMove={};
-   for(let i=0;i<=FIT_STEPS;i++){apply(i/FIT_STEPS,0,true);scene.includeBounds(undefined,collect.add,held?'held':undefined);if(lastPose&&i%FADE_EVERY===0){fadePoints.push(...fadeTargets(lastPose));fadeLimbs.push(...fadeLimbTargets(lastPose));collectMovers(fadeMove);}}
+  fadePoints=[];fadeLimbs=[];fadeMove={};
+  for(let i=0;i<=FIT_STEPS;i++){apply(i/FIT_STEPS,0,true);scene.includeBounds(undefined,collect.add,held?'held':undefined);if(lastPose&&i%FADE_EVERY===0){fadePoints.push(...fadeTargets(lastPose));fadeLimbs.push(...fadeLimbTargets(lastPose));collectMovers(fadeMove);}}
   fit=collect.data();
   boundsSet(fitKey,{...Object.fromEntries(Object.entries(scene.bounds).map(([key,e])=>[key,{minX:round4(e.minX),maxX:round4(e.maxX),minY:round4(e.minY),maxY:round4(e.maxY)}])),...(fit?{_view:fit}:{}),_fade:fadePoints.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeLimbs:fadeLimbs.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeMove:Object.fromEntries(Object.entries(fadeMove).map(([k,b])=>[k,b.map(round4)]))});
  }
