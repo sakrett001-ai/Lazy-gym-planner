@@ -815,7 +815,8 @@ await page.close();
     'нагруженные вчера спина и плечи пропущены и названы в объяснении');
   check(await noSide(j), 'план по журналу (390 px) без прокрутки вбок');
   await j.click('#g-chips [data-g="back"]'); await j.waitForTimeout(100);
-  check(await j.evaluate(() => !plan.byLog && !document.querySelector('.lp') && !document.querySelector('.pre-log.on')), 'смена мышц вручную — обычный подбор без объяснения');
+  /* 4.115: строка «Сегодня лучше отдых» (.rest-today) — та же рамка .lp; здесь она к месту — спина вчера работала (latpull 4 подхода) */
+  check(await j.evaluate(() => !plan.byLog && !document.querySelector('.lp:not(.rest-today)') && !document.querySelector('.pre-log.on')), 'смена мышц вручную — обычный подбор без объяснения');
   await j.click('.pre-log'); await j.waitForTimeout(100);
   check(await j.evaluate(() => plan.byLog && !!document.querySelector('.lp')), '«По журналу» в параметрах собирает заново');
   /* всё нагружено сегодня: тренировку не собираем, объясняем */
