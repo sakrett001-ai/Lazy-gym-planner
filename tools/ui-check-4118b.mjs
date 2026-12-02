@@ -30,4 +30,42 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await p.evaluate(() => closeMotion());
     await p.close();
   }
+
+  /* ---------- «Мышцы по фазам»: точка глубокой части — по участию (ревью 4.117) ----------
+     «Камбаловидная мышца · глубже» в подъёме на носки сидя и «Плечевая мышца · глубже» в «молоте» — «Сильное участие», а точка
+     была бледной (opacity .3) и читалась как «почти не работает». Глубину говорит слово в названии */
+  {
+    const p = await open(390, 844);
+    for (const [id, deep, near] of [['seatedcalf', 'soleus', 'calves'], ['hammer', 'brachialis', 'biceps']]) {
+      await p.evaluate(id => { motionPrefs.muscles = true; openMotionItem(previewItem(id)); document.querySelector('[data-mv-pose="middle"]').click(); }, id);
+      await tick(200);
+      const r = await p.evaluate(([deep, near]) => {
+        const row = k => document.querySelector(`#mv-muscle-list [data-muscle-row="${k}"]`), sw = k => getComputedStyle(row(k).querySelector('.muscle-swatch'));
+        return { label: row(deep).innerText.replace(/\s+/g, ' '), level: row(deep).querySelector('.muscle-level').textContent, nearLevel: row(near).querySelector('.muscle-level').textContent,
+          op: sw(deep).opacity, color: sw(deep).backgroundColor, nearColor: sw(near).backgroundColor };
+      }, [deep, near]);
+      check(/глубже/.test(r.label) && r.op === '1' && (r.level !== r.nearLevel || r.color === r.nearColor), `«Мышцы по фазам», ${id}: точка «${r.label}» по участию — без бледности, глубина словом (${JSON.stringify(r)})`);
+      await p.evaluate(() => closeMotion());
+    }
+    await p.close();
+  }
+
+  /* ---------- разбор на телефоне: у прилипшей сцены виден нижний край (ревью 4.117) ----------
+     «Положение в повторении», уходя под прилипшую сцену, казалось просвечивающим под подсказкой: края у сцены не было */
+  {
+    const p = await open(390, 844);
+    await p.evaluate(() => openMotionItem(previewItem('dbbench')));
+    await tick(300);
+    const at = async top => { await p.evaluate(top => { const v = $('#motion-view'); v.scrollTop = top; }, top); await tick(200);
+      return p.evaluate(() => { const pr = $('#mv-projections'), lab = document.querySelector('.mv-range-label').getBoundingClientRect(), b = pr.getBoundingClientRect();
+        return { stuck: pr.classList.contains('stuck'), pos: getComputedStyle(pr).position, shadow: getComputedStyle(pr).boxShadow, under: lab.top < b.bottom }; }); };
+    const rest = await at(0);
+    /* сначала — сцена прилипла (до этого она едет вместе со страницей), потом подпись — на 12 px под её нижним краем */
+    await at(400);
+    const down = await p.evaluate(() => { const v = $('#motion-view'), lab = document.querySelector('.mv-range-label'), pr = $('#mv-projections'); return v.scrollTop + lab.getBoundingClientRect().top - pr.getBoundingClientRect().bottom + 12; });
+    const under = await at(down);
+    check(rest.pos === 'sticky' && !rest.stuck && rest.shadow === 'none' && under.stuck && under.under && under.shadow !== 'none', `разбор: прилипшая сцена с нижним краем, пока под неё уходит «Положение в повторении»; в начале — без края (${JSON.stringify({ rest, under })})`);
+    await p.evaluate(() => closeMotion());
+    await p.close();
+  }
 }

@@ -38,6 +38,9 @@
    сцена не прилипает (текст важнее). Два ракурса — тоже без прилипания: две сцены займут весь экран. */
 @media (max-width:700px) and (min-height:44rem) {
   #mv-projections:not(.is-dual) { position:sticky; top:0; z-index:6; background:var(--surface); padding-bottom:2px; }
+  /* прилипла (12-motion-player.js: .stuck) — нижний край виден: то, что листается под ней, уходит под край, а не «просвечивает»
+     под подсказкой (ревью 4.117: «Положение в повторении») */
+  #mv-projections.stuck:not(.is-dual) { padding-bottom:6px; box-shadow:0 1px 0 var(--line), 0 10px 12px -10px rgb(0 0 0 / .3); }
   /* фокус с клавиатуры и диктора не прячется под прилипшей сценой */
   .motion-view:not(.mv-mode-gallery):has(#mv-projections:not(.is-dual)) { scroll-padding-top:calc(clamp(300px, 54svh, 480px) + 92px); }
 }

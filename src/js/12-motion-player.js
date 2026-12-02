@@ -554,6 +554,12 @@ function setupMotionViewer() {
      список «В какой план добавить» закрывался, новый разбор пропадал, а запись окна в истории снималась (системная «Назад»
      потом уводила со страницы). Окно снова открыто — событие не про него (4.118: проверка английской версии под нагрузкой —
      нажатие «+» на плитке «не открывало» список). Закрытие кнопкой, Esc и «Назад» прибирает всё само (closeMotion). */
+  /* прилипшая сцена разбора на телефоне (43-stage-first.css): пока под ней листается остальное, у неё виден нижний край (тень).
+     Без края строка, уходящая под сцену («Положение в повторении», ползунок), казалась просвечивающей под подсказкой к сцене
+     (замечено при ревью 4.117). Класс — только когда сцена действительно прилипла */
+  {const v=$('#motion-view'),pr=$('#mv-projections');let raf=0;
+   const paint=()=>{raf=0;const on=v.scrollTop>0&&getComputedStyle(pr).position==='sticky'&&pr.getBoundingClientRect().top-v.getBoundingClientRect().top<=1;if(pr.classList.contains('stuck')!==on)pr.classList.toggle('stuck',on);};
+   v.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint);},{passive:true});}
   $('#motion-view').addEventListener('close',()=>{if($('#motion-view').open)return;disposeMotion(detailMotion);detailMotion=null;closeGallery();document.documentElement.classList.remove('motion-open');OverlayBack.closed('motion');cpFlush();});
   /* объёмная графика грузится после первого экрана (build.js): если разбор или тренировка открыты раньше, показывается
      плоская схема, а с приходом объёма та же фаза перерисовывается в нём */
