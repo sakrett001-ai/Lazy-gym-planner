@@ -76,23 +76,27 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await p.close();
   }
 
-  /* ---------- перенос длинных слов на узком экране (решение по ревью 4.117, часть Б, вопрос 1) ----------
-     На телефоне — перенос по слогам с дефисом для слов длиннее 12 букв, по языку страницы; на компьютере — как раньше.
-     Словарей переносов в безголовом Chromium нет: здесь проверяются правило и язык страницы, сам перенос — на телефоне */
+  /* ---------- перенос длинных слов в атласе на узком экране (решение по ревью 4.117, часть Б, вопрос 1) ----------
+     Плитки в две колонки (обычный шрифт, 320 px): перенос по слогам с дефисом для слов длиннее 12 букв, по языку страницы.
+     При шрифте 200 % (витрина в один столбец), в карточках плана и на компьютере — как было: браузер переносит и слова, которые
+     поместились бы на следующей строке, а проверка слов a11y-check (п. 9) это запрещает */
   {
+    const st = sel => { const e = document.querySelector(sel), c = getComputedStyle(e); return [c.hyphens || c.webkitHyphens, String(c.hyphenateLimitChars).replace(/\s+/g, ' ')]; };
     const p = await open(320, 640, { isMobile: true, hasTouch: true });
-    await p.evaluate(() => { openGallery(); });
-    await tick(200);
-    const narrow = await p.evaluate(() => { const st = e => { const c = getComputedStyle(e); return [c.hyphens || c.webkitHyphens, c.hyphenateLimitChars]; };
-      return { lang: document.documentElement.lang, tile: st(document.querySelector('#mv-gallery .mv-tname')), card: st(document.querySelector('#plan .c-name')), logo: st(document.querySelector('.logo')), scroll: document.documentElement.scrollWidth <= innerWidth }; });
+    await p.evaluate(() => { openGallery(); }); await tick(200);
+    const narrow = await p.evaluate(new Function(`const st = ${st.toString()}; return { lang: document.documentElement.lang, tile: st('#mv-gallery .mv-tname'), sub: st('#mv-gallery .mv-tsub'), card: st('#plan .c-name'), cols: getComputedStyle(document.querySelector('#mv-gallery .mv-ggrid')).gridTemplateColumns.split(' ').length, scroll: document.documentElement.scrollWidth <= innerWidth };`));
+    await p.addStyleTag({ content: 'html{font-size:200%}' }); await tick(200);
+    const big = await p.evaluate(new Function(`const st = ${st.toString()}; return { tile: st('#mv-gallery .mv-tname'), cols: getComputedStyle(document.querySelector('#mv-gallery .mv-ggrid')).gridTemplateColumns.split(' ').length };`));
     await p.evaluate(() => closeMotion());
     await p.close();
     const d = await open(1280, 800);
-    const wide = await d.evaluate(() => { const c = getComputedStyle(document.querySelector('#plan .c-name')); return c.hyphens || c.webkitHyphens; });
+    await d.evaluate(() => { openGallery(); }); await tick(200);
+    const wide = await d.evaluate(new Function(`const st = ${st.toString()}; return st('#mv-gallery .mv-tname')[0];`));
     await d.close();
     const en = (fs.readFileSync(file.replace(/-ru\.html$/, '-en.html'), 'utf8').match(/<html[^>]*lang="([^"]+)"/) || [])[1];
-    check(narrow.lang === 'ru' && en === 'en' && narrow.tile[0] === 'auto' && narrow.card[0] === 'auto' && String(narrow.tile[1]).replace(/\s+/g, ' ') === '13 4 4' && narrow.logo[0] === 'manual' && narrow.scroll && wide === 'manual',
-      `перенос длинных слов: на 320 px — по слогам с дефисом от 13 букв, логотип — нет, на компьютере — нет; lang у русской и английской версий (${JSON.stringify({ narrow, wide, en })})`);
+    check(narrow && narrow.lang === 'ru' && en === 'en' && narrow.cols === 2 && narrow.tile[0] === 'auto' && narrow.tile[1] === '13 4 4' && narrow.sub[0] === 'auto' && narrow.card[0] === 'manual' && narrow.scroll
+      && big.cols === 1 && big.tile[0] === 'manual' && wide === 'manual',
+      `перенос в атласе: на 320 px в двух колонках — по слогам с дефисом от 13 букв; карточки, шрифт 200 % (один столбец) и компьютер — как было; lang у русской и английской версий (${JSON.stringify({ narrow, big, wide, en })})`);
   }
 
   /* ---------- «Мышцы по фазам»: точка глубокой части — по участию (ревью 4.117) ----------
