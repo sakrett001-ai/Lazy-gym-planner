@@ -992,6 +992,23 @@ await page.close();
   const w1 = await d.evaluate(() => ({ free: workout.motion.f.free, label: $('#wv-angle').textContent, pressed: [...document.querySelectorAll('#wv-cameras [aria-pressed="true"]')].length }));
   check(w1.free && w1.label === 'Свободный ракурс' && w1.pressed === 0, `экран тренировки: сцена поворачивается, подпись «${w1.label}»`);
   await d.evaluate(() => closeWorkout());
+  /* 4.117 (Кира 9; решение владельца по 4.114, п. 1): кадр экрана тренировки — по телу и снаряду, без рамы тренажёра. Жим ногами
+     «Сбоку»: голова, таз, кисти, колено и носки — в кадре, и человек на экране тренировки крупнее, чем в разборе того же ракурса
+     (кадр разбора — по всей сцене, он не меняется) */
+  const spanOf = w => d.evaluate(w => {
+    const F = w === 'wv' ? workout.motion : detailMotion, R = F.it.ex.anim.catalogRig(0);
+    const q = ['head', 'hip', 'handL', 'handR', 'knL', 'toeL', 'toeR'].map(k => F.f.projectWorld([R[k][0] / 100, (186 - R[k][1]) / 100, R[k][2] / 100]));
+    const span = a => Math.max(...a) - Math.min(...a);
+    return { cam: F.f.camera, span: Math.max(span(q.map(p => p[0])), span(q.map(p => p[1]))), inside: q.every(p => Math.abs(p[0]) <= 1 && Math.abs(p[1]) <= 1) };
+  }, w);
+  await d.evaluate(() => { motionPrefs.views = { legpresshigh: 'side' }; openMotionItem(previewItem('legpresshigh')); detailMotion.paused = true; });
+  await d.waitForFunction(() => document.querySelector('#mv-stage .volume-figure')?.dataset.orbit === '' && detailMotion?.it.ex.id === 'legpresshigh', null, { timeout: 60000 });
+  const fd = await spanOf('mv');
+  await d.evaluate(() => { closeMotion(); S.customs = [{ id: 'fc', name: 'Камера', items: [{ id: 'legpresshigh' }] }]; S.custom = 'fc'; ensureCustoms(S); openCustom('fc'); regen(); startWorkout('legpresshigh'); workout.motion.paused = true; });
+  await d.waitForFunction(() => document.querySelector('#wv-stage .volume-figure')?.dataset.orbit === '' && workout?.motion?.it.ex.id === 'legpresshigh', null, { timeout: 60000 });
+  const fw = await spanOf('wv');
+  check(fd.cam === 'side' && fw.cam === 'side' && fw.inside && fw.span > fd.span * 1.3, `экран тренировки: кадр по телу и снаряду — в жиме ногами «Сбоку» человек крупнее, чем в разборе (${fd.span.toFixed(2)} → ${fw.span.toFixed(2)} кадра), и в кадре`);
+  await d.evaluate(() => closeWorkout());
   await d.close();
 
   /* телефон: настоящие касания (CDP) */
