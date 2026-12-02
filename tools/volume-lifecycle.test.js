@@ -313,3 +313,38 @@ test('the motion fit from shape-only frames equals the fit from full frames',asy
   }
  }finally{delete globalThis.window;delete globalThis.document;dom.window.close();}
 });
+/* 4.117: инвентарь между камерой и человеком — прозрачный, и одинаково в любом кадре повторения. Плиты стека в тяге верхнего
+   блока «Спереди» (замечание анатома 5), платформа жима ногами при первом показе «Спереди» (6), блины штанги в приседе «Сбоку»
+   (Игорь, старое 9), стена у двери, когда за ней рука или полтела (замечание анатома 4) */
+test('equipment in front of the person fades the same way in every frame: stack plates, leg press sled, barbell plates, door wall',async()=>{
+ const r=await runtime();const figures=[];
+ const faded=o=>/-fade$/.test(Array.isArray(o.material)?o.material[0].name:o.material.name||'');
+ const toneOf=o=>{for(let p=o.parent;p;p=p.parent)if(p.userData?.tone!==undefined)return p.userData.tone;return undefined;};
+ const movers=scene=>{const out=[];scene.getObjectByName('equipment').traverse(o=>{if(o.isMesh)out.push(o);});return out;};
+ const statics=scene=>scene.getObjectByName('equipment-static').children;
+ const show=(id,camera,t)=>{const f=r.create({...r.options(id,camera),t});figures.push(f);f.at(t,{index:t>=1?1:0});return{f,scene:r.counters.scene};};
+ try{
+  /* тяга верхнего блока «Спереди», рукоять у груди: поднятые плиты стека перед подбородком */
+  let{f,scene}=show('latpull','front',1);
+  const plates=movers(scene).filter(o=>toneOf(o)==='stack');assert(plates.length>0,'lifted stack plates exist');
+  assert(plates.some(faded),'lifted stack plates in front of the chest fade');
+  /* жим ногами «Спереди»: решение при первом показе (верхняя точка) — то же, что после нижней точки */
+  ({f,scene}=show('legpress','front',0));
+  const first=movers(scene).map(faded);assert(first.some(Boolean),'the sled in front of the person fades at the first show');
+  f.at(1,{index:1});f.at(0,{index:3});assert.deepEqual(movers(scene).map(faded),first,'the same frame looks the same after the bottom position');
+  /* присед со штангой «Сбоку»: блины прозрачные, гриф — нет */
+  ({f,scene}=show('squat','side',.5));
+  const bar=movers(scene).filter(o=>o.parent?.name?.startsWith('prop-barbell'));
+  /* ближний к камере блин (камера «Сбоку» — справа от человека, −X) закрывает голову — прозрачный; дальний за человеком — нет */
+  const pl=bar.filter(o=>o.name==='plate'),near=pl.reduce((a,o)=>o.getWorldPosition(new (o.position.constructor)()).x<a.getWorldPosition(new (o.position.constructor)()).x?o:a);
+  assert(pl.length>=2&&faded(near),'the barbell plate in front of the head fades');
+  assert(bar.filter(o=>o.name!=='plate').every(o=>!faded(o)),'the bar itself stays solid');
+  /* жим лёжа «Сверху»: блины не закрывают человека — остаются плотными */
+  ({f,scene}=show('bbbench','above',.5));
+  assert(movers(scene).filter(o=>o.name==='plate').every(o=>!faded(o)),'plates beside the body stay solid');
+  /* тяга полотенца у двери «Спереди»: стена у проёма закрывает руку — прозрачная */
+  ({f,scene}=show('towelrow','front',.5));
+  const wall=statics(scene).filter(o=>(o.userData.sources||[]).some(s=>toneOf(s)==='wall'));
+  assert(wall.length&&wall.every(faded),'the wall that hides an arm fades');
+ }finally{for(const f of figures)f.dispose();r.dom.window.close();}
+});

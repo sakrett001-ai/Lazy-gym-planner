@@ -36,7 +36,7 @@ let boundsLoaded=false,boundsSave=0;
 const boundsBuild=()=>window.PODHOD_BUILD||null;
 function hashText(s){let h1=0x811c9dc5,h2=0x01000193;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,0x01000193);h2=Math.imul(h2^c,0x5bd1e995)^(h2>>>15);}return(h1>>>0).toString(36)+(h2>>>0).toString(36);}
 /* _view — рамка свободной камеры (orbit.mjs: коробка движения и кадры предустановок с перспективой) */
-const boundsValid=b=>b&&typeof b==='object'&&Object.entries(b).every(([k,e])=>k==='_view'||k==='_fade'||e&&['minX','maxX','minY','maxY'].every(k=>Number.isFinite(e[k])));
+const boundsValid=b=>b&&typeof b==='object'&&Object.entries(b).every(([k,e])=>k==='_view'||k==='_fade'||k==='_fadeLimbs'||k==='_fadeMove'||e&&['minX','maxX','minY','maxY'].every(k=>Number.isFinite(e[k])));
 function boundsGet(key){
  if(!boundsLoaded){
   boundsLoaded=true;
@@ -144,46 +144,86 @@ export function createVolumeFigure(options){
     стойка со стеком, у жима ногами — платформа). В каждом ракурсе перед кадром: деталь, чья рамка пересекает отрезок от камеры
     к голове, плечам, локтям, тазу или коленям (не у самой точки — так рукоять в кулаке не в счёт), рисуется прозрачной; остальные — как были.
     Мелкие детали (рамка меньше 2 л: рукояти, трос, гантели) не трогаются. Цвета и тени те же */
- let lastPose=null;const FADE_KEEP=/^(barbell|dumbbell|kettlebell|cable|line)$/,FADE_MIN=.002,fadeMats=new Map(),fadeBox=new THREE.Box3(),fadeRay=new THREE.Ray(),fadeHit=new THREE.Vector3(),fadeTo=new THREE.Vector3(),fadeFrom=new THREE.Vector3();
+ let lastPose=null;const FADE_KEEP=/^(barbell|dumbbell|kettlebell|cable|line)$/,FADE_MIN=.002,fadeMats=new Map(),fadeBox=new THREE.Box3(),fadeRay=new THREE.Ray(),fadeHit=new THREE.Vector3(),fadeTo=new THREE.Vector3(),fadeFrom=new THREE.Vector3(),fadeDir=new THREE.Vector3(),fadeSize=new THREE.Vector3();
  const fadeOf=m=>{let f=fadeMats.get(m);if(!f){f=m.clone();f.transparent=true;f.opacity=.22;f.depthWrite=false;f.name=(m.name||'')+'-fade';fadeMats.set(m,f);}return f;};
  /* Решение «прозрачна ли деталь» зависит только от ракурса, а не от кадра повторения (4.110.1, замечание владельца 18.11.2026:
     в жиме лёжа «Сверху» стойки мерцали — локоть то заходил за стойку, то выходил, и материал менялся по ходу движения).
     Точки тела берутся по всему движению — из той же выборки поз, что рамка камеры (FIT_STEPS + 1 поз, хранятся вместе с
-    рамкой: смена ракурса позы заново не считает), и текущая; решение держится, пока камера на месте; у подвижных
-    деталей оно только добавляется (деталь, однажды заслонившая человека в этом ракурсе, остаётся прозрачной). */
- let fadePoints=null,fadeNodes=null;const fadeStates=new Map(),FADE_VIEWS=4;
+    рамкой: смена ракурса позы заново не считает), и текущая; решение держится, пока камера на месте.
+    Подвижные детали (4.117, замечание анатома 6: платформа жима ногами при первом показе «Спереди» была плотной, а после
+    нижней точки — прозрачной) — по их рамке за всё движение: объединение рамок детали в тех же позах выборки (_fadeMove, по
+    номеру узла и сетки), решение одно на ракурс. Без такой рамки (инвентарь сменился посреди движения) — как прежде: по
+    текущему положению, и только добавляется. */
+ let fadePoints=null,fadeLimbs=null,fadeMove=null,fadeNodes=null;const fadeStates=new Map(),FADE_VIEWS=4;
  /* Повод для прозрачности — только голова и туловище (4.112, вопрос владельца 19.11.2026): в жиме лёжа «Сверху под углом»
     стойка закрывала один локоть, а прозрачной становилась вся рама — она слита в одну сетку. Руки и ноги не считаются:
     их и так видно, а заслонённый локоть — не повод прятать тренажёр. */
  const fadeTargets=P=>[P.head,P.sh,P.waist,P.hip].filter(Boolean).map(p=>new THREE.Vector3(...world(p)));
+ /* Стена и дверь — не тренажёр, их показывают как место (4.117, замечание анатома 4: в тяге полотенца у двери «Спереди» и
+    разгибании ноги с эспандером «Сзади» стена закрывала руку или половину тела, а корпус был виден в проём — точки суставов
+    висели поверх стены). У деталей стены (tone 'wall') поводом служат и руки, и ноги; точка у самой стены (ближе 10 см:
+    кисть на двери, стопа у порога) — не в счёт */
+ const FADE_LIMBS_TONES=new Set(['wall']),FADE_LIMB_GAP=.1;
+ const fadeLimbTargets=P=>[P.shL,P.shR,P.elL,P.elR,P.wrL,P.wrR,P.knL,P.knR,P.anL,P.anR].filter(Boolean).map(p=>new THREE.Vector3(...world(p)));
+ /* Из снаряда в руках прячутся только блины штанги (Игорь, старое 9: в приседе «Сбоку» блин закрывал голову и плечи):
+    гриф, втулки и замки остаются. Плиты стека (tone 'stack') — тонкие (плита 32 × 2,4 × 14 см — 1,1 л), но поднятые встают
+    перед грудью в тяге верхнего блока (замечание анатома 5) — порог мелкой детали к ним не применяется. */
+ const FADE_PARTS={barbell:/^plate$/},FADE_ANY_SIZE=new Set(['stack']);
+ const toneOf=o=>{for(let p=o.parent;p;p=p.parent)if(p.userData?.tone!==undefined)return p.userData.tone;return undefined;};
+ /* подвижные детали, которые могут стать прозрачными: [сетка, ключ «узел:сетка»] — ключ тот же в выборке поз и в кадре */
+ function fadeMovers(nodes){
+  const out=[];
+  nodes.forEach((n,i)=>{
+   if(!n.group||!n.group.parent?.visible)return;const only=FADE_PARTS[n.kind];if(FADE_KEEP.test(n.kind||'')&&!only)return;
+   let j=0;n.group.traverse(o=>{if(!o.isMesh)return;const k=i+':'+(j++);if(o.visible&&(!only||only.test(o.name)))out.push([o,k]);});
+  });
+  return out;
+ }
+ function collectMovers(move){
+  if(!scene.propNodes)return;
+  for(const[o,k]of fadeMovers(scene.propNodes())){fadeBox.setFromObject(o);if(fadeBox.isEmpty())continue;const b=move[k];
+   if(!b)move[k]=[fadeBox.min.x,fadeBox.min.y,fadeBox.min.z,fadeBox.max.x,fadeBox.max.y,fadeBox.max.z];
+   else{b[0]=Math.min(b[0],fadeBox.min.x);b[1]=Math.min(b[1],fadeBox.min.y);b[2]=Math.min(b[2],fadeBox.min.z);b[3]=Math.max(b[3],fadeBox.max.x);b[4]=Math.max(b[4],fadeBox.max.y);b[5]=Math.max(b[5],fadeBox.max.z);}}
+ }
  const fadeKey=cam=>{cam.updateMatrixWorld?.();return Array.from(cam.matrixWorld.elements,x=>Math.round(x*500)).join(',')+'|'+Math.round((cam.zoom||1)*100);};
  function fadeOccluders(cam){
   const P=lastPose;if(!P||!scene.propNodes)return;
   /* инвентарь собран заново (другой вариант снаряда) — решения и точки считаются снова */
   const nodes=scene.propNodes();if(nodes!==fadeNodes){fadeNodes=nodes;fadeStates.clear();}
-  const targets=(fadePoints||[]).concat(fadeTargets(P));
-  cam.getWorldPosition(fadeFrom);
+  const targets=(fadePoints||[]).concat(fadeTargets(P)),limbs=(fadeLimbs||[]).concat(fadeLimbTargets(P));
+  /* луч к точке тела — вдоль взгляда камеры: у ортографической (ракурсы карточек, атласа и разбора без перспективы) лучи
+     параллельны, а не из точки камеры (4.117: точка ортографической камеры «Спереди» стоит на высоте пола, и луч к голове
+     уходил под платформу жима ногами, которая в кадре её закрывает) */
+  const ortho=!!cam.isOrthographicCamera;cam.getWorldPosition(fadeFrom);if(ortho)cam.getWorldDirection(fadeDir);
   const key=fadeKey(cam);let state=fadeStates.get(key);
   if(!state){state={fixed:new Map(),moving:new Set()};fadeStates.set(key,state);if(fadeStates.size>FADE_VIEWS)fadeStates.delete(fadeStates.keys().next().value);}
   /* подвижные детали — каждая своей рамкой; неподвижные слиты в сетки по материалу (staticMeshes) — проверяются рамки их
      деталей (userData.sources), а прозрачной становится вся слитая сетка */
   const list=[];
-  /* снаряд в руках (гриф, гантель, гиря) и тросы с лентами не прячутся: их и показывают */
-  for(const n of nodes){if(!n.group||!n.group.parent?.visible||FADE_KEEP.test(n.kind||''))continue;n.group.traverse(o=>{if(o.isMesh&&o.visible)list.push([o,[o],true]);});}
-  for(const o of scene.staticMeshes?.()||[])if(o.isMesh&&o.visible)list.push([o,o.userData.sources||[o],false]);
-  const blocks=src=>{
-   fadeBox.setFromObject(src);const sz=fadeBox.getSize(fadeHit);if(sz.x*sz.y*sz.z<FADE_MIN)return false;
-   for(const t of targets){
-    if(fadeBox.containsPoint(t))continue;
-    fadeTo.copy(t).sub(fadeFrom);const d=fadeTo.length();fadeRay.set(fadeFrom,fadeTo.normalize());
-    if(fadeRay.intersectBox(fadeBox,fadeHit)&&fadeHit.distanceTo(fadeFrom)<d-.05)return true;
-   }
+  /* снаряд в руках (гриф, гантель, гиря) и тросы с лентами не прячутся: их и показывают (у штанги — кроме блинов) */
+  for(const[o,k]of fadeMovers(nodes))list.push([o,[o],true,k]);
+  for(const o of scene.staticMeshes?.()||[])if(o.isMesh&&o.visible)list.push([o,o.userData.sources||[o],false,null]);
+  const ray=(t,gap)=>{
+   if(gap&&fadeBox.distanceToPoint(t)<gap)return false;if(fadeBox.containsPoint(t))return false;
+   let d;if(ortho){d=30;fadeRay.set(fadeTo.copy(t).addScaledVector(fadeDir,-d),fadeDir);}else{fadeTo.copy(t).sub(fadeFrom);d=fadeTo.length();fadeRay.set(fadeFrom,fadeTo.normalize());}
+   return !!fadeRay.intersectBox(fadeBox,fadeHit)&&fadeHit.distanceTo(fadeRay.origin)<d-.05;
+  };
+  /* box — рамка в fadeBox; tone — тон детали */
+  const boxBlocks=tone=>{
+   fadeBox.getSize(fadeSize);if(fadeSize.x*fadeSize.y*fadeSize.z<FADE_MIN&&!FADE_ANY_SIZE.has(tone))return false;
+   for(const t of targets)if(ray(t,0))return true;
+   if(FADE_LIMBS_TONES.has(tone))for(const t of limbs)if(ray(t,FADE_LIMB_GAP))return true;
    return false;
   };
-  for(const[o,sources,moving]of list){
-   const orig=o.userData.fadeOrig||o.material;let hit;
-   if(moving){hit=state.moving.has(o)||sources.some(blocks);if(hit)state.moving.add(o);}
-   else{hit=state.fixed.get(o);if(hit===undefined){hit=sources.some(blocks);state.fixed.set(o,hit);}}
+  const blocks=src=>{fadeBox.setFromObject(src);return boxBlocks(toneOf(src));};
+  for(const[o,sources,moving,k]of list){
+   const orig=o.userData.fadeOrig||o.material;let hit=state.fixed.get(o);
+   if(hit===undefined){
+    const b=moving&&fadeMove?fadeMove[k]:null;
+    if(!moving){hit=sources.some(blocks);state.fixed.set(o,hit);}
+    else if(b){fadeBox.min.set(b[0],b[1],b[2]);fadeBox.max.set(b[3],b[4],b[5]);hit=boxBlocks(toneOf(o));state.fixed.set(o,hit);}
+    else{hit=state.moving.has(o)||sources.some(blocks);if(hit)state.moving.add(o);}
+   }
    if(hit){if(!o.userData.fadeOrig)o.userData.fadeOrig=orig;o.material=Array.isArray(orig)?orig.map(fadeOf):fadeOf(orig);}
    else if(o.userData.fadeOrig){o.material=o.userData.fadeOrig;delete o.userData.fadeOrig;}
   }
@@ -198,13 +238,13 @@ export function createVolumeFigure(options){
     Кадры выборки — только точки (нормали кожи и областей рамке не нужны): рамка та же, считается быстрее */
  const fitKey=initial.exerciseId+'|'+hashText(JSON.stringify([initial.props,options.vectors])),savedBounds=boundsGet(fitKey);
  let fit=null;
- if(savedBounds&&Object.keys(scene.bounds).every(key=>savedBounds[key])&&validFrame(savedBounds._view,VIEW)&&Array.isArray(savedBounds._fade)){for(const key of Object.keys(scene.bounds))Object.assign(scene.bounds[key],savedBounds[key]);fit=savedBounds._view;fadePoints=savedBounds._fade.map(p=>new THREE.Vector3(p[0],p[1],p[2]));}
+ if(savedBounds&&Object.keys(scene.bounds).every(key=>savedBounds[key])&&validFrame(savedBounds._view,VIEW)&&Array.isArray(savedBounds._fade)&&Array.isArray(savedBounds._fadeLimbs)&&savedBounds._fadeMove&&typeof savedBounds._fadeMove==='object'){for(const key of Object.keys(scene.bounds))Object.assign(scene.bounds[key],savedBounds[key]);fit=savedBounds._view;fadePoints=savedBounds._fade.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeLimbs=savedBounds._fadeLimbs.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeMove=savedBounds._fadeMove;}
  else{
   const collect=frameCollector(SETTINGS,VIEW);
-  fadePoints=[];
-  for(let i=0;i<=FIT_STEPS;i++){apply(i/FIT_STEPS,0,true);scene.includeBounds(undefined,collect.add);if(lastPose&&i%FADE_EVERY===0)fadePoints.push(...fadeTargets(lastPose));}
+  fadePoints=[];fadeLimbs=[];fadeMove={};
+  for(let i=0;i<=FIT_STEPS;i++){apply(i/FIT_STEPS,0,true);scene.includeBounds(undefined,collect.add);if(lastPose&&i%FADE_EVERY===0){fadePoints.push(...fadeTargets(lastPose));fadeLimbs.push(...fadeLimbTargets(lastPose));collectMovers(fadeMove);}}
   fit=collect.data();
-  boundsSet(fitKey,{...Object.fromEntries(Object.entries(scene.bounds).map(([key,e])=>[key,{minX:round4(e.minX),maxX:round4(e.maxX),minY:round4(e.minY),maxY:round4(e.maxY)}])),...(fit?{_view:fit}:{}),_fade:fadePoints.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100])});
+  boundsSet(fitKey,{...Object.fromEntries(Object.entries(scene.bounds).map(([key,e])=>[key,{minX:round4(e.minX),maxX:round4(e.maxX),minY:round4(e.minY),maxY:round4(e.maxY)}])),...(fit?{_view:fit}:{}),_fade:fadePoints.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeLimbs:fadeLimbs.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeMove:Object.fromEntries(Object.entries(fadeMove).map(([k,b])=>[k,b.map(round4)]))});
  }
  /* вид фигуры с первого кадра (options.layers — кости и мышцы, как setLayers): без лишнего кадра манекена перед анатомией.
     Тогда и материалы прежней фигуры на этом рендерере отпускаются после кадра в нужном виде — их собранные программы

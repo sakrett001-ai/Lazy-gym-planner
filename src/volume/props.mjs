@@ -19,7 +19,8 @@ function alignY(o,a,b){const d=sub(b,a),l=len(d);o.visible=l>1e-4;if(!o.visible)
 const sizeKey=s=>s.size.map(v=>v.toFixed(2)).join(',')+':'+(s.round??.6);
 function boxGeometry(s){const[a,b,c]=s.size.map(v=>Math.max(.05,v)/100),r=Math.min((s.round??.6)/100,Math.min(a,b,c)*.45);return new RoundedBoxGeometry(a,b,c,r>.004?3:1,Math.max(1e-4,r));}
 export function createPropNode(parent,s,mats,mesh){
- const g=new THREE.Group();g.name='prop-'+s.kind+(s.id?':'+s.id:'');parent.add(g);const m=mats[s.tone]||mats.frame||mats.steel;
+ /* userData.tone — тон детали: по нему прозрачность решает, стена это или плиты стека (main.mjs, fadeOccluders) */
+ const g=new THREE.Group();g.name='prop-'+s.kind+(s.id?':'+s.id:'');g.userData.tone=s.tone||null;parent.add(g);const m=mats[s.tone]||mats.frame||mats.steel;
  if(s.kind==='beam'){if(s.r)mesh(g,new THREE.CylinderGeometry(1,1,1,16),m,'beam');else mesh(g,new RoundedBoxGeometry(1,1,1,2,.08),m,'beam');}
  else if(s.kind==='obox'){const o=mesh(g,boxGeometry(s),m,'box');o.userData.size=sizeKey(s);}
  else if(s.kind==='cyl')mesh(g,new THREE.CylinderGeometry(1,1,1,s.sides||24),m,'cyl');
