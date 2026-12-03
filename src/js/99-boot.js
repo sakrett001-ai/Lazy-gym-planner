@@ -16,7 +16,8 @@ try {
 if (!BOOT.failed) {
   BOOT.phase = 'done';
   /* прошлый запуск не удался и прошёл с обычными настройками — сказать об этом (настройки отложены, их можно скачать) */
-  try { const f = sessionStorage.getItem(KEEP_SAFE); if (f) { sessionStorage.removeItem(KEEP_SAFE); Keep.note('safe', JSON.parse(f) || {}); } } catch (e) {}
+  /* и открыто без сохранённых данных с экрана спасения — сказать, как их вернуть (18a-data-keep.js) */
+  keepBootNotes();
   Keep.probe(); keepPaint();
   keepPersistRead();
   prefetchStressIds();

@@ -159,8 +159,16 @@ Keep.watch(LOG_KEY, text => {
   const changed = logMergeDisk(text);
   if (!changed.length) return;
   workoutOtherTab();
-  keepPaintLater(() => logRefresh(changed));
+  keepPaintLater(() => { logRefresh(changed); keepStartPaint(); });
 });
+/* Тренировка идёт в другой вкладке (4.119, Ксения 6): здесь карточки показывали её подходы, а кнопка звала «Начать
+   тренировку» (нажатие продолжало ту же тренировку). Кнопка и вопрос над ней — по начатой тренировке из хранилища:
+   «Продолжить тренировку → 2 из 16». Здесь открыт свой экран тренировки — план перерисуется, когда его закроют. */
+function keepStartPaint() {
+  if (S.view !== 'plan' || ($('#workout-view') && $('#workout-view').open) || typeof paintStartButtons !== 'function') return;
+  paintStartButtons();
+}
+Keep.watch(WORKOUT_STORE, () => keepPaintLater(keepStartPaint));
 Keep.watch(STORE, text => {
   const took = settingsMerge(text); if (!took.length) return;
   ensurePlaces(S); ensureCustoms(S); ensureFold(S); ensureProtect(S);
@@ -190,9 +198,14 @@ function keepBadHtml() {
 /* Плашка о спасённых данных (4.118, Ксения 8): что не читалось — по каждому ключу своими словами (пустое значение — «оказалось
    пустым», настройки-массив — «не читались», а не «заменена обычными: .»), что сохранено и что делать. «Испорченное не
    стёрто…» и «Скачать испорченное» — только когда отложенное есть: пустые значения отложить нечего. */
-const KEEP_NOTE_IDS = ['settings', 'log', 'body', 'workout', 'safe'];
+const KEEP_NOTE_IDS = ['settings', 'log', 'body', 'workout', 'safe', 'rescued'];
 function keepNoteHtml() {
   const notes = Keep.notes(), parts = [keepBadHtml()];
+  /* открыто без сохранённых данных с экрана спасения (4.119, Ксения 1: после «Открыть без сохранённых данных» не было ни
+     слова — только первые вопросы, как у нового человека) — что с данными и как их вернуть */
+  const rescued = notes.get('rescued') && !KEEP_DISMISSED.has('rescued') && Keep.broken().length;
+  if (rescued) return parts.join('') + `<div class="keep-note" role="status"><p>${esc('Приложение открыто без сохранённых данных. Они не стёрты, а отложены отдельно. Чтобы вернуть всё, выберите файл, сохранённый на экране «Приложение не открылось»: «Журнал» → «Восстановить из копии». Файла нет — нажмите «Скачать испорченное»: в этом файле всё отложенное, его можно выбрать там же.')}</p>`
+    + `<div class="keep-b"><button type="button" class="btn btn-2" data-keep="broken">${'Скачать испорченное'}</button><button type="button" class="btn btn-2" data-keep="ok">${'Понятно'}</button></div></div>`;
   const fixed = [];
   const s = notes.get('settings'); if (s && !KEEP_DISMISSED.has('settings')) fixed.push(s.empty ? 'Сохранённые настройки оказались пустыми — открыты обычные.' : s.whole ? 'Сохранённые настройки не читались — открыты обычные.'
     : s.fields.length ? `Часть сохранённых настроек была испорчена и заменена обычными: ${settingsBadText(s.fields)}.` : 'Часть сохранённых настроек была испорчена и заменена обычными.');
@@ -200,9 +213,18 @@ function keepNoteHtml() {
   const b = notes.get('body'); if (b && !KEEP_DISMISSED.has('body')) fixed.push(b.empty ? 'Замеры в памяти браузера оказались пустыми.' : b.whole ? 'Замеры в памяти браузера не читались.'
     : b.cut && !b.dropped ? `Замеры в памяти браузера были обрезаны — уцелело: ${b.kept}.` : `Часть замеров в памяти браузера не читалась — пропущено: ${b.dropped}.`);
   const w = notes.get('workout'); if (w && !KEEP_DISMISSED.has('workout')) fixed.push(`${w.empty ? 'Начатая тренировка в памяти браузера оказалась пустой — продолжить её нельзя.' : 'Начатая тренировка в памяти браузера не читалась — продолжить её нельзя.'} ${'Записанные подходы — в журнале.'}`);
-  const safe = notes.get('safe'); if (safe && !KEEP_DISMISSED.has('safe')) fixed.push('Приложение не открылось с сохранёнными настройками и запущено с обычными. Журнал и замеры на месте.');
+  let safeSet = false;
+  const safe = notes.get('safe'); if (safe && !KEEP_DISMISSED.has('safe')) {
+    fixed.push('Приложение не открылось с сохранёнными настройками и запущено с обычными. Журнал и замеры на месте.');
+    /* 4.119 (Ксения 2): отложенные настройки — свои планы и отметки о здоровье; файл отложенного теперь принимается
+       «Восстановить из копии» — сказать, что отметки сейчас не действуют и как их вернуть */
+    safeSet = Array.isArray(safe.keys) && safe.keys.includes(STORE) && Keep.broken().length > 0;
+    if (safeSet) fixed.push('Прежние настройки — цель, свои планы, места, отметки «Что беречь» и «Здоровье» — отложены и сейчас не действуют. Чтобы вернуть их, нажмите «Скачать испорченное» и выберите этот файл в «Журнал» → «Восстановить из копии».');
+  }
   const kept = Keep.broken().length;
-  if (fixed.length) parts.push(`<div class="keep-note" role="status"><p>${fixed.map(esc).join(' ')} ${kept ? 'Испорченное не стёрто: оно сохранено отдельно, его можно скачать файлом.' : 'Отдельно сохранять было нечего: там было пусто.'} ${'Если есть резервная копия, всё можно вернуть из неё: «Журнал» → «Восстановить из копии».'}</p>`
+  /* об отложенных настройках уже сказано, где они и как их вернуть, — общая строка «Испорченное не стёрто…» не повторяет */
+  const tail = safeSet ? '' : kept ? 'Испорченное не стёрто: оно сохранено отдельно, его можно скачать файлом.' : 'Отдельно сохранять было нечего: там было пусто.';
+  if (fixed.length) parts.push(`<div class="keep-note" role="status"><p>${fixed.map(esc).join(' ')}${tail ? ' ' + tail : ''} ${'Если есть резервная копия, всё можно вернуть из неё: «Журнал» → «Восстановить из копии».'}</p>`
     + `<div class="keep-b">${kept ? `<button type="button" class="btn btn-2" data-keep="broken">${'Скачать испорченное'}</button>` : ''}`
     /* «Удалить» — только когда испорченное действительно лежит отдельно (решение владельца по 4.107, вопрос 6) */
     + (kept ? `<button type="button" class="btn btn-2" data-keep="drop" aria-label="${'Удалить испорченные данные'}">${'Удалить'}</button>` : '')
@@ -226,14 +248,37 @@ function keepPaint() {
   const st = $('#log-status'); if (st) st.innerHTML = statusHtml();
 }
 Keep.on(() => keepPaint());
+/* при запуске (99-boot.js): прошлый запуск не удался и прошёл с обычными настройками (KEEP_SAFE) или приложение открыто
+   без сохранённых данных с экрана спасения (KEEP_RESCUED, 00a-keep.js: rescueClean) — сказать об этом */
+function keepBootNotes() {
+  try { const f = sessionStorage.getItem(KEEP_SAFE); if (f) { sessionStorage.removeItem(KEEP_SAFE); Keep.note('safe', JSON.parse(f) || {}); } } catch (e) {}
+  try { if (sessionStorage.getItem(KEEP_RESCUED)) { sessionStorage.removeItem(KEEP_RESCUED); Keep.note('rescued', {}); } } catch (e) {}
+}
 async function keepBackupFile() {
   const name = `${backupStem()}-${todayKey()}.json`;
   const r = await saveFile(name, JSON.stringify(backupObject()), 'application/json');
   return r;
 }
+/* «Понятно» и «Удалить» на плашке (4.119, Артём 1): испорченные настройки в памяти браузера заменяются исправленными —
+   теми, с которыми приложение уже работает, — и плашка не возвращается при каждом запуске (как журнал и замеры с 4.118:
+   там исправленное записывается сразу). «Понятно» — только когда исходное отложено в хранилище (иначе оно пропало бы);
+   «Удалить» — отложенное стирают нарочно. Другая вкладка или правка здесь уже записали другое — не трогаем. */
+function keepSettingsFix(drop) {
+  const n = Keep.notes().get('settings'); if (!n || (!drop && !n.aside)) return false;
+  if (Keep.get(STORE) !== n.raw) return false;
+  saveSettings();
+  return true;
+}
+function keepDismiss(drop) {
+  if (drop) Keep.clearBroken();
+  keepSettingsFix(drop);
+  for (const k of KEEP_NOTE_IDS) KEEP_DISMISSED.add(k);
+}
+/* файл отложенного: его принимает «Восстановить из копии» — возвращается то, что в нём читается (4.119, Ксения 2;
+   18-measures.js: backupFill) */
+function keepBrokenObject() { return {app:'podhod', broken:true, exported:new Date().toISOString(), items:Keep.broken()}; }
 function keepBrokenFile() {
-  const list = Keep.broken();
-  return saveFile(`lazy-gym-broken-${todayKey()}.json`, JSON.stringify({app:'podhod', broken:true, exported:new Date().toISOString(), items:list}, null, 1), 'application/json');
+  return saveFile(`lazy-gym-broken-${todayKey()}.json`, JSON.stringify(keepBrokenObject(), null, 1), 'application/json');
 }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-keep]'); if (!t) return;
@@ -243,8 +288,7 @@ document.addEventListener('click', e => {
   /* «Удалить»: первое нажатие — «Точно удалить?» (как у записей журнала), второе стирает отложенное и убирает плашку */
   else if (a === 'drop' && !t.classList.contains('armed')) armDelete(t, 'Точно удалить испорченные данные?', 'Удалить испорченные данные');
   else if (a === 'ok' || a === 'drop') {
-    if (a === 'drop') Keep.clearBroken();
-    for (const k of KEEP_NOTE_IDS) KEEP_DISMISSED.add(k); keepPaint();
+    keepDismiss(a === 'drop'); keepPaint();
     if (a === 'drop') keepSay('Испорченные данные удалены.');
     const f = $('#views button[aria-selected="true"]') || $('#views button'); if (f) f.focus();
   }
