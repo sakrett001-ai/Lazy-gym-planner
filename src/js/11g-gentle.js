@@ -94,10 +94,19 @@ function ensurePain(s) {
 }
 /* Двойники — одно и то же движение под двумя названиями (Елена 4: «больно» в «Отведении ноги назад на блоке», а через два
    дня в плане «Отведение ноги назад на нижнем блоке»). Полное объединение дублей — отдельная задача; здесь «больно»
-   убирает и двойника. */
+   убирает и двойника. 4.119 (Елена 3: «больно» на мостике — а мостик с мини-петлёй первым в плане): и то же движение с другим
+   снарядом, хватом или постановкой — по позе манекена (09f-joint-stress.js: stressSameMove; что уходит и что остаётся —
+   там же и в tools/health-4119.test.js). */
 const PAIN_TWINS = [['cablekickback', 'glutekick']];
 const painTwins = id => PAIN_TWINS.filter(p => p.includes(id)).flat().filter(x => x !== id);
-function painOff(ex) { const off = ensurePain(S).off; return off.includes(ex.id) || painTwins(ex.id).some(id => off.includes(id)); }
+/* то же движение, что id: двойники и варианты (без него самого) */
+function painSame(id) {
+  const ex = EXI[id], same = ex && typeof stressSameMove === 'function' ? stressSameMove(ex) : [];
+  return [...new Set(painTwins(id).concat(same))].filter(x => x !== id && EXI[x]);
+}
+/* какое из отмеченных «больно» убирает ex: оно само или упражнение того же движения; null — не убрано */
+function painBy(ex) { const off = ensurePain(S).off; return off.includes(ex.id) ? ex.id : off.find(id => painSame(id).includes(ex.id)) || null; }
+function painOff(ex) { return !!painBy(ex); }
 /* отметить «больно»: убрать из подбора (посреди тренировки — после её закрытия), записать в журнал дня d */
 function painMark(id, how, d, to, pending = false) {
   const p = ensurePain(S);
@@ -194,7 +203,8 @@ function unfitWhy(ex) {
   const strict = strictHit(ex);
   if (strict) return `${typeof STRICT[strict].why === 'function' ? STRICT[strict].why(ex) : STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}`;
   if (kneeDeepBlocked(ex)) return 'глубокий сгиб колена';
-  if (painOff(ex)) return 'вы отметили «больно»';
+  const pain = painBy(ex);
+  if (pain) return pain === ex.id ? 'вы отметили «больно»' : 'то же движение, что «{name}»: вы отметили «больно»'.replace('{name}', exNameHere(EXI[pain]));
   if (typeof healthWhy === 'function' && healthWhy(ex)) return healthWhy(ex);
   if (!gentleOk(ex)) return ex.lvl > 2 ? 'сложный вариант' : HEAVY_SPINE.has(ex.id) ? 'тяжёлая штанга на спину и поясницу' : gentleRear(ex) ? 'равновесие: задняя нога на скамье' : 'ударная или рывковая нагрузка';
   return '';
@@ -254,7 +264,15 @@ const STRICT_NOTE = {
 function painListHtml() {
   const off = [...ensurePain(S).off, ...S.pain.pend].filter(id => EXI[id]);
   if (!off.length) return '';
-  return `<p class="f-note">${'Убраны, потому что было больно:'}</p><div class="chips">${off.map(id => `<button type="button" class="chip on" data-pain-back="${id}" aria-label="${esc('Вернуть в подбор: ' + exNameHere(EXI[id]))}">${esc(exNameHere(EXI[id]))} <span aria-hidden="true">×</span></button>`).join('')}</div>`;
+  /* вместе с ними не подбирается то же движение с другим снарядом (4.119) — сказано, что именно */
+  const same = [...new Set(off.flatMap(painSame))].filter(id => !off.includes(id)).map(id => exNameHere(EXI[id]));
+  return `<p class="f-note">${'Убраны, потому что было больно:'}</p><div class="chips">${off.map(id => `<button type="button" class="chip on" data-pain-back="${id}" aria-label="${esc('Вернуть в подбор: ' + exNameHere(EXI[id]))}">${esc(exNameHere(EXI[id]))} <span aria-hidden="true">×</span></button>`).join('')}</div>`
+    + (same.length ? `<p class="f-note">${esc('Вместе с ними не подбирается то же движение с другим снарядом или хватом: {names}.'.replace('{names}', same.join(', ')))}</p>` : '');
+}
+/* строка после «Больно → Убрать из плана»: что ещё не будет подбираться (14-workout-mode.js) */
+function painSameLine(id) {
+  const same = painSame(id).map(x => exNameHere(EXI[x]));
+  return same.length ? 'То же движение тоже не подбирается: {names}.'.replace('{names}', same.join(', ')) : '';
 }
 
 /* ---------- плашка в плане: дозировка, правило боли, стоп-сигналы, когда к врачу ---------- */

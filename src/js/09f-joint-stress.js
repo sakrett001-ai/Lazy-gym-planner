@@ -481,17 +481,31 @@ function stressFlight(ex) {
      «После операции на колене» (11g-gentle.js: STRICT): у копенгагенской планки с опорой коленом вес тела лежит на
      внутренней стороне колена, а метка «упор на колени» (kneel) горит, только когда колено смотрит в опору (Елена 5).
      Подушки тренажёров (сведение и разведение ног, гравитрон) сюда не входят: у них своё правило или нагрузка не весом тела.
+   · Падение вперёд на руки (stressFallCatch; 4.119, Михаил Аркадьевич 1): часть повторения корпус наклонён к полу (нормаль
+     груди вниз не меньше 0,5, как у stressProne), а руки ничем не опираются и ничего не держат и тело не лежит передом на
+     опоре — его держат только мышцы; в другой части повторения ладони принимают вес тела на пол («когда уже не удерживаете —
+     подхватите себя руками»). Срабатывает: скандинавские сгибания, бёрпи (оно и так с прыжком); молчит: планка с переходом
+     в упор на руки и «птица-собака» (одна рука всегда в упоре), «лодочка» (лежит на коврике), приседания и выпады без
+     веса (руки на пол не опускаются), выкатывание ролика (руки весь подход на ролике).
+   · Взрывное движение снарядом (stressBallistic; 4.119, Михаил Аркадьевич 1): в каталоге схема «взрывно, от бёдер» (dose
+     'ballistic', 11-planner.js: schemeOf) и в руках снаряд — махи гирей двумя руками и одной, взятие гири на грудь, рывок
+     гири: гиря разгоняется от бёдер вверх и проходит вплотную перед животом.
    Основание для беременности: «избегать занятий с контактом или опасностью падения» — 2019 Canadian Guideline for Physical
-   Activity throughout Pregnancy (Mottola M.F. et al., Br J Sports Med 2018, 52(21):1339; читал текст на bjsm.bmj.com). Прямого запрета
-   на положение лёжа на животе и на прыжки в этом руководстве нет; ACOG Committee Opinion 804 (Obstet Gynecol 2020,
-   135(4):e178–e188) целиком не открылся — по пересказу Lamaze для пациентов: избегать долгого положения на спине,
-   занятий с риском удара в живот и падения. Остальное — осторожность по решению владельца. */
+   Activity throughout Pregnancy (Mottola M.F. et al., J Obstet Gynaecol Can 2018, 40(11):1549–1559; копия — Br J Sports Med
+   2018, 52(21):1339; читал текст на bjsm.bmj.com, 4.112 и снова 4.119): там же — что такие занятия могут привести к травме
+   плода, и в примерах наравне с горными лыжами и гимнастикой названы тяжелоатлетические упражнения (Olympic lifts); взятие
+   и рывок гири — их вариант с гирей, мах — то же взрывное движение от бёдер со снарядом у живота. Скандинавские сгибания —
+   падение вперёд на руки, то есть занятие с опасностью падения. Прямого запрета на положение лёжа на животе, на прыжки и на
+   махи гирей в этом руководстве нет; ACOG Committee Opinion 804 (Obstet Gynecol 2020, 135(4):e178–e188) целиком не
+   открылся (4.112 и 4.119: journals.lww.com — без доступа) — по пересказу Lamaze для пациентов: избегать долгого положения
+   на спине, занятий с риском удара в живот и падения. Остальное — осторожность по решению владельца (03.12.2026, вопрос 2). */
 const STRESS_HELD = /^(bar|barPad|tbar|plate|db[LR]?|kb[LR]?|kb:horn[LR]|cab[LR]?|band:handle[LR])$/, STRESS_FRONT = /^(belly|chest|front|th[LR])$/;
 const STRESS_PRONE_N = 0.5, STRESS_BALANCE_MIN = 5, STRESS_FEATS = new Map();
+const STRESS_HANDS = /^(grip|palm|hand|fa)[LR]?$/;
 function stressFeats(ex) {
   if (STRESS_FEATS.has(ex.id)) return STRESS_FEATS.get(ex.id);
   const P = typeof CATALOG_POSES !== 'undefined' && CATALOG_POSES[ex.id], K = P && P.contacts || [], rig = ex.anim && ex.anim.catalogRig;
-  let prone = false; const single = {L:0, R:0};
+  let prone = false, lean = false, caught = false; const single = {L:0, R:0};
   const front = K.filter(c => STRESS_FRONT.test(c.body) && !STRESS_HELD.test(c.prop));
   const held = K.some(c => /^(grip|palm|hand)[LR]?$/.test(c.body) && STRESS_HELD.test(c.prop));
   if (P && rig) for (let i = 0; i <= STRESS_FRAMES; i++) {
@@ -499,18 +513,82 @@ function stressFeats(ex) {
     if (!prone && front.some(c => stressIn(c, t))) { const R = rig(t); if (R.chestN && R.chestN[1] >= STRESS_PRONE_N) prone = true; }
     const feet = new Set(act.filter(c => /^(sole|foot)[LR]?$/.test(c.body)).map(c => c.body.slice(-1)));
     if (feet.size === 1 && !act.some(c => !/^(sole|foot)[LR]?$/.test(c.body) && !STRESS_HELD.test(c.prop))) single[[...feet][0]]++;
+    /* падение вперёд на руки: наклон к полу без опоры рук — и ладони на полу в другой части повторения */
+    if (act.some(c => /^(palm|hand)[LR]?$/.test(c.body) && /^(floor|mat)$/.test(c.prop))) caught = true;
+    else if (!lean && !act.some(c => STRESS_HANDS.test(c.body) || STRESS_FRONT.test(c.body))) { const R = rig(t); if (R.chestN && R.chestN[1] >= STRESS_PRONE_N) lean = true; }
   }
   const floor = c => /^(floor|mat)$/.test(c.prop) && !c.when;
   const rear = K.some(c => /^foot[LR]$/.test(c.body) && /^(bench|step|chair|sofa)/.test(c.prop) && !c.when) && K.some(c => /^sole[LR]$/.test(c.body) && floor(c));
   const knee = K.some(c => /^knee[LR]?$/.test(c.body) && /^(mat|floor|bench:pad|pad)$/.test(c.prop));
-  const v = {prone, rear, knee, balance:held && (rear || (single.L >= STRESS_BALANCE_MIN) !== (single.R >= STRESS_BALANCE_MIN))};
+  const v = {prone, rear, knee, held, fall:lean && caught, balance:held && (rear || (single.L >= STRESS_BALANCE_MIN) !== (single.R >= STRESS_BALANCE_MIN))};
   STRESS_FEATS.set(ex.id, v); return v;
 }
 function stressProne(ex) { return stressFeats(ex).prone; }
 function stressJump(ex) { return jointStress(ex).rules.some(r => r.id === 'landing'); }
 function stressBalanceLoaded(ex) { return stressFeats(ex).balance; }
+function stressFallCatch(ex) { return stressFeats(ex).fall; }
+function stressBallistic(ex) { return ex.dose === 'ballistic' && stressFeats(ex).held; }
 function stressRearFoot(ex) { return stressFeats(ex).rear; }
 function stressKneeSupport(ex) { return stressFeats(ex).knee; }
+/* ---------- то же движение (для «Больно», 11g-gentle.js: painOff) ----------
+   4.119 (Елена 3): «Больно» на «Ягодичном мостике» убирало только его, а «Ягодичный мостик с мини-петлёй» вставал первым в
+   плане: человеку больно от движения, а не от названия. То же движение — упражнения одного вида движения (PATTERN) и одной
+   целевой группы, у которых тело по позе манекена движется так же: по 21 положению повторения сравниваются направления
+   плеча, предплечья, бедра и голени в осях таза (ось x — линия тазобедренных, y — к плечам) и наклон корпуса к вертикали;
+   средний квадратичный угол расхождения не больше 12° (STRESS_SAME_DEG; повтор может идти в обратную сторону, одностороннее —
+   другой стороной). Снаряд, хват и постановка рук и стоп не в счёт, если тело движется так же: мостик и мостик с мини-петлёй
+   (1°), жим штанги, гантелей и в машине Смита лёжа (7–11°), сгибания рук штангой, гантелями, на блоке и с эспандером,
+   жим ногами с разной постановкой стоп (5–10°). Остаются: мостик на одной ноге и ягодичный мост со штангой (ноги и корпус
+   движутся иначе), румынская и становая тяга (разные целевые группы), сплит-приседания и обратные выпады (15°), гоблет-присед
+   и присед со штангой (18°). «То же движение» — по связности: если A как B, а B как C, то и A как C (наклонные жимы:
+   гантели и машина Смита — 12,1°, но оба как штанга — 8,5° и 11,5°). Это не метка нагрузки и порогов меток не меняет. */
+const STRESS_SAME_DEG = 12, STRESS_SAME = new Map(), STRESS_POSE_DESC = new Map();
+function stressPoseDesc(ex) {
+  if (STRESS_POSE_DESC.has(ex.id)) return STRESS_POSE_DESC.get(ex.id);
+  const rig = ex.anim && ex.anim.catalogRig, out = [];
+  if (rig && typeof CATALOG_POSES !== 'undefined' && CATALOG_POSES[ex.id]) {
+    const V = Mannequin.V, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    for (let i = 0; i <= 20; i++) {
+      const R = rig(i / 20); if (!R.frames || !R.hipL || !R.shL) break;
+      const x = V.unit(V.sub(R.hipL, R.hipR)), y0 = V.sub(R.sh, R.hip), y = V.unit(V.sub(y0, V.scale(x, dot(x, y0)))), z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+      const loc = v => { const u = V.unit(v); return [dot(x, u), dot(y, u), dot(z, u)]; }, f = [];
+      for (const s of ['L', 'R']) f.push(loc(V.sub(R['el' + s], R['sh' + s])), loc(V.sub(R['wr' + s], R['el' + s])), loc(V.sub(R['kn' + s], R['hip' + s])), loc(V.sub(R['an' + s], R['kn' + s])));
+      f.push(V.unit(y0));
+      out.push(f);
+    }
+  }
+  STRESS_POSE_DESC.set(ex.id, out); return out;
+}
+function stressPoseDist(a, b) {
+  const A = stressPoseDesc(a), B = stressPoseDesc(b); if (!A.length || A.length !== B.length) return Infinity;
+  const ang = (u, v) => Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))) * 180 / Math.PI;
+  let best = Infinity;
+  for (const rev of [false, true]) for (const mir of [false, true]) {
+    let sum = 0, n = 0;
+    for (let k = 0; k < A.length; k++) {
+      const x = A[k], y = B[rev ? B.length - 1 - k : k];
+      for (let q = 0; q < x.length; q++) {
+        /* другой стороной: левая и правая меняются местами, ось x — в обратную сторону */
+        const yy = mir && q < 8 ? y[(q + 4) % 8] : y[q], yv = mir && q < 8 ? [-yy[0], yy[1], yy[2]] : yy;
+        sum += ang(x[q], yv) ** 2; n++;
+      }
+    }
+    best = Math.min(best, Math.sqrt(sum / n));
+  }
+  return best;
+}
+/* упражнения того же движения, что ex (без него самого) */
+function stressSameMove(ex) {
+  if (STRESS_SAME.has(ex.id)) return STRESS_SAME.get(ex.id);
+  const pat = typeof PATTERN !== 'undefined' && PATTERN[ex.id];
+  if (!pat) { STRESS_SAME.set(ex.id, []); return []; }
+  const group = EX.filter(e => PATTERN[e.id] === pat && e.g === ex.g), par = new Map(group.map(e => [e.id, e.id]));
+  const root = id => { while (par.get(id) !== id) id = par.get(id); return id; };
+  for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++)
+    if (stressPoseDist(group[i], group[j]) <= STRESS_SAME_DEG) par.set(root(group[i].id), root(group[j].id));
+  for (const e of group) STRESS_SAME.set(e.id, group.filter(o => o !== e && root(o.id) === root(e.id)).map(o => o.id));
+  return STRESS_SAME.get(ex.id);
+}
 function stressExercise(anim) { return anim.catalogId ? (typeof EXI !== 'undefined' ? EXI[anim.catalogId] : EX.find(e => e.id === anim.catalogId)) : null; }
 /* активные правила в положении t; index 2 и 3 — обратный ход (кроме замкнутых циклов) */
 function jointStressAt(ex, t, index = 0) {

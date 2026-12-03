@@ -58,7 +58,11 @@ function swapNote(a, b, E) {
 /* список на выбор: close — то же движение, до SWAP_LIMIT; far — другое движение на те же мышцы, только когда близких нет */
 function swapOptions(cur, p) {
   const pat = PATTERN[cur.id], close = [], far = [];
+  /* замена после «Больно» на тренировке (14-workout-mode.js: workoutPainSwap): то же движение с другим снарядом не предлагается
+     (4.119, Елена 3: вместо мостика — мостик с мини-петлёй) */
+  const painNo = typeof workout !== 'undefined' && workout && workout.painFrom === cur.id && typeof painSame === 'function' ? new Set(painSame(cur.id)) : null;
   for (const r of swapPool(cur, p)) {
+    if (painNo && painNo.has(r.ex.id)) continue;
     const same = pat ? PATTERN[r.ex.id] === pat : r.ex.g === cur.g;
     if (same) {
       if (r.score < SWAP_CLOSE_MIN || !swapFits(r.ex)) continue;
