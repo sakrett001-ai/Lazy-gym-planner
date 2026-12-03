@@ -55,7 +55,8 @@ test('medications: blood sugar, diuretics and blood pressure lines in the Health
     const sugar = lang === 'ru' ? /инсулин или таблетки, которые усиливают выделение инсулина/ : /insulin or pills that make your body release more insulin/;
     const heat = lang === 'ru' ? /Мочегонные и бета-блокаторы мешают телу охлаждаться/ : /Diuretics and beta-blockers make it harder for your body to cool down/;
     /* 4.118 (решение по вопросу 3): лекарства от давления — заканчивать постепенно (ACSM 2004, Pescatello et al.) */
-    const bp = lang === 'ru' ? /Если вы принимаете лекарства от давления, заканчивайте занятие постепенно — несколько минут спокойного шага\./ : /If you take blood pressure medication, end your workout gradually — finish with a few minutes of easy walking\./;
+    /* 4.119: короче — место в плашке при шрифте 200 % (11l-health.js) */
+    const bp = lang === 'ru' ? /Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага\./ : /Blood pressure medication: end your workout gradually — finish with a few minutes of easy walking\./;
     const on = box(['meds']);
     assert.match(on, sugar); assert.match(on, heat); assert.match(on, bp);
     /* 4.119 (решение владельца 03.12.2026, вопрос 3): вода и заминка — и при одном «давлении»; сахар — только при «Лекарствах».

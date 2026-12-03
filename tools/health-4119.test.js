@@ -119,11 +119,11 @@ test('головокружения и обмороки: без зашагива�
 test('лекарства: сахар — инсулин и таблетки, усиливающие выделение инсулина; вода — «если врач не ограничил питьё»; вода и заминка — и при одном «давлении»', () => {
   const T = {
     ru:{sugar:'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.',
-      heat:'Мочегонные и бета-блокаторы мешают телу охлаждаться: пейте воду до, во время и после занятия, если врач не ограничил вам питьё, а в жару и духоту занимайтесь легче и короче. Если питьё ограничено, спросите врача, сколько пить в дни тренировок и в жару.',
-      bp:'Если вы принимаете лекарства от давления, заканчивайте занятие постепенно — несколько минут спокойного шага.'},
+      heat:'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду, если врач не ограничил вам питьё.',
+      bp:'Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага.'},
     en:{sugar:'If you take insulin or pills that make your body release more insulin, your blood sugar can drop during a workout and for hours afterward: keep fast-acting carbs on hand (juice, sugar, glucose tablets). Ask your doctor whether your pills are one of these and whether to adjust your dose or meals on training days.',
-      heat:'Diuretics and beta-blockers make it harder for your body to cool down: drink water before, during and after your workout unless your doctor has told you to limit fluids, and go lighter and shorter when it’s hot or humid. If your fluids are limited, ask your doctor how much to drink on training days and in hot weather.',
-      bp:'If you take blood pressure medication, end your workout gradually — finish with a few minutes of easy walking.'}
+      heat:'Diuretics and beta-blockers make it harder for your body to cool down: go lighter and shorter when it’s hot or humid, and drink water unless your doctor has told you to limit fluids.',
+      bp:'Blood pressure medication: end your workout gradually — finish with a few minutes of easy walking.'}
   };
   for (const lang of ['ru', 'en']) {
     const a = loadApp({lang}), t = T[lang];
