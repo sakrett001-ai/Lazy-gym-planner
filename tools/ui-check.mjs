@@ -10,12 +10,13 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const fileArg = process.argv.indexOf('--file'), file = fileArg > 0 ? path.resolve(process.argv[fileArg + 1]) : path.join(root, 'dist/lazy-gym-planner-offline-ru.html');
 if (!fs.existsSync(file)) { console.error('Нет собранного файла — сначала npm run build'); process.exit(2); }
 
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 /* Каждая новая страница — первый запуск, и на ней открывается мастер (11k-first-run.js). Проверки плана, тренировки и атласа
    его не ждут: мастер закрывается без ответов сразу после запуска приложения (как и раньше, в хранилище — только отметка
    «план показан»). Сам мастер проверяется на страницах с { firstRun: true }. */
 const skipFirstRun = () => addEventListener('DOMContentLoaded', () => { try { if (typeof firstRunClose === 'function') firstRunClose(); } catch (e) {} });
-{
+/* браузер проверок: запуск и обёртки новых контекстов; второй, свежий браузер — для модуля 4.119 Б (ниже) */
+async function launchBrowser() {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const newContext = browser.newContext.bind(browser);
   /* 4.112: у тех, кто открывает приложение впервые, вид фигуры по умолчанию — «Манекен» сбоку (12-motion-player.js: motionFresh).
      Прежние проверки написаны для «Анатомии» сверху под углом — она остаётся у всех, у кого настройки показа уже были: страницы
@@ -25,7 +26,9 @@ const skipFirstRun = () => addEventListener('DOMContentLoaded', () => { try { if
   const oldMotion = () => { try { if (sessionStorage.getItem('lgp-old-motion')) return; sessionStorage.setItem('lgp-old-motion', '1'); if (localStorage.getItem('podhod.motion.v2') == null) localStorage.setItem('podhod.motion.v2', '{}'); } catch (e) {} };
   browser.newContext = async (o = {}) => { const { firstRun, freshMotion, ...rest } = o; const c = await newContext(rest); if (!freshMotion) await c.addInitScript(oldMotion); if (!firstRun) await c.addInitScript(skipFirstRun); return c; };
   browser.newPage = async (o = {}) => { const c = await browser.newContext(o), pg = await c.newPage(); pg.on('close', () => c.close().catch(() => {})); return pg; };
+  return browser;
 }
+const browser = await launchBrowser();
 const fails = [], errors = [];
 const check = (ok, what) => { if (!ok) fails.push(what); };
 /* рисунки движений — заглушки: проверяется поведение и раскладка, а не фигура */
@@ -2341,7 +2344,10 @@ await (await import('./ui-check-4116.mjs')).default({ browser, check, fakeFigure
 /* 4.118, часть А — прочность данных, диктор, ярды, QR-код и плотная ссылка — отдельным модулем */
 await (await import('./ui-check-4118a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 /* 4.119, часть Б — защита данных: экран спасения и его файл, файл отложенного, две вкладки, плашка настроек — отдельным модулем */
-await (await import('./ui-check-4119b.mjs')).default({ browser, check, fakeFigures, file, errors });
+/* в своём, свежем браузере — страницы прежних проверок ему не мешают. Случайные падения модуля (четыре полных прогона — четыре
+   разных места) были от записи в хранилище сценариями до кода страницы: под нагрузкой после перезагрузки пропадало
+   записанное потом — модуль теперь засевает хранилище со страницы-зонда и ждёт, пока запись видна (начало ui-check-4119b.mjs) */
+{ const fresh = await launchBrowser(); try { await (await import('./ui-check-4119b.mjs')).default({ browser: fresh, check, fakeFigures, file, errors }); } finally { await fresh.close(); } }
 /* 4.118, часть Б: слова, английская версия, тексты о здоровье, мелочи из ревью 4.117 — отдельным модулем */
 await (await import('./ui-check-4118b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 /* 4.119, часть А: здоровье — «Больно» на последнем упражнении, переспрос о враче по ссылке и из копии, совет при грыже */

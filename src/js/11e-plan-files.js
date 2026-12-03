@@ -291,8 +291,9 @@ function openPlanIn(result = null) {
       if (d.open) return;
       if (typeof planInClosed === 'function') planInClosed();
       /* окно открылось само (ссылка на план при запуске) — фокусу некуда вернуться, и он уходил на всю страницу (4.118,
-         Галина 8: Esc в «План по ссылке», дальше Tab — с шапки). Тогда — на выбранную вкладку */
-      setTimeout(() => { const a = document.activeElement; if ((!a || a === document.body) && !document.querySelector('dialog[open]')) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); } }, 0);
+         Галина 8: Esc в «План по ссылке», дальше Tab — с шапки). Тогда — на выбранную вкладку. Под нагрузкой фокус в этот момент ещё
+         на кнопке внутри закрытого окна (на body браузер переносит его позже) — это тоже «некуда» (4.119) */
+      setTimeout(() => { const a = document.activeElement; if ((!a || a === document.body || d.contains(a)) && !document.querySelector('dialog[open]')) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); } }, 0);
     });
   }
   d.setAttribute('aria-label', result && result.link ? 'План по ссылке' : 'Загрузить план');

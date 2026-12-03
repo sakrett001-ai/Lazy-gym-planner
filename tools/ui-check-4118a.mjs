@@ -1,21 +1,38 @@
 /* Проверки выпуска 4.118, часть А (план qa-plan-4.112.md, раздел 4.118: прочность данных, диктор, ярды, QR-код и плотная
    ссылка) в браузере. Вызывается из tools/ui-check.mjs: run({browser, open, check, fakeFigures, file, errors}).
    Расчёты без браузера — tools/data-4118.test.js, tools/yards.test.js, tools/plan-link-dense.test.js, tools/qr.test.js. */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 const tick = ms => new Promise(r => setTimeout(r, ms));
 const b64u = s => Buffer.from(s).toString('base64url');
 
 export default async function run({ browser, open, check, fakeFigures, file, errors }) {
-  /* страница с хранилищем, заданным до запуска (только при первом открытии вкладки — перезагрузка его не сбрасывает) */
+  /* Страница с хранилищем, заданным до запуска. Засев — со страницы-зонда (пустой файл file://: у всех file:// одно
+     хранилище), а не сценарием до кода страницы: под нагрузкой полной проверки запись в хранилище таким сценарием изредка
+     приводила к тому, что записанное страницей потом пропадало после перезагрузки (отметка «засеяно» в sessionStorage
+     терялась — журнал засевался заново, и «Удалить испорченное» «возвращалось»; так же — в ui-check-4119b.mjs). Обёртка
+     «старый вид фигуры» ui-check.mjs тоже пишет в хранилище при запуске — здесь она не нужна (freshMotion). */
+  const probeFile = path.join(os.tmpdir(), 'lgp-ui-check-probe.html');
+  fs.writeFileSync(probeFile, '<!doctype html><meta charset="utf-8"><title>probe</title>');
   const seed = async (store, { width = 390, height = 844, hash = '', init = '' } = {}) => {
-    const ctx = await browser.newContext({ viewport: { width, height } });
-    await ctx.addInitScript(([s, x]) => { if (!sessionStorage.getItem('seeded')) { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1'); } if (x) (0, eval)(x); }, [store, init]);
+    const ctx = await browser.newContext({ viewport: { width, height }, freshMotion: true });
+    if (init) await ctx.addInitScript(x => { (0, eval)(x); }, init);
+    const z = await ctx.newPage(); await z.goto('file://' + probeFile);
+    await z.evaluate(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, store);
     const p = await ctx.newPage(); p.on('pageerror', e => errors.push(String(e))); p.on('close', () => ctx.close().catch(() => {}));
+    p.probe = z;
     await p.goto('file://' + file + hash);
     await p.waitForFunction(() => (typeof BOOT === 'object' && BOOT.phase === 'done') || document.querySelector('.rescue'), null, { timeout: 120000 }).catch(() => {});
     await tick(300);
     return p;
   };
-  const reload = async p => { await p.reload(); await p.waitForFunction(() => typeof BOOT === 'object' && BOOT.phase === 'done', null, { timeout: 120000 }).catch(() => {}); await tick(300); };
+  /* перезагрузка — когда нужная запись видна из другого документа (зонд), и с ожиданием именно нового документа */
+  const reload = async (p, fn) => {
+    if (fn) await p.probe.waitForFunction(fn, null, { timeout: 30000, polling: 200 }).catch(() => {});
+    await p.evaluate(() => { window.__lgpOld = 1; }); await p.reload();
+    await p.waitForFunction(() => !window.__lgpOld && typeof BOOT === 'object' && BOOT.phase === 'done', null, { timeout: 120000 }).catch(() => {}); await tick(300);
+  };
   const note = p => p.evaluate(() => ($('#keep-notes')?.textContent || '').replace(/\s+/g, ' ').trim());
   const LOG = JSON.stringify({ bbbench: [{ d: '2026-11-02', s: [[60, 8], [60, 8]] }, { d: '2026-11-05', s: [[62.5, 8]] }], squat: [{ d: '2026-11-02', s: [[80, 5]] }] });
 
@@ -25,10 +42,9 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     const p = await seed({ 'podhod.log.v1': LOG.slice(0, 90), 'podhod.planSeen.v1': '1' });
     check(/Журнал в памяти браузера был обрезан — уцелело записей: 2\..*Если есть резервная копия/.test(await note(p)), `обрезанный журнал: плашка и что делать (${await note(p)})`);
     await p.evaluate(() => { const b = document.querySelector('[data-keep="drop"]'); b.click(); b.click(); });
-    /* исправленный журнал записан ещё при запуске; перезагрузка сразу после записи изредка читает хранилище до неё (file://) —
-       ждём, пока запись дойдёт */
+    /* исправленный журнал записан ещё при запуске, отложенное стёрто; перезагрузка — когда это видно из другого документа */
     const fixed = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('podhod.log.v1'))).length > 0 && !localStorage.getItem('podhod.broken.v1'); } catch (e) { return false; } });
-    await tick(1500); await reload(p);
+    await reload(p, () => { try { return Object.keys(JSON.parse(localStorage.getItem('podhod.log.v1'))).length > 0 && !localStorage.getItem('podhod.broken.v1'); } catch (e) { return false; } });
     const r = await p.evaluate(() => ({ note: ($('#keep-notes')?.textContent || '').trim(), broken: localStorage.getItem('podhod.broken.v1'), log: Object.keys(JSON.parse(localStorage.getItem('podhod.log.v1'))) }));
     check(fixed && !r.note && !r.broken && r.log.includes('bbbench'), `«Удалить испорченное» не возвращается после перезагрузки (Ксения 1): ${JSON.stringify({ fixed, ...r })}`);
     await p.close();
@@ -87,9 +103,11 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await kb.close();
     const plan = { format: 'lazy-gym-planner/plans', version: 1, plans: [{ name: 'Тест', goal: 'mass', items: [{ id: 'bbbench', sets: 3, reps: '8' }] }] };
     const e = await seed({ 'podhod.planSeen.v1': '1', 'podhod.settings.v1': '{"goal":"mass"}' }, { width: 1280, height: 800, hash: '#plan=j' + b64u(JSON.stringify(plan)) });
-    await e.waitForFunction(() => document.querySelector('#plan-in[open]'), null, { timeout: 10000 }).catch(() => {});
+    /* под нагрузкой полной проверки окно открывается дольше 10 с — Esc уходил раньше окна (фокус оставался на всей странице) */
+    await e.waitForFunction(() => document.querySelector('#plan-in[open]'), null, { timeout: 60000 }).catch(() => {});
+    check(await e.evaluate(() => !!document.querySelector('#plan-in[open]')), 'окно «План по ссылке» открылось');
     await e.keyboard.press('Escape');
-    await e.waitForFunction(() => document.activeElement && document.activeElement !== document.body, null, { timeout: 3000 }).catch(() => {});
+    await e.waitForFunction(() => document.activeElement && document.activeElement !== document.body, null, { timeout: 10000 }).catch(() => {});
     check(await e.evaluate(() => document.activeElement?.getAttribute('role') === 'tab'), `Esc в окне «План по ссылке» — фокус на вкладке, а не на всей странице (${await e.evaluate(() => document.activeElement?.tagName)})`);
     await e.close();
   }

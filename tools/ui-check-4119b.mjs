@@ -1,28 +1,47 @@
 /* Проверки выпуска 4.119, часть Б (план qa-plan-4.118.md, раздел 4.119, п. 9; 4.120, п. 10; замечания Ксении 1–6 и Артёма 1
    к 4.118.0) в браузере: экран спасения → файл → «Открыть без сохранённых данных» → «Восстановить из копии»; файл отложенного
    после однократного падения; две вкладки; плашка испорченных настроек после «Понятно» и перезагрузки; «Загрузить план» с
-   файлом не-JSON. Вызывается из tools/ui-check.mjs: run({browser, check, file, errors}). Расчёты — tools/rescue-4119.test.js. */
+   файлом не-JSON. Вызывается из tools/ui-check.mjs: run({browser, check, fakeFigures, file, errors}). Расчёты — tools/rescue-4119.test.js. */
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 const tick = ms => new Promise(r => setTimeout(r, ms));
 
 export default async function run({ browser, check, fakeFigures, file, errors }) {
-  /* Перезагрузка file:// сразу после записи в localStorage изредка читает хранилище до неё (как в ui-check-4118a.mjs): перед
-     перезагрузкой — пауза дольше задержки, с которой Chromium сохраняет записи */
-  const settle = () => tick(6000);
-  /* страница с хранилищем, заданным до запуска (один раз: отметка — в localStorage, не в sessionStorage: под нагрузкой
-     sessionStorage изредка терялся при перезагрузке, и хранилище засевалось заново), и сценарием до кода приложения */
+  /* Хранилище — без сценариев до кода страницы (addInitScript). Под нагрузкой (полный прогон ui-check) запись в localStorage
+     или sessionStorage, сделанная сценарием в самом начале документа, изредка «отвязывала» хранилище страницы: позже записанное
+     этой страницей после перезагрузки пропадало (замер 03.12.2026 под нагрузкой на процессор: со сценариями, которые пишут в
+     хранилище, — 6 потерь из 64 перезагрузок, без них — 0 из 49). Отсюда были случайные падения: засев повторялся, пропадала отметка спасения, плашка
+     перезапуска не появлялась. Поэтому:
+     · засев — со страницы-зонда (пустой файл file://: у всех file:// одно хранилище) до открытия приложения;
+     · обёртка «старый вид фигуры» ui-check.mjs (пишет в хранилище при запуске документа) — не для этих страниц (freshMotion);
+     · падение запуска управляется window.name и типом навигации, а не хранилищем;
+     · перед перезагрузкой — ждём, пока записанное видно из другого документа (зонд), а после — именно новый документ. */
+  const probeFile = path.join(os.tmpdir(), 'lgp-ui-check-probe.html');
+  fs.writeFileSync(probeFile, '<!doctype html><meta charset="utf-8"><title>probe</title>');
+  const newCtx = () => browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, freshMotion: true });
+  /* зонд контекста: засев хранилища и проверка «запись видна из другого документа» */
+  const probeOf = async (c, store) => {
+    const z = await c.newPage(); await z.goto('file://' + probeFile);
+    if (store) await z.evaluate(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, store);
+    return z;
+  };
+  const visible = (z, fn, arg) => z.waitForFunction(fn, arg, { timeout: 30000, polling: 200 });
+  /* страница приложения с хранилищем store и сценарием init до кода приложения (только подмена запуска, без хранилища) */
   const seed = async (store, { init = '', ctx = null } = {}) => {
-    const c = ctx || await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
-    if (!ctx) await c.addInitScript(([s, x]) => { if (!localStorage.getItem('lgp-seeded')) { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); localStorage.setItem('lgp-seeded', '1'); } if (x) (0, eval)(x); }, [store, init]);
+    const c = ctx || await newCtx();
+    if (!ctx && init) await c.addInitScript(x => { (0, eval)(x); }, init);
+    const z = ctx ? null : await probeOf(c, store);
     const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e)));
     if (!ctx) p.on('close', () => c.close().catch(() => {}));
+    p.probe = z || ctx.probe;
     await p.goto('file://' + file);
     await ready(p);
     return p;
   };
   const ready = p => p.waitForFunction(() => !window.__lgpOld && ((typeof BOOT === 'object' && BOOT.phase === 'done') || document.querySelector('.rescue')), null, { timeout: 120000 }).catch(() => {}).then(() => tick(300));
-  /* перезагрузка: после паузы (settle) и с ожиданием именно нового документа (отметка на старом) */
-  const reload = async p => { await settle(); await p.evaluate(() => { window.__lgpOld = 1; }); await p.reload(); await ready(p); };
+  /* перезагрузка: когда нужная запись видна из другого документа (зонд), и с ожиданием именно нового документа */
+  const reload = async (p, fn, arg) => { await visible(p.probe, fn, arg); await p.evaluate(() => { window.__lgpOld = 1; }); await p.reload(); await ready(p); };
   const note = p => p.evaluate(() => ($('#keep-notes')?.textContent || '').replace(/\s+/g, ' ').trim());
   const d = n => { const x = new Date(Date.now() - n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
   /* все виды данных: цель, свои планы, место, «Что беречь», «Здоровье», «больно», журнал, замеры, гриф, календарь */
@@ -48,30 +67,41 @@ export default async function run({ browser, check, fakeFigures, file, errors })
     await p.waitForFunction(() => document.querySelector('.j-restore') || ($('#j-msg')?.textContent || '').trim(), null, { timeout: 10000 }).catch(() => {});
     return p.evaluate(() => ({ panel: ($('.j-restore')?.textContent || '').replace(/\s+/g, ' '), msg: $('#j-msg')?.textContent || '', copy: !!document.querySelector('input[name="jr-set"][value="copy"]:checked') }));
   };
+  /* «Восстановить»; 4.119, часть А: при отметке о здоровье и цели не «Бережно» восстановление сначала спрашивает «Врач
+     разрешил?» — вопрос обязан быть; отвечаем «Да», чтобы проверить, что вернулось всё; итог — когда он появился */
+  const doctorOk = async p => {
+    await p.click('#jr-go');
+    const asked = await p.waitForSelector('#jr-goal-ask [data-jr-goal="ok"]', { timeout: 15000 }).then(() => true, () => false);
+    check(asked, 'восстановление при отметке «Здоровье» и цели «Сила» спрашивает «Врач разрешил?»');
+    if (asked) await p.click('#jr-goal-ask [data-jr-goal="ok"]');
+    await p.waitForFunction(() => /^Восстановлено/.test($('#j-msg')?.textContent || ''), null, { timeout: 15000 }).catch(() => {});
+  };
   const before = errors.length;
 
   /* ---------- п.1: экран «Приложение не открылось» → файл → без данных → восстановление (Ксения 1) ---------- */
   {
-    const p = await seed(DATA, { init: BOOM(`!localStorage.getItem('lgp-nocrash')`) });
+    const p = await seed(DATA, { init: BOOM(`!String(window.name).includes('lgp-nocrash')`) });
     await p.waitForSelector('.rescue', { timeout: 20000 }).catch(() => {});
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-rescue="save"]')]);
     const path = await dl.path(), saved = JSON.parse(fs.readFileSync(path, 'utf8'));
     check(saved.settings?.goal === 'strength' && saved.settings?.health?.[0] === 'heart' && saved.gear?.bar === 15 && saved.ics?.time === '07:30' && saved.raw?.['podhod.log.v1'] && saved.broken?.some(x => x.key === 'podhod.settings.v1'),
       `файл с экрана спасения: настройки (из отложенного перезапуском), гриф, календарь, исходные тексты и отложенное (${JSON.stringify(Object.keys(saved))})`);
-    await p.evaluate(() => localStorage.setItem('lgp-nocrash', '1'));
-    /* «Открыть без сохранённых данных»: кнопка — rescueClean() и перезагрузка; здесь перезагрузка — после паузы (settle) */
+    await p.evaluate(() => { window.name = 'lgp-nocrash'; });
+    /* «Открыть без сохранённых данных»: кнопка — rescueClean() и перезагрузка; здесь перезагрузка — когда отложенное видно */
     check(await p.evaluate(() => document.querySelector('[data-rescue="clean"]')?.textContent === 'Открыть без сохранённых данных'), 'на экране спасения — «Открыть без сохранённых данных»');
-    await p.evaluate(() => rescueClean()); await reload(p);
+    await p.evaluate(() => rescueClean());
+    check(await p.evaluate(() => sessionStorage.getItem('podhod.rescued') === '1'), '«Открыть без сохранённых данных» оставляет отметку для плашки после перезагрузки');
+    await reload(p, () => localStorage.getItem('podhod.log.v1') == null && JSON.parse(localStorage.getItem('podhod.broken.v1') || '[]').some(x => x.key === 'podhod.log.v1' && x.why === 'rescue'));
     const n = await note(p), clean = await p.evaluate(() => ({ goal: S.goal, health: S.health, log: Object.keys(LOG.data).length }));
     check(/^Приложение открыто без сохранённых данных\. Они не стёрты, а отложены отдельно\..*«Журнал» → «Восстановить из копии»/.test(n) && /Скачать испорченное/.test(n) && !/Удалить/.test(n) && clean.goal !== 'strength' && !clean.health.length && !clean.log,
       `«Открыть без сохранённых данных»: плашка — как вернуть данные (${n}; ${JSON.stringify(clean)})`);
     const r = await restoreFile(p, path);
     check(r.copy && /планы и настройки, ответы «Здоровье»/.test(r.panel) && /Начатая тренировка не вернётся — продолжить её нельзя/.test(r.panel), `панель восстановления: что вернётся и что нет, «Взять из копии» (${r.panel})`);
-    await p.click('#jr-go'); await tick(400);
+    await doctorOk(p);
     const msg = await p.evaluate(() => $('#j-msg').textContent), st = await p.evaluate(STATE);
     check(/^Восстановлено: .*планы и настройки — из копии \(цель — Сила, своих планов — 2, мест — 2\).*отметки «Здоровье» из копии — повышенное давление или болезни сердца.*Начатая тренировка не вернётся/.test(msg), `итог восстановления (${msg})`);
     check(JSON.stringify(st) === JSON.stringify(WANT), `вернулось всё: цель, свои планы, места, «Что беречь», «Здоровье», «больно», журнал, замеры, гриф, календарь (${JSON.stringify(st)})`);
-    await reload(p);
+    await reload(p, () => { try { const s = JSON.parse(localStorage.getItem('podhod.settings.v1')); return s.goal === 'strength' && s.health.includes('heart') && JSON.parse(localStorage.getItem('podhod.ics.v1')).time === '07:30'; } catch (e) { return false; } });
     const st2 = await p.evaluate(STATE);
     check(JSON.stringify(st2) === JSON.stringify(WANT), `и после перезагрузки (${JSON.stringify(st2)})`);
     await p.close();
@@ -81,14 +111,14 @@ export default async function run({ browser, check, fakeFigures, file, errors })
   {
     /* падает только первое открытие; перезапуск приложения (location.reload) — уже нет */
     const p = await seed(DATA, { init: BOOM(`performance.getEntriesByType('navigation')[0]?.type !== 'reload'`) });
-    await p.waitForFunction(() => typeof BOOT === 'object' && BOOT.phase === 'done', null, { timeout: 60000 }).catch(() => {}); await tick(300);
+    await p.waitForFunction(() => typeof BOOT === 'object' && BOOT.phase === 'done' && performance.getEntriesByType('navigation')[0]?.type === 'reload', null, { timeout: 60000 }).catch(() => {}); await tick(300);
     const n = await note(p);
     check(/запущено с обычными\..*Прежние настройки — цель, свои планы, места, отметки «Что беречь» и «Здоровье» — отложены и сейчас не действуют\./.test(n) && !/Испорченное не стёрто/.test(n) && await p.evaluate(() => S.goal === 'mass' && !S.health.length),
       `однократное падение: плашка — отметки сейчас не действуют и как их вернуть (${n})`);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#keep-notes [data-keep="broken"]')]);
     const r = await restoreFile(p, await dl.path());
     check(r.copy && !/не резервная копия/.test(r.msg) && /В копии: планы и настройки, ответы «Здоровье»/.test(r.panel), `файл отложенного принимается, по умолчанию «Взять из копии» (${r.msg || r.panel})`);
-    await p.click('#jr-go'); await tick(400);
+    await doctorOk(p);
     const st = await p.evaluate(() => ({ goal: S.goal, customs: S.customs.map(c => c.name), protect: S.protect, health: S.health }));
     check(st.goal === 'strength' && st.customs.join() === 'Ноги дома,Верх зал' && st.protect.join() === 'knees' && st.health.join() === 'heart', `из файла отложенного вернулись цель, свои планы и отметки (${JSON.stringify(st)})`);
     await p.close();
@@ -97,16 +127,22 @@ export default async function run({ browser, check, fakeFigures, file, errors })
 
   /* ---------- п.6: две вкладки — тренировка в B, кнопка в A (Ксения 6) ---------- */
   {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const ctx = await newCtx();
     const st = { ...DATA }; delete st['podhod.workout.v3']; st['podhod.settings.v1'] = JSON.stringify({ goal: 'mass', groups: ['chest', 'back'] });
-    await ctx.addInitScript(s => { if (!localStorage.getItem('lgp-seeded')) { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); localStorage.setItem('lgp-seeded', '1'); } }, st);
+    ctx.probe = await probeOf(ctx, st);
     const A = await seed(null, { ctx }), B = await seed(null, { ctx });
     const btn = pg => pg.evaluate(() => $('#start-workout').textContent.replace(/\s+/g, ' ').trim());
     const a0 = await btn(A);
     await fakeFigures(A); await fakeFigures(B);
-    await B.evaluate(() => $('#start-workout').click()); await tick(300);
-    for (let i = 0; i < 2; i++) { await B.evaluate(() => { const k = $('#wv-kg'), r = $('#wv-reps'); if (k && !k.value) k.value = '20'; if (!r.value) r.value = '8'; $('#wv-done').click(); }); await tick(250); await B.evaluate(() => { const c = $('#wv-continue'); if (c && c.offsetParent) c.click(); }); await tick(150); }
-    await A.waitForFunction(() => /^Продолжить тренировку/.test($('#start-workout').textContent), null, { timeout: 5000 }).catch(() => {});
+    await B.evaluate(() => $('#start-workout').click());
+    await B.waitForFunction(() => $('#workout-view').open && !$('#wv-active').hidden, null, { timeout: 15000 });
+    for (let i = 0; i < 2; i++) {
+      await B.evaluate(() => { const k = $('#wv-kg'), r = $('#wv-reps'); if (k && !k.value) k.value = '20'; if (!r.value) r.value = '8'; $('#wv-done').click(); });
+      await B.waitForFunction(n => (workoutCount().done || 0) >= n, i + 1, { timeout: 15000 }).catch(() => {});
+      await B.evaluate(() => { const c = $('#wv-continue'); if (c && c.offsetParent) c.click(); });
+      await B.waitForFunction(() => !$('#wv-active').hidden || !$('#wv-finish').hidden, null, { timeout: 15000 }).catch(() => {});
+    }
+    await A.waitForFunction(() => /^Продолжить тренировку/.test($('#start-workout').textContent), null, { timeout: 20000 }).catch(() => {});
     const a1 = await btn(A), b1 = await B.evaluate(() => { closeWorkout(); return $('#start-workout').textContent.replace(/\s+/g, ' ').trim(); });
     check(/^Начать тренировку/.test(a0) && /^Продолжить тренировку → ?2 из \d+ подход/.test(a1) && a1 === b1, `вкладка A без перезагрузки — «Продолжить тренировку», как в B (A: ${a0} → ${a1}; B: ${b1})`);
     await ctx.close();
@@ -116,10 +152,10 @@ export default async function run({ browser, check, fakeFigures, file, errors })
   for (const raw of ['мусор{{', JSON.stringify({ goal: 5, customs: 7, groups: 'chest' })]) {
     const p = await seed({ 'podhod.settings.v1': raw, 'podhod.log.v1': DATA['podhod.log.v1'], 'podhod.planSeen.v1': '1' });
     const n0 = await note(p);
-    await p.click('#keep-notes [data-keep="ok"]'); await tick(300);
-    /* исправленные записаны сразу (перезагрузка — после паузы, settle) */
-    const fixed = await p.evaluate(() => (localStorage.getItem('podhod.settings.v1') || '').startsWith('{"goal":"mass"'));
-    await reload(p);
+    await p.click('#keep-notes [data-keep="ok"]');
+    /* исправленные записаны сразу; перезагрузка — когда они видны из другого документа */
+    const fixed = await p.waitForFunction(() => (localStorage.getItem('podhod.settings.v1') || '').startsWith('{"goal":"mass"'), null, { timeout: 10000 }).then(() => true, () => false);
+    await reload(p, () => (localStorage.getItem('podhod.settings.v1') || '').startsWith('{"goal":"mass"'));
     const r = await p.evaluate(() => ({ note: ($('#keep-notes')?.textContent || '').trim(), stored: localStorage.getItem('podhod.settings.v1'), broken: JSON.parse(localStorage.getItem('podhod.broken.v1') || '[]').map(x => x.raw) }));
     check(/настро/.test(n0) && fixed && !r.note && r.stored.startsWith('{"goal":"mass"') && r.broken.includes(raw), `${raw}: после «Понятно» и перезагрузки плашки нет, в памяти — исправленные, исходное отложено (${JSON.stringify({ n0: n0.slice(0, 60), fixed, ...r, stored: r.stored.slice(0, 30) })})`);
     await p.close();
