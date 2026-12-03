@@ -1,4 +1,4 @@
-window.PODHOD_VERSION='4.118.0';window.PODHOD_BUILD='4.118.0-acb2c1c945c5';window.PODHOD_RENDER={"skin":"c9bb2770de","skeleton":"264a70b99a","anatomy":"65a6e2e663"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Push-up"],"diamond":["Close-grip push-up"],"dip":["Dip"],"bbbench":["Barbell bench press"],"dbbench":["Dumbbell bench press"],"dbincline":["Incline dumbbell press"],"smithincline":["Smith machine incline press"],"dbfly":["Dumbbell fly"],"cablefly":["Cable crossover"],"pecdeck":["Pec deck fly"],"pullup":["Pull-up"],"bbrow":["Bent-over row"],"dbrow":["One-arm dumbbell row"],"dbrowst":["One-arm dumbbell row, staggered stance"],"latpull":["Lat pulldown"],"latpullv":["V-handle lat pulldown"],"latpulluh":["Underhand lat pulldown"],"cablerow":["Seated cable row"],"cablerowwide":["Wide-grip seated cable row"],"deadlift":["Deadlift"],"hyper":["Back extension"],"shrug":["Dumbbell shrug"],"bandrow":["Seated band row"],"dbpress":["Seated dumbbell press"],"ohp":["Overhead press"],"latraise":["Dumbbell lateral raise"],"bandlatraise":["Band lateral raise"],"frontraise":["Dumbbell front raise"],"facepull":["Cable face pull"],"pikepush":["Pike push-up"],"bbcurl":["Barbell curl"],"dbcurl":["Dumbbell curl"],"hammer":["Hammer curl"],"cablecurl":["Cable curl"],"ropecurl":["Rope cable curl"],"bandcurl":["Band curl"],"chinup":["Chin-up"],"skull":["Lying triceps extension"],"pushdown":["Triceps pushdown"],"ropepushdown":["Rope triceps pushdown"],"bandpushdown":["Band pushdown"],"benchdip":["Bench dip"],"ohext":["Overhead dumbbell triceps extension"],"wristcurl":["Barbell wrist curl"],"farmer":["Farmer’s carry","Kettlebell farmer’s carry"],"hang":["Dead hang"],"crunch":["Crunch"],"plank":["Forearm plank"],"sideplank":["Side plank"],"legraise":["Hanging leg raise"],"lyinglegraise":["Lying leg raise"],"cablecrunch":["Kneeling cable crunch"],"hipthrust":["Barbell hip thrust"],"bridge":["Glute bridge"],"kbswing":["Kettlebell swing"],"kbdeadlift":["Kettlebell deadlift"],"kbswing1":["One-arm kettlebell swing"],"kbclean":["Kettlebell clean"],"kbpress":["One-arm kettlebell press"],"kbfrontsquat":["Kettlebell front squat"],"kbrow":["One-arm bent-over kettlebell row"],"kbfloorpress":["Kettlebell floor press"],"kbsnatch":["Kettlebell snatch"],"kbsllift":["Single-leg kettlebell Romanian deadlift"],"kbwindmill":["Kettlebell windmill"],"kbhalo":["Kettlebell halo"],"kbtgu":["Kettlebell Turkish get-up"],"bulgarian":["Bulgarian split squat"],"stepup":["Step-up"],"rdl":["Romanian deadlift","Barbell Romanian deadlift","Dumbbell Romanian deadlift"],"squat":["Barbell squat"],"goblet":["Goblet squat","Kettlebell goblet squat"],"airsquat":["Bodyweight squat"],"lunge":["Split squat"],"legpress":["Leg press"],"legpresshigh":["Leg press, feet high"],"legpresslow":["Leg press, feet low"],"legext":["Leg extension"],"smithsquat":["Smith machine squat"],"legcurl":["Lying leg curl"],"calfraise":["Standing calf raise"],"lpcalf":["Leg press calf raise"],"inclinebb":["Incline barbell bench press"],"declinebb":["Decline barbell bench press"],"closegrip":["Close-grip bench press"],"pullover":["Dumbbell pullover"],"declinepush":["Decline push-up"],"invrow":["Inverted row"],"straightpull":["Straight-arm cable pullover"],"goodmorning":["Barbell good morning"],"arnold":["Arnold press"],"cablelat":["Cable lateral raise"],"reversefly":["Reverse pec deck fly"],"bandfacepull":["Band face pull"],"cableextrot":["Cable external rotation"],"bandextrot":["Band external rotation"],"preacher":["Preacher curl"],"inclinecurl":["Incline dumbbell curl"],"concentration":["Concentration curl"],"kickback":["Dumbbell triceps kickback"],"declinecrunch":["Decline crunch"],"captainraise":["Captain’s chair knee raise"],"hangknee":["Hanging knee raise"],"rollout":["Ab wheel rollout"],"sidebend":["Dumbbell side bend"],"glutekick":["Cable glute kickback"],"bandlatpull":["Band lat pulldown"],"bandlegext":["Seated band leg extension"],"bandadduct":["Band hip adduction"],"bandabduct":["Standing mini-band hip abduction"],"bandbridge":["Mini-band glute bridge"],"bandfloorpress":["Band floor press"],"bandfly":["Band chest fly"],"sissysquat":["Assisted sissy squat"],"jumpingjack":["Jumping jack"],"burpee":["Burpee"],"mountain":["Mountain climber"],"jumpsquat":["Jump squat"],"thruster":["Dumbbell thruster"],"wallpush":["Wall push-up"],"inclinepush":["Incline push-up"],"kneepush":["Knee push-up"],"widepush":["Wide push-up"],"archer":["Archer push-up"],"declinepike":["Feet-elevated pike push-up"],"superman":["Superman hold"],"ytw":["Prone Y-T-W raise"],"towelrow":["Door towel row"],"tablerow":["Under-table row"],"reversesnow":["Reverse snow angel"],"wallsit":["Wall sit"],"revlunge":["Reverse lunge"],"sidelunge":["Lateral lunge"],"copenhagen":["Copenhagen plank"],"copenhagenknee":["Short-lever Copenhagen plank"],"pistolbox":["Single-leg box squat"],"sllift":["Single-leg Romanian deadlift"],"glutebridge1":["Single-leg glute bridge"],"nordic":["Nordic curl"],"calf1":["Single-leg calf raise"],"deadbug":["Dead bug"],"birddog":["Bird dog"],"hollow":["Hollow hold"],"bicycle":["Bicycle crunch"],"plankup":["Plank up-down"],"chairdip":["Chair dip"],"towelcurl":["Towel curl"],"chestpressm":["Machine chest press"],"smithbench":["Smith machine bench press"],"cablelowfly":["Low-to-high cable crossover"],"leverrowm":["Chest-supported machine row"],"tbarrow":["T-bar row"],"assistpull":["Assisted pull-up"],"chestrowdb":["Chest-supported incline dumbbell row"],"shoulderpressm":["Machine shoulder press"],"smithohp":["Smith machine shoulder press"],"assistdip":["Assisted dip"],"cableohext":["Overhead rope triceps extension"],"cablewood":["Cable woodchopper"],"pullthrough":["Cable pull-through"],"cablekickback":["Straight-leg cable glute kickback"],"abduction":["Hip abduction machine"],"adduction":["Hip adduction machine"],"cableadduct":["Standing cable hip adduction"],"hacksquat":["Hack squat"],"seatedcalf":["Seated calf raise"],"standcalf":["Standing machine calf raise"],"treadmill":["Treadmill"],"bike":["Stationary bike"],"rower":["Rowing machine"],"elliptical":["Elliptical"],"stairs":["Stair climber"]},"groups":{"chest":["Chest"],"back":["Back"],"shoulders":["Shoulders"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs"],"glutes":["Glutes"],"quads":["Quads"],"adductors":["Adductors"],"hams":["Hamstrings"],"calves":["Calves"],"cardio":["Cardio"]},"muscles":{"chest":["Chest"],"delt_f":["Front delt"],"delt_s":["Side delt"],"delt_r":["Rear delt"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs (rectus abdominis)"],"obliques":["Obliques"],"traps":["Traps"],"midback":["Rhomboids & mid-back"],"lats":["Lats"],"lowback":["Spinal erectors"],"glutes":["Glutes"],"quads":["Quads"],"hams":["Hamstrings"],"calves":["Calves"],"adductors":["Adductors"],"hipflex":["Hip flexors"],"serratus":["Serratus anterior"],"cuff":["Rotator cuff"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='ru';window.PODHOD_LOCALE={"dec":",","plural":"ru","dates":"ru","units":"kg"};
+window.PODHOD_VERSION='4.119.0';window.PODHOD_BUILD='4.119.0-0c8fea27e71f';window.PODHOD_RENDER={"skin":"8259a603ce","skeleton":"f6e6839165","anatomy":"ca3197c155"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Push-up"],"diamond":["Close-grip push-up"],"dip":["Dip"],"bbbench":["Barbell bench press"],"dbbench":["Dumbbell bench press"],"dbincline":["Incline dumbbell press"],"smithincline":["Smith machine incline press"],"dbfly":["Dumbbell fly"],"cablefly":["Cable crossover"],"pecdeck":["Pec deck fly"],"pullup":["Pull-up"],"bbrow":["Bent-over row"],"dbrow":["One-arm dumbbell row"],"dbrowst":["One-arm dumbbell row, staggered stance"],"latpull":["Lat pulldown"],"latpullv":["V-handle lat pulldown"],"latpulluh":["Underhand lat pulldown"],"cablerow":["Seated cable row"],"cablerowwide":["Wide-grip seated cable row"],"deadlift":["Deadlift"],"hyper":["Back extension"],"shrug":["Dumbbell shrug"],"bandrow":["Seated band row"],"dbpress":["Seated dumbbell press"],"ohp":["Overhead press"],"latraise":["Dumbbell lateral raise"],"bandlatraise":["Band lateral raise"],"frontraise":["Dumbbell front raise"],"facepull":["Cable face pull"],"pikepush":["Pike push-up"],"bbcurl":["Barbell curl"],"dbcurl":["Dumbbell curl"],"hammer":["Hammer curl"],"cablecurl":["Cable curl"],"ropecurl":["Rope cable curl"],"bandcurl":["Band curl"],"chinup":["Chin-up"],"skull":["Lying triceps extension"],"pushdown":["Triceps pushdown"],"ropepushdown":["Rope triceps pushdown"],"bandpushdown":["Band pushdown"],"benchdip":["Bench dip"],"ohext":["Overhead dumbbell triceps extension"],"wristcurl":["Barbell wrist curl"],"farmer":["Farmer’s carry","Kettlebell farmer’s carry"],"hang":["Dead hang"],"crunch":["Crunch"],"plank":["Forearm plank"],"sideplank":["Side plank"],"legraise":["Hanging leg raise"],"lyinglegraise":["Lying leg raise"],"cablecrunch":["Kneeling cable crunch"],"hipthrust":["Barbell hip thrust"],"bridge":["Glute bridge"],"kbswing":["Kettlebell swing"],"kbdeadlift":["Kettlebell deadlift"],"kbswing1":["One-arm kettlebell swing"],"kbclean":["Kettlebell clean"],"kbpress":["One-arm kettlebell press"],"kbfrontsquat":["Kettlebell front squat"],"kbrow":["One-arm bent-over kettlebell row"],"kbfloorpress":["Kettlebell floor press"],"kbsnatch":["Kettlebell snatch"],"kbsllift":["Single-leg kettlebell Romanian deadlift"],"kbwindmill":["Kettlebell windmill"],"kbhalo":["Kettlebell halo"],"kbtgu":["Kettlebell Turkish get-up"],"bulgarian":["Bulgarian split squat"],"stepup":["Step-up"],"rdl":["Romanian deadlift","Barbell Romanian deadlift","Dumbbell Romanian deadlift"],"squat":["Barbell squat"],"goblet":["Goblet squat","Kettlebell goblet squat"],"airsquat":["Bodyweight squat"],"lunge":["Split squat"],"legpress":["Leg press"],"legpresshigh":["Leg press, feet high"],"legpresslow":["Leg press, feet low"],"legext":["Leg extension"],"smithsquat":["Smith machine squat"],"legcurl":["Lying leg curl"],"calfraise":["Standing calf raise"],"lpcalf":["Leg press calf raise"],"inclinebb":["Incline barbell bench press"],"declinebb":["Decline barbell bench press"],"closegrip":["Close-grip bench press"],"pullover":["Dumbbell pullover"],"declinepush":["Decline push-up"],"invrow":["Inverted row"],"straightpull":["Straight-arm cable pullover"],"goodmorning":["Barbell good morning"],"arnold":["Arnold press"],"cablelat":["Cable lateral raise"],"reversefly":["Reverse pec deck fly"],"bandfacepull":["Band face pull"],"cableextrot":["Cable external rotation"],"bandextrot":["Band external rotation"],"preacher":["Preacher curl"],"inclinecurl":["Incline dumbbell curl"],"concentration":["Concentration curl"],"kickback":["Dumbbell triceps kickback"],"declinecrunch":["Decline crunch"],"captainraise":["Captain’s chair knee raise"],"hangknee":["Hanging knee raise"],"rollout":["Ab wheel rollout"],"sidebend":["Dumbbell side bend"],"glutekick":["Cable glute kickback"],"bandlatpull":["Band lat pulldown"],"bandlegext":["Seated band leg extension"],"bandadduct":["Band hip adduction"],"bandabduct":["Standing mini-band hip abduction"],"bandbridge":["Mini-band glute bridge"],"bandfloorpress":["Band floor press"],"bandfly":["Band chest fly"],"sissysquat":["Assisted sissy squat"],"jumpingjack":["Jumping jack"],"burpee":["Burpee"],"mountain":["Mountain climber"],"jumpsquat":["Jump squat"],"thruster":["Dumbbell thruster"],"wallpush":["Wall push-up"],"inclinepush":["Incline push-up"],"kneepush":["Knee push-up"],"widepush":["Wide push-up"],"archer":["Archer push-up"],"declinepike":["Feet-elevated pike push-up"],"superman":["Superman hold"],"ytw":["Prone Y-T-W raise"],"towelrow":["Door towel row"],"tablerow":["Under-table row"],"reversesnow":["Reverse snow angel"],"wallsit":["Wall sit"],"revlunge":["Reverse lunge"],"sidelunge":["Lateral lunge"],"copenhagen":["Copenhagen plank"],"copenhagenknee":["Short-lever Copenhagen plank"],"pistolbox":["Single-leg box squat"],"sllift":["Single-leg Romanian deadlift"],"glutebridge1":["Single-leg glute bridge"],"nordic":["Nordic curl"],"calf1":["Single-leg calf raise"],"deadbug":["Dead bug"],"birddog":["Bird dog"],"hollow":["Hollow hold"],"bicycle":["Bicycle crunch"],"plankup":["Plank up-down"],"chairdip":["Chair dip"],"towelcurl":["Towel curl"],"chestpressm":["Machine chest press"],"smithbench":["Smith machine bench press"],"cablelowfly":["Low-to-high cable crossover"],"leverrowm":["Chest-supported machine row"],"tbarrow":["T-bar row"],"assistpull":["Assisted pull-up"],"chestrowdb":["Chest-supported incline dumbbell row"],"shoulderpressm":["Machine shoulder press"],"smithohp":["Smith machine shoulder press"],"assistdip":["Assisted dip"],"cableohext":["Overhead rope triceps extension"],"cablewood":["Cable woodchopper"],"pullthrough":["Cable pull-through"],"cablekickback":["Straight-leg cable glute kickback"],"abduction":["Hip abduction machine"],"adduction":["Hip adduction machine"],"cableadduct":["Standing cable hip adduction"],"hacksquat":["Hack squat"],"seatedcalf":["Seated calf raise"],"standcalf":["Standing machine calf raise"],"treadmill":["Treadmill"],"bike":["Stationary bike"],"rower":["Rowing machine"],"elliptical":["Elliptical"],"stairs":["Stair climber"]},"groups":{"chest":["Chest"],"back":["Back"],"shoulders":["Shoulders"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs"],"glutes":["Glutes"],"quads":["Quads"],"adductors":["Adductors"],"hams":["Hamstrings"],"calves":["Calves"],"cardio":["Cardio"]},"muscles":{"chest":["Chest"],"delt_f":["Front delt"],"delt_s":["Side delt"],"delt_r":["Rear delt"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs (rectus abdominis)"],"obliques":["Obliques"],"traps":["Traps"],"midback":["Rhomboids & mid-back"],"lats":["Lats"],"lowback":["Spinal erectors"],"glutes":["Glutes"],"quads":["Quads"],"hams":["Hamstrings"],"calves":["Calves"],"adductors":["Adductors"],"hipflex":["Hip flexors"],"serratus":["Serratus anterior"],"cuff":["Rotator cuff"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='ru';window.PODHOD_LOCALE={"dec":",","plural":"ru","dates":"ru","units":"kg"};
 /* ===================== SVG-ФИГУРА: общие помощники ===================== */
 const D2R = Math.PI / 180;
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -184,7 +184,7 @@ function muscleMapSvg(level, opts = {}) {
    · Keep.watch — изменения из другой вкладки (событие storage): журнал и настройки сливаются, а не затираются (13-log.js,
      18a-data-keep.js).
    Проверки — tools/data-keep.test.js, в браузере — tools/ui-check.mjs. */
-const KEEP_BROKEN = 'podhod.broken.v1', KEEP_SAFE = 'podhod.safe', KEEP_BROKEN_MAX = 3;
+const KEEP_BROKEN = 'podhod.broken.v1', KEEP_SAFE = 'podhod.safe', KEEP_RESCUED = 'podhod.rescued', KEEP_BROKEN_MAX = 3;
 /* служебные копии, которые приложение пересчитает само: при переполнении хранилища удаляются первыми */
 const KEEP_CACHES = ['podhod.frames.v1', 'podhod.stress.v1'];
 /* ключи данных человека: их отражает экран спасения и файл «все данные» */
@@ -259,7 +259,13 @@ const Keep = (() => {
   });
   /* при запуске: принимает ли браузер записи вообще (Safari в приватном окне прежних версий, запрет данных сайтов) */
   function probe() { if (set('podhod.probe', '1')) remove('podhod.probe'); return state(); }
-  return {get, set, remove, state, broken, quarantine, clearBroken, note, notes:() => notes, usage, watch, on:f => listeners.add(f), kindOf, probe};
+  /* ключи приложения в хранилище (podhod.…) */
+  function keys() {
+    const st = ls(), out = []; if (!st || typeof st.length !== 'number') return out;
+    try { for (let i = 0; i < st.length; i++) { const k = st.key(i); if (k && k.startsWith('podhod.')) out.push(k); } } catch (e) {}
+    return out;
+  }
+  return {get, set, remove, state, broken, quarantine, clearBroken, note, notes:() => notes, usage, watch, on:f => listeners.add(f), kindOf, probe, keys};
 })();
 
 /* Обрезанный JSON: проход со стеком скобок; после каждого законченного элемента массива или поля объекта запоминается место
@@ -297,22 +303,77 @@ function bootFailed(err) {
   let tried = true;
   try { tried = !!sessionStorage.getItem(KEEP_SAFE); } catch (e) {}
   if (!tried) {
-    for (const k of ['podhod.settings.v1', 'podhod.workout.v3']) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'boot: ' + msg)) Keep.remove(k); }
-    try { sessionStorage.setItem(KEEP_SAFE, JSON.stringify({at:Date.now(), err:msg})); location.reload(); return; } catch (e) {}
+    /* keys — что отложено: если не поможет и будет экран спасения, файл «все данные» возьмёт их из отложенного (rescueObject) */
+    const keys = [];
+    for (const k of ['podhod.settings.v1', 'podhod.workout.v3']) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'boot: ' + msg)) { Keep.remove(k); keys.push(k); } }
+    try { sessionStorage.setItem(KEEP_SAFE, JSON.stringify({at:Date.now(), err:msg, keys})); location.reload(); return; } catch (e) {}
   }
   const show = () => rescueScreen(msg);
   if (typeof document !== 'undefined' && document.body) show(); else if (typeof addEventListener === 'function') addEventListener('DOMContentLoaded', show);
 }
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('error', e => { if (BOOT.phase === 'loading') bootFailed(e && (e.error || e.message)); });
-/* все данные приложения одним файлом в формате резервной копии (её можно восстановить в журнале) и с исходными текстами */
+/* ---------- разделы резервной копии из исходных текстов хранилища (4.119, Ксения 1, 2) ----------
+   Файл «все данные» с экрана спасения и файл отложенного («Скачать испорченное») — тот же вид, что у полной копии:
+   настройки (цель, свои планы, места, «Что беречь», «Здоровье», «больно»), журнал, замеры, пульс и его настройки, гриф и
+   блины, облегчённый режим, календарь, настройки атласа. Здесь — только форма (объект; строки замеров; дни пульса), значения
+   проверяет восстановление (18-measures.js: restoreBackup — checkLog, cleanSettings, cleanBodyRow…). Код — без функций
+   приложения: экран спасения работает, даже если они не загрузились. Проверки — tools/rescue-4119.test.js */
+const KEEP_SECTIONS = [['podhod.settings.v1', 'settings'], ['podhod.log.v1', 'log'], ['podhod.body.v1', 'body'], ['podhod.heart.v1', 'heart'],
+  ['podhod.heart.prefs.v1', 'heartPrefs'], ['podhod.gear.v1', 'gear'], ['podhod.autoreg.v1', 'autoreg'], ['podhod.ics.v1', 'ics'], ['podhod.motion.v2', 'motion']];
+/* служебное, что приложение пересчитает само, и сам список отложенного (он идёт в файл отдельно) — не в «исходные тексты» */
+const KEEP_RECOMPUTE = KEEP_CACHES.concat('podhod.volume-bounds.v1', KEEP_BROKEN, 'podhod.probe');
+function keepParse(text) {
+  if (typeof text !== 'string' || !text.trim()) return undefined;
+  try { return JSON.parse(text); } catch (e) { const r = repairJson(text); return r ? r.value : undefined; }
+}
+function keepSection(name, v) {
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  if (name === 'body') return obj(v) && Array.isArray(v.rows) ? v.rows : undefined;
+  if (name === 'heart') return obj(v) && obj(v.days) ? v.days : undefined;
+  return obj(v) ? v : undefined;
+}
+/* texts(ключ) — тексты этого ключа по порядку предпочтения (здешний, отложенный — свежий первым): раздел берётся из первого,
+   который читается. Вернёт {sec — разделы копии, bad — ключи, у которых текст есть, но не читается ни один} */
+function keepSectionsFrom(texts) {
+  const sec = {}, bad = [];
+  for (const [k, name] of KEEP_SECTIONS) {
+    const list = texts(k).filter(t => typeof t === 'string' && t.trim() && t !== 'null');
+    let v; for (const t of list) { v = keepSection(name, keepParse(t)); if (v !== undefined) break; }
+    if (v !== undefined) sec[name] = v; else if (list.length) bad.push(k);
+  }
+  if (sec.heart || sec.heartPrefs) sec.heart = {days:sec.heart || {}, ...(sec.heartPrefs ? {prefs:sec.heartPrefs} : {})};
+  delete sec.heartPrefs;
+  return {sec, bad};
+}
+/* отложенное этого ключа, свежее — первым */
+const keepAsideOf = (list, key) => (Array.isArray(list) ? list : []).filter(x => x && x.key === key && typeof x.raw === 'string').reverse();
+/* Все данные приложения одним файлом в формате резервной копии (её можно восстановить в журнале), с исходными текстами
+   всех ключей (raw) и отложенным (broken). Раньше разделы брались только из того, что лежит в хранилище, а безопасный
+   перезапуск ещё до экрана спасения откладывал настройки — в файл они попадали только сырым текстом, и восстановление
+   возвращало один журнал и замеры (4.119, Ксения 1). Теперь раздел ключа, отложенного перезапуском в этой вкладке
+   (KEEP_SAFE.keys), — из отложенного (на его место перезапуск мог записать обычные настройки); остальных — из хранилища,
+   а нет там или не читается — из отложенного. */
 function rescueObject() {
-  const parse = k => { try { return JSON.parse(Keep.get(k) || 'null'); } catch (e) { const r = repairJson(Keep.get(k) || ''); return r ? r.value : null; } };
+  let aside = [];
+  try { const f = JSON.parse(sessionStorage.getItem(KEEP_SAFE) || 'null'); if (f && Array.isArray(f.keys)) aside = f.keys; } catch (e) {}
+  const broken = Keep.broken();
+  const texts = k => {
+    const old = keepAsideOf(broken, k).map(x => x.raw), here = Keep.get(k);
+    return aside.includes(k) ? keepAsideOf(broken, k).filter(x => /^boot:/.test(x.why || '')).map(x => x.raw).concat(here, old) : [here].concat(old);
+  };
   const raw = {};
-  for (const k of KEEP_DATA) { const v = Keep.get(k); if (v != null) raw[k] = v; }
-  const s = parse('podhod.settings.v1'), heart = parse('podhod.heart.v1'), body = parse('podhod.body.v1');
+  for (const k of Keep.keys()) if (!KEEP_RECOMPUTE.includes(k)) { const v = Keep.get(k); if (v != null) raw[k] = v; }
   return {app:'podhod', v:2, rescue:true, exported:new Date().toISOString(), version:(typeof window !== 'undefined' && window.PODHOD_VERSION) || '',
-    settings:s && typeof s === 'object' ? s : undefined, log:parse('podhod.log.v1') || undefined, body:body && Array.isArray(body.rows) ? body.rows : undefined,
-    heart:heart && typeof heart === 'object' ? {days:heart.days} : undefined, raw, broken:Keep.broken()};
+    ...keepSectionsFrom(texts).sec, raw, broken};
+}
+/* «Открыть без сохранённых данных»: данные откладываются, а не стираются — файл «все данные» уже можно было сохранить,
+   отложенное видно в журнале и скачивается файлом, который принимает «Восстановить из копии». 4.119 (Ксения 1: после этого
+   не было ни слова) — над планом плашка «как вернуть данные» (KEEP_RESCUED; 18a-data-keep.js: keepBootNotes). Первые вопросы
+   остаются: пока данные не вернули, отметки «Что беречь» и «Здоровье» не действуют, а вопросы спрашивают о них (пропущены —
+   план бережный) */
+function rescueClean() {
+  for (const k of KEEP_DATA) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'rescue')) Keep.remove(k); }
+  try { sessionStorage.removeItem(KEEP_SAFE); sessionStorage.setItem(KEEP_RESCUED, '1'); } catch (er) {}
 }
 function rescueDownload(name) {
   const a = document.createElement('a');
@@ -350,9 +411,7 @@ function rescueScreen(msg) {
     box.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-rescue]'); if (!b) return;
       if (b.dataset.rescue === 'save') { rescueDownload('lazy-gym-rescue-' + new Date().toISOString().slice(0, 10) + '.json'); return; }
-      /* данные откладываются, а не стираются: файл «все данные» уже можно было сохранить, отложенное видно в журнале */
-      for (const k of KEEP_DATA) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'rescue')) Keep.remove(k); }
-      try { sessionStorage.removeItem(KEEP_SAFE); } catch (er) {}
+      rescueClean();
       location.reload();
     });
     document.body.prepend(box);
@@ -11928,8 +11987,9 @@ const EXT_ROT=new Set(['cableextrot','bandextrot']);
    трапециевидной работает сильнее всего в горизонтальном разгибании плеча с наружной ротацией (ЭМГ — Ekstrom и др., 2003,
    JOSPT 33(5):247–258, реферат, перечитал в 4.113; там же наравне — подъём руки над головой лёжа по линии нижней части).
    Нижняя часть сильнее всего работает в подъёме руки над головой лёжа на животе (Ekstrom 2003, реферат), а не в повороте
-   наружу; в повороте наружу лёжа при отведении 90° она тоже работает (79 % MVIC — по McCabe и др., 2007, NAJSPT 2(1):34–43;
-   число не проверено, в обзоре Schory 2016 его нет — Михаил Аркадьевич 16); верхняя в повороте наружу лёжа при отведении 90° работает вдвое слабее средней (там же:
+   наружу; в повороте наружу лёжа при отведении 90° она тоже работает (79 % MVIC — Ekstrom и др., 2003; так их цитирует введение
+   McCabe и др., 2007, NAJSPT 2(1):34–43 — читал текст в 4.119; сами McCabe это упражнение не испытывали — Михаил Аркадьевич 9;
+   саму работу Ekstrom в 4.119 не открывал); верхняя в повороте наружу лёжа при отведении 90° работает вдвое слабее средней (там же:
    отношение верхней части к средней 0,44 — Schory и др., 2016, IJSPT 11(3):321–336, табл. 3). Средняя и нижняя части — доля
    1, верхняя — 0,44; лопатку здесь не поднимают (подсказка «плечи не поднимать») */
 const FACE_PULL=new Set(['facepull','bandfacepull']);
@@ -12645,17 +12705,31 @@ function stressFlight(ex) {
      «После операции на колене» (11g-gentle.js: STRICT): у копенгагенской планки с опорой коленом вес тела лежит на
      внутренней стороне колена, а метка «упор на колени» (kneel) горит, только когда колено смотрит в опору (Елена 5).
      Подушки тренажёров (сведение и разведение ног, гравитрон) сюда не входят: у них своё правило или нагрузка не весом тела.
+   · Падение вперёд на руки (stressFallCatch; 4.119, Михаил Аркадьевич 1): часть повторения корпус наклонён к полу (нормаль
+     груди вниз не меньше 0,5, как у stressProne), а руки ничем не опираются и ничего не держат и тело не лежит передом на
+     опоре — его держат только мышцы; в другой части повторения ладони принимают вес тела на пол («когда уже не удерживаете —
+     подхватите себя руками»). Срабатывает: скандинавские сгибания, бёрпи (оно и так с прыжком); молчит: планка с переходом
+     в упор на руки и «птица-собака» (одна рука всегда в упоре), «лодочка» (лежит на коврике), приседания и выпады без
+     веса (руки на пол не опускаются), выкатывание ролика (руки весь подход на ролике).
+   · Взрывное движение снарядом (stressBallistic; 4.119, Михаил Аркадьевич 1): в каталоге схема «взрывно, от бёдер» (dose
+     'ballistic', 11-planner.js: schemeOf) и в руках снаряд — махи гирей двумя руками и одной, взятие гири на грудь, рывок
+     гири: гиря разгоняется от бёдер вверх и проходит вплотную перед животом.
    Основание для беременности: «избегать занятий с контактом или опасностью падения» — 2019 Canadian Guideline for Physical
-   Activity throughout Pregnancy (Mottola M.F. et al., Br J Sports Med 2018, 52(21):1339; читал текст на bjsm.bmj.com). Прямого запрета
-   на положение лёжа на животе и на прыжки в этом руководстве нет; ACOG Committee Opinion 804 (Obstet Gynecol 2020,
-   135(4):e178–e188) целиком не открылся — по пересказу Lamaze для пациентов: избегать долгого положения на спине,
-   занятий с риском удара в живот и падения. Остальное — осторожность по решению владельца. */
+   Activity throughout Pregnancy (Mottola M.F. et al., J Obstet Gynaecol Can 2018, 40(11):1549–1559; копия — Br J Sports Med
+   2018, 52(21):1339; читал текст на bjsm.bmj.com, 4.112 и снова 4.119): там же — что такие занятия могут привести к травме
+   плода, и в примерах наравне с горными лыжами и гимнастикой названы тяжелоатлетические упражнения (Olympic lifts); взятие
+   и рывок гири — их вариант с гирей, мах — то же взрывное движение от бёдер со снарядом у живота. Скандинавские сгибания —
+   падение вперёд на руки, то есть занятие с опасностью падения. Прямого запрета на положение лёжа на животе, на прыжки и на
+   махи гирей в этом руководстве нет; ACOG Committee Opinion 804 (Obstet Gynecol 2020, 135(4):e178–e188) целиком не
+   открылся (4.112 и 4.119: journals.lww.com — без доступа) — по пересказу Lamaze для пациентов: избегать долгого положения
+   на спине, занятий с риском удара в живот и падения. Остальное — осторожность по решению владельца (03.12.2026, вопрос 2). */
 const STRESS_HELD = /^(bar|barPad|tbar|plate|db[LR]?|kb[LR]?|kb:horn[LR]|cab[LR]?|band:handle[LR])$/, STRESS_FRONT = /^(belly|chest|front|th[LR])$/;
 const STRESS_PRONE_N = 0.5, STRESS_BALANCE_MIN = 5, STRESS_FEATS = new Map();
+const STRESS_HANDS = /^(grip|palm|hand|fa)[LR]?$/;
 function stressFeats(ex) {
   if (STRESS_FEATS.has(ex.id)) return STRESS_FEATS.get(ex.id);
   const P = typeof CATALOG_POSES !== 'undefined' && CATALOG_POSES[ex.id], K = P && P.contacts || [], rig = ex.anim && ex.anim.catalogRig;
-  let prone = false; const single = {L:0, R:0};
+  let prone = false, lean = false, caught = false; const single = {L:0, R:0};
   const front = K.filter(c => STRESS_FRONT.test(c.body) && !STRESS_HELD.test(c.prop));
   const held = K.some(c => /^(grip|palm|hand)[LR]?$/.test(c.body) && STRESS_HELD.test(c.prop));
   if (P && rig) for (let i = 0; i <= STRESS_FRAMES; i++) {
@@ -12663,18 +12737,82 @@ function stressFeats(ex) {
     if (!prone && front.some(c => stressIn(c, t))) { const R = rig(t); if (R.chestN && R.chestN[1] >= STRESS_PRONE_N) prone = true; }
     const feet = new Set(act.filter(c => /^(sole|foot)[LR]?$/.test(c.body)).map(c => c.body.slice(-1)));
     if (feet.size === 1 && !act.some(c => !/^(sole|foot)[LR]?$/.test(c.body) && !STRESS_HELD.test(c.prop))) single[[...feet][0]]++;
+    /* падение вперёд на руки: наклон к полу без опоры рук — и ладони на полу в другой части повторения */
+    if (act.some(c => /^(palm|hand)[LR]?$/.test(c.body) && /^(floor|mat)$/.test(c.prop))) caught = true;
+    else if (!lean && !act.some(c => STRESS_HANDS.test(c.body) || STRESS_FRONT.test(c.body))) { const R = rig(t); if (R.chestN && R.chestN[1] >= STRESS_PRONE_N) lean = true; }
   }
   const floor = c => /^(floor|mat)$/.test(c.prop) && !c.when;
   const rear = K.some(c => /^foot[LR]$/.test(c.body) && /^(bench|step|chair|sofa)/.test(c.prop) && !c.when) && K.some(c => /^sole[LR]$/.test(c.body) && floor(c));
   const knee = K.some(c => /^knee[LR]?$/.test(c.body) && /^(mat|floor|bench:pad|pad)$/.test(c.prop));
-  const v = {prone, rear, knee, balance:held && (rear || (single.L >= STRESS_BALANCE_MIN) !== (single.R >= STRESS_BALANCE_MIN))};
+  const v = {prone, rear, knee, held, fall:lean && caught, balance:held && (rear || (single.L >= STRESS_BALANCE_MIN) !== (single.R >= STRESS_BALANCE_MIN))};
   STRESS_FEATS.set(ex.id, v); return v;
 }
 function stressProne(ex) { return stressFeats(ex).prone; }
 function stressJump(ex) { return jointStress(ex).rules.some(r => r.id === 'landing'); }
 function stressBalanceLoaded(ex) { return stressFeats(ex).balance; }
+function stressFallCatch(ex) { return stressFeats(ex).fall; }
+function stressBallistic(ex) { return ex.dose === 'ballistic' && stressFeats(ex).held; }
 function stressRearFoot(ex) { return stressFeats(ex).rear; }
 function stressKneeSupport(ex) { return stressFeats(ex).knee; }
+/* ---------- то же движение (для «Больно», 11g-gentle.js: painOff) ----------
+   4.119 (Елена 3): «Больно» на «Ягодичном мостике» убирало только его, а «Ягодичный мостик с мини-петлёй» вставал первым в
+   плане: человеку больно от движения, а не от названия. То же движение — упражнения одного вида движения (PATTERN) и одной
+   целевой группы, у которых тело по позе манекена движется так же: по 21 положению повторения сравниваются направления
+   плеча, предплечья, бедра и голени в осях таза (ось x — линия тазобедренных, y — к плечам) и наклон корпуса к вертикали;
+   средний квадратичный угол расхождения не больше 12° (STRESS_SAME_DEG; повтор может идти в обратную сторону, одностороннее —
+   другой стороной). Снаряд, хват и постановка рук и стоп не в счёт, если тело движется так же: мостик и мостик с мини-петлёй
+   (1°), жим штанги, гантелей и в машине Смита лёжа (7–11°), сгибания рук штангой, гантелями, на блоке и с эспандером,
+   жим ногами с разной постановкой стоп (5–10°). Остаются: мостик на одной ноге и ягодичный мост со штангой (ноги и корпус
+   движутся иначе), румынская и становая тяга (разные целевые группы), сплит-приседания и обратные выпады (15°), гоблет-присед
+   и присед со штангой (18°). «То же движение» — по связности: если A как B, а B как C, то и A как C (наклонные жимы:
+   гантели и машина Смита — 12,1°, но оба как штанга — 8,5° и 11,5°). Это не метка нагрузки и порогов меток не меняет. */
+const STRESS_SAME_DEG = 12, STRESS_SAME = new Map(), STRESS_POSE_DESC = new Map();
+function stressPoseDesc(ex) {
+  if (STRESS_POSE_DESC.has(ex.id)) return STRESS_POSE_DESC.get(ex.id);
+  const rig = ex.anim && ex.anim.catalogRig, out = [];
+  if (rig && typeof CATALOG_POSES !== 'undefined' && CATALOG_POSES[ex.id]) {
+    const V = Mannequin.V, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    for (let i = 0; i <= 20; i++) {
+      const R = rig(i / 20); if (!R.frames || !R.hipL || !R.shL) break;
+      const x = V.unit(V.sub(R.hipL, R.hipR)), y0 = V.sub(R.sh, R.hip), y = V.unit(V.sub(y0, V.scale(x, dot(x, y0)))), z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+      const loc = v => { const u = V.unit(v); return [dot(x, u), dot(y, u), dot(z, u)]; }, f = [];
+      for (const s of ['L', 'R']) f.push(loc(V.sub(R['el' + s], R['sh' + s])), loc(V.sub(R['wr' + s], R['el' + s])), loc(V.sub(R['kn' + s], R['hip' + s])), loc(V.sub(R['an' + s], R['kn' + s])));
+      f.push(V.unit(y0));
+      out.push(f);
+    }
+  }
+  STRESS_POSE_DESC.set(ex.id, out); return out;
+}
+function stressPoseDist(a, b) {
+  const A = stressPoseDesc(a), B = stressPoseDesc(b); if (!A.length || A.length !== B.length) return Infinity;
+  const ang = (u, v) => Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))) * 180 / Math.PI;
+  let best = Infinity;
+  for (const rev of [false, true]) for (const mir of [false, true]) {
+    let sum = 0, n = 0;
+    for (let k = 0; k < A.length; k++) {
+      const x = A[k], y = B[rev ? B.length - 1 - k : k];
+      for (let q = 0; q < x.length; q++) {
+        /* другой стороной: левая и правая меняются местами, ось x — в обратную сторону */
+        const yy = mir && q < 8 ? y[(q + 4) % 8] : y[q], yv = mir && q < 8 ? [-yy[0], yy[1], yy[2]] : yy;
+        sum += ang(x[q], yv) ** 2; n++;
+      }
+    }
+    best = Math.min(best, Math.sqrt(sum / n));
+  }
+  return best;
+}
+/* упражнения того же движения, что ex (без него самого) */
+function stressSameMove(ex) {
+  if (STRESS_SAME.has(ex.id)) return STRESS_SAME.get(ex.id);
+  const pat = typeof PATTERN !== 'undefined' && PATTERN[ex.id];
+  if (!pat) { STRESS_SAME.set(ex.id, []); return []; }
+  const group = EX.filter(e => PATTERN[e.id] === pat && e.g === ex.g), par = new Map(group.map(e => [e.id, e.id]));
+  const root = id => { while (par.get(id) !== id) id = par.get(id); return id; };
+  for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++)
+    if (stressPoseDist(group[i], group[j]) <= STRESS_SAME_DEG) par.set(root(group[i].id), root(group[j].id));
+  for (const e of group) STRESS_SAME.set(e.id, group.filter(o => o !== e && root(o.id) === root(e.id)).map(o => o.id));
+  return STRESS_SAME.get(ex.id);
+}
 function stressExercise(anim) { return anim.catalogId ? (typeof EXI !== 'undefined' ? EXI[anim.catalogId] : EX.find(e => e.id === anim.catalogId)) : null; }
 /* активные правила в положении t; index 2 и 3 — обратный ход (кроме замкнутых циклов) */
 function jointStressAt(ex, t, index = 0) {
@@ -13112,10 +13250,13 @@ const SETTINGS_LABEL = {goal:'цель', format:'формат', level:'уров�
      вкладов — мышечный метаборефлекс (накопление продуктов обмена в напряжённой мышце) — обзор Greaney J.L., Wenner M.M.,
      Farquhar W.B., Auton Neurosci 2015, 188:51–57 (аннотация). В статодинамике мышца не расслабляется и «горит» — это тот же
      метаборефлекс; но она не изометрия, прямых замеров у больных мы не нашли;
-   · прежняя фраза «поднимает давление сильнее обычных подходов» источником не подтверждается (Михаил Аркадьевич 16): у 14
-     здоровых молодых людей при медленных подходах (50 % 1ПМ, 3 с вверх, 3 с вниз, без расслабления) систолическое давление
-     за подходы было в среднем ниже, чем при тяжёлых обычных (80 % 1ПМ): 131,7 против 138,3 мм рт. ст. — Dora K. et al.,
-     J Physiol Sci 2021, 71:22 (текст статьи; давление мерили манометром после каждого подхода, а не непрерывно).
+   · прежняя фраза «поднимает давление сильнее обычных подходов» источником не подтверждается (Михаил Аркадьевич 16): у 16
+     здоровых молодых мужчин в одном упражнении — разгибании ног в тренажёре, 6 подходов по 8 повторов — при медленных
+     подходах (50 % 1ПМ, 3 с вверх, 3 с вниз, без расслабления) систолическое давление за подходы было в среднем ниже, чем при
+     обычных тяжёлых (80 % 1ПМ): 131,7 против 138,3 мм рт. ст. — Dora K. et al., J Physiol Sci 2021, 71:22 (текст статьи,
+     перечитал в 4.119 — Михаил Аркадьевич 8: было «14», и не сказано, что упражнение одно; давление мерили ртутным
+     манометром в каждом подходе, а не непрерывно; главная тема работы — внимание и торможение после нагрузки, давление —
+     попутный замер).
    Поэтому человеку — без сравнения с обычными подходами. В выборе формата кнопка недоступна, под ней — причина (renderSetup);
    сохранённое так (настройки, копия, свой план, файл плана) — формат «Классика», и один раз об этом сказано под планом
    (S.fmtNote, warnHtml; снимается первым же действием — regen). */
@@ -13223,11 +13364,12 @@ function loadSettings() {
   try { o = JSON.parse(raw); } catch (e) { const r = repairJson(raw); if (r) { o = r.value; cut = true; } }
   const {s, bad} = cleanSettings(o);
   if (cut || bad.length) {
-    /* исходное — в отложенные, до того как на его место запишется исправленное */
-    Keep.quarantine(STORE, raw, cut ? 'settings: cut' : 'settings: ' + bad.join(','));
+    /* исходное — в отложенные, до того как на его место запишется исправленное (aside — отложено в хранилище; raw — что
+       лежит в памяти браузера: «Понятно» заменит его исправленным, 18a-data-keep.js: keepSettingsFix) */
+    const aside = Keep.quarantine(STORE, raw, cut ? 'settings: cut' : 'settings: ' + bad.join(','));
     /* whole — это не настройки вовсе: пусто, не читается, массив или число (4.118, Ксения 8: у массива «[1,2,3]» список полей
        был пуст — «заменена обычными: .») */
-    Keep.note('settings', {fields:cut && !bad.length ? ['прочие настройки'] : bad.filter(k => k !== '*'), whole:!o || typeof o !== 'object' || Array.isArray(o), empty:!raw.trim()});
+    Keep.note('settings', {fields:cut && !bad.length ? ['прочие настройки'] : bad.filter(k => k !== '*'), whole:!o || typeof o !== 'object' || Array.isArray(o), empty:!raw.trim(), aside, raw});
   }
   return s;
 }
@@ -13808,7 +13950,13 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
      (Елена 6: «20 секунд шага и две минуты стоять», а техника той же карточки — «начните с 2–3 минут ходьбы»). ACSM: аэробную
      нагрузку можно делать одним отрезком или несколькими по 10 минут и больше (Garber et al., MSSE 2011, табл. 1 — по
      пересказу Kravitz L., unm.edu; сам текст не открылся). В круговой — по-прежнему время станции. */
-  const cardioRun = ex.g === 'cardio' && ex.kind === 'time' && ex.eq.length && S.goal === 'gentle' && S.format !== 'circuit';
+  /* 4.119 (Елена 7): и при отметках, при которых темп кардио — умеренный (calm ниже: давление и сердце, боль в груди, обмороки,
+     после операции на колене, грыжа диска), при любой цели — интервалы 4 × 20–30 с с отдыхом 3 мин задуманы для высокого темпа,
+     а 20 с спокойных педалей и 3 мин стоя — не кардио. Как в «Бережно»: одним отрезком в ровном умеренном темпе (то же
+     основание — Garber et al. 2011) */
+  const heartOn = typeof ensureHealth === 'function' && ensureHealth(S).some(id => ['heart', 'chest', 'dizzy'].includes(id));
+  const calm = S.goal === 'gentle' || heartOn || (typeof protectOn === 'function' && protectOn(S).some(id => id === 'kneeOp' || id === 'disc'));
+  const cardioRun = ex.g === 'cardio' && ex.kind === 'time' && ex.eq.length && calm && S.format !== 'circuit';
   if (cardioRun) { sets = 1; reps = CARDIO_GENTLE; }
   if (ex.kind === 'dist') { reps = G.dist; unit = ''; }
   const bodyweight = !ex.eq.length && !(ex.opt || []).length;
@@ -13846,8 +13994,6 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
      stress test before exercising», читал текст памятки): при болезни сердца без симптомов — умеренная нагрузка, к высокой —
      после разрешения врача */
   if (cardioRun) sets = 1; /* одним отрезком и на неделях цикла с добавочным подходом */
-  const heartOn = typeof ensureHealth === 'function' && ensureHealth(S).some(id => ['heart', 'chest', 'dizzy'].includes(id));
-  const calm = S.goal === 'gentle' || heartOn || (typeof protectOn === 'function' && protectOn(S).some(id => id === 'kneeOp' || id === 'disc'));
   if (ex.kind === 'time') load = ex.g === 'cardio' ? (calm ? 'умеренный темп: можно говорить, не задыхаясь' : 'высокий темп без потери техники') : S.goal === 'strength' ? 'с дополнительным весом или в усложнённом варианте' : 'ровно, без потери формы';
   else if (ex.g === 'cardio') load = calm ? 'плавно, в ровном темпе' : 'взрывно и в ровном темпе';
   /* дорожка при «Коленях» и «Грыже диска» — шаг без бега (treadmillWalk, 11g-gentle.js) */
@@ -13872,7 +14018,8 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
   const loadAt = pct && !fixed && ex.kind !== 'time' && ex.kind !== 'dist' ? r => withPct(week && week.deload ? 'лёгкий вес, не до предела' : week ? (rir ? reserveDo(rir) : NEAR_LIMIT) : tail, pctStr(pctFor(r))) : null;
   /* потолок для уступок по времени (applyDose): в программе у многосуставных в обычной неделе и «Входе» — на подход ниже */
   const setsTop = S.mode === 'program' && addable && !(week && week.add) ? top - 1 : top;
-  const rx = {sets, reps, unit, rest, load, rir, tempo, notes, work, uni:!!ex.uni, scheme:sch, pctN, loadAt, setsMax:prMax || null, setsTop, assist};
+  /* run — кардио одним отрезком: «отдых» после единственного отрезка не пишется (4.119, Михаил Аркадьевич 6) */
+  const rx = {sets, reps, unit, rest, load, rir, tempo, notes, work, uni:!!ex.uni, scheme:sch, pctN, loadAt, setsMax:prMax || null, setsTop, assist, ...(cardioRun ? {run:true} : {})};
   return S.format === 'static' && staticOk(ex) ? staticRx(rx, ex, week, E) : rx;
 }
 
@@ -14764,8 +14911,8 @@ function rxHtml(it) {
   /* дистанция плана при фунтах: крупно — метры плана, рядом мелко — ярды (4.118, 13-log.js: distAltHtml) */
   const yd = typeof distAltHtml === 'function' ? distAltHtml(r.reps) : '';
   if (r.circ) return `<div class="rx"><span class="rx-big">${r.reps}${unit}${yd}${side}</span>${rxKgHtml(it)}</div>`;
-  const rest = r.restShown !== undefined ? (r.restShown ? `отдых ${fmtRest(r.restShown)}` : 'сразу к следующему') : `отдых ${fmtRest(r.rest)}`;
-  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${yd}${side}</span><span class="rx-rest">${rest}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
+  const rest = r.run && r.sets === 1 ? '' : r.restShown !== undefined ? (r.restShown ? `отдых ${fmtRest(r.restShown)}` : 'сразу к следующему') : `отдых ${fmtRest(r.rest)}`;
+  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${yd}${side}</span>${rest ? `<span class="rx-rest">${rest}</span>` : ''}${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
 }
 
 /* суставы под пиковой нагрузкой — короткая строка в карточке. Пояснение раскрывается нажатием на строку (касанием и
@@ -14781,6 +14928,13 @@ function stressLead(ex) {
   const head = 'Красная метка на манекене — момент пиковой нагрузки на сустав, связки или сухожилие.';
   if (hits.length || strict) return head + ' ' + (hits.length ? 'Вы бережёте {what}: это упражнение их нагружает.'.replace('{what}', hitsText(hits)) : upFirst(`${STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}.`)) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.';
   return head + ' ' + 'То, что вы бережёте ({what}), здесь пиково не нагружено; метки — на других суставах, держите технику.'.replace('{what}', hitsText(prot));
+}
+/* меток пиковой нагрузки нет, а упражнение человеку не подходит (4.119, Елена 5: «Копенгагенская планка с опорой коленом» после
+   операции на колене — в разборе было только «меток нет», и это читалось как «можно»): сказать почему, как у упражнений с метками */
+function stressNoneText(ex) {
+  const none = 'В этом упражнении меток нагрузки на суставы нет.';
+  const why = typeof fitsBody === 'function' && !fitsBody(ex) && typeof unfitWhy === 'function' ? unfitWhy(ex) : '';
+  return why ? none + ' ' + 'Но вам оно не подходит: {why}.'.replace('{why}', why) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.' : none;
 }
 function jointsLine(ex, idx) {
   const zones = typeof stressZones === 'function' ? stressZones(ex) : [];
@@ -14801,6 +14955,9 @@ document.addEventListener('click', e => {
 let cardSeen = new Set();
 function cardHtml(it, idx) {
   const ex = it.ex, r = it.rx;
+  /* совет при грыже и «Пояснице» меняет первый шаг техники — он и стоит первым, до шагов (4.119, Елена 6: был последней строкой,
+     после «Частых ошибок» и «Дыхания», а первым шагом — «Сядьте на пол, ноги прямые») */
+  const tipFirst = typeof discTip === 'function' ? discTip(ex) : '';
   const lvl = {};
   for (const m of ex.pri) lvl[m] = 1;
   for (const m of ex.sec) if (!lvl[m]) lvl[m] = 0.38;
@@ -14850,10 +15007,10 @@ function cardHtml(it, idx) {
   ${S.mode === 'custom' ? customToolsHtml(it) : ''}
   <details class="tech">
     <summary>Техника выполнения</summary>
-    <ol class="t-steps">${ex.tech.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${tipFirst ? `<p class="t-tip">${esc(tipFirst)}</p>` : ''}<ol class="t-steps">${ex.tech.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
     <div class="t-cols">
       <div><h4>Частые ошибки</h4><ul class="t-err">${ex.err.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
-      <div><h4>Дыхание</h4><p>${esc(ex.breath)}</p>${breathCaveat(ex) ? `<p class="t-tip t-med">${esc(breathCaveat(ex))}</p>` : ''}${ex.note ? `<h4>Важно</h4><p>${esc(ex.note)}</p>` : ''}${r.notes.map(n => `<p class="t-tip">${esc(n)}</p>`).join('')}</div>
+      <div><h4>Дыхание</h4><p>${esc(ex.breath)}</p>${breathCaveat(ex) ? `<p class="t-tip t-med">${esc(breathCaveat(ex))}</p>` : ''}${ex.note ? `<h4>Важно</h4><p>${esc(ex.note)}</p>` : ''}${r.notes.filter(n => n !== tipFirst).map(n => `<p class="t-tip">${esc(n)}</p>`).join('')}</div>
     </div>
   </details>
 </li>`;
@@ -15565,11 +15722,14 @@ function ensureCustoms(s) {
 /* Пустой «Мой план» — заготовка: он есть, только пока своих планов нет. Пришли планы (загрузка, сохранение) — заготовка
    уходит, первым в списке и открытым становится пришедший (Кира 11, Дмитрий 23: «выбран пустой „Мой план“, сохранённый —
    второй кнопкой», «на новом телефоне остаётся пустой „Мой план“»). Переименованный или с упражнениями — не заготовка. */
+const idleMy = c => c.auto === 'my' && !c.items.length && !c.group && !c.for && !c.note && !c.from;
+/* имена своих планов, которые останутся, когда добавятся новые: пустая заготовка «Мой план» уйдёт (dropEmptyMy) — её имя
+   не занято (4.119, Ксения 5: план «Мой план» из файла получал имя «Мой план (2)», а первого «Мой план» уже не было) */
+function keptPlanNames(s = S) { return s.customs.filter(c => !idleMy(c)).map(c => c.name); }
 function dropEmptyMy(s = S) {
-  const idle = c => c.auto === 'my' && !c.items.length && !c.group && !c.for && !c.note && !c.from;
-  if (s.customs.length < 2 || !s.customs.some(idle)) return false;
+  if (s.customs.length < 2 || !s.customs.some(idleMy)) return false;
   const was = s.custom;
-  s.customs = s.customs.filter(c => !idle(c));
+  s.customs = s.customs.filter(c => !idleMy(c));
   if (!s.customs.some(c => c.id === was)) s.custom = s.customs[0].id;
   if (!s.customs.some(c => c.id === s.cpLast)) s.cpLast = null;
   return true;
@@ -16020,7 +16180,7 @@ function frozenPlans(taken = S.customs.map(c => c.name)) {
   return out;
 }
 function savePlansFrom() {
-  const added = frozenPlans().map(c => ({id:newPlanId(), ...c}));
+  const added = frozenPlans(keptPlanNames()).map(c => ({id:newPlanId(), ...c}));
   S.customs.push(...added);
   /* сохранённый — открытым своим планом: «Свой план» в параметрах откроет его, а не пустую заготовку (Кира 11) */
   if (added.length) { S.custom = added[0].id; dropEmptyMy(); }
@@ -16320,7 +16480,7 @@ function placeForIn(pin, dryRun = false) {
 /* добавление: всегда новыми планами, занятые имена получают «(2)»; место из файла — своё такое же или новое; пустая
    заготовка «Мой план» уходит (dropEmptyMy) */
 function addPlans(plans) {
-  const taken = S.customs.map(c => c.name), added = [];
+  const taken = keptPlanNames(), added = [];
   for (const p of plans) {
     const c = {...p, id:newPlanId()}; delete c.auto; delete c.all; delete c.placeIn;
     if (p.placeIn) c.place = placeForIn(p.placeIn).place.id;
@@ -16473,8 +16633,9 @@ function openPlanIn(result = null) {
       if (d.open) return;
       if (typeof planInClosed === 'function') planInClosed();
       /* окно открылось само (ссылка на план при запуске) — фокусу некуда вернуться, и он уходил на всю страницу (4.118,
-         Галина 8: Esc в «План по ссылке», дальше Tab — с шапки). Тогда — на выбранную вкладку */
-      setTimeout(() => { const a = document.activeElement; if ((!a || a === document.body) && !document.querySelector('dialog[open]')) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); } }, 0);
+         Галина 8: Esc в «План по ссылке», дальше Tab — с шапки). Тогда — на выбранную вкладку. Под нагрузкой фокус в этот момент ещё
+         на кнопке внутри закрытого окна (на body браузер переносит его позже) — это тоже «некуда» (4.119) */
+      setTimeout(() => { const a = document.activeElement; if ((!a || a === document.body || d.contains(a)) && !document.querySelector('dialog[open]')) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); } }, 0);
     });
   }
   d.setAttribute('aria-label', result && result.link ? 'План по ссылке' : 'Загрузить план');
@@ -16509,6 +16670,8 @@ document.addEventListener('click', e => {
     /* 4.116 (Кира 11, Ксения 15): ничего не отмечено, а такой план уже есть — открыть свой, а не добавлять копию */
     const have = !pick.length && typeof planHave === 'function' ? planIn.plans.map(planHave).find(Boolean) : null;
     if (!pick.length && !have) { $('#pi-msg').textContent = 'Отметьте хотя бы один план.'; return; }
+    /* 4.119 (Елена 2): цель плана не «Бережно» при строгих отметках или «Здоровье» — сначала «Врач разрешил?» (11l-health.js) */
+    if (pick.length && typeof planInGoalAsk === 'function' && planInGoalAsk(pick)) return;
     /* первый запуск по ссылке: план добавлен — вопросы не нужны, отметки из окна — в параметры (11k-first-run.js) */
     if (planIn.link && typeof firstRunFromLink === 'function') firstRunFromLink();
     const added = have ? [have] : addPlans(pick); $('#plan-in').close(); planIn = null;
@@ -16530,7 +16693,7 @@ document.addEventListener('change', e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   if (f.size > PLAN_FILE_MAX) { showPlanIn({error:'Файл слишком большой для плана.'}); return; }
   const rd = new FileReader();
-  rd.onload = () => readPlanAny(String(rd.result || '')).then(showPlanIn);
+  rd.onload = () => readPlanAny(String(rd.result || ''), {file:true}).then(showPlanIn);
   rd.onerror = () => showPlanIn({error:'Файл не читается.'});
   rd.readAsText(f);
 });
@@ -16780,10 +16943,19 @@ function ensurePain(s) {
 }
 /* Двойники — одно и то же движение под двумя названиями (Елена 4: «больно» в «Отведении ноги назад на блоке», а через два
    дня в плане «Отведение ноги назад на нижнем блоке»). Полное объединение дублей — отдельная задача; здесь «больно»
-   убирает и двойника. */
+   убирает и двойника. 4.119 (Елена 3: «больно» на мостике — а мостик с мини-петлёй первым в плане): и то же движение с другим
+   снарядом, хватом или постановкой — по позе манекена (09f-joint-stress.js: stressSameMove; что уходит и что остаётся —
+   там же и в tools/health-4119.test.js). */
 const PAIN_TWINS = [['cablekickback', 'glutekick']];
 const painTwins = id => PAIN_TWINS.filter(p => p.includes(id)).flat().filter(x => x !== id);
-function painOff(ex) { const off = ensurePain(S).off; return off.includes(ex.id) || painTwins(ex.id).some(id => off.includes(id)); }
+/* то же движение, что id: двойники и варианты (без него самого) */
+function painSame(id) {
+  const ex = EXI[id], same = ex && typeof stressSameMove === 'function' ? stressSameMove(ex) : [];
+  return [...new Set(painTwins(id).concat(same))].filter(x => x !== id && EXI[x]);
+}
+/* какое из отмеченных «больно» убирает ex: оно само или упражнение того же движения; null — не убрано */
+function painBy(ex) { const off = ensurePain(S).off; return off.includes(ex.id) ? ex.id : off.find(id => painSame(id).includes(ex.id)) || null; }
+function painOff(ex) { return !!painBy(ex); }
 /* отметить «больно»: убрать из подбора (посреди тренировки — после её закрытия), записать в журнал дня d */
 function painMark(id, how, d, to, pending = false) {
   const p = ensurePain(S);
@@ -16880,7 +17052,8 @@ function unfitWhy(ex) {
   const strict = strictHit(ex);
   if (strict) return `${typeof STRICT[strict].why === 'function' ? STRICT[strict].why(ex) : STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}`;
   if (kneeDeepBlocked(ex)) return 'глубокий сгиб колена';
-  if (painOff(ex)) return 'вы отметили «больно»';
+  const pain = painBy(ex);
+  if (pain) return pain === ex.id ? 'вы отметили «больно»' : 'то же движение, что «{name}»: вы отметили «больно»'.replace('{name}', exNameHere(EXI[pain]));
   if (typeof healthWhy === 'function' && healthWhy(ex)) return healthWhy(ex);
   if (!gentleOk(ex)) return ex.lvl > 2 ? 'сложный вариант' : HEAVY_SPINE.has(ex.id) ? 'тяжёлая штанга на спину и поясницу' : gentleRear(ex) ? 'равновесие: задняя нога на скамье' : 'ударная или рывковая нагрузка';
   return '';
@@ -16940,7 +17113,15 @@ const STRICT_NOTE = {
 function painListHtml() {
   const off = [...ensurePain(S).off, ...S.pain.pend].filter(id => EXI[id]);
   if (!off.length) return '';
-  return `<p class="f-note">${'Убраны, потому что было больно:'}</p><div class="chips">${off.map(id => `<button type="button" class="chip on" data-pain-back="${id}" aria-label="${esc('Вернуть в подбор: ' + exNameHere(EXI[id]))}">${esc(exNameHere(EXI[id]))} <span aria-hidden="true">×</span></button>`).join('')}</div>`;
+  /* вместе с ними не подбирается то же движение с другим снарядом (4.119) — сказано, что именно */
+  const same = [...new Set(off.flatMap(painSame))].filter(id => !off.includes(id)).map(id => exNameHere(EXI[id]));
+  return `<p class="f-note">${'Убраны, потому что было больно:'}</p><div class="chips">${off.map(id => `<button type="button" class="chip on" data-pain-back="${id}" aria-label="${esc('Вернуть в подбор: ' + exNameHere(EXI[id]))}">${esc(exNameHere(EXI[id]))} <span aria-hidden="true">×</span></button>`).join('')}</div>`
+    + (same.length ? `<p class="f-note">${esc('Вместе с ними не подбирается то же движение с другим снарядом или хватом: {names}.'.replace('{names}', same.join(', ')))}</p>` : '');
+}
+/* строка после «Больно → Убрать из плана»: что ещё не будет подбираться (14-workout-mode.js) */
+function painSameLine(id) {
+  const same = painSame(id).map(x => exNameHere(EXI[x]));
+  return same.length ? 'То же движение тоже не подбирается: {names}.'.replace('{names}', same.join(', ')) : '';
 }
 
 /* ---------- плашка в плане: дозировка, правило боли, стоп-сигналы, когда к врачу ---------- */
@@ -17604,22 +17785,28 @@ const frQ = (id, title, inner, note = '') => `<section class="fr-q" role="group"
    Отметки работают как прежде (4.113): строгая держит обычную (protectHolder), «Здоровье» — «Бережно» (firstRunApply).
    A — ответы ({protect, health}), open — раскрытые ({joint, health}) */
 const FR_MARKS = {joint:{q:'fr-q-joint', title:'Что беречь?'}, health:{q:'fr-q-health', title:'Здоровье'}};
-function frMarksSum(kind, A) {
+/* over — в окне плана по ссылке: цели присланных планов, которые не «Бережно» (««Масса»»). Тогда «План будет бережным» неправда
+   (4.119, Елена 2: окно так писало, а добавлялся план «Масса») — сказано, что перед добавлением спросим о враче (11l-health.js:
+   planInGoalAsk) */
+const frGoalAskLine = over => (over.includes(',') ? 'Цели планов — {goals}: перед добавлением спросим, разрешил ли врач такую нагрузку.' : 'Цель плана — {goals}: перед добавлением спросим, разрешил ли врач такую нагрузку.').replace('{goals}', over);
+function frMarksSum(kind, A, over = '') {
   const ids = kind === 'joint' ? FIRST_PROTECT.filter(id => (A.protect || []).includes(id)) : HEALTH.map(h => h.id).filter(id => (A.health || []).includes(id));
   if (!ids.length) return 'Ничего не отмечено';
   const names = ids.map(id => lowFirst(kind === 'joint' ? PROTECT_BY[id].name : HEALTH_BY[id].name)).join(', ');
   const gentle = kind === 'health' || ids.some(id => PROTECT_BY[id].base);
-  return `${'Отмечено:'} ${names}${gentle ? '. ' + 'План будет бережным.' : ''}`;
+  return `${'Отмечено:'} ${names}${gentle ? '. ' + (over ? frGoalAskLine(over) : 'План будет бережным.') : ''}`;
 }
-function frMarksHtml(A = {}, open = {}) {
+function frMarksHtml(A = {}, open = {}, over = '') {
   const on = new Set(A.protect || []), hl = new Set(A.health || []);
   const fold = (kind, inner, note) => { const m = FR_MARKS[kind], o = !!open[kind];
-    return `<section class="fr-q fr-fq" role="group" aria-labelledby="${m.q}"><h3 class="fr-fh"><button type="button" class="fr-fold" data-fr-fold="${kind}" aria-expanded="${o}" aria-controls="fr-fp-${kind}"><span class="fr-fold-t"><span id="${m.q}">${m.title}</span> <em>${'Необязательно'}</em></span><small class="fr-fold-s" id="fr-fs-${kind}">${esc(frMarksSum(kind, A))}</small>${chev}</button></h3>`
+    return `<section class="fr-q fr-fq" role="group" aria-labelledby="${m.q}"><h3 class="fr-fh"><button type="button" class="fr-fold" data-fr-fold="${kind}" aria-expanded="${o}" aria-controls="fr-fp-${kind}"><span class="fr-fold-t"><span id="${m.q}">${m.title}</span> <em>${'Необязательно'}</em></span><small class="fr-fold-s" id="fr-fs-${kind}">${esc(frMarksSum(kind, A, over))}</small>${chev}</button></h3>`
       + `<div class="fr-fp" id="fr-fp-${kind}"${o ? '' : ' hidden'}>${inner}<p class="fr-note">${note}</p></div></section>`; };
   return `<div class="fr-marks">` + fold('joint', `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
-      'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.' + '<span class="fr-held" id="fr-held" role="status"></span>')
+      (over ? 'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска перед добавлением спросим, разрешил ли врач нагрузку этого плана.'
+        : 'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.') + '<span class="fr-held" id="fr-held" role="status"></span>')
     + fold('health', `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${hl.has(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${hl.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>`,
-      'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.') + `</div>`;
+      over ? 'Если что-то из этого про вас — сначала посоветуйтесь с врачом. Перед добавлением спросим, разрешил ли врач нагрузку этого плана; над планом — что важно. Ответы остаются только на этом устройстве.'
+        : 'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.') + `</div>`;
 }
 /* касание в блоке отметок (root — окно вопросов или окно плана по ссылке): раскрыть или свернуть, отметить сустав или ответ
    о здоровье. Вернёт true, если касание было о них */
@@ -17643,7 +17830,8 @@ function frMarksTap(t, A, open, root) {
     A.health = on ? list.concat(id) : list.filter(x => x !== id);
     t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on));
   } else return false;
-  for (const k of Object.keys(FR_MARKS)) { const s = root.querySelector('#fr-fs-' + k); if (s) s.textContent = frMarksSum(k, A); }
+  const over = root && root.id === 'plan-in' && typeof planInGoalNames === 'function' ? planInGoalNames() : '';
+  for (const k of Object.keys(FR_MARKS)) { const s = root.querySelector('#fr-fs-' + k); if (s) s.textContent = frMarksSum(k, A, over); }
   return true;
 }
 
@@ -17901,14 +18089,31 @@ function breathCaveat(ex) {
 const HEALTH_NO_HEAD_DOWN = ['heart', 'chest', 'dizzy', 'pregnant'];
 /* Беременность (решение владельца 29.11.2026, вопрос 2): ни при какой цели и формате — без упражнений лёжа на животе,
    прыжков и упражнений на равновесие с весом (признаки — 09f-joint-stress.js: stressProne, stressJump, stressBalanceLoaded;
-   основание и что прочитано — там же). Почему не подходит — словами, для замен и списков. */
+   основание и что прочитано — там же). 4.119 (решение владельца 03.12.2026, вопрос 2; Михаил Аркадьевич 1): и без
+   взрывных движений гирей у живота — махов, взятия на грудь, рывка (stressBallistic) — и без упражнений, где падают вперёд
+   на руки, — скандинавских сгибаний (stressFallCatch): по Канадскому руководству 2019 — без занятий с опасностью падения,
+   в примерах — тяжелоатлетические упражнения. Отдельного подтверждения врача при беременности нет (то же решение).
+   Головокружения и обмороки (4.119, Михаил Аркадьевич 5): без равновесия с весом и без падения вперёд на руки — как при
+   беременности. Руководство ESC 2018 по обморокам (Brignole M. et al., Eur Heart J 2018, 39(21):1883; читал текст,
+   PDF репозитория boris.unibe.ch): лечение нужно, когда обморок без предвестников или с очень коротким грозит травмой
+   и когда он случается при занятии с высоким риском (вождение, работа с машинами, полёт, спортивные соревнования); при
+   предвестниках — сразу сесть или лечь и напрячь мышцы ног (раздел 5.2.1). Прямо о силовых упражнениях на одной ноге там
+   ничего нет: правило по аналогии с уже убранными упражнениями вниз головой (чтобы не упасть, вставая): с весом в руках
+   на одной ноге быстро сесть нельзя, а падение со снарядом — травма. Почему не подходит — словами, для замен и списков. */
 function healthWhy(ex) {
   const h = ensureHealth(S);
   if ((S.goal === 'gentle' || h.some(id => HEALTH_NO_HEAD_DOWN.includes(id))) && headDown(ex)) return 'положение вниз головой';
-  if (h.includes('pregnant') && typeof stressProne === 'function') {
+  if (typeof stressProne !== 'function') return '';
+  if (h.includes('pregnant')) {
     if (stressProne(ex)) return 'беременность: лёжа на животе';
     if (stressJump(ex)) return 'беременность: прыжки';
     if (stressBalanceLoaded(ex)) return 'беременность: равновесие с весом';
+    if (stressBallistic(ex)) return 'беременность: гиря разгоняется у живота';
+    if (stressFallCatch(ex)) return 'беременность: можно упасть вперёд';
+  }
+  if (h.includes('dizzy')) {
+    if (stressBalanceLoaded(ex)) return 'головокружения: равновесие с весом';
+    if (stressFallCatch(ex)) return 'головокружения: можно упасть вперёд';
   }
   return '';
 }
@@ -17927,35 +18132,54 @@ function goalOverLine() {
    открылся) добавляет головную боль, мышечную слабость, мешающую держать равновесие, боль или отёк в икре. Нагрузку —
    с врачом, который ведёт беременность (там же: при противопоказаниях занятия меняют или не начинают). Срок не
    спрашиваем (решение владельца). */
+/* что не подбирается — одной строкой (4.119: добавлены гиря у живота и падение вперёд) */
+const PREG_OUT = 'Не подбираются упражнения лёжа на животе, прыжки, упражнения на равновесие с весом, махи, взятие и рывок гири и упражнения, в которых можно упасть вперёд.';
+/* головокружения и обмороки (4.119; основание — у healthWhy): что не подбирается и что делать при дурноте — ESC 2018, раздел 5.2.1 */
+const DIZZY_OUT = 'Упражнения вниз головой, на равновесие с весом и упражнения, в которых можно упасть вперёд, не подбираются. Если закружилась голова или потемнело в глазах — сразу положите снаряд и сядьте или лягте.';
 const PREG_STOP = 'При беременности прекратите занятие и обратитесь к врачу, если появились кровянистые выделения, подтекание вод, регулярные болезненные схватки, одышка или головокружение, которые не проходят в покое, сильная боль в груди, головная боль, мышечная слабость, из-за которой трудно держать равновесие, боль или отёк в икре.';
-/* Лекарства (решение владельца по ревью 4.113, вопрос 5: добавить, только когда прочитан источник; 4.118):
+/* Лекарства (решение владельца по ревью 4.113, вопрос 5: добавить, только когда прочитан источник; 4.118; 4.119):
    · сахароснижающие — ADA, Standards of Care in Diabetes—2026, раздел 5 «Facilitating Positive Health Behaviors…», подраздел
-     «Hypoglycemia» в физической активности (читал текст раздела, PDF): у тех, кто получает инсулин и/или стимуляторы его
-     выделения, занятие может вызвать гипогликемию, если не поменять дозу или углеводы; при сахаре перед занятием ниже
-     90 мг/дл может понадобиться съесть углеводы; подход — индивидуальный. Держать под рукой быстрые углеводы и что падение
-     бывает и через часы после занятия — Indian Health Service, Diabetes Standards of Care, «Physical Activity» (читал страницу;
-     она ссылается на ADA 2025 и консенсус ACSM 2022);
+     «Hypoglycemia» в физической активности (Diabetes Care 2026, 49(Suppl 1):S89–S131; читал текст раздела, PDF, 4.118 и
+     снова 4.119): у тех, кто получает инсулин и/или стимуляторы его выделения (insulin secretagogues), занятие может
+     вызвать гипогликемию, если не поменять дозу или углеводы; при сахаре перед занятием ниже 90 мг/дл может понадобиться
+     съесть углеводы; низкий сахар бывает и через несколько часов после занятия. 4.119 (Михаил Аркадьевич 3): круг
+     лекарств — как в источнике, а не «любые таблетки, которые снижают сахар» (метформин и другие сами по себе сахар
+     слишком низко не роняют); какие таблетки «усиливают выделение инсулина», человек сам не знает — спросить врача.
+     Держать под рукой быстрые углеводы — Indian Health Service, Diabetes Standards of Care, «Physical Activity» (читал
+     страницу в 4.118; она ссылается на ADA 2025 и консенсус ACSM 2022);
    · мочегонные — позиция ACSM «Exercise and Hypertension» (Pescatello et al., Med Sci Sports Exerc 2004, 36(3):533–553; читал
      текст): бета-блокаторы и мочегонные ухудшают способность регулировать температуру тела; знать признаки перегрева, пить
-     воду, в жару и при высокой влажности снижать интенсивность или длительность;
+     воду, в жару и при высокой влажности снижать интенсивность или длительность. 4.119 (Михаил Аркадьевич 2): мочегонные
+     часто у людей с сердечной недостаточностью, а им питьё ограничивают — 2021 ESC Guidelines for heart failure (McDonagh T.A.
+     et al., Eur Heart J 2021, 42:3599–3726; читал текст, PDF на heartfailurematters.org, таблица 12 «Patient education and
+     self-care»): избегать больших объёмов жидкости; при тяжёлой сердечной недостаточности или низком натрии можно
+     ограничить питьё до 1,5–2 л в сутки; где питьё ограничено — в жару и влажность пить больше, чтобы не обезводиться;
+     питьё подстраивать под вес, жару и влажность. Поэтому «пейте воду» — с оговоркой «если врач не ограничил вам питьё».
+     Строки о воде и заминке короткие: при «давлении» их две добавилось, и при шрифте 200 % первая карточка уходила за 7 экранов
+     (tools/ui-check-4118b.mjs, Галина 10); «если ограничил — спросите врача, сколько пить» и «до, во время и после занятия»
+     сняты ради места — вернуть, когда плашка станет короткой (решение владельца по вопросу 5 плана 4.118);
    · лекарства от давления — та же позиция ACSM «Exercise and Hypertension» (Pescatello et al., MSSE 2004; читал текст):
      альфа-блокаторы, блокаторы кальциевых каналов и сосудорасширяющие могут вызвать резкое падение давления, если занятие
      оборвать сразу, — заминку удлинить (4.118, решение владельца по вопросу 3 ревью части Б).
-   Строки — при отметке «Лекарства от хронической болезни»; дозы и еду — с врачом */
-const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые снижают сахар, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках) и спросите врача, нужно ли менять дозу или еду в дни тренировок.';
-const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: пейте воду до, во время и после занятия, а в жару и духоту занимайтесь легче и короче.';
-const MEDS_BP = 'Если вы принимаете лекарства от давления, заканчивайте занятие постепенно — несколько минут спокойного шага.';
+   Строки — при отметке «Лекарства от хронической болезни»; строки о воде и о заминке — и при отметке «давление или болезни
+   сердца» (решение владельца 03.12.2026, вопрос 3: многие с давлением отметят только её — таблетки от давления для них
+   сами собой разумеются); строка о сахаре — только при «Лекарствах». Дозы и еду — с врачом */
+const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.';
+const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду, если врач не ограничил вам питьё.';
+const MEDS_BP = 'Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага.';
 const HEALTH_TIPS = {
+  heart:[MEDS_HEAT, MEDS_BP],
   meds:[MEDS_SUGAR, MEDS_HEAT, MEDS_BP],
-  pregnant:['Нагрузку согласуйте с врачом, который ведёт беременность.', 'Упражнения лёжа на животе, прыжки и упражнения на равновесие с весом не подбираются.',
+  pregnant:['Нагрузку согласуйте с врачом, который ведёт беременность.', PREG_OUT,
     'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_STOP],
+  dizzy:DIZZY_OUT,
   surgery:'После операции или травмы нагрузку и сроки согласуйте с врачом или реабилитологом; в «Что беречь?» отметьте, что восстанавливается.'
 };
 function healthHtml() {
   const list = ensureHealth(S);
   if (!list.length) return '';
   const tips = [BREATH_MED, 'Если вы принимаете лекарства, которые снижают пульс (например, бета-блокаторы), пульс с часов не показывает нагрузку — ориентируйтесь на дыхание и самочувствие.']
-    .concat(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]), HEART_STOP);
+    .concat([...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], HEART_STOP);
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
     <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${medHold() ? 'До осмотра врача не тренируйтесь.' : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? ' Пока выбрана цель «Бережно» — лёгкий вес, медленно.' : ' ' + goalOverLine()}</p>
     ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}${healthAgeAsk() ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}
@@ -17972,16 +18196,25 @@ function healthHtml() {
    Esc и «Отмена» — цель прежняя, фокус на её кнопке. Цель, пришедшая со своим планом, копией или ссылкой, переспроса
    не вызывает — о ней говорит строка в плашке. */
 let goalAsk = null; /* {to: цель, которую выбрали} */
-/* что отмечено — для переспроса: «давление или болезни сердца; после операции на колене» */
-function goalAskMarks() {
-  const strict = protectOn(S).filter(id => PROTECT_BY[id].base).map(id => PROTECT_BY[id].name.toLowerCase());
-  return ensureHealth(S).map(id => HEALTH_BY[id].name.toLowerCase()).concat(strict);
+/* что отмечено — для переспроса: «давление или болезни сердца; после операции на колене». add — отметки, которых ещё нет
+   в параметрах: из окна плана по ссылке при первом запуске, из копии при восстановлении ({protect, health}) */
+function goalAskMarks(add = null) {
+  const protect = protectNorm(protectOn(S).concat(add && add.protect || [])), hl = ensureHealth(S).concat(add && add.health || []);
+  const strict = protect.filter(id => PROTECT_BY[id] && PROTECT_BY[id].base).map(id => PROTECT_BY[id].name.toLowerCase());
+  return HEALTH.filter(h => hl.includes(h.id)).map(h => h.name.toLowerCase()).concat(strict);
 }
 function goalNeedsAsk(to) { return to !== 'gentle' && to !== S.goal && GOALS[to] && goalAskMarks().length > 0; }
+/* текст вопроса: «Цель «Сила» — стать сильнее: тяжёлый вес…» (4.119, Михаил Аркадьевич 7: было «Цель «Сила»: Стать сильнее:» —
+   два двоеточия и прописная после двоеточия). Несколько целей (планы по ссылке) — списком */
+function goalAskText(goals, marks) {
+  const G = goals.map(g => GOALS[g]).filter(Boolean);
+  const head = G.length === 1 ? 'Цель «{goal}» — {about}'.replace('{goal}', G[0].name).replace('{about}', lowFirst(G[0].about)) : 'Цели планов: {goals}.'.replace('{goals}', G.map(g => `«${g.name}»`).join(', '));
+  return head + ' ' + 'Вы отметили: {marks}.'.replace('{marks}', marks.join('; '));
+}
 function goalAskHtml() {
   if (!goalAsk || !GOALS[goalAsk.to]) return '';
   const G = GOALS[goalAsk.to];
-  return `<p id="goal-ask-q"><b>${'Врач разрешил такую нагрузку?'}</b> ${esc('Цель «{goal}»: {about} Вы отметили: {marks}.'.replace('{goal}', G.name).replace('{about}', G.about).replace('{marks}', goalAskMarks().join('; ')))}</p>
+  return `<p id="goal-ask-q"><b>${'Врач разрешил такую нагрузку?'}</b> ${esc(goalAskText([goalAsk.to], goalAskMarks()))}</p>
     <div class="goal-ask-b"><button type="button" class="btn" data-goal-ok="${goalAsk.to}" aria-describedby="goal-ask-q">${esc('Да, врач разрешил — «{goal}»'.replace('{goal}', G.name))}</button><button type="button" class="btn btn-2" data-goal-no="1">${'Отмена'}</button></div>`;
 }
 function renderGoalAsk() {
@@ -18004,6 +18237,94 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && goalAsk && e.target.closest && e.target.closest('#goal-ask')) { e.preventDefault(); goalAskClose(); } });
 }
+
+/* ---------- тот же переспрос, когда цель не «Бережно» приходит планом по ссылке или из файла и через «Взять из копии» ----------
+   4.119 (Елена 2, 4): в окне плана по ссылке при первом запуске отметили «После операции на колене» и «Грыжа диска», окно
+   писало «План будет бережным», а добавлялся план тренера с целью «Масса» (3 × 6–10) — без вопроса о враче, который задают
+   в параметрах; из копии с целью «Масса» цель приходила так же молча. Теперь при строгих отметках («После операции на колене»,
+   «Грыжа диска») и при отметках «Здоровье» — здешних, из окна плана или из копии — сначала тот же вопрос: «Да, врач
+   разрешил» — цель как в плане или копии, «Отмена» — цель «Бережно» (план добавится, планы и настройки возьмутся из копии).
+   Окно ссылки — без «План будет бережным», пока это не так (11k-first-run.js: frMarksSum, frMarksHtml). */
+const ASK_GENTLE_PLAN = 'Если нет — «Отмена»: план добавится, а цель будет «Бережно».';
+const ASK_GENTLE_COPY = 'Если нет — «Отмена»: планы и настройки возьмутся из копии, а цель будет «Бережно».';
+function askBlockHtml(id, goals, marks, note, okAttr, noAttr) {
+  const G = goals.map(g => GOALS[g]).filter(Boolean);
+  const ok = G.length === 1 ? 'Да, врач разрешил — «{goal}»'.replace('{goal}', G[0].name) : 'Да, врач разрешил';
+  return `<div class="goal-ask" id="${id}" role="group" aria-labelledby="${id}-h"><p id="${id}-q"><b id="${id}-h">${'Врач разрешил такую нагрузку?'}</b> ${esc(goalAskText(goals, marks))} ${esc(note)}</p>
+    <div class="goal-ask-b"><button type="button" class="btn" ${okAttr} aria-describedby="${id}-q">${esc(ok)}</button><button type="button" class="btn btn-2" ${noAttr}>${'Отмена'}</button></div></div>`;
+}
+/* план по ссылке или из файла: цели выбранных планов, которые не «Бережно» (план без цели берёт цель параметров — её
+   человек уже выбрал сам) и отметки — здешние и отмеченные в окне при первом запуске */
+const planInFirstMarks = () => typeof planInFirst === 'function' && planInFirst() && typeof FR !== 'undefined' ? FR.A : null;
+function planInGoalNeed(pick, marksAdd = planInFirstMarks()) {
+  const goals = [...new Set(pick.map(p => p.goal).filter(g => g && g !== 'gentle' && GOALS[g]))];
+  const marks = goals.length ? goalAskMarks(marksAdd) : [];
+  return goals.length && marks.length ? {goals, marks} : null;
+}
+/* ответ: 'gentle' — у этих планов цель «Бережно»; 'ok' — как в плане */
+function planInGoalApply(pick, answer) { if (answer === 'gentle') for (const p of pick) if (p.goal && p.goal !== 'gentle') p.goal = 'gentle'; return pick; }
+/* «Добавить в свои планы» (11e-plan-files.js): нужен вопрос — он появляется вместо кнопок окна, и добавления пока нет (true).
+   Ответили — то же нажатие ещё раз, с ответом */
+function planInGoalAsk(pick) {
+  if (!planIn) return false;
+  if (planIn.goalAnswer) { planInGoalApply(pick, planIn.goalAnswer); return false; }
+  const need = planInGoalNeed(pick); if (!need) return false;
+  const btns = document.querySelector('#plan-in .gear-btns'); if (!btns) return false;
+  const old = document.querySelector('#pi-goal-ask'); if (old) old.remove();
+  btns.hidden = true;
+  btns.insertAdjacentHTML('beforebegin', askBlockHtml('pi-goal-ask', need.goals, need.marks, ASK_GENTLE_PLAN, 'data-pi-goal="ok"', 'data-pi-goal="gentle"'));
+  const b = document.querySelector('#pi-goal-ask [data-pi-goal="ok"]'); if (b) b.focus();
+  return true;
+}
+/* «Взять из копии» (13-log.js: restoreApply): цель копии — не «Бережно» и не здешняя, а отметки (здешние и из копии) — те,
+   при которых спрашиваем */
+function restoreGoalNeed(p, choice) {
+  if (choice !== 'copy' || !p || !p.settings || !p.settings.s || !(p.settings.present || []).includes('goal')) return null;
+  const to = p.settings.s.goal; if (!to || to === 'gentle' || !GOALS[to] || to === S.goal) return null;
+  const marks = goalAskMarks(p.marks ? {protect:p.marks.protect, health:p.marks.health} : null);
+  return marks.length ? {goals:[to], marks} : null;
+}
+function restoreGoalAsk(p, choice) {
+  if (p.goalAnswer) return false;
+  const need = restoreGoalNeed(p, choice); if (!need) return false;
+  const btns = document.querySelector('.j-restore-b'); if (!btns) return false;
+  const old = document.querySelector('#jr-goal-ask'); if (old) old.remove();
+  p.choice = choice; btns.hidden = true;
+  btns.insertAdjacentHTML('beforebegin', askBlockHtml('jr-goal-ask', need.goals, need.marks, ASK_GENTLE_COPY, 'data-jr-goal="ok"', 'data-jr-goal="gentle"'));
+  const b = document.querySelector('#jr-goal-ask [data-jr-goal="ok"]'); if (b) b.focus();
+  return true;
+}
+/* «Отмена» при восстановлении: цель — «Бережно» и у открытого, и у обычной тренировки с неделей (S.gen) */
+function restoreKeepGentle() {
+  S.goal = 'gentle'; delete S.frSkipped; storePlanSetting('goal');
+  if (S.gen && typeof S.gen === 'object' && S.gen.goal) S.gen.goal = 'gentle';
+  if (gentleNoStatic()) { S.fmtNote = true; fmtNoteFresh = true; }
+  saveSettings();
+  return 'Цель — «Бережно».';
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button'); if (!t) return;
+  if (t.dataset.piGoal && planIn) {
+    planIn.goalAnswer = t.dataset.piGoal === 'ok' ? 'ok' : 'gentle';
+    const add = document.querySelector('#pi-add'); if (add) add.click();
+    return;
+  }
+  if (t.dataset.jrGoal && typeof restorePending !== 'undefined' && restorePending) {
+    restorePending.goalAnswer = t.dataset.jrGoal === 'ok' ? 'ok' : 'gentle';
+    restoreApply();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !e.target.closest) return;
+  /* Esc в вопросе окна плана — к кнопкам окна, ничего не добавлено; в вопросе восстановления — к кнопкам восстановления */
+  for (const [box, btns, focus] of [['#pi-goal-ask', '#plan-in .gear-btns', '#pi-add'], ['#jr-goal-ask', '.j-restore-b', '#jr-go']]) {
+    if (!e.target.closest(box)) continue;
+    e.preventDefault(); e.stopPropagation();
+    const b = document.querySelector(box); if (b) b.remove();
+    const g = document.querySelector(btns); if (g) g.hidden = false;
+    const f = document.querySelector(focus); if (f) f.focus();
+  }
+}, true);
 
 /* ---------- боль в груди, головокружения и обмороки: до осмотра врача — не тренироваться ----------
    Решение владельца 29.11.2026 (вопрос 1 плана 4.112; Михаил Аркадьевич 4): при этих отметках не «посоветуйтесь», а «до
@@ -18362,11 +18683,14 @@ async function planShare() {
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => { if (e.target && e.target.closest && e.target.closest('#plan-share')) planShareWarm(); }, true);
 
 /* ---------- вставленный текст: файл .json, текст со ссылкой или одна ссылка ---------- */
-async function readPlanAny(text) {
+/* file — текст выбранного файла, а не вставленный (4.119, Ксения 4: про файл с обычным текстом говорилось «В тексте нет
+   ссылки на план. Скопируйте план заново…»): ссылка в файле читается так же, а нет её — сказано про файл */
+async function readPlanAny(text, {file = false} = {}) {
   const t = typeof text === 'string' ? text.trim() : '';
   if (!t || t[0] === '{' || t[0] === '[') return readPlanFile(text);
   const m = t.match(/#plan=([A-Za-z0-9_-]+)/);
   if (m) return readPlanLink(m[1]);
+  if (file) return {error:'Это не файл плана: в нём нет ни плана, ни ссылки на план. Выберите файл .json, который выгрузили из Lazy Gym Planner («Выгрузить» → «Сохранить файл»).'};
   return {error:'В тексте нет ссылки на план. Скопируйте план заново («Поделиться планом» или «Выгрузить» → «Скопировать текст»): в конце текста будет ссылка. Или выберите файл .json.'};
 }
 
@@ -18390,7 +18714,9 @@ function planInHint(r, link) {
 }
 /* отметки «Что беречь» из окна первого запуска — для пометки «нужна замена» (planInSwap) */
 function planInMarks() { return planInFirst() ? (FR.A.protect || []) : []; }
-function planInMarksHtml(r) { return planInFirst() && r && r.plans ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD)}</div>` : ''; }
+function planInMarksHtml(r) { return planInFirst() && r && r.plans ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD, planInGoalNames(r))}</div>` : ''; }
+/* цели присланных планов, которые не «Бережно», — «Масса», «Сила» (4.119: строка под отметками говорит правду) */
+function planInGoalNames(r = planIn) { return r && r.plans ? [...new Set(r.plans.map(p => p.goal).filter(g => g && g !== 'gentle' && GOALS[g]))].map(g => `«${GOALS[g].name}»`).join(', ') : ''; }
 /* тот же план: упражнения с дозировкой, весом, темпом и заметками, цель, формат, уровень, неделя, программа, мышцы — имя и
    место не в счёт (имя у второго получило бы «(2)», место подбирается то же) */
 function planKey(c) {
@@ -18812,7 +19138,7 @@ function configureStressPanel(prefix,F){
  const rules=jointStress(F.it.ex).rules,toggle=$('#'+prefix+'-stress-toggle'),track=$('#'+prefix+'-stress-track');
  if(toggle){toggle.checked=!!motionPrefs.stress;toggle.disabled=!rules.length;}
  /* без пиковых нагрузок переключатель серый — подпись объясняет почему */
- const none=$('#'+prefix+'-stress-none');if(none)none.hidden=!!rules.length;
+ const none=$('#'+prefix+'-stress-none');if(none){none.hidden=!!rules.length;if(typeof stressNoneText==='function')none.textContent=stressNoneText(F.it.ex);}
  panel.hidden=!rules.length||!motionPrefs.stress;
  $('#'+prefix+'-stress-list').innerHTML=rules.map(r=>`<li data-stress-row="${r.id}"><span class="stress-dot" aria-hidden="true"></span><span><b>${esc(r.zone)}.</b> ${esc(r.what)} <em>${esc(typeof stressTipHere==='function'?stressTipHere(r):r.tip)}</em></span></li>`).join('');
  if(track){const g=motionPrefs.stress?stressTrack(F):'';track.hidden=!g;track.style.background=g;}
@@ -19746,7 +20072,11 @@ function swapNote(a, b, E) {
 /* список на выбор: close — то же движение, до SWAP_LIMIT; far — другое движение на те же мышцы, только когда близких нет */
 function swapOptions(cur, p) {
   const pat = PATTERN[cur.id], close = [], far = [];
+  /* замена после «Больно» на тренировке (14-workout-mode.js: workoutPainSwap): то же движение с другим снарядом не предлагается
+     (4.119, Елена 3: вместо мостика — мостик с мини-петлёй) */
+  const painNo = typeof workout !== 'undefined' && workout && workout.painFrom === cur.id && typeof painSame === 'function' ? new Set(painSame(cur.id)) : null;
   for (const r of swapPool(cur, p)) {
+    if (painNo && painNo.has(r.ex.id)) continue;
     const same = pat ? PATTERN[r.ex.id] === pat : r.ex.g === cur.g;
     if (same) {
       if (r.score < SWAP_CLOSE_MIN || !swapFits(r.ex)) continue;
@@ -20564,6 +20894,8 @@ function suggestBase(it) {
         : nr === 'deload' ? say('Первая запись. Подберите вес, с которым {r} даются не до предела.')
         : nr === 'burn' ? say('Первая запись. Подберите вес, с которым {r} доводят мышцу до сильного жжения.')
         : say('Первая запись. Подберите вес, с которым {r} получаются чисто, а больше — уже нет.'))
+      /* кардио одним отрезком (11-planner.js: rx.run) — без «в каждом подходе» (4.119, Михаил Аркадьевич 6) */
+      : it.rx.run && it.rx.sets === 1 ? 'Первая запись. Отметьте, сколько секунд получилось.'
       : `Первая запись. Отметьте, сколько ${ex.kind === 'time' ? 'секунд' : ex.kind === 'dist' ? 'метров' : 'повторов'} получилось в каждом подходе.`;
     return res;
   }
@@ -21495,7 +21827,9 @@ function restoreRead(text) {
   const sp = restoreSettingsPlan(r.obj);
   restorePending = {obj:r.obj, cut:r.cut, log:restoreLogPlan(r.obj), body:restoreBodyPlan(r.obj), settings:sp, marks:restoreMarksPlan(sp),
     heart:r.obj.heart && typeof r.obj.heart === 'object' && r.obj.heart.days && typeof r.obj.heart.days === 'object' ? Object.keys(r.obj.heart.days).length : 0,
-    choice:sp && (sp.fresh || !sp.differs) ? 'copy' : 'mine'};
+    /* файл с экрана спасения и файл отложенного нужны, чтобы вернуть отложенное, — по умолчанию «Взять из копии»; здешние
+       настройки после безопасного перезапуска — обычные (4.119, Ксения 1, 2) */
+    choice:sp && (sp.fresh || !sp.differs || r.obj.rescue === true || r.obj.broken === true) ? 'copy' : 'mine'};
   renderJournalKeep('#jr-h');
 }
 /* перерисовать журнал, сохранив прокрутку, и поставить фокус */
@@ -21507,7 +21841,8 @@ function renderJournalKeep(focusSel) {
 function restorePanelHtml() {
   const p = restorePending; if (!p) return '';
   const L = p.log, made = typeof p.obj.exported === 'string' && realDay(p.obj.exported.slice(0, 10)) ? fmtDay(p.obj.exported.slice(0, 10), true) : '';
-  const inCopy = [L.added + L.joined + L.same ? `записей журнала — ${L.added + L.joined + L.same}` : '', p.body.added ? `замеров — ${p.body.added}` : '', p.heart ? `дней с пульсом — ${p.heart}` : '', p.settings ? 'планы и настройки' : '',
+  /* «планы и настройки» — когда из настроек копии есть что взять (4.119, Ксения 3: копия с одной незнакомой целью) */
+  const inCopy = [L.added + L.joined + L.same ? `записей журнала — ${L.added + L.joined + L.same}` : '', p.body.added ? `замеров — ${p.body.added}` : '', p.heart ? `дней с пульсом — ${p.heart}` : '', p.settings && p.settings.present.length ? 'планы и настройки' : '',
     p.settings && Array.isArray(p.settings.s.health) && p.settings.s.health.length ? 'ответы «Здоровье»' : ''].filter(Boolean).join(', ');
   const warn = [], newer = backupNewer(p.obj);
   if (newer) warn.push('Копия сделана в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.');
@@ -21516,6 +21851,8 @@ function restorePanelHtml() {
   if (p.body.dropped) warn.push(`Пропущено значений замеров: ${p.body.dropped} — дата или число не годятся.`);
   if (L.foreign.length) warn.push(`Упражнений, которых нет в этой версии приложения: ${L.foreign.length}. Их записи сохранятся (и попадут в следующую копию), но показываться не будут.`);
   if (p.settings && p.settings.bad.length) warn.push(newer ? `${'В настройках копии есть непонятное этой версии:'} ${settingsBadText(p.settings.bad)} ${'— их не возьмём, останутся здешние.'}` : `В настройках копии испорчено: ${settingsBadText(p.settings.bad)} — их не возьмём, останутся здешние.`);
+  /* файл спасения и файл отложенного: что не читается и что не вернётся (4.119, Ксения 1, 2) */
+  warn.push(...restoreLostLines(p.obj.lost));
   const radio = (v, label, sum) => `<label class="po-opt"><input type="radio" name="jr-set" value="${v}"${p.choice === v ? ' checked' : ''}><span><b>${label}</b>${sum ? `<small>${esc(sum)}</small>` : ''}</span></label>`;
   /* что станет с отметками — в каждом варианте (4.113; Михаил 13, Елена 2): они объединяются, восстановление их не снимает */
   const M = p.marks, keepMarks = 'Отметки «Что беречь», «Здоровье» и «больно» восстановление не снимает: остаются здешние и добавляются из копии.';
@@ -21531,6 +21868,8 @@ function restorePanelHtml() {
 function restoreApply() {
   const p = restorePending; if (!p) return;
   const pick = document.querySelector('input[name="jr-set"]:checked'), choice = pick ? pick.value : p.choice;
+  /* 4.119 (Елена 4): цель из копии не «Бережно» при строгих отметках или «Здоровье» — сначала «Врач разрешил?» (11l-health.js) */
+  if (typeof restoreGoalAsk === 'function' && restoreGoalAsk(p, choice)) return;
   restorePending = null;
   const r = restoreBackup(p.obj, {settings:choice});
   const parts = [];
@@ -21538,16 +21877,22 @@ function restoreApply() {
   if (r.joined) parts.push(`${'записей, дополненных подходами из копии, —'} ${r.joined}`);
   if (r.body > 0) parts.push(`${'замеров —'} ${r.body}`);
   if (r.heart > 0) parts.push(`${'дней с пульсом —'} ${r.heart}`);
-  if (r.settings) parts.push('планы и настройки — из копии');
+  /* что именно взято (4.119, Ксения 1): «цель — Сила, своих планов — 2, мест — 5» */
+  if (r.settings) { const head = settingsHead(S, r.present); parts.push(`${'планы и настройки — из копии'}${head ? ` (${head})` : ''}`); }
   if (r.marks.protect.length) parts.push(`${'отметки «Что беречь» из копии —'} ${marksProtectText(r.marks.protect)}`);
   if (r.marks.health.length) parts.push(`${'отметки «Здоровье» из копии —'} ${marksHealthText(r.marks.health)}`);
   if (r.marks.pain.length) parts.push(`${'убранных, потому что было больно, —'} ${r.marks.pain.length}`);
-  let text = parts.length ? `${'Восстановлено:'} ${parts.join(', ')}.` : 'Нового в копии нет — всё из неё уже есть.';
+  const notTaken = (choice !== 'mine' && p.settings && p.settings.bad.length) || restoreLostLines(p.obj.lost).length;
+  let text = parts.length ? `${'Восстановлено:'} ${parts.join(', ')}.` : notTaken ? 'Из копии ничего не добавилось.' : 'Нового в копии нет — всё из неё уже есть.';
+  if (p.goalAnswer === 'gentle' && r.settings && typeof restoreKeepGentle === 'function') text += ' ' + restoreKeepGentle();
   if (p.obj.v >= 2 && p.settings && choice === 'mine') text += ' ' + 'Планы и настройки — здешние.';
   if (r.same) text += ` ${'Уже были здесь, без изменений:'} ${r.same}.`;
   if (r.conflicts.length) text += ` ${'Подходы в копии отличались от записанных здесь'} (${r.conflicts.length} ${plural(r.conflicts.length, 'день', 'дня', 'дней')}: ${r.conflicts.slice(0, 5).map(d => fmtDay(d, true)).join(', ')}${r.conflicts.length > 5 ? '…' : ''}) ${'— оставлены здешние.'}`;
   const drop = logDropText(r.drops); if (drop) text += ` ${'Пропущено:'} ${drop}.`;
   if (r.bodyDropped) text += ` ${'Пропущено значений замеров:'} ${r.bodyDropped}.`;
+  /* что не вернулось — и в итоге, а не только в панели до восстановления (4.119, Ксения 1, 3) */
+  if (choice !== 'mine' && p.settings && p.settings.bad.length) text += ` ${backupNewer(p.obj) ? 'Не взято непонятное этой версии:' : 'Не взято испорченное:'} ${settingsBadText(p.settings.bad)}.`;
+  for (const line of restoreLostLines(p.obj.lost)) text += ' ' + line;
   LOG.msg = text;
   renderJournalKeep('#j-msg');
 }
@@ -23652,6 +23997,8 @@ function workoutShow(index){
   $('#wv-title').textContent=it.name;$('#wv-exercise').value=ex.id;paintExerciseTools();
   $('#wv-set-label').textContent=setLabel(s);
   $('#wv-equipment').textContent=it.eqLine;
+  /* совет при грыже и «Пояснице» — там, где делают упражнение, под названием (4.119, Елена 6; 11g-gentle.js: discTip) */
+  const tip=typeof discTip==='function'?discTip(ex):'';$('#wv-tip').textContent=tip;$('#wv-tip').hidden=!tip;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */
   /* дистанция при фунтах — «20 м (22 ярда)» (4.118, 13-log.js: distDose) */
   $('#wv-target').textContent=distDose(planReps(it.rx,s.k))+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
@@ -24023,6 +24370,24 @@ function workoutFinish(){
   shareSummarySet({day:wd,title,n,worked,total,min:wkMinutes(workout.spent,workout.openAt,Date.now()),rows:rows.map((r,i)=>({name:r.name,ex:r.ex,n:r.n,ton:tons[i],skip:!r.n&&!!r.skip,best:r.n?cardBest(r.ex,workoutSetsOf(r.ex.id,{ex:r.ex})):null}))});
   /* диктор (Галина 2): фокус — на «Тренировка завершена», итог — вслух */
   $('#workout-view').scrollTop=0;$('#wv-finish-heading').focus({preventScroll:true});wvSay(`${'Тренировка завершена.'} ${$('#wv-finish-text').textContent}`);
+  finishSkipLine();
+}
+/* 4.119 (Елена 1, решение владельца 03.12.2026, вопрос 4): «Пропустить» на последнем упражнении — та же строка «Пропущено: …
+   Вернуть / Больно», что на следующем упражнении, только на экране итога над списком упражнений: тренировка закрывается, а
+   отметить «Больно» (заменить или убрать из плана) или вернуть упражнение ещё можно. Новых кнопок нет: строка и выбор после
+   «Больно» — те же элементы, их переносят на экран итога и обратно (workoutShow → paintExerciseTools → skipLineHome) */
+function skipLineHome(){
+  const line=$('#wv-skip-line'),box=$('#wv-pain-box'),skip=$('#wv-skip'),pick=$('#wv-swap-pick');
+  if(line&&skip&&line.previousElementSibling!==skip)skip.after(line);
+  if(box&&pick&&box.nextElementSibling!==pick)pick.before(box);
+}
+function finishSkipLine(){
+  const f=workout.finSkip,line=$('#wv-skip-line');
+  if(!f||!workout.skipped.includes(f.id)||!line){workout.finSkip=null;skipLineHome();if(line&&$('#wv-active').hidden)line.hidden=true;return;}
+  painBoxToggle(false);
+  $('#wv-summary').before(line,$('#wv-pain-box'));
+  const marked=ensurePain(S).log.some(x=>x.id===f.id&&x.d===todayKey());
+  $('#wv-skip-t').textContent=`${'Пропущено:'} ${f.name}.`;$('#wv-unskip').dataset.id=f.id;$('#wv-pain').dataset.id=f.id;$('#wv-pain').hidden=marked;line.hidden=false;
 }
 function workoutTick(){
   if(!workout)return;
@@ -24117,7 +24482,7 @@ function holdStop(){if(workout?.hold){workout.hold.h=null;workout.hold.last=null
    считаются в прогрессе и итогах тренировки (workout.gone). */
 function paintExerciseTools(){
   const s=workout.queue[workout.index],id=s.it.ex.id,self=workout.skipped.includes(id),u=workout.skipUndo;
-  workout.skipUndo=null;workoutSwapToggle(false);painBoxToggle(false);
+  workout.skipUndo=null;workout.finSkip=null;skipLineHome();workoutSwapToggle(false);painBoxToggle(false);
   const line=self?{id,text:'Упражнение пропущено.'}:u&&workout.skipped.includes(u.id)?{id:u.id,text:`${'Пропущено:'} ${u.name}.`}:null;
   $('#wv-skip').hidden=self;$('#wv-skip-line').hidden=!line;
   /* «Больно» — у пропущенного, пока оно не отмечено (11g-gentle.js: painMark) */
@@ -24135,7 +24500,9 @@ function workoutSkip(){
   if(!workout.skipped.includes(id))workout.skipped.push(id);
   workoutOptions();
   const next=workoutFirstOpen(workout.queue,workout.index);
-  if(next<0){workoutFinish();$('#wv-finish-close').focus();return;}
+  /* последнее упражнение: итог и над ним «Пропущено: … Вернуть / Больно»; фокус и диктор — как у остальных упражнений
+     («Пропущено: …», затем что теперь на экране) */
+  if(next<0){workout.finSkip={id,name:s.it.name};workoutFinish();$('#wv-unskip').focus();wvSay(`${'Пропущено:'} ${s.it.name}. ${'Тренировка завершена.'} ${$('#wv-finish-text').textContent}`);return;}
   workout.skipUndo={id,name:s.it.name};workoutShow(next);$('#wv-unskip').focus();
   /* диктору — что пропущено и что теперь на экране (Елена 12: в живой области оставалось «Следующее: …» про пропущенное) */
   wvSay(`${'Пропущено:'} ${s.it.name}. ${'Следующее:'} ${stepSay(workout.queue[next])}.`);
@@ -24151,13 +24518,16 @@ function painBoxToggle(open){
 function workoutPainOff(){
   const id=$('#wv-pain-box').dataset.id;if(!id||!EXI[id])return;
   painMark(id,'removed',todayKey(),null,true);painBoxToggle(false);$('#wv-pain').hidden=true;
-  wvStatus('Убрано из плана: {name}. Само оно не вернётся; вернуть — в параметрах, «Беречь суставы».'.replace('{name}',exNameHere(EXI[id])),true);
-  $('#wv-skip').focus();
+  const same=typeof painSameLine==='function'?painSameLine(id):'';
+  const msg='Убрано из плана: {name}. Само оно не вернётся; вернуть — в параметрах, «Беречь суставы».'.replace('{name}',exNameHere(EXI[id]))+(same?' '+same:'');
+  wvStatus(msg,true);
+  /* на экране итога строки под «Подход выполнен» не видно — сказанное остаётся в строке «Пропущено: …» */
+  if(!$('#wv-finish').hidden){$('#wv-skip-t').textContent=msg;$('#wv-finish-close').focus();}else $('#wv-skip').focus();
 }
 function workoutPainSwap(){
   const id=$('#wv-pain-box').dataset.id;if(!id)return;
   const i=workout.queue.findIndex(x=>x.it.ex.id===id&&!workoutValue(x)),j=i>=0?i:workout.queue.findIndex(x=>x.it.ex.id===id);if(j<0)return;
-  painBoxToggle(false);workout.painFrom=id;workoutShow(j);workoutSwapToggle(true);
+  painBoxToggle(false);workout.painFrom=id;workout.ended=false;workoutShow(j);workoutSwapToggle(true);
 }
 function workoutUnskip(id){
   if(!id)return;
@@ -26121,13 +26491,57 @@ function readBackupText(text) {
   catch (e) {
     if (!/"app"\s*:\s*"podhod"/.test(text.slice(0, 4000))) return {error:'Это не резервная копия Lazy Gym Planner: файл не читается. Выберите файл lazy-gym-backup-….json.'};
     const r = repairJson(text);
-    if (!r || !r.value || r.value.app !== 'podhod' || !(r.value.log || r.value.body || r.value.settings)) return {error:'Файл копии повреждён или обрезан (например, при пересылке) — прочитать из него ничего не получается. Сделайте копию заново на том устройстве, где она сделана.'};
+    if (!r || !r.value || r.value.app !== 'podhod' || !(r.value.log || r.value.body || r.value.settings || r.value.raw || r.value.broken)) return {error:'Файл копии повреждён или обрезан (например, при пересылке) — прочитать из него ничего не получается. Сделайте копию заново на том устройстве, где она сделана.'};
     obj = r.value; cut = true;
   }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {error:'Это не резервная копия Lazy Gym Planner. Выберите файл lazy-gym-backup-….json.'};
   if (obj.format === PLAN_FILE) return {error:'Это файл плана, а не резервная копия. Его загружают в «Свой план» → «Загрузить план».'};
-  if (obj.app !== 'podhod' || (!obj.log && !obj.body && !obj.settings && !obj.heart)) return {error:'Это не резервная копия Lazy Gym Planner. Выберите файл lazy-gym-backup-….json.'};
+  /* файл с экрана спасения и файл отложенного: недостающие разделы — из исходных текстов (backupFill) */
+  const kept = obj.app === 'podhod' && (obj.rescue === true || obj.broken === true);
+  if (kept) obj = backupFill(obj);
+  if (obj.app !== 'podhod' || !BACKUP_PARTS.some(k => obj[k])) {
+    if (kept) return {error:['Вернуть из этого файла нечего.'].concat(restoreLostLines(obj.lost)).join(' ')};
+    return {error:'Это не резервная копия Lazy Gym Planner. Выберите файл lazy-gym-backup-….json.'};
+  }
   return {obj, cut};
+}
+/* разделы копии, по которым файл считается копией: есть хоть один — восстанавливать есть что */
+const BACKUP_PARTS = ['log', 'body', 'settings', 'heart', 'gear', 'autoreg', 'ics', 'motion'];
+/* Файл с экрана «Приложение не открылось» (rescue) и файл отложенного («Скачать испорченное», broken) (4.119, Ксения 1, 2).
+   Раньше файл отложенного не принимался вовсе («Это не резервная копия»), а у файла спасения разделы брались только из
+   того, что лежало в хранилище, — настройки, отложенные безопасным перезапуском, оставались сырым текстом, и после
+   восстановления пропадали цель, свои планы, места, «Что беречь» и «Здоровье». Теперь недостающий раздел — из исходного текста
+   ключа (raw), а нет его или он не читается — из отложенного (свежее — первым; 00a-keep.js: keepSectionsFrom). Что вернуть
+   нельзя, — в lost: {keys — ключи, текст которых не читается; workout — была начатая тренировка (её не продолжить)}; панель и
+   итог восстановления это называют (restoreLostLines). */
+function backupFill(obj) {
+  const items = obj.broken === true ? (Array.isArray(obj.items) ? obj.items : []) : (Array.isArray(obj.broken) ? obj.broken : []);
+  const raw = obj.raw && typeof obj.raw === 'object' && !Array.isArray(obj.raw) ? obj.raw : {};
+  const texts = k => [typeof raw[k] === 'string' ? raw[k] : null].concat(keepAsideOf(items, k).map(x => x.raw));
+  const {sec, bad} = keepSectionsFrom(texts), out = {...obj}, NAME = Object.fromEntries(KEEP_SECTIONS);
+  if (obj.broken === true) { out.v = 2; delete out.items; }
+  for (const [name, v] of Object.entries(sec)) {
+    if (out[name] === undefined) out[name] = v;
+    /* у файла спасения прежних версий пульс — без его настроек: настройки — из исходного текста */
+    else if (name === 'heart' && v.prefs && out.heart && typeof out.heart === 'object' && !out.heart.prefs) out.heart = {...out.heart, prefs:v.prefs};
+  }
+  const keys = bad.filter(k => NAME[k] === 'heartPrefs' ? !(out.heart && out.heart.prefs) : out[NAME[k]] === undefined);
+  /* начатая тренировка: в файле отложенного — любая, в файле спасения — из хранилища или отложенная при перезапуске */
+  const wk = (obj.broken === true ? keepAsideOf(items, 'podhod.workout.v3') : keepAsideOf(items, 'podhod.workout.v3').filter(x => /^boot:/.test(x.why || ''))).map(x => x.raw).concat(raw['podhod.workout.v3']);
+  const workout = wk.some(t => { if (typeof t !== 'string' || !t.trim() || t === 'null') return false; const o = keepParse(t); return !(o && typeof o === 'object' && o.ended === true); });
+  out.lost = {keys, workout};
+  return out;
+}
+/* что вернуть нельзя — словами (панель восстановления, итог, отказ) */
+const RESTORE_LOST_LABEL = {'podhod.settings.v1':'настройки (цель, свои планы, места, «Что беречь», «Здоровье»)', 'podhod.log.v1':'журнал', 'podhod.body.v1':'замеры',
+  'podhod.heart.v1':'пульс', 'podhod.heart.prefs.v1':'настройки пульса', 'podhod.gear.v1':'гриф и блины', 'podhod.autoreg.v1':'облегчённый режим',
+  'podhod.ics.v1':'напоминание в календаре', 'podhod.motion.v2':'настройки атласа'};
+function restoreLostLines(lost) {
+  if (!lost) return [];
+  const out = [];
+  if (lost.keys && lost.keys.length) out.push(`${'Не читается и не вернётся:'} ${lost.keys.map(k => RESTORE_LOST_LABEL[k] || k).join(', ')}.`);
+  if (lost.workout) out.push('Начатая тренировка не вернётся — продолжить её нельзя. Подходы, записанные в ней, сохранены в журнале.');
+  return out;
 }
 /* самая поздняя дата записи в копии: день, когда копия сделана (или завтра — часовые пояса), но не раньше завтрашнего */
 function restoreMaxDay(obj) {
@@ -26170,12 +26584,16 @@ const RESTORE_KEYS = ['goal', 'format', 'level', 'mode', 'customs', 'places', 'p
 function restoreSettingsPlan(obj) {
   if (!obj || obj.v < 2 || !obj.settings || typeof obj.settings !== 'object' || Array.isArray(obj.settings)) return null;
   const {s, bad} = cleanSettings(obj.settings), J = v => JSON.stringify(v ?? null);
-  const differs = RESTORE_KEYS.some(k => k in obj.settings && J(s[k]) !== J(S[k]));
-  /* новое устройство: здесь нет ни журнала, ни своих планов — по умолчанию берём из копии */
-  const fresh = !journalDays() && S.customs.every(c => !c.items.length);
   /* present — что из видимого человеку в копии есть (4.118, Ксения 13: в копии без цели «Взять из копии» называло цель
      по умолчанию — «цель — Масса, своих планов — 0», хотя ни цели, ни планов копия не меняет) */
-  return {s, bad:bad.filter(k => k !== '*'), differs, fresh, present:RESTORE_KEYS.filter(k => k in obj.settings && !bad.includes(k))};
+  const present = RESTORE_KEYS.filter(k => k in obj.settings && !bad.includes(k));
+  /* выбор «Оставить мои / Взять из копии» — только когда копии есть что дать: поле, которое не возьмём (испорченное или
+     непонятное этой версии), выбора не создаёт (4.119, Ксения 3: копия «версии 99» с одной незнакомой целью предлагала
+     «Взять из копии: . Что беречь…») */
+  const differs = present.some(k => J(s[k]) !== J(S[k]));
+  /* новое устройство: здесь нет ни журнала, ни своих планов — по умолчанию берём из копии */
+  const fresh = !journalDays() && S.customs.every(c => !c.items.length);
+  return {s, bad:bad.filter(k => k !== '*'), differs, fresh, present};
 }
 /* Копия сделана более новой версией приложения (4.118, Ксения 14): номер формата копии больше 2 или версия приложения новее
    этой — как у файла плана, сказать, что непонятное будет пропущено, а не называть его «испорченным» */
@@ -26211,13 +26629,18 @@ const marksProtectText = list => protectShown(list).map(p => p.name.toLowerCase(
 const marksHealthText = list => list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; ');
 /* «цель — Сила, своих планов — 2, мест — 4»; marks — что станет с отметками (restoreMarksPlan); present — у копии: только то,
    что в ней есть (restoreSettingsPlan), а нет ни цели, ни планов, ни мест — что есть: «мышцы, единицы веса» */
-function settingsSummary(s, marks = null, present = null) {
+function settingsHead(s, present = null) {
   const plans = (Array.isArray(s.customs) ? s.customs : []).filter(c => c && Array.isArray(c.items) && c.items.length).length;
   const places = Array.isArray(s.places) ? s.places.length : 0, g = GOALS[s.goal], has = k => !present || present.includes(k);
   const head = [g && has('goal') ? `цель — ${g.name}` : '', has('customs') ? `своих планов — ${plans}` : '', places && has('places') ? `мест — ${places}` : ''];
-  if (present && !head.some(Boolean)) head.push(settingsBadText(present));
-  if (!marks) return head.concat(Array.isArray(s.protect) && s.protect.length ? `суставов бережём — ${s.protect.length}` : '').filter(Boolean).join(', ');
-  return head.filter(Boolean).join(', ') + '. '
+  if (present && present.length && !head.some(Boolean)) head.push(settingsBadText(present));
+  return head.filter(Boolean).join(', ');
+}
+function settingsSummary(s, marks = null, present = null) {
+  const head = settingsHead(s, present);
+  if (!marks) return [head, Array.isArray(s.protect) && s.protect.length ? `суставов бережём — ${s.protect.length}` : ''].filter(Boolean).join(', ');
+  /* у копии нечего назвать — строка начинается с отметок, а не с «. » (4.119, Ксения 3) */
+  return (head ? head + '. ' : '')
     + `${'Что беречь:'} ${marks.protect.length ? marksProtectText(marks.protect) : 'ничего'}. `
     + `${'Здоровье:'} ${marks.health.length ? marksHealthText(marks.health) : 'ничего не отмечено'}.`;
 }
@@ -26253,7 +26676,8 @@ function restoreBackup(obj, opts = {}) {
       if ('dur' in ok && !DURATIONS[ok.dur]) ok.dur = null;
       Object.assign(S, ok); ensurePlaces(S); ensureCustoms(S); if (gentleNoStatic() || sp.s.fmtNote) { S.fmtNote = true; fmtNoteFresh = true; } /* «Бережно» без статодинамики — сказано под планом */ ensureFold(S); ensureProtect(S); /* имена по умолчанию — на языке страницы */
       swaps = S.swaps && typeof S.swaps === 'object' && !Array.isArray(S.swaps) ? S.swaps : (S.swaps = {});
-      saveSettings(); out.settings = true; out.bad = sp.bad;
+      /* взять из настроек копии нечего (всё испорченное или непонятное этой версии) — так и не говорим «из копии» (Ксения 3) */
+      saveSettings(); out.settings = Object.keys(ok).length > 0; out.bad = sp.bad; out.present = sp.present;
     }
     if (obj.gear && typeof obj.gear === 'object') { gearPick(GEAR_UNITS.kg, obj.gear); gearPick(GEAR_UNITS.lb, obj.gear.lb); gearSave(); }
     if (obj.autoreg && typeof obj.autoreg === 'object') { if (obj.autoreg.dismissed && typeof obj.autoreg.dismissed === 'object' && !Array.isArray(obj.autoreg.dismissed)) AR.dismissed = obj.autoreg.dismissed; AR.light = obj.autoreg.light === true; arSave(); }
@@ -26441,8 +26865,16 @@ Keep.watch(LOG_KEY, text => {
   const changed = logMergeDisk(text);
   if (!changed.length) return;
   workoutOtherTab();
-  keepPaintLater(() => logRefresh(changed));
+  keepPaintLater(() => { logRefresh(changed); keepStartPaint(); });
 });
+/* Тренировка идёт в другой вкладке (4.119, Ксения 6): здесь карточки показывали её подходы, а кнопка звала «Начать
+   тренировку» (нажатие продолжало ту же тренировку). Кнопка и вопрос над ней — по начатой тренировке из хранилища:
+   «Продолжить тренировку → 2 из 16». Здесь открыт свой экран тренировки — план перерисуется, когда его закроют. */
+function keepStartPaint() {
+  if (S.view !== 'plan' || ($('#workout-view') && $('#workout-view').open) || typeof paintStartButtons !== 'function') return;
+  paintStartButtons();
+}
+Keep.watch(WORKOUT_STORE, () => keepPaintLater(keepStartPaint));
 Keep.watch(STORE, text => {
   const took = settingsMerge(text); if (!took.length) return;
   ensurePlaces(S); ensureCustoms(S); ensureFold(S); ensureProtect(S);
@@ -26472,9 +26904,14 @@ function keepBadHtml() {
 /* Плашка о спасённых данных (4.118, Ксения 8): что не читалось — по каждому ключу своими словами (пустое значение — «оказалось
    пустым», настройки-массив — «не читались», а не «заменена обычными: .»), что сохранено и что делать. «Испорченное не
    стёрто…» и «Скачать испорченное» — только когда отложенное есть: пустые значения отложить нечего. */
-const KEEP_NOTE_IDS = ['settings', 'log', 'body', 'workout', 'safe'];
+const KEEP_NOTE_IDS = ['settings', 'log', 'body', 'workout', 'safe', 'rescued'];
 function keepNoteHtml() {
   const notes = Keep.notes(), parts = [keepBadHtml()];
+  /* открыто без сохранённых данных с экрана спасения (4.119, Ксения 1: после «Открыть без сохранённых данных» не было ни
+     слова — только первые вопросы, как у нового человека) — что с данными и как их вернуть */
+  const rescued = notes.get('rescued') && !KEEP_DISMISSED.has('rescued') && Keep.broken().length;
+  if (rescued) return parts.join('') + `<div class="keep-note" role="status"><p>${esc('Приложение открыто без сохранённых данных. Они не стёрты, а отложены отдельно. Чтобы вернуть всё, выберите файл, сохранённый на экране «Приложение не открылось»: «Журнал» → «Восстановить из копии». Файла нет — нажмите «Скачать испорченное»: в этом файле всё отложенное, его можно выбрать там же.')}</p>`
+    + `<div class="keep-b"><button type="button" class="btn btn-2" data-keep="broken">${'Скачать испорченное'}</button><button type="button" class="btn btn-2" data-keep="ok">${'Понятно'}</button></div></div>`;
   const fixed = [];
   const s = notes.get('settings'); if (s && !KEEP_DISMISSED.has('settings')) fixed.push(s.empty ? 'Сохранённые настройки оказались пустыми — открыты обычные.' : s.whole ? 'Сохранённые настройки не читались — открыты обычные.'
     : s.fields.length ? `Часть сохранённых настроек была испорчена и заменена обычными: ${settingsBadText(s.fields)}.` : 'Часть сохранённых настроек была испорчена и заменена обычными.');
@@ -26482,9 +26919,18 @@ function keepNoteHtml() {
   const b = notes.get('body'); if (b && !KEEP_DISMISSED.has('body')) fixed.push(b.empty ? 'Замеры в памяти браузера оказались пустыми.' : b.whole ? 'Замеры в памяти браузера не читались.'
     : b.cut && !b.dropped ? `Замеры в памяти браузера были обрезаны — уцелело: ${b.kept}.` : `Часть замеров в памяти браузера не читалась — пропущено: ${b.dropped}.`);
   const w = notes.get('workout'); if (w && !KEEP_DISMISSED.has('workout')) fixed.push(`${w.empty ? 'Начатая тренировка в памяти браузера оказалась пустой — продолжить её нельзя.' : 'Начатая тренировка в памяти браузера не читалась — продолжить её нельзя.'} ${'Записанные подходы — в журнале.'}`);
-  const safe = notes.get('safe'); if (safe && !KEEP_DISMISSED.has('safe')) fixed.push('Приложение не открылось с сохранёнными настройками и запущено с обычными. Журнал и замеры на месте.');
+  let safeSet = false;
+  const safe = notes.get('safe'); if (safe && !KEEP_DISMISSED.has('safe')) {
+    fixed.push('Приложение не открылось с сохранёнными настройками и запущено с обычными. Журнал и замеры на месте.');
+    /* 4.119 (Ксения 2): отложенные настройки — свои планы и отметки о здоровье; файл отложенного теперь принимается
+       «Восстановить из копии» — сказать, что отметки сейчас не действуют и как их вернуть */
+    safeSet = Array.isArray(safe.keys) && safe.keys.includes(STORE) && Keep.broken().length > 0;
+    if (safeSet) fixed.push('Прежние настройки — цель, свои планы, места, отметки «Что беречь» и «Здоровье» — отложены и сейчас не действуют. Чтобы вернуть их, нажмите «Скачать испорченное» и выберите этот файл в «Журнал» → «Восстановить из копии».');
+  }
   const kept = Keep.broken().length;
-  if (fixed.length) parts.push(`<div class="keep-note" role="status"><p>${fixed.map(esc).join(' ')} ${kept ? 'Испорченное не стёрто: оно сохранено отдельно, его можно скачать файлом.' : 'Отдельно сохранять было нечего: там было пусто.'} ${'Если есть резервная копия, всё можно вернуть из неё: «Журнал» → «Восстановить из копии».'}</p>`
+  /* об отложенных настройках уже сказано, где они и как их вернуть, — общая строка «Испорченное не стёрто…» не повторяет */
+  const tail = safeSet ? '' : kept ? 'Испорченное не стёрто: оно сохранено отдельно, его можно скачать файлом.' : 'Отдельно сохранять было нечего: там было пусто.';
+  if (fixed.length) parts.push(`<div class="keep-note" role="status"><p>${fixed.map(esc).join(' ')}${tail ? ' ' + tail : ''} ${'Если есть резервная копия, всё можно вернуть из неё: «Журнал» → «Восстановить из копии».'}</p>`
     + `<div class="keep-b">${kept ? `<button type="button" class="btn btn-2" data-keep="broken">${'Скачать испорченное'}</button>` : ''}`
     /* «Удалить» — только когда испорченное действительно лежит отдельно (решение владельца по 4.107, вопрос 6) */
     + (kept ? `<button type="button" class="btn btn-2" data-keep="drop" aria-label="${'Удалить испорченные данные'}">${'Удалить'}</button>` : '')
@@ -26508,14 +26954,37 @@ function keepPaint() {
   const st = $('#log-status'); if (st) st.innerHTML = statusHtml();
 }
 Keep.on(() => keepPaint());
+/* при запуске (99-boot.js): прошлый запуск не удался и прошёл с обычными настройками (KEEP_SAFE) или приложение открыто
+   без сохранённых данных с экрана спасения (KEEP_RESCUED, 00a-keep.js: rescueClean) — сказать об этом */
+function keepBootNotes() {
+  try { const f = sessionStorage.getItem(KEEP_SAFE); if (f) { sessionStorage.removeItem(KEEP_SAFE); Keep.note('safe', JSON.parse(f) || {}); } } catch (e) {}
+  try { if (sessionStorage.getItem(KEEP_RESCUED)) { sessionStorage.removeItem(KEEP_RESCUED); Keep.note('rescued', {}); } } catch (e) {}
+}
 async function keepBackupFile() {
   const name = `${backupStem()}-${todayKey()}.json`;
   const r = await saveFile(name, JSON.stringify(backupObject()), 'application/json');
   return r;
 }
+/* «Понятно» и «Удалить» на плашке (4.119, Артём 1): испорченные настройки в памяти браузера заменяются исправленными —
+   теми, с которыми приложение уже работает, — и плашка не возвращается при каждом запуске (как журнал и замеры с 4.118:
+   там исправленное записывается сразу). «Понятно» — только когда исходное отложено в хранилище (иначе оно пропало бы);
+   «Удалить» — отложенное стирают нарочно. Другая вкладка или правка здесь уже записали другое — не трогаем. */
+function keepSettingsFix(drop) {
+  const n = Keep.notes().get('settings'); if (!n || (!drop && !n.aside)) return false;
+  if (Keep.get(STORE) !== n.raw) return false;
+  saveSettings();
+  return true;
+}
+function keepDismiss(drop) {
+  if (drop) Keep.clearBroken();
+  keepSettingsFix(drop);
+  for (const k of KEEP_NOTE_IDS) KEEP_DISMISSED.add(k);
+}
+/* файл отложенного: его принимает «Восстановить из копии» — возвращается то, что в нём читается (4.119, Ксения 2;
+   18-measures.js: backupFill) */
+function keepBrokenObject() { return {app:'podhod', broken:true, exported:new Date().toISOString(), items:Keep.broken()}; }
 function keepBrokenFile() {
-  const list = Keep.broken();
-  return saveFile(`lazy-gym-broken-${todayKey()}.json`, JSON.stringify({app:'podhod', broken:true, exported:new Date().toISOString(), items:list}, null, 1), 'application/json');
+  return saveFile(`lazy-gym-broken-${todayKey()}.json`, JSON.stringify(keepBrokenObject(), null, 1), 'application/json');
 }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-keep]'); if (!t) return;
@@ -26525,8 +26994,7 @@ document.addEventListener('click', e => {
   /* «Удалить»: первое нажатие — «Точно удалить?» (как у записей журнала), второе стирает отложенное и убирает плашку */
   else if (a === 'drop' && !t.classList.contains('armed')) armDelete(t, 'Точно удалить испорченные данные?', 'Удалить испорченные данные');
   else if (a === 'ok' || a === 'drop') {
-    if (a === 'drop') Keep.clearBroken();
-    for (const k of KEEP_NOTE_IDS) KEEP_DISMISSED.add(k); keepPaint();
+    keepDismiss(a === 'drop'); keepPaint();
     if (a === 'drop') keepSay('Испорченные данные удалены.');
     const f = $('#views button[aria-selected="true"]') || $('#views button'); if (f) f.focus();
   }
@@ -27245,7 +27713,8 @@ try {
 if (!BOOT.failed) {
   BOOT.phase = 'done';
   /* прошлый запуск не удался и прошёл с обычными настройками — сказать об этом (настройки отложены, их можно скачать) */
-  try { const f = sessionStorage.getItem(KEEP_SAFE); if (f) { sessionStorage.removeItem(KEEP_SAFE); Keep.note('safe', JSON.parse(f) || {}); } } catch (e) {}
+  /* и открыто без сохранённых данных с экрана спасения — сказать, как их вернуть (18a-data-keep.js) */
+  keepBootNotes();
   Keep.probe(); keepPaint();
   keepPersistRead();
   prefetchStressIds();
