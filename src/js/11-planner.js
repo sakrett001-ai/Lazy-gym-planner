@@ -345,10 +345,13 @@ const SETTINGS_LABEL = {goal:'цель', format:'формат', level:'уров�
      вкладов — мышечный метаборефлекс (накопление продуктов обмена в напряжённой мышце) — обзор Greaney J.L., Wenner M.M.,
      Farquhar W.B., Auton Neurosci 2015, 188:51–57 (аннотация). В статодинамике мышца не расслабляется и «горит» — это тот же
      метаборефлекс; но она не изометрия, прямых замеров у больных мы не нашли;
-   · прежняя фраза «поднимает давление сильнее обычных подходов» источником не подтверждается (Михаил Аркадьевич 16): у 14
-     здоровых молодых людей при медленных подходах (50 % 1ПМ, 3 с вверх, 3 с вниз, без расслабления) систолическое давление
-     за подходы было в среднем ниже, чем при тяжёлых обычных (80 % 1ПМ): 131,7 против 138,3 мм рт. ст. — Dora K. et al.,
-     J Physiol Sci 2021, 71:22 (текст статьи; давление мерили манометром после каждого подхода, а не непрерывно).
+   · прежняя фраза «поднимает давление сильнее обычных подходов» источником не подтверждается (Михаил Аркадьевич 16): у 16
+     здоровых молодых мужчин в одном упражнении — разгибании ног в тренажёре, 6 подходов по 8 повторов — при медленных
+     подходах (50 % 1ПМ, 3 с вверх, 3 с вниз, без расслабления) систолическое давление за подходы было в среднем ниже, чем при
+     обычных тяжёлых (80 % 1ПМ): 131,7 против 138,3 мм рт. ст. — Dora K. et al., J Physiol Sci 2021, 71:22 (текст статьи,
+     перечитал в 4.119 — Михаил Аркадьевич 8: было «14», и не сказано, что упражнение одно; давление мерили ртутным
+     манометром в каждом подходе, а не непрерывно; главная тема работы — внимание и торможение после нагрузки, давление —
+     попутный замер).
    Поэтому человеку — без сравнения с обычными подходами. В выборе формата кнопка недоступна, под ней — причина (renderSetup);
    сохранённое так (настройки, копия, свой план, файл плана) — формат «Классика», и один раз об этом сказано под планом
    (S.fmtNote, warnHtml; снимается первым же действием — regen). */
@@ -456,11 +459,12 @@ function loadSettings() {
   try { o = JSON.parse(raw); } catch (e) { const r = repairJson(raw); if (r) { o = r.value; cut = true; } }
   const {s, bad} = cleanSettings(o);
   if (cut || bad.length) {
-    /* исходное — в отложенные, до того как на его место запишется исправленное */
-    Keep.quarantine(STORE, raw, cut ? 'settings: cut' : 'settings: ' + bad.join(','));
+    /* исходное — в отложенные, до того как на его место запишется исправленное (aside — отложено в хранилище; raw — что
+       лежит в памяти браузера: «Понятно» заменит его исправленным, 18a-data-keep.js: keepSettingsFix) */
+    const aside = Keep.quarantine(STORE, raw, cut ? 'settings: cut' : 'settings: ' + bad.join(','));
     /* whole — это не настройки вовсе: пусто, не читается, массив или число (4.118, Ксения 8: у массива «[1,2,3]» список полей
        был пуст — «заменена обычными: .») */
-    Keep.note('settings', {fields:cut && !bad.length ? ['прочие настройки'] : bad.filter(k => k !== '*'), whole:!o || typeof o !== 'object' || Array.isArray(o), empty:!raw.trim()});
+    Keep.note('settings', {fields:cut && !bad.length ? ['прочие настройки'] : bad.filter(k => k !== '*'), whole:!o || typeof o !== 'object' || Array.isArray(o), empty:!raw.trim(), aside, raw});
   }
   return s;
 }
@@ -1041,7 +1045,13 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
      (Елена 6: «20 секунд шага и две минуты стоять», а техника той же карточки — «начните с 2–3 минут ходьбы»). ACSM: аэробную
      нагрузку можно делать одним отрезком или несколькими по 10 минут и больше (Garber et al., MSSE 2011, табл. 1 — по
      пересказу Kravitz L., unm.edu; сам текст не открылся). В круговой — по-прежнему время станции. */
-  const cardioRun = ex.g === 'cardio' && ex.kind === 'time' && ex.eq.length && S.goal === 'gentle' && S.format !== 'circuit';
+  /* 4.119 (Елена 7): и при отметках, при которых темп кардио — умеренный (calm ниже: давление и сердце, боль в груди, обмороки,
+     после операции на колене, грыжа диска), при любой цели — интервалы 4 × 20–30 с с отдыхом 3 мин задуманы для высокого темпа,
+     а 20 с спокойных педалей и 3 мин стоя — не кардио. Как в «Бережно»: одним отрезком в ровном умеренном темпе (то же
+     основание — Garber et al. 2011) */
+  const heartOn = typeof ensureHealth === 'function' && ensureHealth(S).some(id => ['heart', 'chest', 'dizzy'].includes(id));
+  const calm = S.goal === 'gentle' || heartOn || (typeof protectOn === 'function' && protectOn(S).some(id => id === 'kneeOp' || id === 'disc'));
+  const cardioRun = ex.g === 'cardio' && ex.kind === 'time' && ex.eq.length && calm && S.format !== 'circuit';
   if (cardioRun) { sets = 1; reps = CARDIO_GENTLE; }
   if (ex.kind === 'dist') { reps = G.dist; unit = ''; }
   const bodyweight = !ex.eq.length && !(ex.opt || []).length;
@@ -1079,8 +1089,6 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
      stress test before exercising», читал текст памятки): при болезни сердца без симптомов — умеренная нагрузка, к высокой —
      после разрешения врача */
   if (cardioRun) sets = 1; /* одним отрезком и на неделях цикла с добавочным подходом */
-  const heartOn = typeof ensureHealth === 'function' && ensureHealth(S).some(id => ['heart', 'chest', 'dizzy'].includes(id));
-  const calm = S.goal === 'gentle' || heartOn || (typeof protectOn === 'function' && protectOn(S).some(id => id === 'kneeOp' || id === 'disc'));
   if (ex.kind === 'time') load = ex.g === 'cardio' ? (calm ? 'умеренный темп: можно говорить, не задыхаясь' : 'высокий темп без потери техники') : S.goal === 'strength' ? 'с дополнительным весом или в усложнённом варианте' : 'ровно, без потери формы';
   else if (ex.g === 'cardio') load = calm ? 'плавно, в ровном темпе' : 'взрывно и в ровном темпе';
   /* дорожка при «Коленях» и «Грыже диска» — шаг без бега (treadmillWalk, 11g-gentle.js) */
@@ -1105,7 +1113,8 @@ function prescribe(ex, week, E, extra = 0, opts = {}) {
   const loadAt = pct && !fixed && ex.kind !== 'time' && ex.kind !== 'dist' ? r => withPct(week && week.deload ? 'лёгкий вес, не до предела' : week ? (rir ? reserveDo(rir) : NEAR_LIMIT) : tail, pctStr(pctFor(r))) : null;
   /* потолок для уступок по времени (applyDose): в программе у многосуставных в обычной неделе и «Входе» — на подход ниже */
   const setsTop = S.mode === 'program' && addable && !(week && week.add) ? top - 1 : top;
-  const rx = {sets, reps, unit, rest, load, rir, tempo, notes, work, uni:!!ex.uni, scheme:sch, pctN, loadAt, setsMax:prMax || null, setsTop, assist};
+  /* run — кардио одним отрезком: «отдых» после единственного отрезка не пишется (4.119, Михаил Аркадьевич 6) */
+  const rx = {sets, reps, unit, rest, load, rir, tempo, notes, work, uni:!!ex.uni, scheme:sch, pctN, loadAt, setsMax:prMax || null, setsTop, assist, ...(cardioRun ? {run:true} : {})};
   return S.format === 'static' && staticOk(ex) ? staticRx(rx, ex, week, E) : rx;
 }
 
@@ -1997,8 +2006,8 @@ function rxHtml(it) {
   /* дистанция плана при фунтах: крупно — метры плана, рядом мелко — ярды (4.118, 13-log.js: distAltHtml) */
   const yd = typeof distAltHtml === 'function' ? distAltHtml(r.reps) : '';
   if (r.circ) return `<div class="rx"><span class="rx-big">${r.reps}${unit}${yd}${side}</span>${rxKgHtml(it)}</div>`;
-  const rest = r.restShown !== undefined ? (r.restShown ? `отдых ${fmtRest(r.restShown)}` : 'сразу к следующему') : `отдых ${fmtRest(r.rest)}`;
-  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${yd}${side}</span><span class="rx-rest">${rest}</span>${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
+  const rest = r.run && r.sets === 1 ? '' : r.restShown !== undefined ? (r.restShown ? `отдых ${fmtRest(r.restShown)}` : 'сразу к следующему') : `отдых ${fmtRest(r.rest)}`;
+  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${yd}${side}</span>${rest ? `<span class="rx-rest">${rest}</span>` : ''}${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
 }
 
 /* суставы под пиковой нагрузкой — короткая строка в карточке. Пояснение раскрывается нажатием на строку (касанием и
@@ -2014,6 +2023,13 @@ function stressLead(ex) {
   const head = 'Красная метка на манекене — момент пиковой нагрузки на сустав, связки или сухожилие.';
   if (hits.length || strict) return head + ' ' + (hits.length ? 'Вы бережёте {what}: это упражнение их нагружает.'.replace('{what}', hitsText(hits)) : upFirst(`${STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}.`)) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.';
   return head + ' ' + 'То, что вы бережёте ({what}), здесь пиково не нагружено; метки — на других суставах, держите технику.'.replace('{what}', hitsText(prot));
+}
+/* меток пиковой нагрузки нет, а упражнение человеку не подходит (4.119, Елена 5: «Копенгагенская планка с опорой коленом» после
+   операции на колене — в разборе было только «меток нет», и это читалось как «можно»): сказать почему, как у упражнений с метками */
+function stressNoneText(ex) {
+  const none = 'В этом упражнении меток нагрузки на суставы нет.';
+  const why = typeof fitsBody === 'function' && !fitsBody(ex) && typeof unfitWhy === 'function' ? unfitWhy(ex) : '';
+  return why ? none + ' ' + 'Но вам оно не подходит: {why}.'.replace('{why}', why) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.' : none;
 }
 function jointsLine(ex, idx) {
   const zones = typeof stressZones === 'function' ? stressZones(ex) : [];
@@ -2034,6 +2050,9 @@ document.addEventListener('click', e => {
 let cardSeen = new Set();
 function cardHtml(it, idx) {
   const ex = it.ex, r = it.rx;
+  /* совет при грыже и «Пояснице» меняет первый шаг техники — он и стоит первым, до шагов (4.119, Елена 6: был последней строкой,
+     после «Частых ошибок» и «Дыхания», а первым шагом — «Сядьте на пол, ноги прямые») */
+  const tipFirst = typeof discTip === 'function' ? discTip(ex) : '';
   const lvl = {};
   for (const m of ex.pri) lvl[m] = 1;
   for (const m of ex.sec) if (!lvl[m]) lvl[m] = 0.38;
@@ -2083,10 +2102,10 @@ function cardHtml(it, idx) {
   ${S.mode === 'custom' ? customToolsHtml(it) : ''}
   <details class="tech">
     <summary>Техника выполнения</summary>
-    <ol class="t-steps">${ex.tech.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${tipFirst ? `<p class="t-tip">${esc(tipFirst)}</p>` : ''}<ol class="t-steps">${ex.tech.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
     <div class="t-cols">
       <div><h4>Частые ошибки</h4><ul class="t-err">${ex.err.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
-      <div><h4>Дыхание</h4><p>${esc(ex.breath)}</p>${breathCaveat(ex) ? `<p class="t-tip t-med">${esc(breathCaveat(ex))}</p>` : ''}${ex.note ? `<h4>Важно</h4><p>${esc(ex.note)}</p>` : ''}${r.notes.map(n => `<p class="t-tip">${esc(n)}</p>`).join('')}</div>
+      <div><h4>Дыхание</h4><p>${esc(ex.breath)}</p>${breathCaveat(ex) ? `<p class="t-tip t-med">${esc(breathCaveat(ex))}</p>` : ''}${ex.note ? `<h4>Важно</h4><p>${esc(ex.note)}</p>` : ''}${r.notes.filter(n => n !== tipFirst).map(n => `<p class="t-tip">${esc(n)}</p>`).join('')}</div>
     </div>
   </details>
 </li>`;

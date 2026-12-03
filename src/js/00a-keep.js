@@ -16,7 +16,7 @@
    · Keep.watch — изменения из другой вкладки (событие storage): журнал и настройки сливаются, а не затираются (13-log.js,
      18a-data-keep.js).
    Проверки — tools/data-keep.test.js, в браузере — tools/ui-check.mjs. */
-const KEEP_BROKEN = 'podhod.broken.v1', KEEP_SAFE = 'podhod.safe', KEEP_BROKEN_MAX = 3;
+const KEEP_BROKEN = 'podhod.broken.v1', KEEP_SAFE = 'podhod.safe', KEEP_RESCUED = 'podhod.rescued', KEEP_BROKEN_MAX = 3;
 /* служебные копии, которые приложение пересчитает само: при переполнении хранилища удаляются первыми */
 const KEEP_CACHES = ['podhod.frames.v1', 'podhod.stress.v1'];
 /* ключи данных человека: их отражает экран спасения и файл «все данные» */
@@ -91,7 +91,13 @@ const Keep = (() => {
   });
   /* при запуске: принимает ли браузер записи вообще (Safari в приватном окне прежних версий, запрет данных сайтов) */
   function probe() { if (set('podhod.probe', '1')) remove('podhod.probe'); return state(); }
-  return {get, set, remove, state, broken, quarantine, clearBroken, note, notes:() => notes, usage, watch, on:f => listeners.add(f), kindOf, probe};
+  /* ключи приложения в хранилище (podhod.…) */
+  function keys() {
+    const st = ls(), out = []; if (!st || typeof st.length !== 'number') return out;
+    try { for (let i = 0; i < st.length; i++) { const k = st.key(i); if (k && k.startsWith('podhod.')) out.push(k); } } catch (e) {}
+    return out;
+  }
+  return {get, set, remove, state, broken, quarantine, clearBroken, note, notes:() => notes, usage, watch, on:f => listeners.add(f), kindOf, probe, keys};
 })();
 
 /* Обрезанный JSON: проход со стеком скобок; после каждого законченного элемента массива или поля объекта запоминается место
@@ -129,22 +135,77 @@ function bootFailed(err) {
   let tried = true;
   try { tried = !!sessionStorage.getItem(KEEP_SAFE); } catch (e) {}
   if (!tried) {
-    for (const k of ['podhod.settings.v1', 'podhod.workout.v3']) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'boot: ' + msg)) Keep.remove(k); }
-    try { sessionStorage.setItem(KEEP_SAFE, JSON.stringify({at:Date.now(), err:msg})); location.reload(); return; } catch (e) {}
+    /* keys — что отложено: если не поможет и будет экран спасения, файл «все данные» возьмёт их из отложенного (rescueObject) */
+    const keys = [];
+    for (const k of ['podhod.settings.v1', 'podhod.workout.v3']) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'boot: ' + msg)) { Keep.remove(k); keys.push(k); } }
+    try { sessionStorage.setItem(KEEP_SAFE, JSON.stringify({at:Date.now(), err:msg, keys})); location.reload(); return; } catch (e) {}
   }
   const show = () => rescueScreen(msg);
   if (typeof document !== 'undefined' && document.body) show(); else if (typeof addEventListener === 'function') addEventListener('DOMContentLoaded', show);
 }
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('error', e => { if (BOOT.phase === 'loading') bootFailed(e && (e.error || e.message)); });
-/* все данные приложения одним файлом в формате резервной копии (её можно восстановить в журнале) и с исходными текстами */
+/* ---------- разделы резервной копии из исходных текстов хранилища (4.119, Ксения 1, 2) ----------
+   Файл «все данные» с экрана спасения и файл отложенного («Скачать испорченное») — тот же вид, что у полной копии:
+   настройки (цель, свои планы, места, «Что беречь», «Здоровье», «больно»), журнал, замеры, пульс и его настройки, гриф и
+   блины, облегчённый режим, календарь, настройки атласа. Здесь — только форма (объект; строки замеров; дни пульса), значения
+   проверяет восстановление (18-measures.js: restoreBackup — checkLog, cleanSettings, cleanBodyRow…). Код — без функций
+   приложения: экран спасения работает, даже если они не загрузились. Проверки — tools/rescue-4119.test.js */
+const KEEP_SECTIONS = [['podhod.settings.v1', 'settings'], ['podhod.log.v1', 'log'], ['podhod.body.v1', 'body'], ['podhod.heart.v1', 'heart'],
+  ['podhod.heart.prefs.v1', 'heartPrefs'], ['podhod.gear.v1', 'gear'], ['podhod.autoreg.v1', 'autoreg'], ['podhod.ics.v1', 'ics'], ['podhod.motion.v2', 'motion']];
+/* служебное, что приложение пересчитает само, и сам список отложенного (он идёт в файл отдельно) — не в «исходные тексты» */
+const KEEP_RECOMPUTE = KEEP_CACHES.concat('podhod.volume-bounds.v1', KEEP_BROKEN, 'podhod.probe');
+function keepParse(text) {
+  if (typeof text !== 'string' || !text.trim()) return undefined;
+  try { return JSON.parse(text); } catch (e) { const r = repairJson(text); return r ? r.value : undefined; }
+}
+function keepSection(name, v) {
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  if (name === 'body') return obj(v) && Array.isArray(v.rows) ? v.rows : undefined;
+  if (name === 'heart') return obj(v) && obj(v.days) ? v.days : undefined;
+  return obj(v) ? v : undefined;
+}
+/* texts(ключ) — тексты этого ключа по порядку предпочтения (здешний, отложенный — свежий первым): раздел берётся из первого,
+   который читается. Вернёт {sec — разделы копии, bad — ключи, у которых текст есть, но не читается ни один} */
+function keepSectionsFrom(texts) {
+  const sec = {}, bad = [];
+  for (const [k, name] of KEEP_SECTIONS) {
+    const list = texts(k).filter(t => typeof t === 'string' && t.trim() && t !== 'null');
+    let v; for (const t of list) { v = keepSection(name, keepParse(t)); if (v !== undefined) break; }
+    if (v !== undefined) sec[name] = v; else if (list.length) bad.push(k);
+  }
+  if (sec.heart || sec.heartPrefs) sec.heart = {days:sec.heart || {}, ...(sec.heartPrefs ? {prefs:sec.heartPrefs} : {})};
+  delete sec.heartPrefs;
+  return {sec, bad};
+}
+/* отложенное этого ключа, свежее — первым */
+const keepAsideOf = (list, key) => (Array.isArray(list) ? list : []).filter(x => x && x.key === key && typeof x.raw === 'string').reverse();
+/* Все данные приложения одним файлом в формате резервной копии (её можно восстановить в журнале), с исходными текстами
+   всех ключей (raw) и отложенным (broken). Раньше разделы брались только из того, что лежит в хранилище, а безопасный
+   перезапуск ещё до экрана спасения откладывал настройки — в файл они попадали только сырым текстом, и восстановление
+   возвращало один журнал и замеры (4.119, Ксения 1). Теперь раздел ключа, отложенного перезапуском в этой вкладке
+   (KEEP_SAFE.keys), — из отложенного (на его место перезапуск мог записать обычные настройки); остальных — из хранилища,
+   а нет там или не читается — из отложенного. */
 function rescueObject() {
-  const parse = k => { try { return JSON.parse(Keep.get(k) || 'null'); } catch (e) { const r = repairJson(Keep.get(k) || ''); return r ? r.value : null; } };
+  let aside = [];
+  try { const f = JSON.parse(sessionStorage.getItem(KEEP_SAFE) || 'null'); if (f && Array.isArray(f.keys)) aside = f.keys; } catch (e) {}
+  const broken = Keep.broken();
+  const texts = k => {
+    const old = keepAsideOf(broken, k).map(x => x.raw), here = Keep.get(k);
+    return aside.includes(k) ? keepAsideOf(broken, k).filter(x => /^boot:/.test(x.why || '')).map(x => x.raw).concat(here, old) : [here].concat(old);
+  };
   const raw = {};
-  for (const k of KEEP_DATA) { const v = Keep.get(k); if (v != null) raw[k] = v; }
-  const s = parse('podhod.settings.v1'), heart = parse('podhod.heart.v1'), body = parse('podhod.body.v1');
+  for (const k of Keep.keys()) if (!KEEP_RECOMPUTE.includes(k)) { const v = Keep.get(k); if (v != null) raw[k] = v; }
   return {app:'podhod', v:2, rescue:true, exported:new Date().toISOString(), version:(typeof window !== 'undefined' && window.PODHOD_VERSION) || '',
-    settings:s && typeof s === 'object' ? s : undefined, log:parse('podhod.log.v1') || undefined, body:body && Array.isArray(body.rows) ? body.rows : undefined,
-    heart:heart && typeof heart === 'object' ? {days:heart.days} : undefined, raw, broken:Keep.broken()};
+    ...keepSectionsFrom(texts).sec, raw, broken};
+}
+/* «Открыть без сохранённых данных»: данные откладываются, а не стираются — файл «все данные» уже можно было сохранить,
+   отложенное видно в журнале и скачивается файлом, который принимает «Восстановить из копии». 4.119 (Ксения 1: после этого
+   не было ни слова) — над планом плашка «как вернуть данные» (KEEP_RESCUED; 18a-data-keep.js: keepBootNotes). Первые вопросы
+   остаются: пока данные не вернули, отметки «Что беречь» и «Здоровье» не действуют, а вопросы спрашивают о них (пропущены —
+   план бережный) */
+function rescueClean() {
+  for (const k of KEEP_DATA) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'rescue')) Keep.remove(k); }
+  try { sessionStorage.removeItem(KEEP_SAFE); sessionStorage.setItem(KEEP_RESCUED, '1'); } catch (er) {}
 }
 function rescueDownload(name) {
   const a = document.createElement('a');
@@ -182,9 +243,7 @@ function rescueScreen(msg) {
     box.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-rescue]'); if (!b) return;
       if (b.dataset.rescue === 'save') { rescueDownload('lazy-gym-rescue-' + new Date().toISOString().slice(0, 10) + '.json'); return; }
-      /* данные откладываются, а не стираются: файл «все данные» уже можно было сохранить, отложенное видно в журнале */
-      for (const k of KEEP_DATA) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'rescue')) Keep.remove(k); }
-      try { sessionStorage.removeItem(KEEP_SAFE); } catch (er) {}
+      rescueClean();
       location.reload();
     });
     document.body.prepend(box);

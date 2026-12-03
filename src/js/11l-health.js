@@ -72,14 +72,31 @@ function breathCaveat(ex) {
 const HEALTH_NO_HEAD_DOWN = ['heart', 'chest', 'dizzy', 'pregnant'];
 /* Беременность (решение владельца 29.11.2026, вопрос 2): ни при какой цели и формате — без упражнений лёжа на животе,
    прыжков и упражнений на равновесие с весом (признаки — 09f-joint-stress.js: stressProne, stressJump, stressBalanceLoaded;
-   основание и что прочитано — там же). Почему не подходит — словами, для замен и списков. */
+   основание и что прочитано — там же). 4.119 (решение владельца 03.12.2026, вопрос 2; Михаил Аркадьевич 1): и без
+   взрывных движений гирей у живота — махов, взятия на грудь, рывка (stressBallistic) — и без упражнений, где падают вперёд
+   на руки, — скандинавских сгибаний (stressFallCatch): по Канадскому руководству 2019 — без занятий с опасностью падения,
+   в примерах — тяжелоатлетические упражнения. Отдельного подтверждения врача при беременности нет (то же решение).
+   Головокружения и обмороки (4.119, Михаил Аркадьевич 5): без равновесия с весом и без падения вперёд на руки — как при
+   беременности. Руководство ESC 2018 по обморокам (Brignole M. et al., Eur Heart J 2018, 39(21):1883; читал текст,
+   PDF репозитория boris.unibe.ch): лечение нужно, когда обморок без предвестников или с очень коротким грозит травмой
+   и когда он случается при занятии с высоким риском (вождение, работа с машинами, полёт, спортивные соревнования); при
+   предвестниках — сразу сесть или лечь и напрячь мышцы ног (раздел 5.2.1). Прямо о силовых упражнениях на одной ноге там
+   ничего нет: правило по аналогии с уже убранными упражнениями вниз головой (чтобы не упасть, вставая): с весом в руках
+   на одной ноге быстро сесть нельзя, а падение со снарядом — травма. Почему не подходит — словами, для замен и списков. */
 function healthWhy(ex) {
   const h = ensureHealth(S);
   if ((S.goal === 'gentle' || h.some(id => HEALTH_NO_HEAD_DOWN.includes(id))) && headDown(ex)) return 'положение вниз головой';
-  if (h.includes('pregnant') && typeof stressProne === 'function') {
+  if (typeof stressProne !== 'function') return '';
+  if (h.includes('pregnant')) {
     if (stressProne(ex)) return 'беременность: лёжа на животе';
     if (stressJump(ex)) return 'беременность: прыжки';
     if (stressBalanceLoaded(ex)) return 'беременность: равновесие с весом';
+    if (stressBallistic(ex)) return 'беременность: гиря разгоняется у живота';
+    if (stressFallCatch(ex)) return 'беременность: можно упасть вперёд';
+  }
+  if (h.includes('dizzy')) {
+    if (stressBalanceLoaded(ex)) return 'головокружения: равновесие с весом';
+    if (stressFallCatch(ex)) return 'головокружения: можно упасть вперёд';
   }
   return '';
 }
@@ -98,35 +115,54 @@ function goalOverLine() {
    открылся) добавляет головную боль, мышечную слабость, мешающую держать равновесие, боль или отёк в икре. Нагрузку —
    с врачом, который ведёт беременность (там же: при противопоказаниях занятия меняют или не начинают). Срок не
    спрашиваем (решение владельца). */
+/* что не подбирается — одной строкой (4.119: добавлены гиря у живота и падение вперёд) */
+const PREG_OUT = 'Не подбираются упражнения лёжа на животе, прыжки, упражнения на равновесие с весом, махи, взятие и рывок гири и упражнения, в которых можно упасть вперёд.';
+/* головокружения и обмороки (4.119; основание — у healthWhy): что не подбирается и что делать при дурноте — ESC 2018, раздел 5.2.1 */
+const DIZZY_OUT = 'Упражнения вниз головой, на равновесие с весом и упражнения, в которых можно упасть вперёд, не подбираются. Если закружилась голова или потемнело в глазах — сразу положите снаряд и сядьте или лягте.';
 const PREG_STOP = 'При беременности прекратите занятие и обратитесь к врачу, если появились кровянистые выделения, подтекание вод, регулярные болезненные схватки, одышка или головокружение, которые не проходят в покое, сильная боль в груди, головная боль, мышечная слабость, из-за которой трудно держать равновесие, боль или отёк в икре.';
-/* Лекарства (решение владельца по ревью 4.113, вопрос 5: добавить, только когда прочитан источник; 4.118):
+/* Лекарства (решение владельца по ревью 4.113, вопрос 5: добавить, только когда прочитан источник; 4.118; 4.119):
    · сахароснижающие — ADA, Standards of Care in Diabetes—2026, раздел 5 «Facilitating Positive Health Behaviors…», подраздел
-     «Hypoglycemia» в физической активности (читал текст раздела, PDF): у тех, кто получает инсулин и/или стимуляторы его
-     выделения, занятие может вызвать гипогликемию, если не поменять дозу или углеводы; при сахаре перед занятием ниже
-     90 мг/дл может понадобиться съесть углеводы; подход — индивидуальный. Держать под рукой быстрые углеводы и что падение
-     бывает и через часы после занятия — Indian Health Service, Diabetes Standards of Care, «Physical Activity» (читал страницу;
-     она ссылается на ADA 2025 и консенсус ACSM 2022);
+     «Hypoglycemia» в физической активности (Diabetes Care 2026, 49(Suppl 1):S89–S131; читал текст раздела, PDF, 4.118 и
+     снова 4.119): у тех, кто получает инсулин и/или стимуляторы его выделения (insulin secretagogues), занятие может
+     вызвать гипогликемию, если не поменять дозу или углеводы; при сахаре перед занятием ниже 90 мг/дл может понадобиться
+     съесть углеводы; низкий сахар бывает и через несколько часов после занятия. 4.119 (Михаил Аркадьевич 3): круг
+     лекарств — как в источнике, а не «любые таблетки, которые снижают сахар» (метформин и другие сами по себе сахар
+     слишком низко не роняют); какие таблетки «усиливают выделение инсулина», человек сам не знает — спросить врача.
+     Держать под рукой быстрые углеводы — Indian Health Service, Diabetes Standards of Care, «Physical Activity» (читал
+     страницу в 4.118; она ссылается на ADA 2025 и консенсус ACSM 2022);
    · мочегонные — позиция ACSM «Exercise and Hypertension» (Pescatello et al., Med Sci Sports Exerc 2004, 36(3):533–553; читал
      текст): бета-блокаторы и мочегонные ухудшают способность регулировать температуру тела; знать признаки перегрева, пить
-     воду, в жару и при высокой влажности снижать интенсивность или длительность;
+     воду, в жару и при высокой влажности снижать интенсивность или длительность. 4.119 (Михаил Аркадьевич 2): мочегонные
+     часто у людей с сердечной недостаточностью, а им питьё ограничивают — 2021 ESC Guidelines for heart failure (McDonagh T.A.
+     et al., Eur Heart J 2021, 42:3599–3726; читал текст, PDF на heartfailurematters.org, таблица 12 «Patient education and
+     self-care»): избегать больших объёмов жидкости; при тяжёлой сердечной недостаточности или низком натрии можно
+     ограничить питьё до 1,5–2 л в сутки; где питьё ограничено — в жару и влажность пить больше, чтобы не обезводиться;
+     питьё подстраивать под вес, жару и влажность. Поэтому «пейте воду» — с оговоркой «если врач не ограничил вам питьё».
+     Строки о воде и заминке короткие: при «давлении» их две добавилось, и при шрифте 200 % первая карточка уходила за 7 экранов
+     (tools/ui-check-4118b.mjs, Галина 10); «если ограничил — спросите врача, сколько пить» и «до, во время и после занятия»
+     сняты ради места — вернуть, когда плашка станет короткой (решение владельца по вопросу 5 плана 4.118);
    · лекарства от давления — та же позиция ACSM «Exercise and Hypertension» (Pescatello et al., MSSE 2004; читал текст):
      альфа-блокаторы, блокаторы кальциевых каналов и сосудорасширяющие могут вызвать резкое падение давления, если занятие
      оборвать сразу, — заминку удлинить (4.118, решение владельца по вопросу 3 ревью части Б).
-   Строки — при отметке «Лекарства от хронической болезни»; дозы и еду — с врачом */
-const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые снижают сахар, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках) и спросите врача, нужно ли менять дозу или еду в дни тренировок.';
-const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: пейте воду до, во время и после занятия, а в жару и духоту занимайтесь легче и короче.';
-const MEDS_BP = 'Если вы принимаете лекарства от давления, заканчивайте занятие постепенно — несколько минут спокойного шага.';
+   Строки — при отметке «Лекарства от хронической болезни»; строки о воде и о заминке — и при отметке «давление или болезни
+   сердца» (решение владельца 03.12.2026, вопрос 3: многие с давлением отметят только её — таблетки от давления для них
+   сами собой разумеются); строка о сахаре — только при «Лекарствах». Дозы и еду — с врачом */
+const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.';
+const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду, если врач не ограничил вам питьё.';
+const MEDS_BP = 'Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага.';
 const HEALTH_TIPS = {
+  heart:[MEDS_HEAT, MEDS_BP],
   meds:[MEDS_SUGAR, MEDS_HEAT, MEDS_BP],
-  pregnant:['Нагрузку согласуйте с врачом, который ведёт беременность.', 'Упражнения лёжа на животе, прыжки и упражнения на равновесие с весом не подбираются.',
+  pregnant:['Нагрузку согласуйте с врачом, который ведёт беременность.', PREG_OUT,
     'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_STOP],
+  dizzy:DIZZY_OUT,
   surgery:'После операции или травмы нагрузку и сроки согласуйте с врачом или реабилитологом; в «Что беречь?» отметьте, что восстанавливается.'
 };
 function healthHtml() {
   const list = ensureHealth(S);
   if (!list.length) return '';
   const tips = [BREATH_MED, 'Если вы принимаете лекарства, которые снижают пульс (например, бета-блокаторы), пульс с часов не показывает нагрузку — ориентируйтесь на дыхание и самочувствие.']
-    .concat(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]), HEART_STOP);
+    .concat([...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], HEART_STOP);
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
     <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${medHold() ? 'До осмотра врача не тренируйтесь.' : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? ' Пока выбрана цель «Бережно» — лёгкий вес, медленно.' : ' ' + goalOverLine()}</p>
     ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}${healthAgeAsk() ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}
@@ -143,16 +179,25 @@ function healthHtml() {
    Esc и «Отмена» — цель прежняя, фокус на её кнопке. Цель, пришедшая со своим планом, копией или ссылкой, переспроса
    не вызывает — о ней говорит строка в плашке. */
 let goalAsk = null; /* {to: цель, которую выбрали} */
-/* что отмечено — для переспроса: «давление или болезни сердца; после операции на колене» */
-function goalAskMarks() {
-  const strict = protectOn(S).filter(id => PROTECT_BY[id].base).map(id => PROTECT_BY[id].name.toLowerCase());
-  return ensureHealth(S).map(id => HEALTH_BY[id].name.toLowerCase()).concat(strict);
+/* что отмечено — для переспроса: «давление или болезни сердца; после операции на колене». add — отметки, которых ещё нет
+   в параметрах: из окна плана по ссылке при первом запуске, из копии при восстановлении ({protect, health}) */
+function goalAskMarks(add = null) {
+  const protect = protectNorm(protectOn(S).concat(add && add.protect || [])), hl = ensureHealth(S).concat(add && add.health || []);
+  const strict = protect.filter(id => PROTECT_BY[id] && PROTECT_BY[id].base).map(id => PROTECT_BY[id].name.toLowerCase());
+  return HEALTH.filter(h => hl.includes(h.id)).map(h => h.name.toLowerCase()).concat(strict);
 }
 function goalNeedsAsk(to) { return to !== 'gentle' && to !== S.goal && GOALS[to] && goalAskMarks().length > 0; }
+/* текст вопроса: «Цель «Сила» — стать сильнее: тяжёлый вес…» (4.119, Михаил Аркадьевич 7: было «Цель «Сила»: Стать сильнее:» —
+   два двоеточия и прописная после двоеточия). Несколько целей (планы по ссылке) — списком */
+function goalAskText(goals, marks) {
+  const G = goals.map(g => GOALS[g]).filter(Boolean);
+  const head = G.length === 1 ? 'Цель «{goal}» — {about}'.replace('{goal}', G[0].name).replace('{about}', lowFirst(G[0].about)) : 'Цели планов: {goals}.'.replace('{goals}', G.map(g => `«${g.name}»`).join(', '));
+  return head + ' ' + 'Вы отметили: {marks}.'.replace('{marks}', marks.join('; '));
+}
 function goalAskHtml() {
   if (!goalAsk || !GOALS[goalAsk.to]) return '';
   const G = GOALS[goalAsk.to];
-  return `<p id="goal-ask-q"><b>${'Врач разрешил такую нагрузку?'}</b> ${esc('Цель «{goal}»: {about} Вы отметили: {marks}.'.replace('{goal}', G.name).replace('{about}', G.about).replace('{marks}', goalAskMarks().join('; ')))}</p>
+  return `<p id="goal-ask-q"><b>${'Врач разрешил такую нагрузку?'}</b> ${esc(goalAskText([goalAsk.to], goalAskMarks()))}</p>
     <div class="goal-ask-b"><button type="button" class="btn" data-goal-ok="${goalAsk.to}" aria-describedby="goal-ask-q">${esc('Да, врач разрешил — «{goal}»'.replace('{goal}', G.name))}</button><button type="button" class="btn btn-2" data-goal-no="1">${'Отмена'}</button></div>`;
 }
 function renderGoalAsk() {
@@ -175,6 +220,94 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && goalAsk && e.target.closest && e.target.closest('#goal-ask')) { e.preventDefault(); goalAskClose(); } });
 }
+
+/* ---------- тот же переспрос, когда цель не «Бережно» приходит планом по ссылке или из файла и через «Взять из копии» ----------
+   4.119 (Елена 2, 4): в окне плана по ссылке при первом запуске отметили «После операции на колене» и «Грыжа диска», окно
+   писало «План будет бережным», а добавлялся план тренера с целью «Масса» (3 × 6–10) — без вопроса о враче, который задают
+   в параметрах; из копии с целью «Масса» цель приходила так же молча. Теперь при строгих отметках («После операции на колене»,
+   «Грыжа диска») и при отметках «Здоровье» — здешних, из окна плана или из копии — сначала тот же вопрос: «Да, врач
+   разрешил» — цель как в плане или копии, «Отмена» — цель «Бережно» (план добавится, планы и настройки возьмутся из копии).
+   Окно ссылки — без «План будет бережным», пока это не так (11k-first-run.js: frMarksSum, frMarksHtml). */
+const ASK_GENTLE_PLAN = 'Если нет — «Отмена»: план добавится, а цель будет «Бережно».';
+const ASK_GENTLE_COPY = 'Если нет — «Отмена»: планы и настройки возьмутся из копии, а цель будет «Бережно».';
+function askBlockHtml(id, goals, marks, note, okAttr, noAttr) {
+  const G = goals.map(g => GOALS[g]).filter(Boolean);
+  const ok = G.length === 1 ? 'Да, врач разрешил — «{goal}»'.replace('{goal}', G[0].name) : 'Да, врач разрешил';
+  return `<div class="goal-ask" id="${id}" role="group" aria-labelledby="${id}-h"><p id="${id}-q"><b id="${id}-h">${'Врач разрешил такую нагрузку?'}</b> ${esc(goalAskText(goals, marks))} ${esc(note)}</p>
+    <div class="goal-ask-b"><button type="button" class="btn" ${okAttr} aria-describedby="${id}-q">${esc(ok)}</button><button type="button" class="btn btn-2" ${noAttr}>${'Отмена'}</button></div></div>`;
+}
+/* план по ссылке или из файла: цели выбранных планов, которые не «Бережно» (план без цели берёт цель параметров — её
+   человек уже выбрал сам) и отметки — здешние и отмеченные в окне при первом запуске */
+const planInFirstMarks = () => typeof planInFirst === 'function' && planInFirst() && typeof FR !== 'undefined' ? FR.A : null;
+function planInGoalNeed(pick, marksAdd = planInFirstMarks()) {
+  const goals = [...new Set(pick.map(p => p.goal).filter(g => g && g !== 'gentle' && GOALS[g]))];
+  const marks = goals.length ? goalAskMarks(marksAdd) : [];
+  return goals.length && marks.length ? {goals, marks} : null;
+}
+/* ответ: 'gentle' — у этих планов цель «Бережно»; 'ok' — как в плане */
+function planInGoalApply(pick, answer) { if (answer === 'gentle') for (const p of pick) if (p.goal && p.goal !== 'gentle') p.goal = 'gentle'; return pick; }
+/* «Добавить в свои планы» (11e-plan-files.js): нужен вопрос — он появляется вместо кнопок окна, и добавления пока нет (true).
+   Ответили — то же нажатие ещё раз, с ответом */
+function planInGoalAsk(pick) {
+  if (!planIn) return false;
+  if (planIn.goalAnswer) { planInGoalApply(pick, planIn.goalAnswer); return false; }
+  const need = planInGoalNeed(pick); if (!need) return false;
+  const btns = document.querySelector('#plan-in .gear-btns'); if (!btns) return false;
+  const old = document.querySelector('#pi-goal-ask'); if (old) old.remove();
+  btns.hidden = true;
+  btns.insertAdjacentHTML('beforebegin', askBlockHtml('pi-goal-ask', need.goals, need.marks, ASK_GENTLE_PLAN, 'data-pi-goal="ok"', 'data-pi-goal="gentle"'));
+  const b = document.querySelector('#pi-goal-ask [data-pi-goal="ok"]'); if (b) b.focus();
+  return true;
+}
+/* «Взять из копии» (13-log.js: restoreApply): цель копии — не «Бережно» и не здешняя, а отметки (здешние и из копии) — те,
+   при которых спрашиваем */
+function restoreGoalNeed(p, choice) {
+  if (choice !== 'copy' || !p || !p.settings || !p.settings.s || !(p.settings.present || []).includes('goal')) return null;
+  const to = p.settings.s.goal; if (!to || to === 'gentle' || !GOALS[to] || to === S.goal) return null;
+  const marks = goalAskMarks(p.marks ? {protect:p.marks.protect, health:p.marks.health} : null);
+  return marks.length ? {goals:[to], marks} : null;
+}
+function restoreGoalAsk(p, choice) {
+  if (p.goalAnswer) return false;
+  const need = restoreGoalNeed(p, choice); if (!need) return false;
+  const btns = document.querySelector('.j-restore-b'); if (!btns) return false;
+  const old = document.querySelector('#jr-goal-ask'); if (old) old.remove();
+  p.choice = choice; btns.hidden = true;
+  btns.insertAdjacentHTML('beforebegin', askBlockHtml('jr-goal-ask', need.goals, need.marks, ASK_GENTLE_COPY, 'data-jr-goal="ok"', 'data-jr-goal="gentle"'));
+  const b = document.querySelector('#jr-goal-ask [data-jr-goal="ok"]'); if (b) b.focus();
+  return true;
+}
+/* «Отмена» при восстановлении: цель — «Бережно» и у открытого, и у обычной тренировки с неделей (S.gen) */
+function restoreKeepGentle() {
+  S.goal = 'gentle'; delete S.frSkipped; storePlanSetting('goal');
+  if (S.gen && typeof S.gen === 'object' && S.gen.goal) S.gen.goal = 'gentle';
+  if (gentleNoStatic()) { S.fmtNote = true; fmtNoteFresh = true; }
+  saveSettings();
+  return 'Цель — «Бережно».';
+}
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button'); if (!t) return;
+  if (t.dataset.piGoal && planIn) {
+    planIn.goalAnswer = t.dataset.piGoal === 'ok' ? 'ok' : 'gentle';
+    const add = document.querySelector('#pi-add'); if (add) add.click();
+    return;
+  }
+  if (t.dataset.jrGoal && typeof restorePending !== 'undefined' && restorePending) {
+    restorePending.goalAnswer = t.dataset.jrGoal === 'ok' ? 'ok' : 'gentle';
+    restoreApply();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !e.target.closest) return;
+  /* Esc в вопросе окна плана — к кнопкам окна, ничего не добавлено; в вопросе восстановления — к кнопкам восстановления */
+  for (const [box, btns, focus] of [['#pi-goal-ask', '#plan-in .gear-btns', '#pi-add'], ['#jr-goal-ask', '.j-restore-b', '#jr-go']]) {
+    if (!e.target.closest(box)) continue;
+    e.preventDefault(); e.stopPropagation();
+    const b = document.querySelector(box); if (b) b.remove();
+    const g = document.querySelector(btns); if (g) g.hidden = false;
+    const f = document.querySelector(focus); if (f) f.focus();
+  }
+}, true);
 
 /* ---------- боль в груди, головокружения и обмороки: до осмотра врача — не тренироваться ----------
    Решение владельца 29.11.2026 (вопрос 1 плана 4.112; Михаил Аркадьевич 4): при этих отметках не «посоветуйтесь», а «до

@@ -124,11 +124,14 @@ function ensureCustoms(s) {
 /* Пустой «Мой план» — заготовка: он есть, только пока своих планов нет. Пришли планы (загрузка, сохранение) — заготовка
    уходит, первым в списке и открытым становится пришедший (Кира 11, Дмитрий 23: «выбран пустой „Мой план“, сохранённый —
    второй кнопкой», «на новом телефоне остаётся пустой „Мой план“»). Переименованный или с упражнениями — не заготовка. */
+const idleMy = c => c.auto === 'my' && !c.items.length && !c.group && !c.for && !c.note && !c.from;
+/* имена своих планов, которые останутся, когда добавятся новые: пустая заготовка «Мой план» уйдёт (dropEmptyMy) — её имя
+   не занято (4.119, Ксения 5: план «Мой план» из файла получал имя «Мой план (2)», а первого «Мой план» уже не было) */
+function keptPlanNames(s = S) { return s.customs.filter(c => !idleMy(c)).map(c => c.name); }
 function dropEmptyMy(s = S) {
-  const idle = c => c.auto === 'my' && !c.items.length && !c.group && !c.for && !c.note && !c.from;
-  if (s.customs.length < 2 || !s.customs.some(idle)) return false;
+  if (s.customs.length < 2 || !s.customs.some(idleMy)) return false;
   const was = s.custom;
-  s.customs = s.customs.filter(c => !idle(c));
+  s.customs = s.customs.filter(c => !idleMy(c));
   if (!s.customs.some(c => c.id === was)) s.custom = s.customs[0].id;
   if (!s.customs.some(c => c.id === s.cpLast)) s.cpLast = null;
   return true;
@@ -579,7 +582,7 @@ function frozenPlans(taken = S.customs.map(c => c.name)) {
   return out;
 }
 function savePlansFrom() {
-  const added = frozenPlans().map(c => ({id:newPlanId(), ...c}));
+  const added = frozenPlans(keptPlanNames()).map(c => ({id:newPlanId(), ...c}));
   S.customs.push(...added);
   /* сохранённый — открытым своим планом: «Свой план» в параметрах откроет его, а не пустую заготовку (Кира 11) */
   if (added.length) { S.custom = added[0].id; dropEmptyMy(); }

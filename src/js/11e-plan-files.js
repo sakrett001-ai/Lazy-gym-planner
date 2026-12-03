@@ -138,7 +138,7 @@ function placeForIn(pin, dryRun = false) {
 /* добавление: всегда новыми планами, занятые имена получают «(2)»; место из файла — своё такое же или новое; пустая
    заготовка «Мой план» уходит (dropEmptyMy) */
 function addPlans(plans) {
-  const taken = S.customs.map(c => c.name), added = [];
+  const taken = keptPlanNames(), added = [];
   for (const p of plans) {
     const c = {...p, id:newPlanId()}; delete c.auto; delete c.all; delete c.placeIn;
     if (p.placeIn) c.place = placeForIn(p.placeIn).place.id;
@@ -291,8 +291,9 @@ function openPlanIn(result = null) {
       if (d.open) return;
       if (typeof planInClosed === 'function') planInClosed();
       /* окно открылось само (ссылка на план при запуске) — фокусу некуда вернуться, и он уходил на всю страницу (4.118,
-         Галина 8: Esc в «План по ссылке», дальше Tab — с шапки). Тогда — на выбранную вкладку */
-      setTimeout(() => { const a = document.activeElement; if ((!a || a === document.body) && !document.querySelector('dialog[open]')) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); } }, 0);
+         Галина 8: Esc в «План по ссылке», дальше Tab — с шапки). Тогда — на выбранную вкладку. Под нагрузкой фокус в этот момент ещё
+         на кнопке внутри закрытого окна (на body браузер переносит его позже) — это тоже «некуда» (4.119) */
+      setTimeout(() => { const a = document.activeElement; if ((!a || a === document.body || d.contains(a)) && !document.querySelector('dialog[open]')) { const f = $('#views button[aria-selected="true"]'); if (f) f.focus({preventScroll:true}); } }, 0);
     });
   }
   d.setAttribute('aria-label', result && result.link ? 'План по ссылке' : 'Загрузить план');
@@ -327,6 +328,8 @@ document.addEventListener('click', e => {
     /* 4.116 (Кира 11, Ксения 15): ничего не отмечено, а такой план уже есть — открыть свой, а не добавлять копию */
     const have = !pick.length && typeof planHave === 'function' ? planIn.plans.map(planHave).find(Boolean) : null;
     if (!pick.length && !have) { $('#pi-msg').textContent = 'Отметьте хотя бы один план.'; return; }
+    /* 4.119 (Елена 2): цель плана не «Бережно» при строгих отметках или «Здоровье» — сначала «Врач разрешил?» (11l-health.js) */
+    if (pick.length && typeof planInGoalAsk === 'function' && planInGoalAsk(pick)) return;
     /* первый запуск по ссылке: план добавлен — вопросы не нужны, отметки из окна — в параметры (11k-first-run.js) */
     if (planIn.link && typeof firstRunFromLink === 'function') firstRunFromLink();
     const added = have ? [have] : addPlans(pick); $('#plan-in').close(); planIn = null;
@@ -348,7 +351,7 @@ document.addEventListener('change', e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   if (f.size > PLAN_FILE_MAX) { showPlanIn({error:'Файл слишком большой для плана.'}); return; }
   const rd = new FileReader();
-  rd.onload = () => readPlanAny(String(rd.result || '')).then(showPlanIn);
+  rd.onload = () => readPlanAny(String(rd.result || ''), {file:true}).then(showPlanIn);
   rd.onerror = () => showPlanIn({error:'Файл не читается.'});
   rd.readAsText(f);
 });

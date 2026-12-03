@@ -128,22 +128,28 @@ const frQ = (id, title, inner, note = '') => `<section class="fr-q" role="group"
    Отметки работают как прежде (4.113): строгая держит обычную (protectHolder), «Здоровье» — «Бережно» (firstRunApply).
    A — ответы ({protect, health}), open — раскрытые ({joint, health}) */
 const FR_MARKS = {joint:{q:'fr-q-joint', title:'Что беречь?'}, health:{q:'fr-q-health', title:'Здоровье'}};
-function frMarksSum(kind, A) {
+/* over — в окне плана по ссылке: цели присланных планов, которые не «Бережно» (««Масса»»). Тогда «План будет бережным» неправда
+   (4.119, Елена 2: окно так писало, а добавлялся план «Масса») — сказано, что перед добавлением спросим о враче (11l-health.js:
+   planInGoalAsk) */
+const frGoalAskLine = over => (over.includes(',') ? 'Цели планов — {goals}: перед добавлением спросим, разрешил ли врач такую нагрузку.' : 'Цель плана — {goals}: перед добавлением спросим, разрешил ли врач такую нагрузку.').replace('{goals}', over);
+function frMarksSum(kind, A, over = '') {
   const ids = kind === 'joint' ? FIRST_PROTECT.filter(id => (A.protect || []).includes(id)) : HEALTH.map(h => h.id).filter(id => (A.health || []).includes(id));
   if (!ids.length) return 'Ничего не отмечено';
   const names = ids.map(id => lowFirst(kind === 'joint' ? PROTECT_BY[id].name : HEALTH_BY[id].name)).join(', ');
   const gentle = kind === 'health' || ids.some(id => PROTECT_BY[id].base);
-  return `${'Отмечено:'} ${names}${gentle ? '. ' + 'План будет бережным.' : ''}`;
+  return `${'Отмечено:'} ${names}${gentle ? '. ' + (over ? frGoalAskLine(over) : 'План будет бережным.') : ''}`;
 }
-function frMarksHtml(A = {}, open = {}) {
+function frMarksHtml(A = {}, open = {}, over = '') {
   const on = new Set(A.protect || []), hl = new Set(A.health || []);
   const fold = (kind, inner, note) => { const m = FR_MARKS[kind], o = !!open[kind];
-    return `<section class="fr-q fr-fq" role="group" aria-labelledby="${m.q}"><h3 class="fr-fh"><button type="button" class="fr-fold" data-fr-fold="${kind}" aria-expanded="${o}" aria-controls="fr-fp-${kind}"><span class="fr-fold-t"><span id="${m.q}">${m.title}</span> <em>${'Необязательно'}</em></span><small class="fr-fold-s" id="fr-fs-${kind}">${esc(frMarksSum(kind, A))}</small>${chev}</button></h3>`
+    return `<section class="fr-q fr-fq" role="group" aria-labelledby="${m.q}"><h3 class="fr-fh"><button type="button" class="fr-fold" data-fr-fold="${kind}" aria-expanded="${o}" aria-controls="fr-fp-${kind}"><span class="fr-fold-t"><span id="${m.q}">${m.title}</span> <em>${'Необязательно'}</em></span><small class="fr-fold-s" id="fr-fs-${kind}">${esc(frMarksSum(kind, A, over))}</small>${chev}</button></h3>`
       + `<div class="fr-fp" id="fr-fp-${kind}"${o ? '' : ' hidden'}>${inner}<p class="fr-note">${note}</p></div></section>`; };
   return `<div class="fr-marks">` + fold('joint', `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
-      'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.' + '<span class="fr-held" id="fr-held" role="status"></span>')
+      (over ? 'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска перед добавлением спросим, разрешил ли врач нагрузку этого плана.'
+        : 'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.') + '<span class="fr-held" id="fr-held" role="status"></span>')
     + fold('health', `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${hl.has(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${hl.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>`,
-      'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.') + `</div>`;
+      over ? 'Если что-то из этого про вас — сначала посоветуйтесь с врачом. Перед добавлением спросим, разрешил ли врач нагрузку этого плана; над планом — что важно. Ответы остаются только на этом устройстве.'
+        : 'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.') + `</div>`;
 }
 /* касание в блоке отметок (root — окно вопросов или окно плана по ссылке): раскрыть или свернуть, отметить сустав или ответ
    о здоровье. Вернёт true, если касание было о них */
@@ -167,7 +173,8 @@ function frMarksTap(t, A, open, root) {
     A.health = on ? list.concat(id) : list.filter(x => x !== id);
     t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on));
   } else return false;
-  for (const k of Object.keys(FR_MARKS)) { const s = root.querySelector('#fr-fs-' + k); if (s) s.textContent = frMarksSum(k, A); }
+  const over = root && root.id === 'plan-in' && typeof planInGoalNames === 'function' ? planInGoalNames() : '';
+  for (const k of Object.keys(FR_MARKS)) { const s = root.querySelector('#fr-fs-' + k); if (s) s.textContent = frMarksSum(k, A, over); }
   return true;
 }
 

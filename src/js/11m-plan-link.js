@@ -265,11 +265,14 @@ async function planShare() {
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => { if (e.target && e.target.closest && e.target.closest('#plan-share')) planShareWarm(); }, true);
 
 /* ---------- вставленный текст: файл .json, текст со ссылкой или одна ссылка ---------- */
-async function readPlanAny(text) {
+/* file — текст выбранного файла, а не вставленный (4.119, Ксения 4: про файл с обычным текстом говорилось «В тексте нет
+   ссылки на план. Скопируйте план заново…»): ссылка в файле читается так же, а нет её — сказано про файл */
+async function readPlanAny(text, {file = false} = {}) {
   const t = typeof text === 'string' ? text.trim() : '';
   if (!t || t[0] === '{' || t[0] === '[') return readPlanFile(text);
   const m = t.match(/#plan=([A-Za-z0-9_-]+)/);
   if (m) return readPlanLink(m[1]);
+  if (file) return {error:'Это не файл плана: в нём нет ни плана, ни ссылки на план. Выберите файл .json, который выгрузили из Lazy Gym Planner («Выгрузить» → «Сохранить файл»).'};
   return {error:'В тексте нет ссылки на план. Скопируйте план заново («Поделиться планом» или «Выгрузить» → «Скопировать текст»): в конце текста будет ссылка. Или выберите файл .json.'};
 }
 
@@ -293,7 +296,9 @@ function planInHint(r, link) {
 }
 /* отметки «Что беречь» из окна первого запуска — для пометки «нужна замена» (planInSwap) */
 function planInMarks() { return planInFirst() ? (FR.A.protect || []) : []; }
-function planInMarksHtml(r) { return planInFirst() && r && r.plans ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD)}</div>` : ''; }
+function planInMarksHtml(r) { return planInFirst() && r && r.plans ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD, planInGoalNames(r))}</div>` : ''; }
+/* цели присланных планов, которые не «Бережно», — «Масса», «Сила» (4.119: строка под отметками говорит правду) */
+function planInGoalNames(r = planIn) { return r && r.plans ? [...new Set(r.plans.map(p => p.goal).filter(g => g && g !== 'gentle' && GOALS[g]))].map(g => `«${GOALS[g].name}»`).join(', ') : ''; }
 /* тот же план: упражнения с дозировкой, весом, темпом и заметками, цель, формат, уровень, неделя, программа, мышцы — имя и
    место не в счёт (имя у второго получило бы «(2)», место подбирается то же) */
 function planKey(c) {

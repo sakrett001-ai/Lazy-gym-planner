@@ -229,6 +229,8 @@ function workoutShow(index){
   $('#wv-title').textContent=it.name;$('#wv-exercise').value=ex.id;paintExerciseTools();
   $('#wv-set-label').textContent=setLabel(s);
   $('#wv-equipment').textContent=it.eqLine;
+  /* совет при грыже и «Пояснице» — там, где делают упражнение, под названием (4.119, Елена 6; 11g-gentle.js: discTip) */
+  const tip=typeof discTip==='function'?discTip(ex):'';$('#wv-tip').textContent=tip;$('#wv-tip').hidden=!tip;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */
   /* дистанция при фунтах — «20 м (22 ярда)» (4.118, 13-log.js: distDose) */
   $('#wv-target').textContent=distDose(planReps(it.rx,s.k))+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
@@ -600,6 +602,24 @@ function workoutFinish(){
   shareSummarySet({day:wd,title,n,worked,total,min:wkMinutes(workout.spent,workout.openAt,Date.now()),rows:rows.map((r,i)=>({name:r.name,ex:r.ex,n:r.n,ton:tons[i],skip:!r.n&&!!r.skip,best:r.n?cardBest(r.ex,workoutSetsOf(r.ex.id,{ex:r.ex})):null}))});
   /* диктор (Галина 2): фокус — на «Тренировка завершена», итог — вслух */
   $('#workout-view').scrollTop=0;$('#wv-finish-heading').focus({preventScroll:true});wvSay(`${'Тренировка завершена.'} ${$('#wv-finish-text').textContent}`);
+  finishSkipLine();
+}
+/* 4.119 (Елена 1, решение владельца 03.12.2026, вопрос 4): «Пропустить» на последнем упражнении — та же строка «Пропущено: …
+   Вернуть / Больно», что на следующем упражнении, только на экране итога над списком упражнений: тренировка закрывается, а
+   отметить «Больно» (заменить или убрать из плана) или вернуть упражнение ещё можно. Новых кнопок нет: строка и выбор после
+   «Больно» — те же элементы, их переносят на экран итога и обратно (workoutShow → paintExerciseTools → skipLineHome) */
+function skipLineHome(){
+  const line=$('#wv-skip-line'),box=$('#wv-pain-box'),skip=$('#wv-skip'),pick=$('#wv-swap-pick');
+  if(line&&skip&&line.previousElementSibling!==skip)skip.after(line);
+  if(box&&pick&&box.nextElementSibling!==pick)pick.before(box);
+}
+function finishSkipLine(){
+  const f=workout.finSkip,line=$('#wv-skip-line');
+  if(!f||!workout.skipped.includes(f.id)||!line){workout.finSkip=null;skipLineHome();if(line&&$('#wv-active').hidden)line.hidden=true;return;}
+  painBoxToggle(false);
+  $('#wv-summary').before(line,$('#wv-pain-box'));
+  const marked=ensurePain(S).log.some(x=>x.id===f.id&&x.d===todayKey());
+  $('#wv-skip-t').textContent=`${'Пропущено:'} ${f.name}.`;$('#wv-unskip').dataset.id=f.id;$('#wv-pain').dataset.id=f.id;$('#wv-pain').hidden=marked;line.hidden=false;
 }
 function workoutTick(){
   if(!workout)return;
@@ -694,7 +714,7 @@ function holdStop(){if(workout?.hold){workout.hold.h=null;workout.hold.last=null
    считаются в прогрессе и итогах тренировки (workout.gone). */
 function paintExerciseTools(){
   const s=workout.queue[workout.index],id=s.it.ex.id,self=workout.skipped.includes(id),u=workout.skipUndo;
-  workout.skipUndo=null;workoutSwapToggle(false);painBoxToggle(false);
+  workout.skipUndo=null;workout.finSkip=null;skipLineHome();workoutSwapToggle(false);painBoxToggle(false);
   const line=self?{id,text:'Упражнение пропущено.'}:u&&workout.skipped.includes(u.id)?{id:u.id,text:`${'Пропущено:'} ${u.name}.`}:null;
   $('#wv-skip').hidden=self;$('#wv-skip-line').hidden=!line;
   /* «Больно» — у пропущенного, пока оно не отмечено (11g-gentle.js: painMark) */
@@ -712,7 +732,9 @@ function workoutSkip(){
   if(!workout.skipped.includes(id))workout.skipped.push(id);
   workoutOptions();
   const next=workoutFirstOpen(workout.queue,workout.index);
-  if(next<0){workoutFinish();$('#wv-finish-close').focus();return;}
+  /* последнее упражнение: итог и над ним «Пропущено: … Вернуть / Больно»; фокус и диктор — как у остальных упражнений
+     («Пропущено: …», затем что теперь на экране) */
+  if(next<0){workout.finSkip={id,name:s.it.name};workoutFinish();$('#wv-unskip').focus();wvSay(`${'Пропущено:'} ${s.it.name}. ${'Тренировка завершена.'} ${$('#wv-finish-text').textContent}`);return;}
   workout.skipUndo={id,name:s.it.name};workoutShow(next);$('#wv-unskip').focus();
   /* диктору — что пропущено и что теперь на экране (Елена 12: в живой области оставалось «Следующее: …» про пропущенное) */
   wvSay(`${'Пропущено:'} ${s.it.name}. ${'Следующее:'} ${stepSay(workout.queue[next])}.`);
@@ -728,13 +750,16 @@ function painBoxToggle(open){
 function workoutPainOff(){
   const id=$('#wv-pain-box').dataset.id;if(!id||!EXI[id])return;
   painMark(id,'removed',todayKey(),null,true);painBoxToggle(false);$('#wv-pain').hidden=true;
-  wvStatus('Убрано из плана: {name}. Само оно не вернётся; вернуть — в параметрах, «Беречь суставы».'.replace('{name}',exNameHere(EXI[id])),true);
-  $('#wv-skip').focus();
+  const same=typeof painSameLine==='function'?painSameLine(id):'';
+  const msg='Убрано из плана: {name}. Само оно не вернётся; вернуть — в параметрах, «Беречь суставы».'.replace('{name}',exNameHere(EXI[id]))+(same?' '+same:'');
+  wvStatus(msg,true);
+  /* на экране итога строки под «Подход выполнен» не видно — сказанное остаётся в строке «Пропущено: …» */
+  if(!$('#wv-finish').hidden){$('#wv-skip-t').textContent=msg;$('#wv-finish-close').focus();}else $('#wv-skip').focus();
 }
 function workoutPainSwap(){
   const id=$('#wv-pain-box').dataset.id;if(!id)return;
   const i=workout.queue.findIndex(x=>x.it.ex.id===id&&!workoutValue(x)),j=i>=0?i:workout.queue.findIndex(x=>x.it.ex.id===id);if(j<0)return;
-  painBoxToggle(false);workout.painFrom=id;workoutShow(j);workoutSwapToggle(true);
+  painBoxToggle(false);workout.painFrom=id;workout.ended=false;workoutShow(j);workoutSwapToggle(true);
 }
 function workoutUnskip(id){
   if(!id)return;
