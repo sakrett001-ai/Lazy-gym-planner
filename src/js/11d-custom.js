@@ -28,6 +28,16 @@ function cleanPlanProtect(v) {
   return typeof protectNorm === 'function' ? protectNorm(list) : list;
 }
 let cpTab = null, cpOpen = new Set(), cpDel = false;
+/* 4.120 (Руслан, прошлое 11): «абв» или «100» в «Повторов», затем касание «+» подходов или «Подходы, вес, заметка» —
+   панель перерисовывалась, и в поле молча вставало прежнее «3». Невписанные повторы с сообщением помнятся до перерисовки
+   (cpRepsPend[место] = {plan, id, text, msg | ask}): поле — с вписанным и с тем же сообщением; панель с таким полем не
+   сворачивается — фокус в поле. Принятые повторы, «Как по цели», другой план или упражнение на месте — без памяти */
+const cpRepsPend = {};
+function cpRepsPending(slot) {
+  const p = cpRepsPend[slot], c = customOf(), o = c && c.items[slot];
+  if (p && (!o || p.plan !== c.id || p.id !== o.id)) { delete cpRepsPend[slot]; return null; }
+  return p || null;
+}
 /* поиск в «Добавить упражнение» (searchExercises, 11i-search.js): запрос держится до перезагрузки страницы */
 let cpQ = '';
 /* в открытый свой план добавили из атласа или разбора поверх него — страница плана перерисуется, когда окно закроется */
@@ -302,6 +312,8 @@ function cpRepsCheck(slot, text) {
   const lim = heavy ? REPS_LIMIT.kg : REPS_LIMIT.none;
   return n > lim ? {ask:`${heavy ? 'Для подхода с весом это необычно много повторов.' : 'Это необычно много повторов для одного подхода.'} ${'Оставить'} ${n}?`, n} : null;
 }
+/* сообщение под «Повторов»: что не так или переспрос «Оставить 100?» с кнопкой */
+function cpRepsErrHtml(slot, p) { return p.msg ? esc(p.msg) : `${esc(p.ask)} <button type="button" class="link" data-cp-reps-yes="${slot}">${'Оставить'}</button>`; }
 /* Пары суперсетов своего плана (Дмитрий 15: «хочу выбрать пары сам, остальное — классикой»): по порядку плана упражнение
    берёт в пару следующее, если у него нет «не в паре со следующим» (ss: false); такое — отдельное упражнение со своими
    подходами и отдыхом. Без отметок — соседние пары, как раньше. list — упражнения плана по порядку, itemOf(k) — его запись */
@@ -314,7 +326,19 @@ function customPairs(list, itemOf) {
   return out;
 }
 /* дозировка по цели и формату, поверх — правка человека (кроме статодинамики: там серии заданы методом) */
-function customRx(rx, o, ex) {
+/* 4.120 (Руслан 2): свой план «Сила» (присед 5 × 3 по 200 кг, становая 230) в месте «Дом» — присед заменён гоблет-
+   приседаниями (11-planner.js: аналог того, чего здесь нет), а вес плана переносился на гантель: «Гоблет-приседания 5 × 3 ·
+   200 кг», «Разминка к 200 кг», в поле «Вес гантели, кг» — 200. Вес плана переносится на замену только с тем же снарядом
+   (штанга → штанга, тот же тренажёр); с другим — веса в плане нет, и замена начинается, как первая запись: «Подберите вес».
+   to — упражнение в плане, ids — его снаряд в этом месте (chosenEquip) */
+function sameLoadGear(fromId, to, ids) {
+  const from = EXI[fromId]; if (!from || !to) return false;
+  if (from.id === to.id) return true;
+  if (loadType(from) !== loadType(to)) return false;
+  const w = l => [...new Set(l.filter(i => WEIGHTED.has(i)))], a = w(from.eq.flat()), b = w(Array.isArray(ids) ? ids : to.eq.flat());
+  return b.length > 0 && b.every(i => a.includes(i));
+}
+function customRx(rx, o, ex, ids) {
   if (!o) return rx;
   const r = {...rx};
   if (!rx.static) {
@@ -325,7 +349,7 @@ function customRx(rx, o, ex) {
     if (o.tempo && !ex.kind) { r.tempo = o.tempo; r.tempoOwn = true; }
   }
   /* вес и заметка тренера — и в статодинамике */
-  if (o.kg) { r.kgPlan = o.kg; r.kgU = o.ku || 'kg'; }
+  if (o.kg && sameLoadGear(o.id, ex, ids)) { r.kgPlan = o.kg; r.kgU = o.ku || 'kg'; }
   if (o.note) r.coachNote = o.note;
   r.edited = r.sets !== rx.sets || r.reps !== rx.reps || r.rest !== rx.rest || r.tempo !== rx.tempo || !!o.kg || !!o.note;
   return r;
@@ -462,19 +486,21 @@ function cpPickHtml(id, boxId) {
 /* панель под карточкой своего плана: порядок, подходы, повторы, отдых */
 function customToolsHtml(it) {
   const c = customOf(), slot = it.slot, o = c.items[slot] || {}, r = it.rx, open = cpOpen.has(slot), n = c.items.length;
+  /* после перерыва в тренировке подходов вдвое меньше (15-autoreg.js: layoffRx), а редактор показывает и правит подходы плана */
+  const pend = cpRepsPending(slot), sets = r.setsOwn ?? r.sets, lay = r.setsOwn != null && r.setsOwn !== r.sets ? `<p class="f-note cp-lay">${esc('После перерыва в этой тренировке подходов вдвое меньше — {n}. В плане их по-прежнему {m}.'.replace('{n}', r.sets).replace('{m}', r.setsOwn))}</p>` : '';
   const restOpts = [0, 15, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
   if (!restOpts.includes(r.rest)) restOpts.push(r.rest), restOpts.sort((a, b) => a - b);
   const edit = r.static ? `<p class="f-note">В статодинамике серии, темп и отдых заданы методом — меняются цель и уровень.</p>`
-    : `${cpPairHtml(it)}<div class="cp-fields">
-        ${r.circ ? '' : `<div class="cp-f"><span>Подходов</span><div class="stepper sm"><button type="button" data-cp-step="${slot}" data-d="-1" aria-label="Меньше подходов"${r.sets <= 1 ? ' disabled' : ''}>−</button><output>${r.sets}</output><button type="button" data-cp-step="${slot}" data-d="1" aria-label="Больше подходов"${r.sets >= 10 ? ' disabled' : ''}>+</button></div></div>`}
-        ${it.ex.kind ? '' : `<label class="cp-f"><span>Повторов</span><input type="text" inputmode="text" maxlength="40" data-cp-reps="${slot}" value="${esc(r.reps)}" aria-label="Повторов: 8–12 или по подходам через «/», например 10/8/6/5" aria-describedby="cp-reps-e-${slot}" autocomplete="off"></label><p class="cp-err cp-reps-err" id="cp-reps-e-${slot}" role="alert" hidden></p>`}
+    : `${cpPairHtml(it)}${lay}<div class="cp-fields">
+        ${r.circ ? '' : `<div class="cp-f"><span>Подходов</span><div class="stepper sm"><button type="button" data-cp-step="${slot}" data-d="-1" aria-label="Меньше подходов"${sets <= 1 ? ' disabled' : ''}>−</button><output>${sets}</output><button type="button" data-cp-step="${slot}" data-d="1" aria-label="Больше подходов"${sets >= 10 ? ' disabled' : ''}>+</button></div></div>`}
+        ${it.ex.kind ? '' : `<label class="cp-f"><span>Повторов</span><input type="text" inputmode="text" maxlength="40" data-cp-reps="${slot}" value="${esc(pend ? pend.text : r.reps)}" aria-label="Повторов: 8–12 или по подходам через «/», например 10/8/6/5" aria-describedby="cp-reps-e-${slot}"${pend && pend.msg ? ' aria-invalid="true"' : ''} autocomplete="off"></label><p class="cp-err cp-reps-err" id="cp-reps-e-${slot}" role="alert"${pend ? '' : ' hidden'}>${pend ? cpRepsErrHtml(slot, pend) : ''}</p>`}
         ${r.circ ? '' : `<label class="cp-f"><span>Отдых</span><select data-cp-rest="${slot}">${restOpts.map(s => `<option value="${s}"${s === r.rest ? ' selected' : ''}>${s ? fmtRest(s) : 'без отдыха'}</option>`).join('')}</select></label>`}
         ${it.ex.kind ? '' : `<label class="cp-f"><span>Темп</span><input type="text" maxlength="11" data-cp-tempo="${slot}" value="${esc(o.tempo || '')}" placeholder="${esc(r.tempo || '3-0-1-0')}" aria-label="Темп: опускание, пауза, подъём, пауза — например 3-0-1-0" autocomplete="off"></label>`}
         ${o.sets || o.reps || o.rest !== undefined || o.tempo ? `<button type="button" class="btn-ghost cp-reset" data-cp-reset="${slot}">Как по цели</button>` : ''}
       </div>`;
   const lt = loadType(it.ex), u = wUnit(), kgLabel = lt === 'assist' ? `Противовес, ${u}` : lt === 'extra' ? `Дополнительный вес, ${u}` : `Вес, ${u}`;
   const extra = `<div class="cp-fields">
-      ${lt === 'none' ? '' : cpKgFieldsHtml(it, kgLabel)}
+      ${lt === 'none' ? '' : o.id && o.id !== it.ex.id && EXI[o.id] && !sameLoadGear(o.id, it.ex, it.eqIds) ? cpKgSwapHtml(o) : cpKgFieldsHtml(it, kgLabel)}
       <label class="cp-f cp-note"><span>Заметка к упражнению</span><textarea rows="2" maxlength="${ITEM_NOTE}" data-cp-note="${slot}" placeholder="Например: пауза 1 с на груди">${esc(o.note || '')}</textarea></label>
     </div>`;
   return `<div class="cp-tools">
@@ -498,7 +524,7 @@ function cpPairHtml(it) {
    обычной клавиатуры, а «5000», «−20», «абв» молча оставляли прежний вес). Вписан только первый — тот же вес во всех
    подходах (в пустых полях он подсказкой); разные — пирамида. Вес — в выбранной единице (ku — она же). */
 function cpKgFieldsHtml(it, kgLabel) {
-  const r = it.rx, slot = it.slot, n = r.circ || r.static ? 1 : Math.max(1, Math.min(10, r.sets)), list = r.kgPlan ? planKgsHere(it) : null;
+  const r = it.rx, slot = it.slot, n = r.circ || r.static ? 1 : Math.max(1, Math.min(10, r.setsOwn ?? r.sets)), list = r.kgPlan ? planKgsHere(it) : null;
   const at = k => list ? list[Math.min(k, list.length - 1)] : null, one = !list || list.every(v => v === list[0]);
   const box = k => { const v = at(k), shown = list && (k === 0 || !one) ? fmtKg(v) : '';
     const ph = k === 0 ? (isLb() ? '135' : '60') : list ? fmtKg(at(k - 1 < 0 ? 0 : k - 1)) : '';
@@ -507,6 +533,10 @@ function cpKgFieldsHtml(it, kgLabel) {
     + `<div class="cp-kgs">${Array.from({length:n}, (_, k) => box(k)).join('')}</div>`
     + (n > 1 ? `<small class="cp-kg-h" id="cp-kg-h-${slot}">${'Пустое поле — тот же вес, что в подходе перед ним.'}</small>` : '')
     + `<p class="cp-err" id="cp-kg-e-${slot}" role="alert" hidden></p></div>`;
+}
+/* замена с другим снарядом (sameLoadGear): поля веса правили бы вес исходного упражнения — вместо них сказано, чей это вес */
+function cpKgSwapHtml(o) {
+  return `<p class="f-note cp-kg-swap">${esc('Вес в плане задан для «{name}». У замены другой снаряд — её вес подберите в тренировке.'.replace('{name}', exNameHere(EXI[o.id])))}</p>`;
 }
 /* поля веса карточки → {kg:[…] в кг} | {clear:true} | {bad, msg}; пустое поле подхода — вес подхода выше */
 function cpKgRead(slot) {
@@ -520,7 +550,7 @@ function cpKgRead(slot) {
     if (raw === '') { if (!out.length) return {bad:inp, msg:'Впишите вес первого подхода.'}; out.push(out[out.length - 1]); continue; }
     const v = strictNum(raw);
     if (v === null) return {bad:inp, msg:/^[−–-]\s*\d/.test(raw) ? 'Вес не может быть меньше нуля.' : 'Введите вес числом, например 62,5.'};
-    if (v > max) return {bad:inp, msg:`${'Вес не принят: в плане — до'} ${max} ${wUnit()}.`};
+    if (v > max) return {bad:inp, msg:`${'Вес не принят: в плане — до'} ${max} ${wUnitN(max, 'g')}.`};
     if (lt === 'kg' && v <= 0) return {bad:inp, msg:'Укажите вес больше нуля.'};
     out.push(fromU(v));
   }
@@ -678,13 +708,18 @@ document.addEventListener('click', e => {
   if (S.mode !== 'custom' || S.view !== 'plan') return;
   if (t.dataset.cpMove !== undefined) { const s = +t.dataset.cpMove, d = +t.dataset.d; customMove(s, d); return customRerender(`[data-cp-move="${s + d}"][data-d="${d}"]`); }
   if (t.dataset.cpRm !== undefined) return planRemove(+t.dataset.cpRm, t);
-  if (t.dataset.cpEdit !== undefined) { const s = +t.dataset.cpEdit; cpOpen.has(s) ? cpOpen.delete(s) : cpOpen.add(s); return customRerender(`[data-cp-edit="${s}"]`); }
+  if (t.dataset.cpEdit !== undefined) {
+    const s = +t.dataset.cpEdit, inp = document.querySelector(`[data-cp-reps="${s}"]`);
+    /* невписанные повторы с сообщением — панель не сворачивается, фокус в поле (cpRepsPend) */
+    if (cpOpen.has(s) && inp && cpRepsPending(s)) { inp.focus(); return; }
+    cpOpen.has(s) ? cpOpen.delete(s) : cpOpen.add(s); return customRerender(`[data-cp-edit="${s}"]`);
+  }
   if (t.dataset.cpStep !== undefined) {
     const s = +t.dataset.cpStep, it = plan.items.find(x => x.slot === s);
-    customSet(s, 'sets', Math.max(1, Math.min(10, it.rx.sets + +t.dataset.d)));
+    customSet(s, 'sets', Math.max(1, Math.min(10, (it.rx.setsOwn ?? it.rx.sets) + +t.dataset.d)));
     return customRerender(`[data-cp-step="${s}"][data-d="${t.dataset.d}"]`);
   }
-  if (t.dataset.cpReset !== undefined) { const s = +t.dataset.cpReset; for (const k of ['sets', 'reps', 'rest', 'tempo']) customSet(s, k, null); return customRerender(`[data-cp-edit="${s}"]`); }
+  if (t.dataset.cpReset !== undefined) { const s = +t.dataset.cpReset; delete cpRepsPend[s]; for (const k of ['sets', 'reps', 'rest', 'tempo']) customSet(s, k, null); return customRerender(`[data-cp-edit="${s}"]`); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
@@ -698,14 +733,15 @@ document.addEventListener('change', e => {
   if (t.id === 'cp-name') { const v = cleanText(t.value, CUSTOM_NAME), c = customOf(); if (v && v !== c.name) { c.name = v; delete c.auto; } if (t.value !== c.name) t.value = c.name; saveSettings(); cpAfterTap(cpSetupPatch); return; }
   if (t.dataset.cpReps !== undefined) {
     /* 4.114 (Руслан 11): на 0, буквы и минус — сообщение под полем, как у веса; на 100 — переспрос «Оставить 100?» */
-    const s = +t.dataset.cpReps, err = document.getElementById('cp-reps-e-' + s), c = cpRepsCheck(s, t.value);
+    const s = +t.dataset.cpReps, err = document.getElementById('cp-reps-e-' + s), c = cpRepsCheck(s, t.value), cur = customOf(), pin = {plan:cur.id, id:cur.items[s] && cur.items[s].id, text:t.value};
     t.removeAttribute('aria-invalid'); if (err) { err.hidden = true; err.replaceChildren(); }
-    if (c && c.msg) { t.setAttribute('aria-invalid', 'true'); if (err) { err.textContent = c.msg; err.hidden = false; } return; }
+    if (c && c.msg) { cpRepsPend[s] = {...pin, msg:c.msg}; t.setAttribute('aria-invalid', 'true'); if (err) { err.innerHTML = cpRepsErrHtml(s, cpRepsPend[s]); err.hidden = false; } return; }
     if (c && c.ask && t.dataset.sure !== t.value.trim()) {
-      if (err) { err.innerHTML = `${esc(c.ask)} <button type="button" class="link" data-cp-reps-yes="${s}">${'Оставить'}</button>`; err.hidden = false; }
+      cpRepsPend[s] = {...pin, ask:c.ask};
+      if (err) { err.innerHTML = cpRepsErrHtml(s, cpRepsPend[s]); err.hidden = false; }
       return;
     }
-    delete t.dataset.sure;
+    delete t.dataset.sure; delete cpRepsPend[s];
     if (!customSetReps(s, t.value)) { t.value = plan.items.find(x => x.slot === s)?.rx.reps || ''; return; }
     return customRerender(`[data-cp-reps="${s}"]`);
   }

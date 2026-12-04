@@ -316,7 +316,7 @@ function planInAddLabel(r = planIn, live = false) {
 function planInKgText(it) {
   if (!it.kg || !it.kg.length) return '';
   const ex = EXI[it.id], list = it.kg.map(v => typeof hereKg === 'function' ? hereKg(v, it.ku || 'kg', {ex}) : v);
-  return ` · ${planKgText(list)} ${wUnit()}`;
+  return ` · ${withW(planKgText(list))}`;
 }
 /* окно закрыто без «Добавить» в первый запуск — вопросы; отметки, сделанные в окне, остаются в ответах */
 function planInClosed() {

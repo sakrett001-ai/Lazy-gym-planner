@@ -11,7 +11,7 @@ const day = n => { const x = new Date(); x.setDate(x.getDate() - n); return x.to
 
 test('простые слова: «фунт» вместо «фнт», «лев.» и «прав.» вместо «Л» и «П», «дополнительный вес», без «JSON» и «Эпли»', () => {
   const ru = loadApp({lang:'ru'}); ru.get(`S.units='lb'`);
-  assert.deepEqual(ru.json('[wUnit(), fmtW(fromU(135))]'), ['фунт', '135 фунт']);
+  assert.deepEqual(ru.json('[wUnit(), fmtW(fromU(135))]'), ['фунт', '135 фунтов']); /* 4.120 (Руслан 5): после числа — склонение, подпись поля — «фунт» */
   assert.match(ru.get('unitsHtml()'), /data-units="kg"[^>]*><b>кг<\/b>.*data-units="lb" aria-pressed="true"><b>фунты<\/b>/);
   ru.get(`S.units='kg'`);
   assert.equal(ru.get(`setText([30, 8, 120, {l:[30, 10], r:[30, 8]}], EXI.dbrow)`), 'лев. 30×10 · прав. 30×8');
