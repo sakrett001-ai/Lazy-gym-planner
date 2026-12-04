@@ -133,7 +133,7 @@ function startWorkout(id,opts={}){
   const how=wkResume(old,{today,stamp,cont:!!opts.cont,done}),keep=how!=='new',same=how==='same'&&old.stamp===stamp;
   workout={queue,stamp,index:0,days:keep?oldDays:[today],started:keep&&Number.isFinite(old.started)?old.started:now,spent:keep?old.spent:0,openAt:now,
     drafts:keep&&old.drafts&&typeof old.drafts==='object'?old.drafts:{},skipped:keep?old.skipped:[],gone:keep?old.gone:[],ended:false,
-    restUntil:0,restTotal:0,restFrom:0,restPaused:0,next:-1,last:-1,motion:null,hold:null,restOver:null,sideNote:'',skipUndo:null};
+    restUntil:0,restTotal:0,restFrom:0,restPaused:0,next:-1,last:-1,motion:null,hold:null,restOver:null,sideNote:'',skipUndo:null,opening:true};
   const first=workoutFirstOpen(queue);
   if(same){workout.index=Math.max(0,Math.min(queue.length-1,Math.trunc(old.index)||0));workout.restUntil=Number(old.restUntil)||0;workout.restTotal=Number(old.restTotal)||0;workout.restFrom=Number(old.restFrom)||0;workout.restPaused=old.restPaused;workout.next=Number.isInteger(old.next)?old.next:-1;workout.last=Number.isInteger(old.last)?old.last:-1;}
   else workout.index=Math.max(0,first);
@@ -157,10 +157,14 @@ function startWorkout(id,opts={}){
 /* 4.118 (Галина 7): открыли тренировку — фокус не на «К плану», а там, где дело: на названии упражнения (на отдыхе — «Перейти
    к подходу», на итоге — «Тренировка завершена», их ставят workoutShowRest и workoutFinish); диктору — что началось и задание
    первого подхода. Раньше первым звучало «Запись появится в общем журнале», а задание — только после «Перейти к подходу» */
+/* 4.120 (Галина Ивановна 5): «Продолжить тренировку», когда отдых давно кончился, — две фразы: «Можно продолжать» (смена фазы
+   отдыха, paintRestPhase) и «…Отдых. Далее: …». Пока окно открывается (workout.opening), смена фазы молчит, а здесь — одна
+   фраза: отдых кончился — «Отдых окончен, можно продолжать. Далее: …», идёт — «Отдых. Далее: …» */
 function workoutOpenSay(cont){
+  workout.opening=false;
   const lead=cont?'Тренировка продолжается.':'Тренировка началась.';
   if(!$('#wv-active').hidden){const s=workout.queue[workout.index];workoutToTitle();wvSay(`${lead} ${stepSay(s)}. ${'Задание:'} ${$('#wv-target').textContent}.`);}
-  else if(!$('#wv-rest').hidden&&workout.queue[workout.next])wvSay(`${lead} ${'Отдых. Далее:'} ${stepSay(workout.queue[workout.next])}.`);
+  else if(!$('#wv-rest').hidden&&workout.queue[workout.next])wvSay(`${lead} ${workout.restOver?'Отдых окончен, можно продолжать. Далее:':'Отдых. Далее:'} ${stepSay(workout.queue[workout.next])}.`);
 }
 /* список упражнений в выборе: пропущенные — с пометкой */
 function workoutOptions(){
@@ -567,7 +571,7 @@ function workoutTonnage(ex){return workoutDays().reduce((a,d)=>a+sessionTonnage(
 function paintRestPhase(over){
   if(!workout)return;workout.restOver=over;
   $('#wv-rest').classList.toggle('is-done',over);$('#wv-rest-done').hidden=!over;
-  $('#wv-rest-say').textContent=over?'Можно продолжать':'';$('#wv-rest-minus').disabled=over;paintRestPause();
+  $('#wv-rest-say').textContent=over&&!workout.opening?'Можно продолжать':'';$('#wv-rest-minus').disabled=over;paintRestPause();
 }
 /* ⏸ — пауза отдыха: время стоит, сигналов нет; ▶ — дальше с того же места. После нуля паузы нет. Имя кнопки одно —
    «Пауза отдыха», нажата — отдых на паузе (как 🔔 «Звук таймеров») */
@@ -761,11 +765,14 @@ function workoutPainSwap(){
   const i=workout.queue.findIndex(x=>x.it.ex.id===id&&!workoutValue(x)),j=i>=0?i:workout.queue.findIndex(x=>x.it.ex.id===id);if(j<0)return;
   painBoxToggle(false);workout.painFrom=id;workout.ended=false;workoutShow(j);workoutSwapToggle(true);
 }
+/* 4.120 (Галина Ивановна 4): «Вернуть» — фокус на «Пропустить» вернувшегося упражнения, и диктору — что оно вернулось
+   и задание (раньше — тишина) */
 function workoutUnskip(id){
   if(!id)return;
   workout.skipped=workout.skipped.filter(x=>x!==id);workout.ended=false;workoutOptions();
   const i=workout.queue.findIndex(x=>x.it.ex.id===id&&!workoutValue(x));
   workoutShow(i>=0?i:Math.max(0,workout.queue.findIndex(x=>x.it.ex.id===id)));$('#wv-skip').focus();
+  const s=workout.queue[workout.index];wvSay(`${'Возвращено:'} ${stepSay(s)}. ${workoutValue(s)?'Этот подход уже записан.':`${'Задание:'} ${$('#wv-target').textContent}.`}`);
 }
 function workoutSwapToggle(open){
   const b=$('#wv-swap'),box=$('#wv-swap-pick');if(!b||!box)return;

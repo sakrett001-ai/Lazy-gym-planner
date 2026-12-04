@@ -54,7 +54,15 @@ document.addEventListener('click', e => {
   const target = EXI[t.dataset.prog]; if (!target) return;
   const E = plan.E; if (!available(target, E)) { t.textContent = 'нет оборудования'; return; }
   if (plan.items.some(x => x.ex.id === target.id)) { t.textContent = 'уже в плане'; return; }
-  const k = swapKey(); swaps[k] = swaps[k] || {}; swaps[k][it.slot] = target.id; done = {}; saveSettings(); renderPlan();
-  const c2 = document.querySelector(`.card[data-slot="${it.slot}"]`); if (c2) { c2.classList.add('flash'); c2.scrollIntoView({block:'nearest'}); }
+  /* 4.120 (Галина Ивановна, старое 21): «тяжелее» меняло упражнение молча — диктору «План обновлён», фокус терялся, вернуть было
+     нечем. Теперь — как выбор из «Заменить» (12c-swap.js: swapSet — и в своём плане): в карточке «Заменено: … → … Вернуть»,
+     фокус на «Вернуть» там же, где была нажатая ссылка, диктору — «Заменено: … на …» */
+  const slot = it.slot, y0 = t.getBoundingClientRect().top;
+  if (!swapSet(slot, target.id)) return;
+  planNote = 'Заменено: {from} на {to}.'.replace('{from}', it.name).replace('{to}', exName(target, E));
+  renderPlan();
+  const c2 = document.querySelector(`.card[data-slot="${slot}"]`); if (!c2) return;
+  c2.classList.add('flash');
+  keepAt(c2.querySelector('[data-swap-undo]') || c2.querySelector('[data-swap]'), y0);
 });
 

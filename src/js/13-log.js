@@ -1351,11 +1351,23 @@ function tonnageExample() {
   const [a, b] = isLb() ? [45, 65] : [20, 30], u = wUnit();
   return `жим гантелей 2 × ${a} ${u} на 10 повторов — ${fmtTon(fromU(a * 20))} ${u}, тяга гантели одной рукой ${b} ${u} по 10 на каждую сторону — ${fmtTon(fromU(b * 20))} ${u}`;
 }
+/* 4.120 (Галина Ивановна 7): вкладки — по шаблону Tabs из ARIA Authoring Practices (w3.org/WAI/ARIA/apg/patterns/tabs, читал
+   раздел «Keyboard Interaction»): Tab приводит на выбранную вкладку (у остальных tabindex="-1") и уводит из ряда вкладок;
+   стрелки влево и вправо — к соседней вкладке по кругу, Home и End — к первой и последней; Enter и пробел — открыть.
+   Открывается не сразу при переходе стрелкой (ручная активация того же шаблона): «Мышцы» — витрина с объёмными фигурами,
+   а шаблон советует открывать вкладку при фокусе, только если она показывается без заметной задержки */
 function viewTabs() {
   const n = journalDays(), v = ['atlas', 'journal'].includes(S.view) ? S.view : 'plan';
-  const tab = (id, label, extra = '') => `<button type="button" role="tab" data-view="${id}" aria-selected="${v === id}" class="${v === id ? 'on' : ''}">${label}${extra}</button>`;
+  const tab = (id, label, extra = '') => `<button type="button" role="tab" data-view="${id}" aria-selected="${v === id}"${v === id ? '' : ' tabindex="-1"'} class="${v === id ? 'on' : ''}">${label}${extra}</button>`;
   return tab('plan', 'План') + tab('atlas', 'Мышцы') + tab('journal', 'Журнал', journalTabExtra(n));
 }
+document.addEventListener('keydown', e => {
+  const t = e.target && e.target.closest && e.target.closest('#views [role="tab"]');
+  if (!t || e.altKey || e.ctrlKey || e.metaKey || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  const tabs = [...t.parentNode.querySelectorAll('[role="tab"]')], i = tabs.indexOf(t), n = tabs.length;
+  const j = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
+  e.preventDefault(); tabs[j].focus();
+});
 /* число тренировок у вкладки «Журнал»: цифра, всплывающая подпись и слова для диктора — одним куском (4.118, Галина 4: после
    нового подхода менялась только цифра, а диктору оставалось «Журнал, 1 тренировка» до перезагрузки) */
 function journalTabExtra(n) {
@@ -1817,8 +1829,11 @@ function histUndo(id) {
   focusUndo(`[data-del="${id}"][data-d="${u.s.d}"]`);
   const m = $('#j-msg'); if (m && S.view === 'journal') m.textContent = `Запись за ${fmtDay(u.s.d, true)} возвращена.`;
 }
-/* история упражнения после удаления или возврата: в журнале — с раскрытым упражнением, в карточке — открытая история */
+/* история упражнения после удаления или возврата: в журнале — с раскрытым упражнением, в карточке — открытая история.
+   4.120 (Галина Ивановна 3): и число тренировок у вкладки «Журнал» — цифра и слова для диктора (удалили единственную запись
+   дня — было «Журнал 2, 2 тренировки» при сводке «тренировка 1») */
 function histRepaint(id) {
+  journalTabPaint();
   if (S.view === 'journal') { LOG.openId = id; const y = window.scrollY; renderJournal(); window.scrollTo(0, y); return; }
   const card = document.querySelector(`.card[data-ex="${id}"]`); if (card) refreshCard(card);
 }

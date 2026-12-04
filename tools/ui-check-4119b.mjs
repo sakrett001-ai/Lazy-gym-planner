@@ -113,8 +113,10 @@ export default async function run({ browser, check, fakeFigures, file, errors })
     const p = await seed(DATA, { init: BOOM(`performance.getEntriesByType('navigation')[0]?.type !== 'reload'`) });
     await p.waitForFunction(() => typeof BOOT === 'object' && BOOT.phase === 'done' && performance.getEntriesByType('navigation')[0]?.type === 'reload', null, { timeout: 60000 }).catch(() => {}); await tick(300);
     const n = await note(p);
-    check(/запущено с обычными\..*Прежние настройки — цель, свои планы, места, отметки «Что беречь» и «Здоровье» — отложены и сейчас не действуют\./.test(n) && !/Испорченное не стёрто/.test(n) && await p.evaluate(() => S.goal === 'mass' && !S.health.length),
-      `однократное падение: плашка — отметки сейчас не действуют и как их вернуть (${n})`);
+    /* 4.120: отметки «Что беречь», «Здоровье» и «больно» перезапуск оставляет, цель — «Бережно» (tools/ui-check-4120b.mjs) */
+    check(/запущено заново\. Журнал и замеры на месте, отметки «Что беречь», «Здоровье» и «больно» действуют\..*Остальные прежние настройки — цель, свои планы, места — отложены\./.test(n) && !/Испорченное не стёрто/.test(n)
+      && await p.evaluate(() => S.goal === 'gentle' && S.health.join() === 'heart' && S.protect.join() === 'knees' && S.pain.off.join() === 'bbbench' && S.customs.every(c => c.name !== 'Ноги дома')),
+      `однократное падение: плашка — отметки действуют, остальное отложено и как его вернуть (${n})`);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#keep-notes [data-keep="broken"]')]);
     const r = await restoreFile(p, await dl.path());
     check(r.copy && !/не резервная копия/.test(r.msg) && /В копии: планы и настройки, ответы «Здоровье»/.test(r.panel), `файл отложенного принимается, по умолчанию «Взять из копии» (${r.msg || r.panel})`);
