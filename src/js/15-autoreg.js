@@ -37,9 +37,14 @@ function layoffPct(gap, age = null) {
    см. выше) — подходы прежние. Процент от максимума на 1 повтор рядом со сниженным весом не пишется: прежнего максимума
    уже нет (подсказка карточки говорит вес словами). */
 const LAYOFF_SETS_FROM = 28;
+/* 4.120 (Руслан 3: после 35 дней «Подходов в ней вдвое меньше обычного», а в своём плане те же 5 × 3): и в своём плане —
+   вдвое меньше. Из двух исправлений (сделать, как написано, или написать честно «в своём плане — как задано») выбрано
+   безопасное: совет консенсуса о первой неделе после перерыва — объём минимум вдвое меньше (Caterisano 2019, см. выше), а вес
+   своего плана после перерыва и так снижен (13-log.js: suggestBase). Свой план при этом не меняется: rx.setsOwn — подходы
+   по плану, их показывает и правит редактор (11d-custom.js) */
 function layoffRx(rx, lay) {
   if (!lay || rx.circ) return rx;
-  if (lay.gap >= LAYOFF_SETS_FROM && !rx.static) rx.sets = Math.max(1, Math.round(rx.sets / 2));
+  if (lay.gap >= LAYOFF_SETS_FROM && !rx.static) { const n = Math.max(1, Math.round(rx.sets / 2)); if (n !== rx.sets) rx.setsOwn = rx.sets; rx.sets = n; }
   if (rx.pctN) { rx.load = String(rx.load).replace(/\s*\(≈[^()]*\)\s*$/, ''); rx.pctN = null; rx.loadAt = null; }
   rx.layoff = true;
   return rx;

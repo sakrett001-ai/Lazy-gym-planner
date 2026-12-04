@@ -18,7 +18,7 @@ test('the default unit follows the region of navigator.language in English and s
   assert.equal(unit('en', ['de-DE', 'en-US']), 'kg', 'by navigator.language, the first one');
   assert.equal(unit('ru', ['en-US']), 'kg', 'the Russian version defaults to kilograms');
   const ru = loadApp({lang:'ru'}); ru.get(`S.units='lb'`);
-  assert.deepEqual(ru.json('[wu(), wUnit(), lUnit(), fmtW(fromU(135))]'), ['lb', 'фунт', 'дюйм', '135 фунт'], 'the choice is available in Russian too'); /* 4.112: «фунт» вместо «фнт» (Галина 10) */
+  assert.deepEqual(ru.json('[wu(), wUnit(), lUnit(), fmtW(fromU(135))]'), ['lb', 'фунт', 'дюйм', '135 фунтов'], 'the choice is available in Russian too'); /* 4.112: «фунт» вместо «фнт» (Галина 10); 4.120: после числа склоняется (Руслан 5) */
   const us = loadApp({lang:'en', nav:['en-US']}); us.get(`S.units='kg'`);
   assert.equal(us.get('fmtW(62.5)'), '62.5 kg');
 });

@@ -73,7 +73,7 @@ function cardBestText(b, ex) {
   if (!b) return '';
   const rp = ex && ex.kind === 'time' ? `${b.reps} ${'с'}` : `${b.reps} ${'повт.'}`;
   if (!b.kg) return b.reps ? rp : '';
-  const w = `${ex && loadType(ex) === 'extra' ? '+' : ''}${fmtKg(b.kg)} ${wUnit()}`;
+  const w = `${ex && loadType(ex) === 'extra' ? '+' : ''}${withW(fmtKg(b.kg))}`;
   return b.reps ? `${w} × ${b.reps}` : w;
 }
 /* строки упражнений: крупнее, когда их мало (Галина 12); не помещаются — меньше, потом в одну строку и «и ещё N» */

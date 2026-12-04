@@ -113,7 +113,11 @@ test('«Записать в план» does not take the weight of a failed set;
   const a = loadApp({lang:'ru'});
   a.get(`S.customs=[{id:'s',name:'S',items:[{id:'squat',sets:5,reps:'3',kg:[200]}]}];S.custom='s';ensureCustoms(S);openCustom('s');S.mode='custom';
     LOG.data={squat:[{d:'${day(3)}',s:[[200,3],[205,2],[205,3],[205,3],[205,3]]}]};plan=buildPlan()`);
-  assert.deepEqual(a.json(`planUpOf(plan.items[0], suggest(plan.items[0]))`), [200, 200, 205, 205, 205], 'set 2 (205 × 2 at a task of 3) keeps the plan’s 200');
+  /* 4.120 (Руслан 7): у плана с одним весом — и предложение одним весом, выдержанным во всех подходах; сорванный подход
+     (205 × 2 при задании 3) его не поднимает — предлагать нечего. Пирамида плана — по подходам, как в 4.114 */
+  assert.equal(a.json(`planUpOf(plan.items[0], suggest(plan.items[0]))`), null, 'set 2 (205 × 2 at a task of 3) keeps the plan’s 200 — one weight, nothing to offer');
+  a.get(`customOf().items[0]={id:'squat',sets:5,reps:'3',kg:[200,200,200,200,190]};LOG.data={squat:[{d:'${day(3)}',s:[[200,3],[205,2],[205,3],[205,3],[195,3]]}]};plan=buildPlan()`);
+  assert.deepEqual(a.json(`planUpOf(plan.items[0], suggest(plan.items[0]))`), [200, 200, 205, 205, 195], 'a pyramid plan: set 2 (205 × 2) keeps its 200');
   /* 4 подхода, а в плане пять весов */
   a.get(`customOf().items[0]={id:'squat',sets:4,reps:'3',kg:[190,185,185,185,185]};plan=buildPlan()`);
   assert.match(sp(a.get(`suggest(plan.items[0]).text`)), /^Вес по плану: 190 \/ 185 \/ 185 \/ 185 кг\./);

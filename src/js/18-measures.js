@@ -10,6 +10,8 @@ const BODY_FIELDS = [
   {k:'arm', name:'Бицепс'}, {k:'thigh', name:'Бедро'}, {k:'calf', name:'Голень'}, {k:'neck', name:'Шея'}
 ];
 const bodyUnit = f => f.w ? wUnit() : lUnit();
+/* после числа — со склонением: «176 фунтов», «32 дюйма» (4.120, 13-log.js: wUnitN) */
+const bodyUnitN = (f, v) => f.w ? wUnitN(v) : lUnitN(v);
 const bodyToU = (f, v) => f.w ? toU(v) : isLb() ? v / IN_CM : v;
 const bodyFromU = (f, v) => f.w ? fromU(v) : isLb() ? v * IN_CM : v;
 /* значение замера в выбранных единицах, до десятых */
@@ -131,7 +133,7 @@ function deltaClass(v) { const g = S.goal === 'mass' ? 1 : S.goal === 'cut' ? -1
 function bodyHtml() {
   const last = bodyLatest('kg'), d4 = bodyDelta('kg', 28);
   const pts = BODY.rows.filter(r => r.kg != null).slice(-40).map(r => ({d:r.d, v:r.kg}));
-  const chips = BODY_FIELDS.filter(f => !f.main).map(f => { const l = bodyLatest(f.k); if (!l) return ''; const dl = bodyDelta(f.k, 28); return `<li><span>${f.name}</span><b>${fmtBody(f, l[f.k])}<small>${bodyUnit(f)}</small></b>${deltaShown(dl, f) ? `<em>${fmtDelta(dl.v, f)}</em>` : ''}</li>`; }).join('');
+  const chips = BODY_FIELDS.filter(f => !f.main).map(f => { const l = bodyLatest(f.k); if (!l) return ''; const dl = bodyDelta(f.k, 28); return `<li><span>${f.name}</span><b>${fmtBody(f, l[f.k])}<small>${bodyUnitN(f, fmtBody(f, l[f.k]))}</small></b>${deltaShown(dl, f) ? `<em>${fmtDelta(dl.v, f)}</em>` : ''}</li>`; }).join('');
   const form = `<form class="b-form" id="b-form" autocomplete="off">
     <label class="b-date">Дата<input type="date" id="b-date" value="${todayKey()}" max="${todayKey()}" required></label>
     ${BODY_FIELDS.map(f => { const l = bodyLatest(f.k), u = bodyUnit(f); return `<label${f.main ? ' class="b-main"' : ''}>${f.name}, ${u}<input class="lt-in" type="text" inputmode="decimal" data-bf="${f.k}" placeholder="${l ? fmtBody(f, l[f.k]) : '—'}" aria-label="${f.name}, ${u}"></label>`; }).join('')}
@@ -143,14 +145,14 @@ function bodyHtml() {
   const u = BODY.undo && BODY.undo.until > Date.now() ? BODY.undo : null;
   const rows = byRecent(u && !BODY.rows.some(r => r.d === u.row.d) ? BODY.rows.concat({...u.row, gone:true}) : BODY.rows).reverse();
   const rowHtml = r => r.gone ? undoLineHtml(`Удалён замер за ${fmtDay(r.d, true)}.`, 'data-bundo="1"', 'b-gone')
-    : `<li><span class="h-d">${fmtDay(r.d, true)}</span><span class="h-s">${BODY_FIELDS.filter(f => r[f.k] != null).map(f => `${f.main ? '' : f.name.toLowerCase() + ' '}${fmtBody(f, r[f.k])}${f.main ? ' ' + wUnit() : ''}`).join(' · ')}</span><button type="button" class="h-del" data-bdel="${r.d}" aria-label="Удалить замер за ${fmtDay(r.d, true)}">Удалить</button></li>`;
+    : `<li><span class="h-d">${fmtDay(r.d, true)}</span><span class="h-s">${BODY_FIELDS.filter(f => r[f.k] != null).map(f => `${f.main ? '' : f.name.toLowerCase() + ' '}${fmtBody(f, r[f.k])}${f.main ? ' ' + wUnitN(fmtBody(f, r[f.k])) : ''}`).join(' · ')}</span><button type="button" class="h-del" data-bdel="${r.d}" aria-label="Удалить замер за ${fmtDay(r.d, true)}">Удалить</button></li>`;
   const list = rows.length ? `<ul class="h-list b-list">${rows.slice(0, 6).map(rowHtml).join('')}</ul>${rows.length > 6 ? `<details class="j-all"${u && rows.slice(6).some(r => r.gone) ? ' open' : ''}><summary>Все замеры (${rows.length})</summary><ul class="h-list b-list">${rows.slice(6).map(rowHtml).join('')}</ul></details>` : ''}` : '';
   return `<section class="b-sec" aria-labelledby="b-title">
     <div class="b-head">
       <div>
         <p class="eyebrow">Тело</p>
         <h2 id="b-title">Вес и замеры</h2>
-        ${last ? `<p class="b-now"><b>${fmtBody(BODY_FIELDS[0], last.kg)}<small>${wUnit()}</small></b>${deltaShown(d4) ? `<em class="${deltaClass(d4.v)}">${fmtDelta(d4.v)} за 4 нед.</em>` : `<em>${fmtDay(last.d, true)}</em>`}</p>` : `<p class="b-empty">Записей о весе пока нет. Взвешивайтесь раз в неделю в одно и то же время — по графику будет видно, куда идёт масса, а не дневные колебания воды.</p>`}
+        ${last ? `<p class="b-now"><b>${fmtBody(BODY_FIELDS[0], last.kg)}<small>${wUnitN(fmtBody(BODY_FIELDS[0], last.kg))}</small></b>${deltaShown(d4) ? `<em class="${deltaClass(d4.v)}">${fmtDelta(d4.v)} за 4 нед.</em>` : `<em>${fmtDay(last.d, true)}</em>`}</p>` : `<p class="b-empty">Записей о весе пока нет. Взвешивайтесь раз в неделю в одно и то же время — по графику будет видно, куда идёт масса, а не дневные колебания воды.</p>`}
         ${chips ? `<ul class="b-chips">${chips}</ul>` : ''}
       </div>
       ${pts.length > 1 ? `<div class="h-chart b-chart"><p class="h-cap">Вес, ${wUnit()} · ${pts.length} ${plural(pts.length, 'запись', 'записи', 'записей')}</p>${sparkSvg(pts, wUnit(), v => fmtBody(BODY_FIELDS[0], v))}</div>` : ''}
@@ -175,12 +177,12 @@ function bodyRead(form) {
   const d = $('#b-date').value, row = {d}, ask = [];
   for (const inp of form.querySelectorAll('[data-bf]')) {
     const raw = inp.value.trim(), f = BODY_FIELDS.find(x => x.k === inp.dataset.bf); if (!raw || !f) continue;
-    const u = bodyUnit(f), v = /^[+-]?\d+([.,]\d+)?$/.test(raw) ? parseNum(raw) : null;
+    const v = /^[+-]?\d+([.,]\d+)?$/.test(raw) ? parseNum(raw) : null;
     if (v == null) return {bad:inp, text:`${f.name}: «${raw.slice(0, 20)}» — впишите число, например ${f.w ? (isLb() ? '176' : '80' + DEC + '5') : (isLb() ? '32' : '82')}.`};
     if (v <= 0) return {bad:inp, text:`${f.name} не может быть нулём или меньше нуля.`};
     const x = bodyFromU(f, v), L = BODY_LIMITS[f.k];
-    if (x < L.hard[0] || x > L.hard[1]) return {bad:inp, text:`${f.name} ${fmtU(v)} ${u} — так не бывает. Проверьте число: возможно, лишняя или пропущенная цифра.`};
-    if (x < L.ask[0] || x > L.ask[1]) ask.push({inp, t:`${f.name.toLowerCase()} ${fmtU(v)} ${u}`});
+    if (x < L.hard[0] || x > L.hard[1]) return {bad:inp, text:`${f.name} ${fmtU(v)} ${bodyUnitN(f, v)} — так не бывает. Проверьте число: возможно, лишняя или пропущенная цифра.`};
+    if (x < L.ask[0] || x > L.ask[1]) ask.push({inp, t:`${f.name.toLowerCase()} ${fmtU(v)} ${bodyUnitN(f, v)}`});
     row[f.k] = x;
   }
   return {row, ask};
@@ -201,7 +203,7 @@ function bodySubmit(form, sure = false) {
   BODY.rows = mergeBodyRows(BODY.rows, [row]);
   bodyTouch(false);
   renderJournal();
-  const what = BODY_FIELDS.filter(f => row[f.k] != null).map(f => `${f.name.toLowerCase()} ${fmtBody(f, row[f.k])} ${bodyUnit(f)}`).join(', ');
+  const what = BODY_FIELDS.filter(f => row[f.k] != null).map(f => `${f.name.toLowerCase()} ${fmtBody(f, row[f.k])} ${bodyUnitN(f, fmtBody(f, row[f.k]))}`).join(', ');
   const m = $('#b-msg'); if (m) m.textContent = `Замер за ${fmtDay(d, true)} записан: ${what}.`;
   const sb = $('#b-form [type="submit"]'); if (sb) sb.focus();
 }

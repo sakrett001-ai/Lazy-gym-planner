@@ -74,6 +74,25 @@ const fromU = v => isLb() ? Math.round(v * LB_KG * 1e5) / 1e5 : v;
    «фнт» — так фунт не сокращают; русское обозначение единицы — «фунт», международное — lb */
 const wUnit = () => isLb() ? 'фунт' : 'кг';
 const lUnit = () => isLb() ? 'дюйм' : 'см';
+/* 4.120 (Руслан 5): после числа фунт склоняется — «440 фунтов», «на 0,5 фунта», «1 365 фунтов», а не «440 фунт». «Фунт» —
+   слово, не знак, и падеж у него от предлога: c — 'n' (именительный и винительный: «объём 675 фунтов», «Записать 27 фунтов?»),
+   'g' (родительный: «до 1102 фунтов», «около 21 фунта», «тяжелее 52 фунтов»), 'd' (дательный: «Разминка к 225 фунтам»),
+   'i' (творительный: «Подходы с 275 фунтами»). Дробное — «фунта» в любом падеже («2,5 фунта», «с 102,5 фунта»). Знак у
+   графика и подписи полей («Вес, фунт») — wUnit(), как было; «кг» не склоняется. v — число в выбранных единицах или его
+   текст («1 365», «200 / 202,5» — по последнему числу). Проверка — tools/log-4120.test.js */
+const UNIT_FORMS = {lb:{n:['фунт', 'фунта', 'фунтов'], g:['фунта', 'фунтов', 'фунтов'], d:['фунту', 'фунтам', 'фунтам'], i:['фунтом', 'фунтами', 'фунтами'], frac:'фунта'},
+  in:{n:['дюйм', 'дюйма', 'дюймов'], g:['дюйма', 'дюймов', 'дюймов'], d:['дюйму', 'дюймам', 'дюймам'], i:['дюймом', 'дюймами', 'дюймами'], frac:'дюйма'}};
+function lastNum(v) {
+  if (typeof v === 'number') return v;
+  const all = String(v ?? '').replace(/(\d)[\s  ](?=\d{3}(?!\d))/g, '$1').match(/\d+(?:[.,]\d+)?/g);
+  return all ? parseFloat(all[all.length - 1].replace(',', '.')) : NaN;
+}
+function unitWord(f, v, c = 'n') {
+  const n = lastNum(v), w = f[c] || f.n;
+  return Number.isFinite(n) && !Number.isInteger(n) ? f.frac : plural(Number.isFinite(n) ? n : 5, w[0], w[1], w[2]);
+}
+const wUnitN = (v, c) => isLb() ? unitWord(UNIT_FORMS.lb, v, c) : 'кг';
+const lUnitN = (v, c) => isLb() ? unitWord(UNIT_FORMS.in, v, c) : 'см';
 /* число в единицах показа: до сотых, без лишних нулей; fmtU1 — до десятых */
 const fmtU = v => (Math.round(v * 100) / 100).toString().replace('.', DEC);
 const fmtU1 = v => (Math.round(v * 10) / 10).toString().replace('.', DEC);
@@ -88,11 +107,13 @@ const fmtKg = v => isLb() ? (kgEntered(v) ? fmtU1(toU(v)) : fmtU(toU(v))) : lbLi
 const fmtKgRaw = v => fmtU(toU(v));
 const fmtKgR = (v, st = isLb() ? 1 : .5) => fmtU(Math.round(toU(v) / st) * st);
 /* вес с подписью: «62,5 кг», «135 lb» */
-const fmtW = v => fmtKg(v) + ' ' + wUnit();
+/* текст числа с единицей в нужном падеже: «200 / 202,5 кг», «до 1102 фунтов»; sep — неразрывный пробел там, где он был */
+const withW = (t, c, sep = ' ') => t + sep + wUnitN(t, c);
+const fmtW = (v, c, sep) => withW(fmtKg(v), c, sep);
 /* вписанный вес (в выбранных единицах) — в килограммах */
 const parseKg = v => { const n = parseNum(v); return n == null ? null : fromU(n); };
 /* «1–2,5 кг» или «2,5–5 фнт»: пара чисел для килограммов и для фунтов */
-const unitRange = (kg, lb) => { const [a, b] = isLb() ? lb : kg; return `${fmtU(a)}–${fmtU(b)} ${wUnit()}`; };
+const unitRange = (kg, lb) => { const [a, b] = isLb() ? lb : kg; return `${fmtU(a)}–${fmtU(b)} ${wUnitN(b)}`; };
 
 /* ---------- дистанция при фунтах (4.118, Майк 7; решение владельца 6.4.2) ----------
    Хранится в метрах, как раньше. При фунтах: дистанция плана (задана в метрах) — «20 м (22 ярда)», в английской версии —
@@ -464,13 +485,13 @@ function suggestBase(it) {
     const nSets = Math.max(1, it.rx.sets || 1), fitN = l => l.length > nSets ? l.slice(0, nSets) : l;
     res.tone = 'plan'; res.kgs = plan; res.kg = plan[0]; res.prev = prev;
     const what = lt === 'assist' ? 'Противовес по плану' : lt === 'extra' ? 'Дополнительный вес по плану' : 'Вес по плану';
-    res.text = `${what}: ${planKgText(fitN(plan))} ${wUnit()}.` + (rp ? ` Повторы по плану: ${rp.join(' / ')}.` : '') + (ps.length ? ` В прошлый раз: ${ps.map(x => (x[0] ? fmtKg(x[0]) + '×' : '') + x[1]).join(', ')}.` : '');
+    res.text = `${what}: ${withW(planKgText(fitN(plan)))}.` + (rp ? ` Повторы по плану: ${rp.join(' / ')}.` : '') + (ps.length ? ` В прошлый раз: ${ps.map(x => (x[0] ? fmtKg(x[0]) + '×' : '') + x[1]).join(', ')}.` : '');
     /* после перерыва — и вес по плану ниже, на то же число (layoffInfo, 15-autoreg.js); противовес — не трогаем */
     const lay = past.length && lt === 'kg' && typeof layoffInfo === 'function' ? layoffInfo() : null;
     if (lay) {
       const fine = isLb() ? 5 * LB_KG : (it.eqIds || []).includes('kb') ? 4 : (it.eqIds || []).includes('db') ? 2 : 2.5;
       res.tone = 'deload'; res.layoff = true; res.kgs = plan.map(v => roundTo(v * (1 - lay.pct / 100), fine)); res.kg = res.kgs[0];
-      res.text = 'После перерыва в {g}: {kg} вместо {was} по плану (примерно на {p}% меньше), не до предела.'.replace(/\{(\w+)\}/g, (_, k) => ({g:`${lay.gap} ${plural(lay.gap, 'день', 'дня', 'дней')}`, kg:planKgText(fitN(res.kgs)) + ' ' + wUnit(), was:planKgText(fitN(plan)), p:lay.pct})[k]);
+      res.text = 'После перерыва в {g}: {kg} вместо {was} по плану (примерно на {p}% меньше), не до предела.'.replace(/\{(\w+)\}/g, (_, k) => ({g:`${lay.gap} ${plural(lay.gap, 'день', 'дня', 'дней')}`, kg:withW(planKgText(fitN(res.kgs))), was:planKgText(fitN(plan)), p:lay.pct})[k]);
     }
     return res;
   }
@@ -481,7 +502,7 @@ function suggestBase(it) {
     const last = all[all.length - 1], kgs = last ? last.s.filter(Boolean).map(x => x[0]).filter(v => v > 0) : [];
     if (lt === 'kg' && kgs.length) {
       const w = Math.max(...kgs); res.kg = roundTo(w * .6, step);
-      res.text = `Статодинамика: около ${fmtKg(res.kg)} ${wUnit()} — примерно 60% от прошлого рабочего веса (${fmtKg(w)} ${wUnit()}). К концу подхода мышца сильно горит, но повторы ещё получаются.`;
+      res.text = `Статодинамика: около ${fmtW(res.kg, 'g')} — примерно 60% от прошлого рабочего веса (${fmtW(w)}). К концу подхода мышца сильно горит, но повторы ещё получаются.`;
     } else res.text = lt === 'kg' ? 'Первая запись в статодинамике. Возьмите около половины обычного рабочего веса: к концу подхода мышца сильно горит, но повторы ещё получаются.'
       : lt === 'assist' ? 'Первая запись в статодинамике. Подберите противовес, при котором к концу подхода мышца сильно горит, но повторы ещё получаются.'
       : 'Первая запись в статодинамике. Отметьте, сколько медленных повторов получилось в каждом подходе.';
@@ -516,7 +537,7 @@ function suggestBase(it) {
   const kgs = sets.map(x => x[0]).filter(v => v > 0);
   const work = kgs.length ? Math.max(...kgs) : null;
   const prevList = sets.map(x => (x[0] ? fmtKg(x[0]) + '×' : '') + x[1]).join(', ');
-  if (ex.kind === 'dist') { res.tone = 'same'; res.kg = work; res.text = work ? `В прошлый раз — ${fmtKg(work)} ${wUnit()}. Попробуйте пройти дальше или взять тяжелее.` : `В прошлый раз: ${prevList} м.`; return res; }
+  if (ex.kind === 'dist') { res.tone = 'same'; res.kg = work; res.text = work ? `В прошлый раз — ${fmtW(work)}. Попробуйте пройти дальше или взять тяжелее.` : `В прошлый раз: ${prevList} м.`; return res; }
   /* после перерыва (layoffInfo, 15-autoreg.js): вес ниже прежнего по шкале — то же число, что в плашке «По вашему журналу»;
      у пирамиды — каждый подход; у противовеса — больше; без веса — повторы по нижней границе, не до предела */
   const lay = typeof layoffInfo === 'function' ? layoffInfo() : null;
@@ -524,18 +545,18 @@ function suggestBase(it) {
     /* шаг округления — мельче шага прибавки (у жима ногами прибавка 10 кг, а сбросить на 10 % от 60 — до 55): блины 2,5 кг
        (гантели 2, гири 4; в фунтах — 5) — тогда число на экране близко к проценту шкалы */
     const ids = it.eqIds || [], fine = isLb() ? 5 * LB_KG : ids.includes('kb') ? 4 : ids.includes('db') ? 2 : 2.5;
-    const f = 1 - lay.pct / 100, pk = sets.map(x => x[0]), mixed = (lt === 'kg' || lt === 'extra') && pk.length > 1 && pk.every(v => v > 0) && !pk.every(v => v === pk[0]);
+    const f = 1 - lay.pct / 100, pk = sets.map(x => x[0]), mixed = (lt === 'kg' || lt === 'extra') && pk.length > 1 && pk.every(v => v > 0) && !pk.every(v => v === pk[0]) && !hasSlip(it, pk);
     /* фразы с {g} (перерыв), {kg}, {was}, {p} переводятся целиком: в английском слова стоят в другом порядке */
-    const say = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? ''), g = `${lay.gap} ${plural(lay.gap, 'день', 'дня', 'дней')}`, u = ' ' + wUnit();
+    const say = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? ''), g = `${lay.gap} ${plural(lay.gap, 'день', 'дня', 'дней')}`;
     res.tone = 'deload'; res.reps = sets.map((x, i) => tgt(i)[0]);
     if (lt === 'kg' && work) {
-      if (mixed) { res.kgs = pk.map(v => roundTo(v * f, fine)); res.kg = res.kgs[0]; res.text = say('После перерыва в {g}: веса примерно на {p}% меньше прошлых — {kg}, не до предела.', {g, p:lay.pct, kg:res.kgs.map(fmtKg).join(' / ') + u}); }
-      else { res.kg = roundTo(work * f, fine); res.text = say('После перерыва в {g}: {kg} вместо {was} (примерно на {p}% меньше), не до предела.', {g, p:lay.pct, kg:fmtKg(res.kg) + u, was:fmtKg(work)}); }
+      if (mixed) { res.kgs = pk.map(v => roundTo(v * f, fine)); res.kg = res.kgs[0]; res.text = say('После перерыва в {g}: веса примерно на {p}% меньше прошлых — {kg}, не до предела.', {g, p:lay.pct, kg:withW(res.kgs.map(fmtKg).join(' / '))}); }
+      else { res.kg = roundTo(work * f, fine); res.text = say('После перерыва в {g}: {kg} вместо {was} (примерно на {p}% меньше), не до предела.', {g, p:lay.pct, kg:fmtW(res.kg), was:fmtKg(work)}); }
       return res;
     }
     if (lt === 'assist' && work) {
       res.kg = Math.max((Math.floor(work / step) + 1) * step, roundTo(work / f, fine));
-      res.text = say('После перерыва в {g}: противовес {kg} вместо {was}, не до предела.', {g, kg:fmtKg(res.kg) + u, was:fmtKg(work)});
+      res.text = say('После перерыва в {g}: противовес {kg} вместо {was}, не до предела.', {g, kg:fmtW(res.kg), was:fmtKg(work)});
       return res;
     }
     res.kg = work; res.text = say('После перерыва в {g}: повторы по нижней границе плана, не до предела. В прошлый раз: {prev}.', {g, prev:prevList});
@@ -546,13 +567,13 @@ function suggestBase(it) {
   if (pyr) return pyr;
   if (!week && AR.light && work && (lt === 'kg' || lt === 'assist')) {
     res.tone = 'deload'; res.kg = lt === 'assist' ? Math.max((Math.floor(work / step) + 1) * step, roundTo(work * 1.1, step)) : roundTo(work * .9, step); res.reps = sets.map((x, i) => tgt(i)[0]);
-    res.text = lt === 'assist' ? `Облегчённый режим: противовес ${fmtKg(res.kg)} ${wUnit()} вместо ${fmtKg(work)}, не до предела.` : `Облегчённый режим: ${fmtKg(res.kg)} ${wUnit()} вместо ${fmtKg(work)}, не до предела.`;
+    res.text = lt === 'assist' ? `Облегчённый режим: противовес ${fmtW(res.kg)} вместо ${fmtKg(work)}, не до предела.` : `Облегчённый режим: ${fmtW(res.kg)} вместо ${fmtKg(work)}, не до предела.`;
     return res;
   }
   if (week && week.deload && work) {
     res.tone = 'deload'; res.kg = lt === 'assist' ? Math.max((Math.floor(work / step) + 1) * step, roundTo(work * 1.15, step)) : roundTo(work * .85, step);
     res.reps = sets.map((x, i) => tgt(i)[0]);
-    res.text = lt === 'assist' ? `Разгрузка: противовес ${fmtKg(res.kg)} ${wUnit()} вместо ${fmtKg(work)}, не до предела.` : `Разгрузка: ${fmtKg(res.kg)} ${wUnit()} вместо ${fmtKg(work)}, не до предела.`;
+    res.text = lt === 'assist' ? `Разгрузка: противовес ${fmtW(res.kg)} вместо ${fmtKg(work)}, не до предела.` : `Разгрузка: ${fmtW(res.kg)} вместо ${fmtKg(work)}, не до предела.`;
     return res;
   }
   const required=prev.target || (it.rx.circ ? it.rounds : it.rx.sets) || 1;
@@ -568,17 +589,17 @@ function suggestBase(it) {
     res.reps = sets.map(x => Math.min(REPS_CAP, x[1] + 1));
     res.text = (capped ? 'В месте «{place}» нет {what} тяжелее {w}, а повторов уже {n}: замедлите опускание до 3–4 с или возьмите упражнение тяжелее.'
       : 'В месте «{place}» нет {what} тяжелее {w} — прибавляйте повторы: в следующий раз на 1 больше в каждом подходе. В прошлый раз: {prev}.')
-      .replace(/\{(\w+)\}/g, (_, k) => ({w:fmtKg(work) + ' ' + wUnit(), what:name, place, n:REPS_CAP, prev:prevList})[k]);
+      .replace(/\{(\w+)\}/g, (_, k) => ({w:fmtW(work, 'g'), what:name, place, n:REPS_CAP, prev:prevList})[k]);
     return res;
   }
   if (allTop) {
     if (lt === 'kg' && work) {
       res.tone = 'up'; res.kg = up; res.reps = sets.map((x, i) => tgt(i)[0]);
       if (weekReserve(it, res, past, step, week, prevList)) return res;
-      res.text = rp ? `Прибавьте до ${fmtKg(res.kg)} ${wUnit()} (+${fmtKg(res.kg - work)}). В прошлый раз все подходы по плану: ${prevList}.` : `Прибавьте до ${fmtKg(res.kg)} ${wUnit()} (+${fmtKg(res.kg - work)}). В прошлый раз все подходы на верхней границе: ${prevList}.`;
+      res.text = rp ? `Прибавьте до ${fmtW(res.kg, 'g')} (+${fmtKg(res.kg - work)}). В прошлый раз все подходы по плану: ${prevList}.` : `Прибавьте до ${fmtW(res.kg, 'g')} (+${fmtKg(res.kg - work)}). В прошлый раз все подходы на верхней границе: ${prevList}.`;
     } else if (lt === 'assist' && work) {
       res.tone = 'up'; res.kg = stepDown(work, step, gridFor(it)); res.reps = sets.map((x, i) => tgt(i)[0]);
-      res.text = rp ? `Уменьшите противовес до ${fmtKg(res.kg)} ${wUnit()} (−${fmtKg(work - res.kg)}). В прошлый раз все подходы по плану: ${prevList}.` : `Уменьшите противовес до ${fmtKg(res.kg)} ${wUnit()} (−${fmtKg(work - res.kg)}). В прошлый раз все подходы на верхней границе: ${prevList}.`;
+      res.text = rp ? `Уменьшите противовес до ${fmtW(res.kg, 'g')} (−${fmtKg(work - res.kg)}). В прошлый раз все подходы по плану: ${prevList}.` : `Уменьшите противовес до ${fmtW(res.kg, 'g')} (−${fmtKg(work - res.kg)}). В прошлый раз все подходы на верхней границе: ${prevList}.`;
     } else if (ex.kind === 'time') {
       res.tone = 'up'; res.kg = work; res.reps = sets.map(() => hi + 10);
       res.text = `Все подходы на верхней границе. Держите на 10 с дольше${lt === 'extra' ? ' или добавьте вес (например, рюкзак)' : ''}.`;
@@ -594,19 +615,19 @@ function suggestBase(it) {
     const lowAgain = work && bWork === work && before.some((x, i) => x[0] === work && x[1] < tgt(i)[0]);
     if (lt === 'kg' && work && lowAgain) {
       res.tone = 'down'; res.kg = roundTo(work * 0.9, step); res.reps = sets.map((x, i) => tgt(i)[0]);
-      res.text = rp ? `Две тренировки подряд меньше плана — снизьте до ${fmtKg(res.kg)} ${wUnit()} и наберите повторы.` : `Две тренировки подряд меньше ${lo}${unit} — снизьте до ${fmtKg(res.kg)} ${wUnit()} и наберите повторы.`;
+      res.text = rp ? `Две тренировки подряд меньше плана — снизьте до ${fmtW(res.kg, 'g')} и наберите повторы.` : `Две тренировки подряд меньше ${lo}${unit} — снизьте до ${fmtW(res.kg, 'g')} и наберите повторы.`;
     } else if (lt === 'assist' && work != null && lowAgain) {
       res.tone = 'down'; res.kg = stepUp(work, step, gridFor(it)); res.reps = sets.map((x, i) => tgt(i)[0]);
-      res.text = rp ? `Две тренировки подряд меньше плана — увеличьте противовес до ${fmtKg(res.kg)} ${wUnit()} и наберите повторы.` : `Две тренировки подряд меньше ${lo} — увеличьте противовес до ${fmtKg(res.kg)} ${wUnit()} и наберите повторы.`;
+      res.text = rp ? `Две тренировки подряд меньше плана — увеличьте противовес до ${fmtW(res.kg, 'g')} и наберите повторы.` : `Две тренировки подряд меньше ${lo} — увеличьте противовес до ${fmtW(res.kg, 'g')} и наберите повторы.`;
     } else {
       res.tone = 'same'; res.kg = work; res.reps = sets.map((x, i) => Math.max(tgt(i)[0], x[1]));
-      const keep = work ? `Оставьте ${fmtKg(work)} ${wUnit()}` : 'Тот же вариант';
+      const keep = work ? `Оставьте ${fmtW(work)}` : 'Тот же вариант';
       res.text = rp ? `${keep} и доберите до плана: ${rp.join(' / ')}. В прошлый раз: ${prevList}.` : `${keep} и доберите до ${lo}${unit} в каждом подходе. В прошлый раз: ${prevList}.`;
     }
     return res;
   }
   res.tone = 'same'; res.kg = work; res.reps = sets.map((x, i) => Math.min(tgt(i)[1], x[1] + 1));
-  res.text = `${work ? `${lt === 'assist' ? 'Тот же противовес' : 'Тот же вес'} — ${fmtKg(work)} ${wUnit()}` : 'Тот же вариант'}, цель — на 1${unit || ' повтор'} больше: в прошлый раз ${prevList}.`;
+  res.text = `${work ? `${lt === 'assist' ? 'Тот же противовес' : 'Тот же вес'} — ${fmtW(work)}` : 'Тот же вариант'}, цель — на 1${unit || ' повтор'} больше: в прошлый раз ${prevList}.`;
   if (lt === 'kg' && work) weekReserve(it, res, past, step, week, prevList);
   return res;
 }
@@ -629,7 +650,7 @@ function weekReserve(it, res, all, step, week, prevList) {
   res.tone = 'same'; res.kg = kg; res.reps = res.reps.map(() => lo);
   const r = lo === hi ? String(lo) : lo + '–' + hi;
   res.text = 'Неделя «{w}»: {kg} — с этим весом {r} повторов оставят силы ещё на {n} (расчётный максимум по журналу ≈{max}). В прошлый раз: {prev}.'
-    .replace(/\{(\w+)\}/g, (_, k) => ({w:week.name, kg:fmtKg(kg) + ' ' + wUnit(), r, n:reserveNum(rir), max:fmtKg(Math.round(best / step) * step) + ' ' + wUnit(), prev:prevList})[k] ?? '');
+    .replace(/\{(\w+)\}/g, (_, k) => ({w:week.name, kg:fmtW(kg), r, n:reserveNum(rir), max:fmtW(Math.round(best / step) * step), prev:prevList})[k] ?? '');
   return true;
 }
 /* Пирамида или сброс в прошлый раз: веса подходов разные (все записаны с весом). Совет — по верхнему подходу (самый
@@ -638,22 +659,22 @@ function weekReserve(it, res, all, step, week, prevList) {
    повторы. Иначе null — один вес на все подходы, обычная двойная прогрессия. */
 function pyramidAdvice(it, res, sets, past, tgt, step, week, rp) {
   const pk = sets.map(x => x[0]);
-  if (pk.length < 2 || pk.some(v => !(v > 0)) || pk.every(v => v === pk[0])) return null;
+  if (pk.length < 2 || pk.some(v => !(v > 0)) || pk.every(v => v === pk[0]) || hasSlip(it, pk)) return null;
   const W = Math.max(...pk), top = pk.map((v, i) => i).filter(i => pk[i] === W), one = top.length === 1;
   res.kgs = pk.slice(); res.reps = sets.map((x, i) => rp ? tgt(i)[0] : x[1]);
-  const topText = one ? `Верхний подход: ${fmtKg(W)} ${wUnit()} × ${sets[top[0]][1]}` : `Подходы с ${fmtKg(W)} ${wUnit()}: ${top.map(i => sets[i][1]).join(', ')}`;
+  const topText = one ? `Верхний подход: ${fmtW(W)} × ${sets[top[0]][1]}` : `Подходы с ${fmtW(W, 'i')}: ${top.map(i => sets[i][1]).join(', ')}`;
   const rest = 'Остальные подходы — как в прошлый раз.';
   const ease = !week && AR.light ? .9 : week && week.deload ? .85 : 0;
   if (ease) {
     res.tone = 'deload'; res.kgs = pk.map(v => roundTo(v * ease, step)); res.reps = sets.map((x, i) => tgt(i)[0]); res.kg = res.kgs[0];
-    res.text = `${ease === .9 ? 'Облегчённый режим' : 'Разгрузка'}: веса на ${Math.round((1 - ease) * 100)}% меньше прошлых — ${res.kgs.map(fmtKg).join(' / ')} ${wUnit()}, не до предела.`;
+    res.text = `${ease === .9 ? 'Облегчённый режим' : 'Разгрузка'}: веса на ${Math.round((1 - ease) * 100)}% меньше прошлых — ${withW(res.kgs.map(fmtKg).join(' / '))}, не до предела.`;
     return res;
   }
   const nw = top.every(i => sets[i][1] >= tgt(i)[1]) ? nextUp(it, W, step) : null; /* тяжелее нет — повторы, как ниже */
   if (nw != null) {
     for (const i of top) { res.kgs[i] = nw; res.reps[i] = tgt(i)[0]; }
     res.tone = 'up'; res.kg = res.kgs[0];
-    res.text = `${topText} — ${one ? 'на верхней границе. В следующий раз в нём' : 'все на верхней границе. В следующий раз в них'} ${fmtKg(nw)} ${wUnit()} (+${fmtKg(nw - W)}). ${rest}`;
+    res.text = `${topText} — ${one ? 'на верхней границе. В следующий раз в нём' : 'все на верхней границе. В следующий раз в них'} ${fmtW(nw)} (+${fmtKg(nw - W)}). ${rest}`;
     return res;
   }
   /* верхний подход второй раз подряд ниже нижней границы при том же весе — снизить его */
@@ -664,8 +685,8 @@ function pyramidAdvice(it, res, sets, past, tgt, step, week, rp) {
     const nw = roundTo(W * .9, step);
     for (const i of top) { res.kgs[i] = nw; res.reps[i] = tgt(i)[0]; }
     res.tone = 'down'; res.kg = res.kgs[0];
-    res.text = one ? `Две тренировки подряд в верхнем подходе не хватило повторов — в следующий раз возьмите в нём ${fmtKg(nw)} ${wUnit()} и наберите повторы. ${rest}`
-      : `Две тренировки подряд в подходах с ${fmtKg(W)} ${wUnit()} не хватило повторов — в следующий раз возьмите в них ${fmtKg(nw)} ${wUnit()} и наберите повторы. ${rest}`;
+    res.text = one ? `Две тренировки подряд в верхнем подходе не хватило повторов — в следующий раз возьмите в нём ${fmtW(nw)} и наберите повторы. ${rest}`
+      : `Две тренировки подряд в подходах с ${fmtW(W, 'i')} не хватило повторов — в следующий раз возьмите в них ${fmtW(nw)} и наберите повторы. ${rest}`;
     return res;
   }
   /* неделя с запасом повторов («Вход»): не «доберите до 4» — это спорило бы с «оставляйте силы ещё на 3» (Руслан, прошлое 11):
@@ -693,7 +714,7 @@ function todayNote(it, lt) {
   const head = `Сегодня: ${n} из ${total}.`;
   if (n >= total) return `${head} Упражнение выполнено — в следующий раз здесь будет подсказка, что изменить.`;
   const kgs = done.map(x => x[0]);
-  if (lt !== 'none' && kgs[0] > 0 && kgs.every(v => v === kgs[0])) return `${head} Следующий — ${lt === 'assist' ? 'с тем же противовесом' : 'с тем же весом'} (${fmtKg(kgs[0])} ${wUnit()}).`;
+  if (lt !== 'none' && kgs[0] > 0 && kgs.every(v => v === kgs[0])) return `${head} Следующий — ${lt === 'assist' ? 'с тем же противовесом' : 'с тем же весом'} (${fmtW(kgs[0])}).`;
   return head;
 }
 
@@ -798,12 +819,16 @@ function planUpOf(it, sg) {
   const held = k => sets[k][1] >= parseRange(planReps(it.rx, k))[0];
   const next = Array.from({length:n}, (_, k) => k < sets.length && held(k) ? Math.max(at(plan, k), sets[k][0]) : at(plan, k));
   if (!next.some((v, k) => v > at(plan, k) + 1e-6)) return null;
+  /* 4.120 (Руслан 7: «Записать в план 200 / 200 / 205 / 202,5 / 202,5 кг» после исправленной записи): в плане один рабочий
+     вес на все подходы — и предложение одно: вес, который выдержан во всех подходах (самый лёгкий из них). Не тяжелее плана —
+     предлагать нечего. Пирамиду из одного веса план не делает */
+  if (plan.every(v => Math.abs(v - plan[0]) < 1e-6)) { const w = Math.min(...next); return w > plan[0] + 1e-6 ? [w] : null; }
   return next.every(v => v === next[0]) ? [next[0]] : next;
 }
 function planUpHtml(it, sg) {
   const next = planUpOf(it, sg); if (!next) return '';
-  return `<p class="sug sug-planup"><b aria-hidden="true">≡</b><span>${'В прошлый раз — тяжелее, чем в плане:'} ${planKgText(next)} ${wUnit()} ${'вместо'} ${planKgText(planKgsHere(it))}.</span>`
-    + `<button type="button" class="lk" data-kgplan="${it.ex.id}">${'Записать в план'} ${planKgText(next)} ${wUnit()}</button></p>`;
+  return `<p class="sug sug-planup"><b aria-hidden="true">≡</b><span>${'В прошлый раз — тяжелее, чем в плане:'} ${withW(planKgText(next))} ${'вместо'} ${planKgText(planKgsHere(it))}.</span>`
+    + `<button type="button" class="lk" data-kgplan="${it.ex.id}">${'Записать в план'} ${withW(planKgText(next))}</button></p>`;
 }
 /* «Записать в план»: вес своего плана — как в прошлый раз (в выбранной единице, ku — она же) */
 function planUpApply(id) {
@@ -839,7 +864,7 @@ function ownKgs(it, prevSets, sg) {
   /* пирамида прошлого раза с советом по верхнему подходу (pyramidAdvice): вес каждого подхода — из совета */
   if (sg && Array.isArray(sg.kgs) && sg.kgs.length) return k => sg.kgs[Math.min(k, sg.kgs.length - 1)];
   const kgs = prevSets.map(x => x[0]);
-  if (kgs.length < 2 || kgs.some(v => v == null) || kgs.every(v => v === kgs[0])) return () => null;
+  if (kgs.length < 2 || kgs.some(v => v == null) || kgs.every(v => v === kgs[0]) || hasSlip(it, kgs)) return () => null;
   return k => kgs[Math.min(k, kgs.length - 1)];
 }
 function kgCarries(own, i, k) { const a = own(i), b = own(k); return a == null || b == null || a === b; }
@@ -958,14 +983,37 @@ function kgMaxOf(it) {
 const kgMaxShown = it => isLb() ? Math.floor(kgMaxOf(it) / LB_KG) : kgMaxOf(it);
 /* 4.114 (Руслан 10): вес на штанге, который не набрать блинами («200,25»), — подсказка, не запрет. Гриф и блины дают шаг
    2,5 кг (5 фунтов), с маленькими блинами по 0,25 на сторону — 0,5; дробнее не набрать. Гантели, тренажёры, доп. вес —
-   без подсказки (у них свой шаг) */
-function kgPlateNote(it, kg) {
+   без подсказки (у них свой шаг).
+   4.120 (Руслан 1, Майк 1: «не набрать» после 225, 315, 355, 440, 455 фунтов). Проверка — в единице, в которой вес вписан
+   (u, по умолчанию — выбранная), с допуском округления: вписанное в фунтах хранится в килограммах до 0,00001 кг (fromU) —
+   225 фунтов это 102,05828 кг, обратно 224,99999… фунта, и прежний допуск 1e-6 ловил эту разницу почти у каждого веса.
+   Шаг — по самым мелким блинам своей системы: в килограммах 0,25 кг на сторону — 0,5 на штанге, как было; в фунтах — свои
+   дробные блины по 0,25 фунта (Rogue LB Fractional Plates: 0,25, 0,5, 0,75 и 1 фунт, продаются парами), то есть 0,5 фунта
+   на штанге, а не пересчёт 0,5 кг. Обычные блины в фунтах (2,5 фунта, в наборе «С мелкими» — 1,25; 17-warmup.js) дают шаг
+   5 и 2,5 фунта — с дробными блинами вес мельче этого набирают, и подсказка о «не набрать» на 226 фунтах была бы неправдой */
+const PLATE_STEP = {kg:.5, lb:.5};
+function kgPlateNote(it, kg, u = wu()) {
   if (!(kg > 0) || !it || !it.ex) return '';
   const ids = Array.isArray(it.eqIds) ? it.eqIds : [], bar = ids.includes('bb') || (!ids.length && typeof itemImpl === 'function' && itemImpl(it) === 'bb');
   if (!bar) return '';
-  const v = toU(kg) * 2; if (Math.abs(v - Math.round(v)) < 1e-6) return '';
-  return `${'Блинами такой вес не набрать: на штанге вес меняется хотя бы на 0,5'} ${wUnit()}. ${'Записано как есть — исправьте, если это опечатка.'}`;
+  const lb = u === 'lb', q = (lb ? kg / LB_KG : kg) / PLATE_STEP[lb ? 'lb' : 'kg'];
+  if (Math.abs(q - Math.round(q)) < (lb ? 1e-3 : 1e-6)) return '';
+  return `${'Блинами такой вес не набрать: на штанге вес меняется хотя бы на 0,5'} ${lb ? unitWord(UNIT_FORMS.lb, .5) : 'кг'}. ${'Записано как есть — исправьте, если это опечатка.'}`;
 }
+/* 4.120 (Майк 2): пустой гриф штанги — из настройки «Гриф и блины» (17-warmup.js: обычно 20 кг, в фунтах — 45), в кг.
+   Не штанга (гантели, гири, Смит, тренажёры) — 0 */
+function barFloorKg(it) {
+  if (!it || !it.ex || (it.eqIds || []).includes('smith') || typeof gearU !== 'function') return 0;
+  const ids = Array.isArray(it.eqIds) ? it.eqIds : [], bar = ids.includes('bb') || (!ids.length && typeof itemImpl === 'function' && itemImpl(it) === 'bb');
+  const b = bar ? +gearU().bar : 0;
+  return b > 0 ? fromU(b) : 0;
+}
+/* Опечатка вниз в записи (Майк 2: «27» среди «275» на ягодичном мосте со штангой): на штанге легче пустого грифа и меньше
+   половины самого тяжёлого подхода той же записи (и хотя бы на 5 кг). Такой вес не берётся образцом — ни ступенью пирамиды
+   (pyramidAdvice, ownKgs, после перерыва — тоже), ни весом подхода в прошлый раз (kgDoubt): иначе во второй тренировке
+   «как в прошлый раз» и «Записать следующий подход» предлагали 27. В пирамиде 20 → 60 → 100 пустой гриф опечаткой не считается */
+function kgSlip(it, v, max) { const f = barFloorKg(it); return f > 0 && v > 0 && v < f - 1e-6 && v < max / 2 && max - v >= 5; }
+const hasSlip = (it, kgs) => { const w = kgs.filter(v => v > 0); if (!w.length) return false; const mx = Math.max(...w); return w.some(v => kgSlip(it, v, mx)); };
 /* вписанный вес подхода k (kgs — общий или левая и правая) неправдоподобен: {kg, text} — что спросить; иначе null */
 function kgDoubt(it, kgs, k) {
   const ex = it.ex; if (loadType(ex) === 'none') return null;
@@ -974,7 +1022,7 @@ function kgDoubt(it, kgs, k) {
   const weights = (s, skip = -1) => s ? s.s.flatMap((x, i) => { if (!x || i === skip) return []; const sd = setSides(x, ex); return sd ? [sd.l[0], sd.r[0]] : [x[0]]; }).filter(v => v > 0) : [];
   const last = pastSessions(ex.id).reverse().find(s => weights(s).length), today = weights(todaySession(ex.id, false), k);
   const ref = last ? Math.max(...weights(last)) : today.length ? Math.max(...today) : null;
-  const ask = why => ({kg, f:'kg', text:`${why} Записать ${fmtKg(kg)} ${wUnit()}?`});
+  const ask = why => ({kg, f:'kg', text:`${why} Записать ${fmtW(kg, 'n', '\u00a0')}?`});
   /* вниз (4.114: Руслан 3, Ксения 5): «23» вместо «230», «2,5» на штанге, «0,0001». Меньше полкилограмма — так не весит
      ни одна гантель; на штанге меньше 5 кг — легче самого лёгкого грифа; меньше половины веса этого подхода по плану или
      в прошлый раз (и хотя бы на 5 кг) — пропущенная цифра, а не облегчение: разгрузка и возврат после перерыва — это
@@ -982,18 +1030,25 @@ function kgDoubt(it, kgs, k) {
   const low = Math.min(...vs), bar = kgLimitOf(it) === 'bb' && !(it.eqIds || []).includes('smith');
   /* «0,0001» — тем же числом, а не «0» */
   const lowText = low < .5 ? String(+toU(low).toPrecision(2)).replace('.', DEC) : fmtKg(low);
-  const askLow = why => ({kg:low, f:'kg', down:true, text:`${why} Записать ${lowText} ${wUnit()}?`});
+  const askLow = why => ({kg:low, f:'kg', down:true, text:`${why} Записать ${withW(lowText, 'n', '\u00a0')}?`});
   if (low < .5) return askLow('Это необычно маленький вес.');
   if (bar && low < 5) return askLow('Это меньше, чем весит гриф штанги.');
   const planned = it.rx && it.rx.kgPlan ? planKgsHere(it)[Math.min(k, it.rx.kgPlan.length - 1)] : null;
+  /* 4.120 (Майк 2): без прошлой записи с весом и без веса в плане — легче пустого грифа (barFloorKg): «27» вместо «275»
+     в первой тренировке проходило молча — сравнивать было не с чем. Сегодня такой вес уже подтвердили — не переспрашивать
+     каждый подход: лёгкий гриф (EZ, технический) бывает */
+  const floor = barFloorKg(it);
+  if (floor && !last && !(planned > 0) && low < floor - 1e-6 && !today.some(v => v <= low + 1e-6)) return askLow(`${'Это меньше, чем весит пустой гриф'} (${fmtW(floor, 'n', '\u00a0')}).`);
   const lastW = last ? last.s.map(x => { if (!x) return null; const sd = setSides(x, ex); return sd ? Math.min(sd.l[0], sd.r[0]) : x[0]; }) : [];
-  const lastAt = lastW.length ? (lastW[k] > 0 ? lastW[k] : lastW.filter(v => v > 0).slice(-1)[0]) : null;
+  /* опечатка вниз прошлого раза (kgSlip) — не вес подхода «в прошлый раз» */
+  const lastMax = Math.max(0, ...lastW.filter(v => v > 0)), lastOk = v => v > 0 && !kgSlip(it, v, lastMax);
+  const lastAt = lastW.length ? (lastOk(lastW[k]) ? lastW[k] : lastW.filter(lastOk).slice(-1)[0]) : null;
   const refLow = planned > 0 ? planned : lastAt > 0 ? hereKg(lastAt, last.u, it) : null;
-  if (refLow > 0 && low < refLow / 2 && refLow - low >= 5) return askLow(planned > 0 ? `Это намного меньше, чем в плане (${fmtKg(planned)} ${wUnit()}).` : `Это намного меньше, чем в прошлый раз (${fmtKg(refLow)} ${wUnit()}).`);
+  if (refLow > 0 && low < refLow / 2 && refLow - low >= 5) return askLow(planned > 0 ? `Это намного меньше, чем в плане (${fmtW(planned, 'n', '\u00a0')}).` : `Это намного меньше, чем в прошлый раз (${fmtW(refLow, 'n', '\u00a0')}).`);
   /* с прошлой тренировкой — больше её веса на четверть (и хотя бы на 5 кг): ACSM советует прибавлять 2–10 % (Ratamess
      et al., Med Sci Sports Exerc 2009; 41(3):687–708), 300 вместо 202,5 — опечатка, а не прибавка (Руслан 4). Сегодняшние
      подходы — прежнее правило «вдвое»: в пирамиде 60 → 100 → 140 обычны */
-  if (ref != null) return (last ? kg > 1.25 * ref : kg >= 2 * ref) && kg - ref >= 5 ? ask(last ? `Это намного больше, чем в прошлый раз (${fmtKg(hereKg(ref, last.u, it))} ${wUnit()}).` : `Это намного больше, чем сегодня в других подходах (${fmtKg(ref)} ${wUnit()}).`) : null;
+  if (ref != null) return (last ? kg > 1.25 * ref : kg >= 2 * ref) && kg - ref >= 5 ? ask(last ? `Это намного больше, чем в прошлый раз (${fmtW(hereKg(ref, last.u, it), 'n', '\u00a0')}).` : `Это намного больше, чем сегодня в других подходах (${fmtW(ref, 'n', '\u00a0')}).`) : null;
   const kind = kgLimitOf(it);
   return kg > KG_LIMIT[kind] ? ask(KG_LIMIT_NOTE[kind]) : null;
 }
@@ -1062,7 +1117,7 @@ function metricOf(ex) {
   if (loadType(ex) === 'kg' && ex.kind !== 'dist') return {name:'Расчётный максимум', unit:wUnit(), w:true, f:s => { if (s.fmt === 'static') return null; const v = hereSession(s, {ex}).s.filter(x => x && x[0] > 0).map(x => e1rm(x[0], x[1])); return v.length ? Math.max(...v) : null; }};
   if (ex.kind === 'time') return {name:'Лучший подход', unit:'с', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
   /* в ярдах при фунтах (hereSession), подпись — как у веса: «Лучшая дистанция, ярд» (4.118) */
-  if (ex.kind === 'dist') return {name:'Лучшая дистанция', unit:isLb() ? 'ярд' : 'м', f:s => { const v = hereSession(s, {ex}).s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
+  if (ex.kind === 'dist') return {name:'Лучшая дистанция', unit:isLb() ? 'ярд' : 'м', yd:isLb(), f:s => { const v = hereSession(s, {ex}).s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
   return {name:'Лучший подход', unit:'повт.', f:s => { const v = s.s.filter(Boolean).map(x => x[1]); return v.length ? Math.max(...v) : null; }};
 }
 /* самый тяжёлый подход записи: вес и лучшие повторы с ним (статодинамика и записи без веса — null) */
@@ -1082,7 +1137,7 @@ function histMetric(ex, ss) {
   if (lt === 'extra' && !(tops.length >= 2 && tops.every(t => t.w === tops[0].w))) return {name:'Вес в лучшем подходе', unit:wUnit(), w:true, f:s => { const t = topSet(here(s)); return t ? t.w : null; }};
   if (tops.length < 2 || !tops.every(t => t.w === tops[0].w)) return m;
   const w = tops[0].w;
-  return {name:`Повторы с ${fmtKg(w)} ${wUnit()}`, unit:'повт.', bare:true, f:s => { const t = topSet(here(s)); return t && t.w === w ? t.r : null; }};
+  return {name:`Повторы с ${fmtW(w, 'i')}`, unit:'повт.', bare:true, f:s => { const t = topSet(here(s)); return t && t.w === w ? t.r : null; }};
 }
 /* у упражнения с доп. весом есть записи с весом (гантели в болгарских, жилет в подтягиваниях) */
 const extraWeighted = ss => ss.some(s => s.fmt !== 'static' && s.s.some(x => x && x[0] > 0));
@@ -1099,13 +1154,15 @@ function journalVal(ex, ss) {
   if (!tops.length) {
     const vals = ss.map(s => m.f(s)).filter(v => v != null), firstV = vals[0], lastV = vals[vals.length - 1];
     const ch = vals.length > 1 && firstV ? Math.round((lastV / firstV - 1) * 100) : null;
-    return `<span class="j-val">${lastV != null ? metricFmt(m)(lastV) : '—'}<small>${m.unit}</small>${ch == null ? '' : ch === 0 ? same : `<em class="${ch > 0 ? 'pos' : 'neg'}">${ch > 0 ? '+' : ''}${ch}%</em>`}</span>`;
+    /* число со словом единицы — склоняется («25 ярдов», «135 фунтов»; 4.120, Руслан 5), знак графика — m.unit, как был */
+    const lv = lastV != null ? metricFmt(m)(lastV) : '—', lu = lastV == null ? m.unit : m.w ? wUnitN(lv) : m.yd ? ydWord(lastNum(lv)) : m.unit;
+    return `<span class="j-val">${lv}<small>${lu}</small>${ch == null ? '' : ch === 0 ? same : `<em class="${ch > 0 ? 'pos' : 'neg'}">${ch > 0 ? '+' : ''}${ch}%</em>`}</span>`;
   }
   const a = tops[0], b = tops[tops.length - 1], e = lt === 'kg' ? [...ss].reverse().map(m.f).find(v => v != null) : null;
-  const chip = (d, u, w) => `<em class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : '−'}${w ? fmtKg(Math.abs(d)) : Math.abs(d)} ${u}</em>`;
+  const chip = (d, u, w) => `<em class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : '−'}${w ? fmtW(Math.abs(d)) : Math.abs(d) + ' ' + u}</em>`;
   const ch = tops.length < 2 ? '' : b.w !== a.w ? chip(b.w - a.w, wUnit(), true) : b.r !== a.r ? chip(b.r - a.r, 'повт.') : same;
-  return `<span class="j-val j-wr"><span class="j-big"><span class="vh">${'Рабочий вес'} </span>${fmtKg(b.w)}<small>${wUnit()}</small> × ${b.r}<span class="vh"> ${'повт.'}</span></span>`
-    + `${e != null ? `<small class="j-e1">${'расч. максимум'} ${fmtKgR(e)} ${wUnit()}</small>` : ''}${ch}</span>`;
+  return `<span class="j-val j-wr"><span class="j-big"><span class="vh">${'Рабочий вес'} </span>${fmtKg(b.w)}<small>${wUnitN(fmtKg(b.w))}</small> × ${b.r}<span class="vh"> ${'повт.'}</span></span>`
+    + `${e != null ? `<small class="j-e1">${'расч. максимум'} ${withW(fmtKgR(e))}</small>` : ''}${ch}</span>`;
 }
 /* число метрики: вес (кг из журнала) — в выбранных единицах до 0,5 кг или 1 фнт, остальное (повторы, секунды, метры) — до 0,5 */
 const metricFmt = m => m.w ? v => fmtKgR(v) : v => fmtU(Math.round(v * 2) / 2);
@@ -1139,12 +1196,20 @@ function sparkSvg(pts, unit, fmt = v => fmtU(Math.round(v * 2) / 2)) {
    ещё строкой, теми числами, что вписали (Руслан 3: «мои круглые числа в той единице, в которой я их записал») */
 function histSets(ex, s) {
   const t = sessionTonnage(ex, s);
-  return `${setsText(hereSession(s, {ex}).s, ex)}${t > 0 ? `<small class="h-ton">${'объём ' + fmtTon(t) + ' ' + wUnit()}</small>` : ''}${origNote(ex, s)}`;
+  return `${setsText(hereSession(s, {ex}).s, ex)}${t > 0 ? `<small class="h-ton">${'объём ' + withW(fmtTon(t))}</small>` : ''}${origNote(ex, s)}`;
 }
 /* «вписано в фунтах: 225×5 · 225×5» — подходы записи, вписанные не в выбранной единице, в их собственной */
+/* 4.120 (Руслан 4): у дистанции — с единицами, как вписали: «вписано: 100 фунтов × 25 ярдов», а не «вписано в фунтах:
+   100×22.86» (метры, пересчитанные из ярдов, с точкой и сотыми) */
 function origNote(ex, s) {
   const here = wu(), xs = s.s.filter(x => x && x[0] > 0 && unitOfKg(x[0], s.u) !== here); if (!xs.length) return '';
-  const own = v => fmtU(Math.round((here === 'kg' ? v / LB_KG : v) * 100) / 100), side = p => (p[0] > 0 ? own(p[0]) + '×' : '') + p[1];
+  const own = v => fmtU(Math.round((here === 'kg' ? v / LB_KG : v) * 100) / 100);
+  if (isDist(ex)) {
+    const dist = m => here === 'kg' ? `${fmtU1(distYd(m))}\u00a0${ydWord(distYd(m))}` : `${fmtU1(m)}\u00a0${'м'}`;
+    const wt = v => { const t = own(v); return t + '\u00a0' + (here === 'kg' ? unitWord(UNIT_FORMS.lb, t) : 'кг'); };
+    return `<small class="h-u">${'вписано:'} ${xs.map(x => `${wt(x[0])} × ${dist(x[1])}`).join(' · ')}</small>`;
+  }
+  const side = p => (p[0] > 0 ? own(p[0]) + '×' : '') + p[1];
   const text = xs.map(x => { const sd = setSides(x, ex); return sd ? `${'лев.'} ${side(sd.l)} · ${'прав.'} ${side(sd.r)}` : side(x); }).join(xs.some(x => setSides(x, ex)) ? '; ' : ' · ');
   return `<small class="h-u">${here === 'kg' ? 'вписано в фунтах:' : 'вписано в килограммах:'} ${text}</small>`;
 }
@@ -1236,7 +1301,7 @@ function daysHtml(by = trainingDays(), limit = 5) {
   if (typeof ensurePain === 'function') for (const x of ensurePain(S).log) if (!all[x.d]) all[x.d] = {d:x.d, ex:0, sets:0, t:0};
   const today = todayKey(), days = Object.values(all).sort((a, b) => recentKey(a.d, today) < recentKey(b.d, today) ? 1 : -1).slice(0, limit);
   if (!days.length) return '';
-  return `<div class="j-days"><p class="lb-h">${'Последние тренировки · всего поднято'}</p><ul>${days.map(x => `<li><span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnit()}</small>` : x.sets ? `<small>${'свой вес'}</small>` : '—'}</b></li>`).join('')}</ul></div>`;
+  return `<div class="j-days"><p class="lb-h">${'Последние тренировки · всего поднято'}</p><ul>${days.map(x => `<li><span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnitN(fmtTon(x.t))}</small>` : x.sets ? `<small>${'свой вес'}</small>` : '—'}</b></li>`).join('')}</ul></div>`;
 }
 /* Неделя календаря активности начинается с воскресенья там, где так принято (Mike 18: en-US). Только в сборке с датами
    по языку браузера (английская; русская — всегда с понедельника): по региону из navigator.language — США, Канада,
@@ -1264,7 +1329,7 @@ function heatmap(today = new Date(), by = trainingDays()) {
     const k = dayKey(dt), n = byDay[k] || 0;
     const lv = n === 0 ? 0 : n < 10 ? 1 : n < 20 ? 2 : 3;
     const t = n && by[k] ? by[k].t : 0;
-    cells += `<rect class="hm hm${lv}" x="${LX + w * (cell + gap)}" y="${TY + d * (cell + gap)}" width="${cell}" height="${cell}" rx="3" data-tip="${fmtDay(k, true)}: ${n ? n + ' ' + plural(n, 'подход', 'подхода', 'подходов') + (t > 0 ? ` · ${fmtTon(t)} ${wUnit()}` : '') : 'без тренировки'}"/>`;
+    cells += `<rect class="hm hm${lv}" x="${LX + w * (cell + gap)}" y="${TY + d * (cell + gap)}" width="${cell}" height="${cell}" rx="3" data-tip="${fmtDay(k, true)}: ${n ? n + ' ' + plural(n, 'подход', 'подхода', 'подходов') + (t > 0 ? ` · ${withW(fmtTon(t))}` : '') : 'без тренировки'}"/>`;
     if (d === 0 && dt.getMonth() !== lastM) { lastM = dt.getMonth(); marks.push([w, lastM]); }
   }
   /* подпись месяца — над его первой неделей; хвост прошлого месяца в первой колонке подписывается, только если до
@@ -1348,8 +1413,8 @@ function versionHtml() {
 }
 /* пример общего веса в пояснении журнала — в выбранных единицах: гантели 2 × 20 кг (2 × 45 фнт), тяга 30 кг (65 фнт) */
 function tonnageExample() {
-  const [a, b] = isLb() ? [45, 65] : [20, 30], u = wUnit();
-  return `жим гантелей 2 × ${a} ${u} на 10 повторов — ${fmtTon(fromU(a * 20))} ${u}, тяга гантели одной рукой ${b} ${u} по 10 на каждую сторону — ${fmtTon(fromU(b * 20))} ${u}`;
+  const [a, b] = isLb() ? [45, 65] : [20, 30], u = wUnitN;
+  return `жим гантелей 2 × ${a} ${u(a)} на 10 повторов — ${withW(fmtTon(fromU(a * 20)))}, тяга гантели одной рукой ${b} ${u(b)} по 10 на каждую сторону — ${withW(fmtTon(fromU(b * 20)))}`;
 }
 function viewTabs() {
   const n = journalDays(), v = ['atlas', 'journal'].includes(S.view) ? S.view : 'plan';
@@ -1552,7 +1617,7 @@ function readSetInput(kgRaw, repsRaw, ex) {
   if (lt !== 'none' && kRaw && kg === null) return {bad:'kg', msg:/^[−–-]\s*\d/.test(kRaw) ? 'Вес не может быть меньше нуля.' : 'Введите вес числом, например 12,5.'};
   if (lt === 'kg' && (kg === null || kg <= 0)) return {bad:'kg', msg:'Укажите фактический вес снаряда.'};
   /* потолок — одно правило с весом в своём плане (kgMaxOf): «5000» не записывается и после «Записать» (Руслан 4) */
-  if (kg !== null && kg > kgMaxShown(ex)) return {bad:'kg', msg:`${'Вес не принят: в журнале — до'} ${kgMaxShown(ex)} ${wUnit()}.`};
+  if (kg !== null && kg > kgMaxShown(ex)) return {bad:'kg', msg:`${'Вес не принят: в журнале — до'} ${kgMaxShown(ex)}\u00a0${wUnitN(kgMaxShown(ex), 'g')}.`};
   if (reps === null || reps <= 0 || (!ex.kind && !Number.isInteger(reps))) return {bad:'reps', msg:ex.kind ? 'Укажите фактический результат числом больше нуля.' : 'Укажите целое количество выполненных повторов.'};
   /* дистанция при фунтах вписана в ярдах — в журнал метрами (4.118) */
   return {kg:kg == null ? null : fromU(kg), reps:isLb() && isDist(ex) ? ydToM(reps) : Math.round(reps * 10) / 10};
