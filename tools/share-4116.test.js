@@ -188,7 +188,8 @@ test('картинка итога: лучший подход, время, стр
 
 test('картинка итога: время и лучший подход попадают в итог тренировки (14-workout-mode.js)', () => {
   const src = fs.readFileSync(path.join(root, 'src/js/14-workout-mode.js'), 'utf8');
-  assert.match(src, /shareSummarySet\(\{[^)]*min:wkMinutes\(workout\.spent,workout\.openAt,Date\.now\(\)\)/);
+  /* 4.120 (Артём 3, 4; Руслан 6): минуты — workoutMinutes(): у законченной тренировки — от начала до конца (tools/log-4120.test.js) */
+  assert.match(src, /shareSummarySet\(\{[^)]*min:workoutMinutes\(\)/);
   assert.match(src, /best:r\.n\?cardBest\(r\.ex,workoutSetsOf\(r\.ex\.id,\{ex:r\.ex\}\)\):null/);
 });
 

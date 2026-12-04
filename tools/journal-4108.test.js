@@ -22,11 +22,11 @@ test('fatigue: sets are compared with the plan of that day (rp), not with today�
   for (const id of ['squat', 'bbrow', 'bbbench', 'deadlift']) strength[id] = [2, 4, 6, 8].map(n => ({d:day(n), rp:'3–5', s:[[100, 5], [100, 5], [100, 4]]}));
   a.get(`S.goal='gentle';LOG.data=${JSON.stringify(strength)}`);
   assert.equal(a.get('fatigueCheck([])'), null, 'a goal change does not turn old sets into falling short');
-  /* настоящий недобор — совет есть */
+  /* настоящий недобор — совет есть. С 4.120 счёт по тренировкам, не меньше 4 за 10 дней (tools/autoreg-4120.test.js) */
   const short = {};
-  for (const id of ['squat', 'bbrow', 'bbbench', 'deadlift']) short[id] = [2, 4].map(n => ({d:day(n), rp:'8–12', s:[[100, 8], [100, 6]]}));
+  for (const id of ['squat', 'bbrow', 'bbbench', 'deadlift']) short[id] = [2, 4, 6, 8].map(n => ({d:day(n), rp:'8–12', s:[[100, 8], [100, 6]]}));
   a.get(`LOG.data=${JSON.stringify(short)}`);
-  assert.match(a.get('fatigueCheck([]).text'), /в 8 из 8 записей не дотянули/);
+  assert.match(a.get('fatigueCheck([]).text'), /в 4 из 4 тренировок не дотянули/);
   /* записи прежних версий (без rp) не считаются: с чем их сравнивать, неизвестно */
   for (const id of Object.keys(short)) for (const s of short[id]) delete s.rp;
   a.get(`LOG.data=${JSON.stringify(short)}`);

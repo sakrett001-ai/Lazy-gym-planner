@@ -118,11 +118,11 @@ function warmupPlan(work, impl, reps, it) {
   return steps;
 }
 function platesHtml(target) {
-  const s = plateSplit(target), g = gearU(), u = wUnit(), cls = isLb() ? 'pl-lb' : 'pl-'; /* цвета блинов: в фунтах — свои (10-base.css) */
+  const s = plateSplit(target), g = gearU(), u = wUnitN, cls = isLb() ? 'pl-lb' : 'pl-'; /* цвета блинов: в фунтах — свои (10-base.css) */
   if (!s.side.length && s.diff <= 0.01) return `<span class="pl-empty">пустой гриф ${fmtU(g.bar)}</span>`;
-  const chips = s.side.map(p => `<i class="pl ${cls}${String(p).replace('.', '_')}" title="${fmtU(p)} ${u}">${fmtU(p)}</i>`).join('');
+  const chips = s.side.map(p => `<i class="pl ${cls}${String(p).replace('.', '_')}" title="${fmtU(p)} ${u(p)}">${fmtU(p)}</i>`).join('');
   const warn = s.diff > 0.01 ? `<small class="pl-diff">= ${fmtKg(s.total)}, не хватает ${fmtKg(s.diff)}</small>` : '';
-  return `<span class="pl-row" aria-label="На каждую сторону: ${s.side.map(fmtU).join(', ')} ${u}">${chips}</span>${warn}`;
+  return `<span class="pl-row" aria-label="На каждую сторону: ${s.side.map(fmtU).join(', ')} ${u(s.side[s.side.length - 1])}">${chips}</span>${warn}`;
 }
 function warmupHtml(it, work) {
   const impl = implementOf(it);
@@ -130,12 +130,12 @@ function warmupHtml(it, work) {
   if (!impl || !(work > 0) || work > kgMaxOf(it)) return '';
   const steps = warmupPlan(work, impl, it.rx.reps, it);
   if (!steps.length) return '';
-  const g = gearU(), u = wUnit();
-  const rows = steps.map((s, i) => `<li><span class="wu-n">${i + 1}</span><span class="wu-kg">${fmtKg(s.kg)}<small>${u}</small></span><span class="wu-r">× ${s.reps}</span><span class="wu-note">${s.note}</span>${impl === 'bb' ? `<span class="wu-pl">${s.note === 'пустой гриф' ? '' : platesHtml(s.kg)}</span>` : ''}</li>`).join('');
-  const workRow = impl === 'bb' ? `<li class="wu-work"><span class="wu-n">→</span><span class="wu-kg">${fmtKg(work)}<small>${u}</small></span><span class="wu-r">рабочий</span><span class="wu-note"></span><span class="wu-pl">${platesHtml(work)}</span></li>` : '';
-  return `<details class="wu"><summary>Разминка к ${fmtKg(work)} ${u}<small>${steps.length} ${plural(steps.length, 'подход', 'подхода', 'подходов')}${impl === 'bb' ? ' · блины на сторону' : ''}</small></summary>
+  const g = gearU(), u = wUnitN;
+  const rows = steps.map((s, i) => `<li><span class="wu-n">${i + 1}</span><span class="wu-kg">${fmtKg(s.kg)}<small>${u(fmtKg(s.kg))}</small></span><span class="wu-r">× ${s.reps}</span><span class="wu-note">${s.note}</span>${impl === 'bb' ? `<span class="wu-pl">${s.note === 'пустой гриф' ? '' : platesHtml(s.kg)}</span>` : ''}</li>`).join('');
+  const workRow = impl === 'bb' ? `<li class="wu-work"><span class="wu-n">→</span><span class="wu-kg">${fmtKg(work)}<small>${u(fmtKg(work))}</small></span><span class="wu-r">рабочий</span><span class="wu-note"></span><span class="wu-pl">${platesHtml(work)}</span></li>` : '';
+  return `<details class="wu"><summary>Разминка к ${fmtKg(work)} ${u(fmtKg(work), 'd')}<small>${steps.length} ${plural(steps.length, 'подход', 'подхода', 'подходов')}${impl === 'bb' ? ' · блины на сторону' : ''}</small></summary>
     <ol class="wu-list${impl === 'bb' ? ' wu-bb' : ''}">${rows}${workRow}</ol>
-    <p class="wu-note-f">Проценты — от рабочего веса. Отдых между разминочными подходами 30–60 с. ${steps.some(s => s.floor) ? 'Становая — с пола: первый подход с блинами стандартного размера, чтобы гриф был на правильной высоте. ' : ''}${impl === 'bb' ? `Гриф ${fmtU(g.bar)} ${u}, блины: ${g.plates.map(fmtU).join(' · ')} — <button type="button" class="lk" data-gear="1">настроить</button>.` : impl === 'machine' ? `Шаг стека принят ${fmtU(g.machineStep)} ${u}.` : ''}</p>
+    <p class="wu-note-f">Проценты — от рабочего веса. Отдых между разминочными подходами 30–60 с. ${steps.some(s => s.floor) ? 'Становая — с пола: первый подход с блинами стандартного размера, чтобы гриф был на правильной высоте. ' : ''}${impl === 'bb' ? `Гриф ${fmtU(g.bar)} ${u(g.bar)}, блины: ${g.plates.map(fmtU).join(' · ')} — <button type="button" class="lk" data-gear="1">настроить</button>.` : impl === 'machine' ? `Шаг стека принят ${fmtU(g.machineStep)} ${u(g.machineStep)}.` : ''}</p>
   </details>`;
 }
 /* рабочий вес для разминки: из первого введённого поля (неправдоподобный и ещё не подтверждённый — «5000», kgDoubt

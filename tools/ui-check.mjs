@@ -2352,6 +2352,12 @@ await (await import('./ui-check-4118a.mjs')).default({ browser, open, check, fak
 await (await import('./ui-check-4118b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 /* 4.119, часть А: здоровье — «Больно» на последнем упражнении, переспрос о враче по ссылке и из копии, совет при грыже */
 await (await import('./ui-check-4119a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.120, часть А: запись подхода, фунты, экран подхода — «не набрать» в фунтах, опечатка вниз, свой план после перерыва и на
+   «Дом», смена единиц, «Подход выполнен» на первом экране, звук на отдыхе, время тренировки, повторы своего плана */
+await (await import('./ui-check-4120a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.120, часть Б: отметки о здоровье после сбоя запуска, плашка беременности, мягкий совет вместо разгрузки, диктор (журнал после
+   удаления, «Вернуть», «Продолжить тренировку», стрелки по вкладкам, «тяжелее») */
+await (await import('./ui-check-4120b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
