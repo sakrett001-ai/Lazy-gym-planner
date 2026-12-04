@@ -10,7 +10,8 @@
    · repairJson — обрезанный текст JSON (копия, переданная не до конца; журнал, записанный наполовину): всё, что уцелело до
      места обрыва.
    · Безопасный запуск: если при запуске что-то падает (BOOT), приложение один раз перезапускается с обычными настройками —
-     журнал, замеры и пульс на месте, прежние настройки отложены; если падает и так — экран спасения без кода приложения:
+     журнал, замеры и пульс на месте, отметки «Что беречь», «Здоровье» и «больно» действуют (с 4.120), остальные прежние
+     настройки отложены; если падает и так — экран спасения без кода приложения:
      «Сохранить все данные в файл» и «Открыть без сохранённых данных» (данные остаются отложенными, их можно восстановить из
      файла в журнале).
    · Keep.watch — изменения из другой вкладки (событие storage): журнал и настройки сливаются, а не затираются (13-log.js,
@@ -129,16 +130,60 @@ function repairJson(text) {
    — ошибка запуска самого приложения. Первая — отложить настройки и начатую тренировку и перезапуститься (sessionStorage
    помнит, что попытка была); вторая — экран спасения. */
 const BOOT = {phase:'loading', failed:false};
+/* ---------- отметки о здоровье при безопасном перезапуске (4.120, решение владельца по 4.119) ----------
+   Раньше перезапуск откладывал настройки целиком: «Что беречь», «Здоровье» и «больно» не действовали, пока человек не вернёт
+   их файлом, — план для больных коленей собирался с приседом и разгибанием ног. Теперь из отложенных настроек берутся только
+   эти отметки и пишутся новыми настройками; цель, свои планы, места и прочее отложены, как раньше. Читаются строго: коды —
+   только из списков ниже (неизвестное отбрасывается), упражнения «больно» — по виду кода (а при загрузке — ещё и по каталогу:
+   ensurePain, 11g-gentle.js), журнал пометок — только записи правильного вида. Код этих мест не зависит от остального
+   приложения: падение могло случиться до того, как загрузились его словари. Списки совпадают с PROTECT (11g-gentle.js)
+   и HEALTH (11l-health.js) — проверка tools/marks-4120.test.js.
+   Цель — «Бережно», если была она, есть отметка «Здоровье» или строгая отметка («После операции на колене», «Грыжа диска»):
+   так же решает первый запуск (11k-first-run.js: firstRunApply) — при сомнении осторожнее («по коленям надо максимально
+   застраховаться», владелец). «Врач разрешил тренировки» (medOk) не переносится: после сбоя — снова вопрос о враче.
+   Падает и с отметками — экран спасения, как раньше: перезапуск один. */
+const KEEP_MARKS = {protect:['neck', 'shoulders', 'elbows', 'wrists', 'lumbar', 'disc', 'knees', 'kneeOp', 'achilles', 'hams'],
+  health:['heart', 'chest', 'dizzy', 'chronic', 'meds', 'pregnant', 'surgery', 'doctor'], strict:['disc', 'kneeOp'], painMax:200};
+/* текст настроек → {s — что записать (пусто — отметок не было), read — настройки читались} */
+function keepMarks(text) {
+  let o; try { o = JSON.parse(text); } catch (e) { const r = repairJson(text); o = r ? r.value : undefined; }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return {s:{}, read:false};
+  const codes = (v, list) => Array.isArray(v) ? list.filter(id => v.includes(id)) : [];
+  let known = null; try { known = typeof EXI === 'object' && EXI ? EXI : null; } catch (e) {}
+  const exId = x => typeof x === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(x) && (!known || Object.prototype.hasOwnProperty.call(known, x));
+  const ids = v => Array.isArray(v) ? v.filter(exId) : [];
+  const protect = codes(o.protect, KEEP_MARKS.protect), health = codes(o.health, KEEP_MARKS.health);
+  const p = o.pain && typeof o.pain === 'object' && !Array.isArray(o.pain) ? o.pain : {};
+  /* отмеченное посреди тренировки (pend) — сразу вне подбора: начатая тренировка тоже отложена */
+  const off = [...new Set(ids(p.off).concat(ids(p.pend)))];
+  const log = (Array.isArray(p.log) ? p.log : []).filter(x => x && typeof x === 'object' && exId(x.id) && typeof x.d === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d) && (x.how === 'removed' || x.how === 'swapped'))
+    .map(x => ({d:x.d, id:x.id, how:x.how, ...(exId(x.to) ? {to:x.to} : {})})).slice(-KEEP_MARKS.painMax);
+  const s = {};
+  if (protect.length) s.protect = protect;
+  if (health.length) s.health = health;
+  if (off.length || log.length) s.pain = {off, log, pend:[]};
+  if (o.goal === 'gentle' || health.length || protect.some(id => KEEP_MARKS.strict.includes(id))) s.goal = 'gentle';
+  return {s, read:true};
+}
 function bootFailed(err) {
   if (BOOT.failed) return; BOOT.failed = true;
   const msg = String(err && (err.message || err) || '').slice(0, 300);
   let tried = true;
   try { tried = !!sessionStorage.getItem(KEEP_SAFE); } catch (e) {}
   if (!tried) {
-    /* keys — что отложено: если не поможет и будет экран спасения, файл «все данные» возьмёт их из отложенного (rescueObject) */
-    const keys = [];
-    for (const k of ['podhod.settings.v1', 'podhod.workout.v3']) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'boot: ' + msg)) { Keep.remove(k); keys.push(k); } }
-    try { sessionStorage.setItem(KEEP_SAFE, JSON.stringify({at:Date.now(), err:msg, keys})); location.reload(); return; } catch (e) {}
+    /* keys — что отложено: если не поможет и будет экран спасения, файл «все данные» возьмёт их из отложенного (rescueObject).
+       marks — отметки, записанные вместо настроек: read — отложенные настройки читались, text — что записано (null — нечего
+       или запись не прошла: отметки не действуют) */
+    const keys = [], marks = {read:false, text:null};
+    for (const k of ['podhod.settings.v1', 'podhod.workout.v3']) {
+      const v = Keep.get(k); if (v == null || !Keep.quarantine(k, v, 'boot: ' + msg)) continue;
+      Keep.remove(k); keys.push(k);
+      if (k !== 'podhod.settings.v1') continue;
+      const m = keepMarks(v), text = JSON.stringify(m.s);
+      marks.read = m.read;
+      if (Object.keys(m.s).length && Keep.set(k, text)) marks.text = text;
+    }
+    try { sessionStorage.setItem(KEEP_SAFE, JSON.stringify({at:Date.now(), err:msg, keys, marks})); location.reload(); return; } catch (e) {}
   }
   const show = () => rescueScreen(msg);
   if (typeof document !== 'undefined' && document.body) show(); else if (typeof addEventListener === 'function') addEventListener('DOMContentLoaded', show);
@@ -204,7 +249,15 @@ function rescueObject() {
    остаются: пока данные не вернули, отметки «Что беречь» и «Здоровье» не действуют, а вопросы спрашивают о них (пропущены —
    план бережный) */
 function rescueClean() {
-  for (const k of KEEP_DATA) { const v = Keep.get(k); if (v != null && Keep.quarantine(k, v, 'rescue')) Keep.remove(k); }
+  /* отметки, которые перезапуск записал вместо настроек (KEEP_SAFE.marks), — копия части отложенных настроек: их не
+     откладываем ещё раз, иначе файл «Скачать испорченное» взял бы настройки из них (свежее — первым), а не из настоящих */
+  let marks = null;
+  try { const f = JSON.parse(sessionStorage.getItem(KEEP_SAFE) || 'null'); if (f && f.marks && typeof f.marks.text === 'string') marks = f.marks.text; } catch (e) {}
+  for (const k of KEEP_DATA) {
+    const v = Keep.get(k); if (v == null) continue;
+    if (k === 'podhod.settings.v1' && v === marks) { Keep.remove(k); continue; }
+    if (Keep.quarantine(k, v, 'rescue')) Keep.remove(k);
+  }
   try { sessionStorage.removeItem(KEEP_SAFE); sessionStorage.setItem(KEEP_RESCUED, '1'); } catch (er) {}
 }
 function rescueDownload(name) {
