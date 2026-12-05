@@ -162,7 +162,7 @@ test('circuit for the trained in a gym: dumbbells, cable and machines before a k
   assert(kb > 0, 'home gym circuits still use the kettlebell');
 });
 
-test('the sissy squat is not for a beginner: not picked, not offered as a swap, not a substitute; intermediates keep it (Igor 11)', () => {
+test('the sissy squat is not for a beginner and not in «Gentle»: not picked, not offered as a swap, not a substitute; intermediates keep it (Igor 11, owner)', () => {
   let seenMid = 0, n = 0;
   for (const place of ['street', 'homeband', 'none', 'home', 'gym']) for (const goal of ['strength', 'mass', 'cut', 'gentle']) for (const format of ['classic', 'superset', 'circuit']) {
     reset({ place, level: 'beg', goal, format, groups: P('legs'), dur: 'long' });
@@ -178,6 +178,27 @@ test('the sissy squat is not for a beginner: not picked, not offered as a swap, 
   /* замена разгибания ног */
   reset({ level: 'beg', place: 'gym' });
   assert(!a.swapCandidates(a.EXI.legext, { items: [], E: a.effEquip(a.S.equip) }).some(ex => ex.id === 'sissysquat'));
+  /* и в «Бережно» — с отметками и без, у любого уровня (решение владельца по вопросу 2 ревью 4.121 А: «по коленям надо
+     максимально застраховаться»); было на 4.120.0 — 38 из 240 тренировок «Бережно», больше всего на улице */
+  let gentle = 0;
+  for (const place of ['street', 'none', 'homeband', 'home']) for (const level of ['mid', 'adv']) for (const format of ['classic', 'superset', 'circuit']) for (const dur of [null, 'long']) for (const protect of [[], ['lumbar'], ['knees']]) {
+    reset({ place, level, goal: 'gentle', format, dur, groups: P('legs'), protect }); gentle++;
+    assert(!ids(a.buildPlan()).includes('sissysquat'), `«Бережно» ${place} ${level} ${format} ${dur} ${protect}: ${ids(a.buildPlan()).join(' ')}`);
+  }
+  for (const place of ['street', 'none']) for (const [days, split] of [[3, 'ppl'], [4, 'ul']]) {
+    reset({ place, level: 'mid', goal: 'gentle', mode: 'program', days, split, dur: 'long' });
+    for (const d of a.buildProgram().days) assert(!ids(d.plan).includes('sissysquat'), `«Бережно» ${place} ${days}×${split} ${d.name}: ${ids(d.plan).join(' ')}`);
+  }
+  for (const place of ['street', 'homeband', 'gym']) {
+    reset({ place, level: 'mid', goal: 'gentle' });
+    assert(!a.swapCandidates(a.EXI.legext, { items: [], E: a.effEquip(a.S.equip) }).some(ex => ex.id === 'sissysquat'), `«Бережно» ${place}: not a swap for the leg extension`);
+    assert(!a.swapCandidates(a.EXI.wallsit, { items: [], E: a.effEquip(a.S.equip) }).some(ex => ex.id === 'sissysquat'), `«Бережно» ${place}: not a swap for the wall sit`);
+  }
+  assert(gentle === 144);
+  /* свой план — выбор человека: сисси-присед в нём остаётся и в «Бережно» (без «Коленей») */
+  reset({ place: 'street', level: 'mid', goal: 'gentle', mode: 'custom' });
+  m.get(`S.customs = [{ id: 's1', name: 'Ноги', items: [{ id: 'sissysquat' }] }]; ensureCustoms(S); openCustom('s1');`);
+  assert(ids(a.buildPlan()).includes('sissysquat'), 'own plan keeps it: ' + ids(a.buildPlan()).join(' '));
   reset({ level: 'mid', place: 'gym' });
   assert(a.swapCandidates(a.EXI.legext, { items: [], E: a.effEquip(a.S.equip) }).some(ex => ex.id === 'sissysquat'));
 });

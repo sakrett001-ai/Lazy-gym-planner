@@ -854,13 +854,16 @@ const machineLike = ex => ex.eq.length > 0 && ex.eq.every(g => g.every(id => MAC
 const begHard = ex => ex.lvl >= 2 || /^kb/.test(ex.id) || (!!ex.uni && PATTERN[ex.id] === 'hinge' && (ex.eq.length > 0 || (ex.opt || []).length > 0));
 /* метка пиковой нагрузки на поясницу (09f-joint-stress.js): наклон с весом, скручивание, сгибание под весом, осевая нагрузка */
 const begLumbar = ex => typeof stressIdsOf === 'function' && stressIdsOf(ex).some(id => /^lumbar|^axial$/.test(id));
-/* 4.121 (Игорь 11, 14): что новичку не подбирается и не предлагается заменой (swapPool, 12c-swap.js) ни в каком месте:
+/* 4.121 (Игорь 11, 14): что новичку и в «Бережно» не подбирается и не предлагается заменой (swapPool, 12c-swap.js) ни в каком
+   месте:
    · сисси-присед — колено сгибается до 95°, голени далеко впереди стоп, корпус отклонён назад: метка колена горит на кадрах
      32–40 (правило колена — Fry et al. 2003, 09f-joint-stress.js), а весь вес тела держат разгибатели колена. Момент на колене
      и сила в суставе надколенника растут с глубиной приседа; авторы советуют начинать с неглубоких приседаний без веса и
      только потом углублять и добавлять вес — Cotter J.A. et al., J Strength Cond Res 2013; 27(7):1765–1774 (текст статьи,
-     PMC4064719). Для новичка — жим ногами, разгибание ног, присед без веса; в «Бережно» его и раньше почти не было (метка
-     колена, strain) — правило о «Бережно» без новичка не трогали, вопрос владельцу;
+     PMC4064719). Для новичка — жим ногами, разгибание ног, присед без веса. И в «Бережно» — с отметками и без (решение
+     владельца 05.12.2026 по вопросу 2 ревью 4.121 А, «по коленям надо максимально застраховаться»): цель для тех, у кого
+     болят суставы или идёт восстановление (было на 4.120.0: в «Бережно» у уже тренирующегося и опытного — 38 из 240 тренировок
+     «Ноги» и «Всё тело», на улице, без снаряжения и дома; метка колена лишь уводила его вниз);
    · новичку и в «Бережно» — наклон на одной ноге с весом в руке (румынская тяга на одной ноге с гантелью, с гирей): равновесие
      на одной ноге в наклоне со снарядом (stressBalanceLoaded) и пиковая нагрузка на поясницу и заднюю поверхность бедра. Было:
      дома с гантелями в «Бережно» новичку в «Ногах» — румынская тяга на одной ноге с гантелью 2 × 12–15, хотя румынская тяга
@@ -870,7 +873,7 @@ const begLumbar = ex => typeof stressIdsOf === 'function' && stressIdsOf(ex).som
      план, атлас и замена в нём — выбор человека */
 const BEG_OFF = new Set(['sissysquat']);
 function begOff(ex, E) {
-  if (S.level === 'beg' && BEG_OFF.has(ex.id)) return true;
+  if ((S.level === 'beg' || S.goal === 'gentle') && BEG_OFF.has(ex.id)) return true;
   if (S.level !== 'beg' && S.goal !== 'gentle') return false;
   return PATTERN[ex.id] === 'hinge' && typeof stressBalanceLoaded === 'function' && stressBalanceLoaded(ex) && (ex.eq.length > 0 || (ex.opt || []).some(id => !E || E.has(id)));
 }
@@ -1803,8 +1806,11 @@ function circuitEven(days) {
   const gv = rs => { const v = {}; ds.forEach((d, k) => { for (const it of d.plan.items) for (const [g, x] of Object.entries(groupShare(it.ex))) if (g !== 'cardio') v[g] = (v[g] || 0) + x * rs[k]; }); return v; };
   const before = gv(r0), mean = r0.reduce((a, b) => a + b, 0) / r0.length, clamp = t => Math.max(2, Math.min(DOSE_MAX_ROUNDS, t));
   const fits = t => !Object.entries(gv(ds.map(() => t))).some(([g, v]) => Math.round(v * 2) / 2 > volScaleOf(g).hi && v > (before[g] || 0) + 0.01);
-  /* к среднему, а если так выше «много» — к среднему с округлением вниз (тогда подходов за неделю только меньше) */
-  const T = [clamp(Math.round(mean)), clamp(Math.floor(mean))].find(fits); if (T === undefined) return;
+  /* к среднему, а если так выше «много» — к среднему с округлением вниз (тогда подходов за неделю только меньше), а если и так —
+     ниже, до кругов самого короткого дня (4.121: «Бережно», опытный, 2 дня по 60+ мин — день А 4 круга, день Б 6, при 5 спина
+     12,5 выше «много» 12 — и дни оставались 4 и 6) */
+  const cand = [clamp(Math.round(mean))]; for (let t = clamp(Math.floor(mean)); t >= clamp(Math.min(...r0)); t--) cand.push(t);
+  const T = cand.find(fits); if (T === undefined) return;
   for (const d of ds) {
     const p = d.plan, b = p.blocks[0];
     b.rounds = T; for (const it of b.items) it.rounds = T;
