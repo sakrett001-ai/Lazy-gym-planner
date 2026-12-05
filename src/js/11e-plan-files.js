@@ -151,10 +151,11 @@ function addPlans(plans) {
 /* ---------- окно выгрузки ---------- */
 function planOutScope(scope) {
   const c = customOf();
-  return scope === 'all' ? S.customs.filter(p => p.items.length) : scope === 'group' && c.group ? S.customs.filter(p => p.group === c.group) : [c];
+  /* программа — без пустых планов, как «Все свои планы» (4.121, Игорь 15: в тексте программы был заголовок «План пока пустой») */
+  return scope === 'all' ? S.customs.filter(p => p.items.length) : scope === 'group' && c.group ? S.customs.filter(p => p.group === c.group && (p.items.length || p === c)) : [c];
 }
 function planOutHtml() {
-  const c = customOf(), group = c.group ? S.customs.filter(p => p.group === c.group).length : 0, all = S.customs.filter(p => p.items.length).length;
+  const c = customOf(), group = c.group ? S.customs.filter(p => p.group === c.group && (p.items.length || p === c)).length : 0, all = S.customs.filter(p => p.items.length).length;
   const radio = (v, label, on, dis) => `<label class="po-opt"><input type="radio" name="po-scope" value="${v}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${label}</span></label>`;
   /* «Поделиться» — текст со ссылкой через системное меню (Кира 1): его умеют и телефоны без отправки файлов */
   const share = typeof navigator !== 'undefined' && typeof navigator.share === 'function';

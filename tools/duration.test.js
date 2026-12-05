@@ -42,10 +42,16 @@ const begShort = (p, level, dur, tag) => {
     assert.match(a.durationWarn(p), /^(Больше подходов на эти мышцы за одну тренировку не прибавляем: тренировка ≈\d+ мин\.|В статодинамике — одно упражнение на группу мышц: тренировка ≈\d+ мин\.)/, tag);
     return;
   }
-  assert(level === 'beg' && dur === 'long' && p.fit.why === 'beg' && p.items.length === 8, tag);
+  /* 4.121 (Игорь 1): отдых под время больше не растягивается — новичок с уже прибавленным подходом (fit.dose.s = 1, больше ему не
+     прибавляют) может не дотянуть и до 45 мин («Бережно», суперсеты, дом: 38 мин; было 42 — отдых ×1,25); под планом сказано
+     почему. Иначе — как раньше: только на 60+ и при восьми упражнениях */
+  assert(level === 'beg' && p.fit.why === 'beg' && ((dur === 'long' && p.items.length === 8) || p.fit.dose.s >= 1), tag);
   assert.match(a.durationWarn(p), /^Новичку больше подходов не прибавляем: тренировка ≈\d+ мин\./, tag);
 };
-const rising = (mins, level, tag, capped) => assert(mins[0] < mins[1] && (mins[1] < mins[2] || ((level === 'beg' || capped) && mins[1] <= mins[2])), `${tag}: ${mins.join(' < ')}`);
+/* capMid — на 45 мин упёрлись в потолок подходов на группу (sessionCap) и под планом сказано почему: тогда 45 мин может быть не
+   длиннее 20–30 (4.121: круговая «Сила» новичку дома — 26 мин и на 20–30, и на 45; раньше длиннее её делал только отдых, растянутый
+   в 1,5 раза, — 4,5 мин между кругами) */
+const rising = (mins, level, tag, capped, capMid = false) => assert((mins[0] < mins[1] || (capMid && mins[0] <= mins[1])) && (mins[1] < mins[2] || ((level === 'beg' || capped) && mins[1] <= mins[2])), `${tag}: ${mins.join(' < ')}`);
 
 test('straight sets: short is shorter than 45 min, 45 shorter than 60+, and each estimate lands in its corridor', () => {
   for (const place of ['gym', 'home', 'street', 'homeband']) for (const groups of [FULL, UPPER, LEGS])
@@ -66,19 +72,20 @@ test('straight sets: short is shorter than 45 min, 45 shorter than 60+, and each
 test('supersets, circuits, slow-tempo: inside the corridor; a beginner may stop short of 60+ — and is told why', () => {
   for (const format of ['superset', 'circuit', 'static']) for (const place of ['gym', 'home'])
     for (const goal of Object.keys(a.GOALS)) for (const level of Object.keys(a.LEVELS)) {
-      let capped = false;
+      let capped = false, capMid = false;
       const mins = DURS.map(dur => {
         reset({ place, format, goal, level, dur });
         const p = a.buildPlan(), tag = `${format} ${place} ${goal} ${level} ${dur}: ≈${p.minutes} min`;
         if (inside(p, dur)) assert.equal(a.durationWarn(p), '', tag);
-        else { begShort(p, level, dur, tag); capped = capped || p.fit.why === 'cap'; }
+        else { begShort(p, level, dur, tag); capped = capped || p.fit.why === 'cap'; capMid = capMid || (dur === 'mid' && p.fit.why === 'cap'); }
         return p.minutes;
       });
-      rising(mins, level, `${format} ${goal} ${level}`, capped);
+      rising(mins, level, `${format} ${place} ${goal} ${level}`, capped, capMid);
     }
 });
 
-test('little time for strength: fewer sets and a bit less rest, never under 2 sets, compounds rest at least 2 min', () => {
+/* 4.121: отдых под время не сжимается (Игорь 1) — у основных многосуставных «Силы» он прежний, 3 мин */
+test('little time for strength: fewer sets (the rest stays), never under 2 sets, compounds rest at least 2 min', () => {
   for (const level of Object.keys(a.LEVELS)) {
     reset({ goal: 'strength', level });
     const full = a.buildPlan();

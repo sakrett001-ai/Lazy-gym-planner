@@ -2358,6 +2358,8 @@ await (await import('./ui-check-4120a.mjs')).default({ browser, open, check, fak
 /* 4.120, часть Б: отметки о здоровье после сбоя запуска, плашка беременности, мягкий совет вместо разгрузки, диктор (журнал после
    удаления, «Вернуть», «Продолжить тренировку», стрелки по вкладкам, «тяжелее») */
 await (await import('./ui-check-4120b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.121, часть Б: генератор — отдых по роли упражнения, суперсеты, «Сила» опытного дважды в неделю, строки «Нет: …», разгрузка */
+await (await import('./ui-check-4121b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
