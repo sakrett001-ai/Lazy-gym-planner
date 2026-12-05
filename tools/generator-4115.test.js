@@ -53,7 +53,11 @@ test('weekly kinds count only with working sets of a compound; the note says «�
   for (const k of Object.keys(a.KINDS)) assert(home.includes(a.KINDS[k].name), `home: ${k} is named — ${home}`);
   /* «мало»: вид в неделе только одним-двумя подходами */
   const fake = { on: ['hrow'], off: [], have: new Set(), weak: new Set(['hrow']), all: ['hrow'], can: new Set(['hrow']) };
-  assert.match(a.kindsHtml(fake), /Мало: горизонтальная тяга — только один-два подхода за неделю\./);
+  /* 4.121 (Игорь 8): «мало» — о подходах в упражнении (вид засчитывается от трёх рабочих), а не «за неделю»: за неделю их бывало и
+     четыре — две тяги по два подхода; новичку вид засчитывается от двух подходов — «мало» значит по одному */
+  assert.match(a.kindsHtml(fake), /Мало: горизонтальная тяга — по одному подходу в упражнении, а рабочих нужно от двух\./);
+  a.S.level = 'mid';
+  assert.match(a.kindsHtml(fake), /Мало: горизонтальная тяга — по одному-два подхода в упражнении, а рабочих нужно от трёх\./);
 });
 
 test('push day has a bench press and an overhead press, pull day — a row and a vertical pull (Igor 1)', () => {
