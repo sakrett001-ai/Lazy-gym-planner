@@ -35,7 +35,12 @@ test('the staggered-stance row is a real catalog exercise: same muscles and equi
   assert(d.props.some(p => /^bench/.test(p.id || '')) && d.props.some(p => /^db/.test(p.id || '')), 'bench and dumbbell in the scene');
 });
 test('generator: without marks plans do not change, with «Колени» the staggered-stance row takes the place of the one-arm row', () => {
-  let withRow = 0;
+  /* 4.121: в «Тяге» (спина и бицепс) теперь и задняя дельта (dayExtra) — набор тренировок другой. Где без отметок стояла тяга
+     гантели с коленом на скамье, с «Коленями» на её месте — тяга без опоры коленом: вариант в разножке или другая тяга
+     (было бы: требование «именно вариант» в каждом зерне; подбор и раньше при «Коленях» часто ставил тягу Т-грифа — зёрна
+     1, 23, 51); вариант при этом подбирается — хотя бы в одном зерне */
+  let withRow = 0, variant = 0;
+  const kneeFreeRow = ex => a.PATTERN[ex.id] === 'hrow' && !a.stressIdsOf(ex).some(id => /^knee/.test(id));
   for (const seed of [1, 3, 7, 11, 23, 31, 51, 77]) for (const where of ['gym', 'home']) {
     reset({ seed }); if (where === 'home') home();
     const E = a.effEquip(a.S.places.find(p => p.id === a.S.place).equip);
@@ -45,10 +50,11 @@ test('generator: without marks plans do not change, with «Колени» the st
     reset({ seed, protect: ['knees'] }); if (where === 'home') home();
     const knees = ids(a.buildPlan());
     assert(!knees.includes('dbrow'), `${where} ${seed}: knees — no knee on the bench`);
-    if (plain1.includes('dbrow')) { withRow++; assert(knees.includes('dbrowst'), `${where} ${seed}: the variant replaces the one-arm row: ${knees}`); }
+    if (plain1.includes('dbrow')) { withRow++; assert(knees.some(id => kneeFreeRow(a.EXI[id])), `${where} ${seed}: a row without the knee on the bench takes its place: ${knees}`); }
+    if (knees.includes('dbrowst')) variant++;
     assert.equal(a.altOff(a.EXI.dbrowst, a.effEquip(a.S.places.find(p => p.id === a.S.place).equip)), false, 'with knees the variant is in the pool');
   }
-  assert(withRow > 0, 'some plans had the one-arm row');
+  assert(withRow > 0 && variant > 0, `some plans had the one-arm row (${withRow}), with «Колени» the variant is picked (${variant})`);
   /* без скамьи нет и основного упражнения — вариант не подбирается (у него та же скамья) */
   reset({ protect: ['knees'] }); a.S.place = 'home'; a.S.places.find(x => x.id === 'home').equip = ['db']; a.ensurePlaces(a.S);
   assert(!ids(a.buildPlan()).includes('dbrowst'));
