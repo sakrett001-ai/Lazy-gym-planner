@@ -32,12 +32,12 @@ export default async function run({ open, check }) {
   }
 
   /* ---------- п.3: «Заменить» у ягодичного моста — сначала мосты, отведение ноги назад ниже (Игорь 5) ---------- */
-  await set({ level: 'mid', goal: 'mass', groups: ['glutes'], dur: null, count: 3, seed: 7 });
+  /* «Ноги» опытного: присед, румынская тяга и ягодичный мост со штангой */
+  await set({ level: 'adv', goal: 'mass', groups: ['quads', 'adductors', 'hams', 'glutes', 'calves'], dur: null, count: 6, seed: 7 });
   {
-    let ids = await cards();
-    if (!ids.includes('hipthrust')) { await p.evaluate(() => { swapSet(plan.items[0].slot, 'hipthrust'); regen(); planUndo = null; }); ids = await cards(); }
+    const ids = await cards();
     const btn = await p.evaluate(() => { const c = [...document.querySelectorAll('.card[data-ex]')].find(c => c.dataset.ex === 'hipthrust'); const b = c && c.querySelector('[data-swap]'); return b ? '#' + (b.id || (b.id = 'sw-btn-4121')) : null; });
-    check(!!btn, `в плане «Ягодицы» есть ягодичный мост со штангой и кнопка «Заменить» (${ids.join(' ')})`);
+    check(!!btn, `в «Ногах» опытного есть ягодичный мост со штангой и кнопка «Заменить» (${ids.join(' ')})`);
     if (btn) {
       await p.click(btn); await tick(250);
       const list = await p.evaluate(b => { const box = document.getElementById(document.querySelector(b).getAttribute('aria-controls')); return [...box.querySelectorAll('[data-swap-to]')].map(x => x.getAttribute('data-swap-to')); }, btn);
