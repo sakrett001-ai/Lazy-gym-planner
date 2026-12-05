@@ -79,19 +79,23 @@ test('«Push» and «Pull» days: the cap does not squeeze out the groups the da
   const side = a.KIND_TEST.side, tri = a.KIND_TEST.triIso, rear = a.KIND_TEST.rear, bi = a.KIND_TEST.biIso;
   const vpush = ex => a.PATTERN[ex.id] === 'vpush', vpull = ex => a.PATTERN[ex.id] === 'vpull';
   let n = 0;
-  const check = (p, gn, tag) => {
+  /* at — в неделе «Силы» опытного, где основные движения дважды (часть Б), вспомогательные группы на упражнение позже: второй раз
+     основного движения важнее (dayExtra) */
+  const check = (p, gn, tag, at = 0) => {
     const ex = p.items.map(it => it.ex), k = ex.length, t = `${tag}: ${p.items.map(it => it.ex.id + ' ' + it.rx.sets).join(' | ')}`;
-    if (k < 4) return; n++;
+    if (k < 4 + at) return; n++;
     if (gn === 'push') {
       assert(ex.some(side), 'a lateral raise — ' + t); assert(ex.some(vpush) && ex.some(a.KIND_TEST.bench), 'a bench press and an overhead press — ' + t);
-      if (k >= 5) assert(ex.some(tri), 'an elbow extension — ' + t);
+      if (k >= 5 + at) assert(ex.some(tri), 'an elbow extension — ' + t);
     } else {
       assert(ex.some(rear), 'rear delt — ' + t); assert(ex.some(vpull) && ex.some(a.KIND_TEST.hrow), 'a row and a vertical pull — ' + t);
-      if (k >= 5) assert(ex.some(bi), 'a curl — ' + t);
+      if (k >= 5 + at) assert(ex.some(bi), 'a curl — ' + t);
     }
-    /* махи и задняя дельта — рабочими подходами, не «для галочки»: в отдельной тренировке не меньше трёх (потолок срезает другие),
-       в неделе — не меньше двух (шкала недели срезает подход у прицельных, weekTrim) */
-    for (const it of p.items) if (side(it.ex) || rear(it.ex)) assert(it.rx.sets >= (tag.includes('×ppl') ? 2 : 3), `${it.ex.id} ${it.rx.sets} sets — ${t}`);
+    /* махи и задняя дельта — рабочими подходами, не «для галочки»: в отдельной тренировке классикой и в круговой не меньше трёх
+       (потолок срезает другие); в суперсетах и в неделе — не меньше двух: подходы пары общие, и потолок срезает пару целиком
+       (общая сборка 4.121: пара «махи + разгибание рук» с полом в три подхода не срезалась — трицепс 11,5 при потолке 11);
+       в неделе шкала недели срезает подход у прицельных (weekTrim) */
+    for (const it of p.items) if (side(it.ex) || rear(it.ex)) assert(it.rx.sets >= (tag.includes('×ppl') || tag.includes('superset') ? 2 : 3), `${it.ex.id} ${it.rx.sets} sets — ${t}`);
   };
   for (const level of ['mid', 'adv']) for (const goal of ['strength', 'mass', 'cut']) for (const format of ['classic', 'superset', 'circuit']) for (const dur of [null, 'mid', 'long']) for (const gn of ['push', 'pull']) {
     reset({ level, goal, format, dur, groups: P(gn) });
@@ -99,7 +103,7 @@ test('«Push» and «Pull» days: the cap does not squeeze out the groups the da
   }
   for (const level of ['mid', 'adv']) for (const goal of ['strength', 'mass', 'cut']) for (const days of [3, 5]) for (const dur of [null, 'mid', 'long']) {
     reset({ level, goal, mode: 'program', days, split: 'ppl', dur });
-    for (const d of a.buildProgram().days) if (d.tid === 'push' || d.tid === 'pull') check(d.plan, d.tid, `${level} ${goal} ${days}×ppl ${dur} ${d.name}`);
+    for (const d of a.buildProgram().days) if (d.tid === 'push' || d.tid === 'pull') check(d.plan, d.tid, `${level} ${goal} ${days}×ppl ${dur} ${d.name}`, goal === 'strength' && level === 'adv' && dur !== 'short' ? 1 : 0);
   }
   assert(n > 150, 'days checked: ' + n);
   /* было: «Жим» опытного, «Масса», 60+ — жим лёжа, жим стоя и узким хватом по 5 подходов, и всё */

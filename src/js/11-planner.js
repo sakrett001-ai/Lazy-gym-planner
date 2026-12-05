@@ -691,7 +691,11 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
      только после тяги */
   const run = strict => {
   pushN = carry; pullN = 0; pressN = 0; spineN = 0; hingeN = 0; proj = vol ? {...vol.have} : null; picked = []; usedPat = {}; quota = {};
-  const sess = {}, sessMin = {}, met = new Set(), pullUsed = new Set(); capSkip = false;
+  /* tight — группы, куда упражнение уже вошло мимо потолка (capFree): запас сверх потолка у них израсходован, следующее
+     упражнение на эту группу — только в пределах потолка (общая сборка 4.121: новичку «Ноги» 60+ — жим ногами, выпад мимо потолка
+     и ещё разгибание ног в запас — квадрицепс 7 при потолке 6, а срезать нечего: у новичка всё на двух подходах; «Жим» в суперсетах
+     — разгибание рук мимо потолка и ещё одно в запас — трицепс 11,5) */
+  const sess = {}, sessMin = {}, met = new Set(), pullUsed = new Set(), tight = new Set(); capSkip = false;
   for (const g of groups) quota[g] = count * GW[g] / totalW;
   while (picked.length < count) {
     let best = null, bestScore = -1e9;
@@ -719,7 +723,7 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
         && !(vol && vol.aim.calves !== undefined && vol.aim.calves - (proj.calves || 0) >= 4)) return;
       /* запас сверх потолка — то, что потом срежет capTrim: в классике по подходу у двух упражнений, в паре суперсета — один
          (подходы пары общие), в круговой — нисколько (круги одни на все станции) */
-      if (!extraNow && (staticOne ? picked.some(p => p.g === ex.g) : G.has(ex.g) && (sess[ex.g] || 0) + setsOf(ex) > sCap + ({circuit:0, superset:1}[S.format] ?? 2))) { capSkip = skipNow = true; return; }
+      if (!extraNow && (staticOne ? picked.some(p => p.g === ex.g) : G.has(ex.g) && (sess[ex.g] || 0) + setsOf(ex) > sCap + (tight.has(ex.g) ? 0 : {circuit:0, superset:1}[S.format] ?? 2))) { capSkip = skipNow = true; return; }
       /* попутные группы: в классике и суперсетах — по наименьшему числу подходов (лишнее срежет capTrim), в круговой — по
          кругам (они одни на все станции и не срезаются) */
       if (!staticOne && !extraNow && shareList(ex).some(([g, x]) => G.has(g) && (S.format === 'circuit' ? (sess[g] || 0) + x * setsOf(ex) : (sessMin[g] || 0) + x * minSets(ex)) > sCap + 0.5)) { capSkip = skipNow = true; return; }
@@ -826,6 +830,7 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
     /* выбранные мышцы упёрлись в потолок — упражнением на другую группу место не добирается (было: новичку в круговой
        «Верх» — планка с подъёмом на руки и прогулка фермера) */
     if (skipNow && !inG && !G.has(best.g) && !capFree.some(k => !met.has(k) && KIND_TEST[k](best))) break;
+    if (capFree.some(k => !met.has(k) && KIND_TEST[k](best))) tight.add(best.g);
     picked.push(best);
     { const s0 = setsOf(best), m0 = minSets(best); for (const [g, x] of shareList(best)) { sess[g] = (sess[g] || 0) + x * s0; sessMin[g] = (sessMin[g] || 0) + x * m0; } }
     for (const k of needs) if (KIND_TEST[k](best)) met.add(k);
@@ -962,14 +967,20 @@ const KIND_TEST = {
    двух подходах и срезать нечего — им хватает базовых жимов и тяг (было бы: «Тяга» новичка в суперсетах — спина 8,5 при
    потолке 6). Статодинамики не касается: там одно упражнение на группу (STATIC_ONE). */
 const UPPER_G = new Set(['chest', 'back', 'shoulders', 'biceps', 'triceps']);
+/* Неделя «Силы» опытного, где основные движения стоят дважды (strengthTwice, TWICE_KINDS; часть Б 4.121): вспомогательные группы
+   дня — на упражнение позже (махи и задняя дельта от 5, руки от 6). Второй раз жима лёжа, жима над головой, приседа и наклона в
+   «Силе» важнее: частота тренировки влияет на прирост максимума в многосуставных упражнениях (p < 0,001), но не в односуставных;
+   чаще — больше прирост в многосуставных на верх тела; по авторам, эффект в основном от объёма (Grgic J. et al., Sports Med 2018;
+   48:1207–1220, аннотация, link.springer.com). Махи и задняя дельта — вспомогательные (NSCA, гл. 17, в коде выше). Было на общей сборке: махи в дне «Жим» из 4 упражнений сдвигали объём недели к плечам, и второй жим над головой в дне
+   «Верх» уступал брусьям — «дважды» 99 из 144 при пороге 100 */
 function dayExtra(G, count) {
   if (S.format === 'static' || isoLow() || [...G].some(g => LEG_G.has(g))) return [];
   const push = (G.has('chest') || G.has('shoulders')) && !G.has('back'), pull = G.has('back') && !G.has('chest') && !G.has('shoulders');
-  const out = [];
-  if (push && G.has('shoulders') && count >= 4) out.push('side');
-  if (push && G.has('triceps') && count >= 5) out.push('triIso');
-  if (pull && count >= 4) out.push('rear');
-  if (pull && G.has('biceps') && count >= 5) out.push('biIso');
+  const out = [], at = S.mode === 'program' && typeof strengthTwice === 'function' && strengthTwice() ? 1 : 0;
+  if (push && G.has('shoulders') && count >= 4 + at) out.push('side');
+  if (push && G.has('triceps') && count >= 5 + at) out.push('triIso');
+  if (pull && count >= 4 + at) out.push('rear');
+  if (pull && G.has('biceps') && count >= 5 + at) out.push('biIso');
   return out;
 }
 /* Отдельная тренировка: всё тело от 3 упражнений — ноги, жим и тяга (NSCA Essentials, 2016, гл. 17; было: «Масса», дом без
@@ -991,10 +1002,11 @@ function singleNeeds(G, count, pool, E) {
   if (G.has('back') && count >= 3 && weighted('hrow')) out.push('hrow');
   /* 4.121: день жима без спины — и жим над головой: махи в стороны (dayExtra) забирают часть доли плеч, и без этого его место
      занимал второй жим лёжа (было бы: «Жим» — жим лёжа, махи, жим узким хватом и жим на наклонной, без жима над головой) */
-  if (G.has('shoulders') && !G.has('back') && count >= 3 && weighted('vpush')) out.push('vpush');
+  if (G.has('shoulders') && !G.has('back') && count >= 3 && !isoLow() && weighted('vpush')) out.push('vpush');
   /* то же для дня тяги без груди и плеч: тяга сверху (было бы: «Тяга» в суперсетах — тяга к поясу, тяга к лицу, пуловер, без
-     тяги сверху и подтягиваний) */
-  if (G.has('back') && !G.has('chest') && !G.has('shoulders') && count >= 3 && weighted('vpull')) out.push('vpull');
+     тяги сверху и подтягиваний). Оба — там же, где dayExtra: не новичку и не в «Бережно» (у них махов и задней дельты в дне нет,
+     а лишний жим над головой выводил трицепс выше потолка 6: «Бережно», опытный, «Жим», 60+ — трицепс 7) */
+  if (G.has('back') && !G.has('chest') && !G.has('shoulders') && count >= 3 && !isoLow() && weighted('vpull')) out.push('vpull');
   const legsOnly = [...LEG_G].some(g => G.has(g)) && ![...G].some(g => UPPER_G.has(g)), beg = S.level === 'beg';
   if (legsOnly && count >= 3) {
     if (G.has('quads')) out.push('squat');
@@ -1425,8 +1437,10 @@ function buildPlanAt(ctx = {}) {
   if (!custom) for (const k of ctx.need || []) { const ex = picked.find(x => KIND_TEST[k] && KIND_TEST[k](x) && isCompound(x)); if (ex) kindEx.add(ex); }
   /* и вспомогательные группы дней «Жим» и «Тяга» (dayExtra): у них, как у главного, не меньше трёх подходов, пока потолок
      тренировки срезает другие (было: махи в стороны первыми урезались до двух подходов при пяти подходах жима стоя) */
+  /* в суперсетах — нет: подходы пары общие, и пара «махи + разгибание рук» с полом в три подхода не срезалась — трицепс 11,5 и
+     спина 12–13 при потолке 11 (общая сборка 4.121) */
   const keepEx = new Set(kindEx);
-  if (!custom && !lp) for (const k of dayExtra(new Set(groups), count)) { const ex = picked.find(x => KIND_TEST[k](x)); if (ex) keepEx.add(ex); }
+  if (!custom && !lp && S.format !== 'superset') for (const k of dayExtra(new Set(groups), count)) { const ex = picked.find(x => KIND_TEST[k](x)); if (ex) keepEx.add(ex); }
   /* доводка объёма недели подходами — по номеру упражнения (после замены та же) */
   const extra = !custom && ctx.vol ? volTopUp(picked, ctx.vol, PE, dose, demPick, keepEx) : picked.map(() => 0);
   /* замены записаны по номеру упражнения (slot): в программе другого места часть упражнений может не войти в план */
