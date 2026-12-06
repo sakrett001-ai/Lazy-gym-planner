@@ -614,10 +614,12 @@ function adjustRest(d) {
 function stopRest() { clearInterval(T.id); clearTimeout(T.id); RestAlarm.cancel(); $('#timer').hidden = true; $('#t-minus').disabled = false; }
 
 /* ---------- текст для копирования ---------- */
+/* 4.121 (Игорь 15): упражнение суперсета без пары — без заголовка (было: строка «A:» над «A. Приседания…» — пустой заголовок, а
+   отдыха в тексте не было вовсе); отдых — в его строке, как в классике */
 function blocksText(p) {
   const lines = [];
   for (const b of p.blocks) {
-    if (b.kind === 'pair') lines.push(b.items.length > 1 ? `Суперсет ${b.letter}: ${b.sets} ${plural(b.sets, 'круг', 'круга', 'кругов')}, отдых ${fmtRest(b.rest)} после пары` : `${b.letter}:`);
+    if (b.kind === 'pair' && b.items.length > 1) lines.push(`Суперсет ${b.letter}: ${b.sets} ${plural(b.sets, 'круг', 'круга', 'кругов')}, отдых ${fmtRest(b.rest)} после пары`);
     if (b.kind === 'circuit') lines.push(`Круг × ${b.rounds}: переход ${fmtRest(b.rest)}, отдых после круга ${fmtRest(b.roundRest)}`);
     for (const it of b.items) {
       const r = it.rx;
@@ -626,7 +628,7 @@ function blocksText(p) {
       const kg = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : '';
       /* темп, заданный в своём плане (Марина 7: в тексте не было темпа) — словами, как в карточке */
       const tempo = r.tempoOwn && r.tempo ? `, ${'темп'}: ${tempoWords(r.tempo)}` : '';
-      lines.push(r.circ ? `${it.label}. ${it.name} — ${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${typeof distDose === 'function' ? distDose(repsShown(r.reps)) : repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' ? `, отдых ${fmtRest(r.rest)}` : ''}${tempo}`);
+      lines.push(r.circ ? `${it.label}. ${it.name} — ${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${typeof distDose === 'function' ? distDose(repsShown(r.reps)) : repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' || (b.kind === 'pair' && b.items.length === 1) ? `, отдых ${fmtRest(b.kind === 'pair' ? b.rest : r.rest)}` : ''}${tempo}`);
       /* нагрузка — как в карточке: запас повторов и процент (Игорь 25: в тексте для клиента её не было) */
       if (r.load) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`);
       if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`);
@@ -648,7 +650,9 @@ function planText() {
       placeLine(), `Неделя ${S.week} из 4: ${prog.week.name.toLowerCase()}. ${prog.week.note}`];
     for (const d of prog.days) {
       out.push('', `${WD_FULL[d.wd]} — ${d.name}${d.plan.items ? `, ≈${d.plan.minutes} мин` : ''}`);
-      if (d.plan.items) out.push(...blocksText(d.plan)); else out.push('нет упражнений с выбранным оборудованием');
+      /* день без упражнений — та же причина, что на экране: оборудование или бережный режим (renderProgram) */
+      const body = !d.plan.items && typeof emptyBodyGroups === 'function' && emptyBodyGroups(d.plan.groups || DAY_T[d.tid].g);
+      if (d.plan.items) out.push(...blocksText(d.plan)); else out.push(body ? 'нет упражнений: все подходящие нагружают то, что вы бережёте' : 'нет упражнений с выбранным оборудованием');
     }
     return out.join('\n');
   }

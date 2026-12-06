@@ -19,7 +19,27 @@ function swapTaken(p) {
   if (S.mode === 'program' && prog) for (const d of prog.days) for (const it of d.plan.items || []) ids.add(it.ex.id);
   return ids;
 }
-/* все допустимые по инвентарю, уровню и формату — от самых похожих; суставы проверяются позже (расчёт дорогой) */
+/* 4.121 (Игорь 5): в списке — сначала то же движение. Рисунок движения (PATTERN) кое-где шире вида: в «ягодичном мосте» и
+   отведение ноги назад на блоке, в «наклоне» — махи, взятие и рывок гири и гиперэкстензия, в «подъёме рук» — подъём перед собой
+   и гало, в «горизонтальном жиме» — брусья. Было: для ягодичного моста со штангой первыми шли отведение ноги назад на блоке и
+   на нижнем блоке, для становой — махи гирей, для махов гантелями — подъём перед собой и гало. Вид (swapKind) — рисунок движения,
+   уточнённый для этих упражнений; порядок списка (swapTier): 0 — тот же вид; 1 — разгибание бедра другим видом (мост ↔ наклон)
+   на ту же группу мышц и того же типа — многосуставное к многосуставному (тяга бедром → протяжка на блоке, становая с гирей);
+   2 — тот же рисунок, другой вид (мост → отведение ноги назад, становая → махи гирей); внутри — по близости (analogScore).
+   Порядок — наш (замечание тренера-методиста), источника не искали: это о названиях движений, а не о нагрузке */
+const SWAP_KIND = {};
+[['kickback', 'glutekick cablekickback'], ['swing', 'kbswing kbswing1 kbclean kbsnatch'], ['backext', 'hyper'], ['frontraise', 'frontraise'],
+ ['halo', 'kbhalo'], ['dip', 'dip assistdip']].forEach(([k, ids]) => ids.split(' ').forEach(id => SWAP_KIND[id] = k));
+const swapKind = ex => SWAP_KIND[ex.id] || PATTERN[ex.id] || null;
+const HIP_EXT = new Set(['bridge', 'hinge']);
+function swapTier(cur, ex) {
+  const kc = swapKind(cur), kx = swapKind(ex);
+  if (kc && kc === kx) return 0;
+  if (HIP_EXT.has(kc) && HIP_EXT.has(kx) && ex.g === cur.g && ex.type === cur.type) return 1;
+  return PATTERN[cur.id] && PATTERN[cur.id] === PATTERN[ex.id] ? 2 : 3;
+}
+/* все допустимые по инвентарю, уровню и формату — сначала то же движение (swapTier), внутри — от самых похожих; суставы
+   проверяются позже (расчёт дорогой) */
 function swapPool(cur, p) {
   const taken = swapTaken(p), lvlMax = S.level === 'beg' || S.goal === 'gentle' ? 2 : 3, pat = PATTERN[cur.id];
   for (const x of variantsFor(cur, p.E, taken)) taken.add(x.ex.id);
@@ -28,10 +48,11 @@ function swapPool(cur, p) {
      с весом) — после вариантов с весом, как в подборе плана (lightAlt, 11-planner.js). Было: для тяги верхнего блока V первым
      стоял гравитрон, для жима узким — брусья в гравитроне (Игорь 15) */
   const lightLast = S.level !== 'beg' ? swapLight(p.E) : () => false;
-  return EX.filter(ex => !taken.has(ex.id) && available(ex, p.E) && ex.lvl <= lvlMax && (ex.g === cur.g || (!!pat && PATTERN[ex.id] === pat)) && (S.format !== 'static' || staticOk(ex)))
+  /* что новичку и в «Бережно» не подбирается (begOff, 11-planner.js: сисси-присед, наклон на одной ноге с весом) — и не предлагается */
+  return EX.filter(ex => !taken.has(ex.id) && available(ex, p.E) && ex.lvl <= lvlMax && (ex.g === cur.g || (!!pat && PATTERN[ex.id] === pat)) && (S.format !== 'static' || staticOk(ex)) && !begOff(ex, p.E))
     /* на одной ноге или руке вместо упражнения двумя — дальше (Марина 18: для румынской тяги — гиперэкстензия и наклоны, а не
        только тяга на одной ноге) */
-    .map(ex => ({ex, score:analogScore(cur, ex) - (lightLast(ex) ? 0.25 : 0) - (!cur.uni && ex.uni ? 0.08 : 0)})).sort((a, b) => b.score - a.score);
+    .map(ex => ({ex, tier:swapTier(cur, ex), score:analogScore(cur, ex) - (lightLast(ex) ? 0.25 : 0) - (!cur.uni && ex.uni ? 0.08 : 0)})).sort((a, b) => a.tier - b.tier || b.score - a.score);
 }
 /* облегчённое там, где есть то же движение с весом: противовес гравитрона, многосуставное без веса */
 function swapLight(E) {
@@ -63,7 +84,8 @@ function swapOptions(cur, p) {
   const painNo = typeof workout !== 'undefined' && workout && workout.painFrom === cur.id && typeof painSame === 'function' ? new Set(painSame(cur.id)) : null;
   for (const r of swapPool(cur, p)) {
     if (painNo && painNo.has(r.ex.id)) continue;
-    const same = pat ? PATTERN[r.ex.id] === pat : r.ex.g === cur.g;
+    /* близкая замена — то же движение: тот же вид, разгибание бедра другим видом или тот же рисунок (swapTier) */
+    const same = pat ? r.tier <= 2 : r.ex.g === cur.g;
     if (same) {
       if (r.score < SWAP_CLOSE_MIN || !swapFits(r.ex)) continue;
       close.push({...r, note:swapNote(cur, r.ex, p.E)});

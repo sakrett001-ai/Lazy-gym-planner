@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -21,10 +22,21 @@ async function launchBrowser() {
   /* 4.112: у тех, кто открывает приложение впервые, вид фигуры по умолчанию — «Манекен» сбоку (12-motion-player.js: motionFresh).
      Прежние проверки написаны для «Анатомии» сверху под углом — она остаётся у всех, у кого настройки показа уже были: страницы
      проверок открываются с такими (пустыми) настройками. Новое значение по умолчанию проверяется отдельно ({ freshMotion: true }). */
-  /* только при первом открытии страницы (отметка в sessionStorage): обращение к localStorage в самом начале перезагруженной
-     страницы изредка читало хранилище до записи, сделанной перед перезагрузкой, — проверки «прежних версий» теряли журнал */
-  const oldMotion = () => { try { if (sessionStorage.getItem('lgp-old-motion')) return; sessionStorage.setItem('lgp-old-motion', '1'); if (localStorage.getItem('podhod.motion.v2') == null) localStorage.setItem('podhod.motion.v2', '{}'); } catch (e) {} };
-  browser.newContext = async (o = {}) => { const { firstRun, freshMotion, ...rest } = o; const c = await newContext(rest); if (!freshMotion) await c.addInitScript(oldMotion); if (!firstRun) await c.addInitScript(skipFirstRun); return c; };
+  /* «Старый вид фигуры» — записью со страницы-зонда (пустой файл file://: у всех file:// одно хранилище) при создании контекста,
+     а не сценарием в начале каждого документа (addInitScript). Прежняя обёртка писала в sessionStorage и localStorage в самом
+     начале документа, и под нагрузкой записанное страницей перед перезагрузкой изредка пропадало после неё: в полном прогоне
+     (npm run check) так случайно падали проверки повторного входа — «повторный вход: мастера нет, ответы сохранились»,
+     «повторный запуск: мастера нет, параметры на телефоне свёрнуты» (4.121, 05.12.2026: 3 полных прогона из 3; отдельно — 0 из 22).
+     Тот же вид потерь замерен в 4.119 (ui-check-4119b.mjs: со сценариями, которые пишут в хранилище, — 6 потерь из 64
+     перезагрузок, без них — 0 из 49). Проверки те же, меняется только засев. */
+  const probeFile = path.join(os.tmpdir(), 'lgp-ui-check-motion-probe.html');
+  fs.writeFileSync(probeFile, '<!doctype html><meta charset="utf-8"><title>probe</title>');
+  const oldMotion = async c => {
+    const z = await c.newPage();
+    try { await z.goto('file://' + probeFile); await z.evaluate(() => { if (localStorage.getItem('podhod.motion.v2') == null) localStorage.setItem('podhod.motion.v2', '{}'); }); }
+    finally { await z.close(); }
+  };
+  browser.newContext = async (o = {}) => { const { firstRun, freshMotion, ...rest } = o; const c = await newContext(rest); if (!freshMotion) await oldMotion(c); if (!firstRun) await c.addInitScript(skipFirstRun); return c; };
   browser.newPage = async (o = {}) => { const c = await browser.newContext(o), pg = await c.newPage(); pg.on('close', () => c.close().catch(() => {})); return pg; };
   return browser;
 }
@@ -2358,6 +2370,10 @@ await (await import('./ui-check-4120a.mjs')).default({ browser, open, check, fak
 /* 4.120, часть Б: отметки о здоровье после сбоя запуска, плашка беременности, мягкий совет вместо разгрузки, диктор (журнал после
    удаления, «Вернуть», «Продолжить тренировку», стрелки по вкладкам, «тяжелее») */
 await (await import('./ui-check-4120b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.121, часть А: генератор — «Ноги» новичку, «Жим» и «Тяга» опытного, «Заменить» у ягодичного моста, круговая в зале */
+await (await import('./ui-check-4121a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.121, часть Б: генератор — отдых по роли упражнения, суперсеты, «Сила» опытного дважды в неделю, строки «Нет: …», разгрузка */
+await (await import('./ui-check-4121b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
