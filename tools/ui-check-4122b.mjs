@@ -84,9 +84,10 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       shown: [...hb.querySelectorAll(':scope > p, li, .hb-more > summary, .hb-more > p')].filter(e => e.checkVisibility()).map(e => e.textContent.replace(/\s+/g, ' ').trim()) }; });
     await p.evaluate(() => { firstRunApply({ place: 'home', equip: [], equipFor: 'home', goal: 'gentle', dur: 'short', level: 'beg', protect: ['knees', 'lumbar'], health: ['heart', 'meds'] }); S.fold = null; ensureFold(S); regen(); });
     const a = await seen();
-    const stop = await p.evaluate(() => HEART_STOP), heat = await p.evaluate(() => MEDS_HEAT);
-    check(a.open && !a.more && a.shown.length === 3 && /Спросите врача, какая нагрузка вам подходит\./.test(a.shown[0]) && a.shown[1] === stop && a.shown[2] === 'Подробнее: дыхание, пульс, лекарства, возраст',
-      `«Здоровье»: на виду — что отмечено и «спросите врача», стоп-сигналы, «Подробнее: дыхание, пульс, лекарства, возраст» (${JSON.stringify(a)})`);
+    const stop = await p.evaluate(() => HEART_STOP), heat = await p.evaluate(() => MEDS_HEAT), sugar = await p.evaluate(() => MEDS_SUGAR);
+    /* решение координатора по ревью 4.122: строка о сахаре — на виду */
+    check(a.open && !a.more && a.shown.length === 4 && /Спросите врача, какая нагрузка вам подходит\./.test(a.shown[0]) && a.shown[1] === sugar && a.shown[2] === stop && a.shown[3] === 'Подробнее: дыхание, пульс, лекарства, возраст',
+      `«Здоровье»: на виду — что отмечено и «спросите врача», строка о сахаре, стоп-сигналы, «Подробнее: дыхание, пульс, лекарства, возраст» (${JSON.stringify(a)})`);
     await p.click('.health-box .hb-more > summary'); await p.waitForFunction(() => document.querySelector('.hb-more').open);
     await p.evaluate(() => regen());
     const b = await seen();

@@ -7,6 +7,9 @@
 
 /* плашка «Здоровье» (11l-health.js): всегда видны врач и стоп-сигналы, остальное — «Подробнее: …» под ними. Стоп-сигналы —
    последним пунктом видимого списка, заметнее (как .gentle-stop) */
+/* видимые строки — абзацами во всю ширину, без маркеров: при шрифте 200 % отступ маркера (1,2 em ≈ 34 px) добавлял строки */
+.health-box .hb-keep { list-style:none; padding-left:0; }
+.health-box .hb-keep li { margin:8px 0 0; }
 .health-box .hb-keep li:last-child { font-weight:600; }
 .health-box .hb-more { margin:8px 0 0; }
 .health-box .hb-more > summary { display:flex; align-items:center; gap:6px; min-height:44px; color:var(--accent); font-weight:600; }
