@@ -191,7 +191,13 @@ function frRender(focus = true) {
   $('#fr-lead').textContent = lead + (note ? ' ' + note : ''); $('#fr-lead').hidden = !lead && !note;
   FR.fold = {}; /* «Что беречь» и «Здоровье» на новом шаге — свёрнуты */
   $('#fr-body').innerHTML = st.body();
-  $('#fr-back').hidden = FR.i === 0; $('#fr-skip').hidden = last && !FR.again; $('#fr-skip').textContent = FR.again ? 'Отмена' : 'Пропустить';
+  $('#fr-back').hidden = FR.i === 0; $('#fr-skip').hidden = last && !FR.again;
+  /* 4.122 (Майк 12): переключатель языка — и в окне первых вопросов. Окно модальное, а «EN» в шапке — под ним: человек с английским
+     браузером на сайте Floot (рамка без выбора языка при заходе) и в офлайн-файле проходил вопросы по-русски, прежде чем мог
+     переключиться. Кнопка — на первом шаге, на месте «Назад»; надпись — подпись ссылки шапки («English version» / «Русская
+     версия»), нажатие — та же ссылка (на Floot её перехватывает рамка и открывает /en) */
+  const ln = $('a.lang'), fl = $('#fr-lang');
+  if (fl) { fl.hidden = FR.i !== 0 || !!FR.again || !ln; if (ln) { fl.textContent = ln.title || ln.textContent; fl.lang = ln.hreflang || ''; } } $('#fr-skip').textContent = FR.again ? 'Отмена' : 'Пропустить';
   FR.at = Date.now(); frDraftSave();
   $('#fr-next').hidden = !st.next; $('#fr-next').textContent = st.next || '';
   $('#first-run').dataset.step = id;
@@ -329,6 +335,7 @@ function setupFirstRun() {
     if (Date.now() - FR.at < FR_GUARD) return;
     const A = FR.A;
     if (t.id === 'fr-back') return frBack();
+    if (t.id === 'fr-lang') { const ln = $('a.lang'); if (ln) ln.click(); return; }
     if (t.id === 'fr-skip') return frFinish(true);
     if (t.id === 'fr-next') return frForward();
     if (t.dataset.frPlace) { if (A.place !== t.dataset.frPlace) { A.place = t.dataset.frPlace; delete A.equip; delete A.equipFor; } return frForward(); }

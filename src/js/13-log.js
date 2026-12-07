@@ -1294,14 +1294,41 @@ function trainingDays(data = LOG.data) {
   }
   return by;
 }
-/* последние тренировки списком: дата, упражнений и подходов, общий вес за день */
-function daysHtml(by = trainingDays(), limit = 5) {
+/* последние тренировки списком: дата, упражнений и подходов, объём за день.
+   4.122 (Вера 6, 7): тренировка раскрывается касанием — упражнения дня с подходами и объёмом (как в истории упражнения); под
+   списком — «Ещё 5» (сколько показано — до перезагрузки страницы: JDAYS); раскрытые дни остаются раскрытыми после перерисовки
+   (JDAY_OPEN). Подпись — «объём», как на экране итога и в истории (было «всего поднято»: Вера 9, 10) */
+const JDAYS_STEP = 5, JDAY_OPEN = new Set();
+let jdaysShown = JDAYS_STEP;
+/* упражнения дня d: название, подходы и объём — в порядке записи */
+function dayExHtml(d) {
+  const rows = [];
+  for (const [id, ss] of Object.entries(LOG.data || {})) {
+    const ex = EXI[id]; if (!ex || !Array.isArray(ss)) continue;
+    const s = ss.find(x => x && x.d === d && Array.isArray(x.s) && x.s.some(Boolean)); if (s) rows.push([ex, s]);
+  }
+  return `<ul class="j-dex">${rows.map(([ex, s]) => `<li><span class="j-dex-n">${esc(typeof exNameHere === 'function' ? exNameHere(ex) : ex.name)}</span><span class="h-s">${histSets(ex, s)}</span></li>`).join('')}</ul>`;
+}
+function daysHtml(by = trainingDays(), limit = jdaysShown) {
   /* дни с пометкой «Больно» (11g-gentle.js: «Пропустить → больно» на экране тренировки) — и без записанных подходов */
   const pain = typeof painDayHtml === 'function' ? painDayHtml : () => '', all = {...by};
   if (typeof ensurePain === 'function') for (const x of ensurePain(S).log) if (!all[x.d]) all[x.d] = {d:x.d, ex:0, sets:0, t:0};
-  const today = todayKey(), days = Object.values(all).sort((a, b) => recentKey(a.d, today) < recentKey(b.d, today) ? 1 : -1).slice(0, limit);
+  const today = todayKey(), sorted = Object.values(all).sort((a, b) => recentKey(a.d, today) < recentKey(b.d, today) ? 1 : -1), days = sorted.slice(0, limit);
   if (!days.length) return '';
-  return `<div class="j-days"><p class="lb-h">${'Последние тренировки · всего поднято'}</p><ul>${days.map(x => `<li><span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnitN(fmtTon(x.t))}</small>` : x.sets ? `<small>${'свой вес'}</small>` : '—'}</b></li>`).join('')}</ul></div>`;
+  const row = x => `<span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnitN(fmtTon(x.t))}</small>` : x.sets ? `<small>${'свой вес'}</small>` : '—'}</b>`;
+  const more = Math.min(JDAYS_STEP, sorted.length - days.length);
+  return `<div class="j-days"><p class="lb-h">${'Последние тренировки · объём'}</p><ul>${days.map(x => x.sets
+    ? `<li class="j-dli"><details class="j-day" data-jday="${x.d}"${JDAY_OPEN.has(x.d) ? ' open' : ''}><summary>${row(x)}</summary>${dayExHtml(x.d)}</details></li>`
+    : `<li>${row(x)}</li>`).join('')}</ul>${more > 0 ? `<button type="button" class="btn-ghost j-more" data-jmore="1">${'Ещё {n}'.replace('{n}', more)}</button>` : ''}</div>`;
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('toggle', e => { const d = e.target && e.target.dataset && e.target.dataset.jday; if (d) { if (e.target.open) JDAY_OPEN.add(d); else JDAY_OPEN.delete(d); } }, true);
+  /* «Ещё 5»: список длиннее, фокус — на первую из показанных тренировок */
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-jmore]'); if (!t) return;
+    const from = jdaysShown; jdaysShown += JDAYS_STEP; renderJournal();
+    const s = document.querySelectorAll('.j-days > ul > li')[from]; const f = s && (s.querySelector('summary') || s); if (f) { if (!f.hasAttribute('tabindex') && f.tagName !== 'SUMMARY') f.tabIndex = -1; f.focus(); }
+  });
 }
 /* Неделя календаря активности начинается с воскресенья там, где так принято (Mike 18: en-US). Только в сборке с датами
    по языку браузера (английская; русская — всегда с понедельника): по региону из navigator.language — США, Канада,
@@ -1353,6 +1380,9 @@ function renderJournal() {
   const byDays = trainingDays();
   entries.sort((a, b) => recentKey(a[1][a[1].length - 1].d, today) < recentKey(b[1][b[1].length - 1].d, today) ? 1 : -1);
   const broken = Keep.broken().length;
+  /* 4.122 (Вера 7): резервная копия и выгрузка — отдельным блоком под тренировками (было — над календарём, первым на телефоне);
+     строка «где хранятся записи» — в нём же, а если записи не сохраняются или хранилище с ошибкой — наверху, как раньше */
+  const storeBad = (Keep.state() !== 'ok' && LOG.mode !== 'cloud') || !!LOG.err, status = `<p class="ls" id="log-status">${statusHtml()}</p>`;
   const tools = `<div class="j-tools">
       ${LOG.canExport ? `<button type="button" class="btn btn-2" id="exp-json">Полная копия</button><button type="button" class="btn btn-2" id="exp-csv">Журнал для Excel</button><button type="button" class="btn btn-2" id="exp-body">Замеры для Excel</button>` : ''}
       <button type="button" class="btn btn-2" data-file-pick="imp-file">Восстановить из копии</button><input type="file" id="imp-file" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true">
@@ -1369,11 +1399,11 @@ function renderJournal() {
         <div><dt>${plural(sets, 'подход', 'подхода', 'подходов')}</dt><dd>${sets}</dd></div>
         <div><dt>${plural(entries.length, 'упражнение', 'упражнения', 'упражнений')}</dt><dd>${entries.length}</dd></div>
       </dl>
-      <p class="ls" id="log-status">${statusHtml()}</p>
-      ${tools}
+      ${storeBad ? status : ''}
     </div>
     <figure class="j-heat"><figcaption class="lb-h">Активность за 12 недель${last ? ` · последняя тренировка ${fmtDay(last, true)}` : ''}</figcaption>${heatmap(new Date(), byDays)}${daysHtml(byDays)}</figure>
-  </header>${entries.length ? muscleLoadHtml() : ''}${bodyHtml()}`;
+  </header>
+  <section class="j-keep" aria-labelledby="j-keep-h"><h2 class="lb-h" id="j-keep-h">${'Резервная копия и выгрузка'}</h2>${storeBad ? '' : status}${tools}</section>${entries.length ? muscleLoadHtml() : ''}${bodyHtml()}`;
   /* упражнение, у которого удалили последнюю запись, остаётся в списке, пока видно «Удалено · Вернуть» */
   const gone = undoLive(LOG.undo);
   if (gone && EXI[gone.id] && !entries.some(([id]) => id === gone.id)) entries.unshift([gone.id, []]);
@@ -1860,9 +1890,26 @@ function whileFocused(sel, ms, fn, hold) {
   };
   setTimeout(tick, ms);
 }
+/* 4.122 (Вера 12): рядом с «Точно удалить?» — «Отмена» (как в переспросе цели и в окне снаряжения): переспрос снимается сразу,
+   фокус — снова на «Удалить». Без ответа переспрос по-прежнему снимается сам через 4 с, пока фокус не на «Точно удалить?» или
+   «Отмена»; подтверждение убирает «Отмена» вместе с переспросом */
 function armDelete(btn, ask, label) {
   btn.classList.add('armed'); btn.textContent = 'Точно удалить?'; btn.setAttribute('aria-label', ask); keepSay(ask);
-  whileFocused(btn, ARM_MS, () => { if (btn.isConnected && btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = 'Удалить'; btn.setAttribute('aria-label', label); } });
+  const next = btn.nextElementSibling, no = next && next.classList.contains('del-no') ? next : document.createElement('button');
+  if (no !== next) { no.type = 'button'; no.className = btn.className.replace(/\barmed\b/, '').trim() + ' del-no'; no.textContent = 'Отмена'; btn.after(no); }
+  const disarm = () => {
+    if (btn.isConnected && btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = 'Удалить'; btn.setAttribute('aria-label', label); }
+    if (no.isConnected) no.remove();
+  };
+  no.onclick = () => { disarm(); if (btn.isConnected) btn.focus(); };
+  btn.addEventListener('click', () => { if (no.isConnected) no.remove(); }, {once:true});
+  const wait = () => setTimeout(() => {
+    if (!btn.isConnected || !btn.classList.contains('armed')) { if (no.isConnected) no.remove(); return; }
+    const f = document.activeElement;
+    if (f === btn || f === no) { f.addEventListener('blur', wait, {once:true}); return; }
+    disarm();
+  }, ARM_MS);
+  wait();
 }
 function focusUndo(sel) { const b = document.querySelector(sel); if (b) b.focus(); }
 function undoExpire(fn, sel, u) { whileFocused(sel, UNDO_MS + 50, fn, u ? t => { u.until = t; } : null); }

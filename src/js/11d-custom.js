@@ -405,7 +405,7 @@ function customSetupHtml() {
   const known = [...new Set(S.customs.map(p => p.group).filter(Boolean))];
   return `<div id="cp-lists">${lists}</div>` + `<div class="cp-acts"><button type="button" class="place place-add" data-cp-new="1">+ План</button><button type="button" class="btn-ghost" data-cp-copy="1">Копия плана</button><button type="button" class="btn-ghost" data-cp-import="1">${ICON.load}<span>Загрузить план</span></button></div>`
     + `<div class="place-tools"><label class="place-name">Название<input id="cp-name" type="text" maxlength="${CUSTOM_NAME}" value="${esc(c.name)}" autocomplete="off"></label>`
-    + (S.customs.length > 1 ? `<button type="button" class="place-del${cpDel ? ' armed' : ''}" data-cp-del="1">${cpDel ? 'Точно удалить?' : 'Удалить план'}</button>` : '') + `</div>`
+    + (S.customs.length > 1 ? `<button type="button" class="place-del${cpDel ? ' armed' : ''}" data-cp-del="1">${cpDel ? 'Точно удалить?' : 'Удалить план'}</button>${cpDel ? `<button type="button" class="place-del del-no" data-cp-del-no="1">${'Отмена'}</button>` : ''}` : '') + `</div>`
     + `<details class="cp-about"${c.group || c.for || c.note || cpAboutOpen ? ' open' : ''}><summary>Программа, для кого, заметка</summary><div class="cp-about-f">
         <label class="place-name">Программа<input id="cp-group" type="text" maxlength="${CUSTOM_TEXT}" list="cp-groups" value="${esc(c.group || '')}" placeholder="Например: Сила, неделя 1" autocomplete="off"><datalist id="cp-groups">${known.map(g => `<option value="${esc(g)}"></option>`).join('')}</datalist></label>
         <label class="place-name">Для кого<input id="cp-for" type="text" maxlength="${CUSTOM_TEXT}" value="${esc(c.for || '')}" placeholder="Имя ученика" autocomplete="off"></label>
@@ -701,8 +701,10 @@ document.addEventListener('click', e => {
     const inp = $('#cp-name'); if (inp) { inp.focus(); inp.select(); }
     return;
   }
+  /* 4.122 (Вера 12): «Точно удалить?» — с «Отмена»; фокус остаётся на кнопке удаления */
+  if (t.dataset.cpDelNo !== undefined) { cpDel = false; renderSetup(); const b = $('[data-cp-del]'); if (b) b.focus(); return; }
   if (t.dataset.cpDel !== undefined) {
-    if (!cpDel) { cpDel = true; return renderSetup(); }
+    if (!cpDel) { cpDel = true; renderSetup(); const b = $('[data-cp-del]'); if (b) b.focus(); return; }
     S.customs = S.customs.filter(c => c.id !== S.custom); ensureCustoms(S); openCustom(S.customs[0].id); return regen();
   }
   if (S.mode !== 'custom' || S.view !== 'plan') return;

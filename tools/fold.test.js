@@ -47,7 +47,8 @@ test('cards: compact folds muscles and the set table, keeps the weight hint; a c
   assert.match(a.cardHtml(it, 0), /^<li class="card open-log"/, 'a card opened by hand stays open after re-rendering');
   a.cardFold.clear(); a.S.fold.cards = 'full';
   html = a.cardHtml(it, 0);
-  assert.match(html, /^<li class="card open-mus open-log"/, 'detailed view opens everything');
+  /* 4.122: и «Подробнее» карточки (мышцы, метки, «История», «↑ ↓») — tools/clarity-4122.test.js */
+  assert.match(html, /^<li class="card open-mus open-log open-more"/, 'detailed view opens everything');
   assert.match(a.logRows(it).html, /data-cfold="log" aria-expanded="true"/);
 });
 

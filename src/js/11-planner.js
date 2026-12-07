@@ -2117,7 +2117,7 @@ function renderSetup() {
     + `<button type="button" class="place place-add" data-place-add="1">+ Место</button>`;
   const others = S.places.filter(p => p.id !== S.place);
   $('#e-place-tools').innerHTML = `<label class="place-name">Название<input id="place-name" type="text" maxlength="24" value="${esc(cur.name)}" autocomplete="off"></label>`
-    + (S.places.length > 1 ? `<button type="button" class="place-del${placeDel ? ' armed' : ''}" data-place-del="1">${placeDel ? 'Точно удалить?' : 'Удалить место'}</button>` : '')
+    + (S.places.length > 1 ? `<button type="button" class="place-del${placeDel ? ' armed' : ''}" data-place-del="1">${placeDel ? 'Точно удалить?' : 'Удалить место'}</button>${placeDel ? `<button type="button" class="place-del del-no" data-place-del-no="1">${'Отмена'}</button>` : ''}` : '')
     + (others.length ? `<label class="place-adapt">Упражнения для этого места<select id="place-adapt"><option value="">Свои — под это место</option>${others.map(p => `<option value="${p.id}"${S.adapt === p.id ? ' selected' : ''}>Те же, что в «${esc(p.name)}», с заменами</option>`).join('')}</select></label>
       <p class="f-note">${S.adapt ? `Упражнения подобраны под «${esc(placeOf(S, S.adapt).name)}»; то, чего здесь нет, заменено ближайшим аналогом — по тому же движению и тем же мышцам.` : 'Упражнения подбираются из того, что есть в этом месте. Можно взять те же, что в другом месте: чего здесь нет, заменится похожим.'}</p>` : '')
     /* место своего плана — его собственное (4.111): выбранное здесь запоминается у открытого плана */
@@ -2294,6 +2294,8 @@ function cardHtml(it, idx) {
   /* подпись миниатюры: что даст нажатие. «Изометрия» в фитнесе — статика (замечание тестера); «3D-вид · 5 ракурсов» — слова
      для знающих (4.118, Галина 10, Кира 12) */
   const view = 'Крупно, со всех сторон';
+  /* 4.122: «Подробнее» — мышцы, метки, «История», «↑ ↓» (11f-fold.js: cardMoreHtml) */
+  const joints = jointsLine(ex, idx), moves = S.mode === 'custom' ? '' : moveButtons(it);
   return `<li class="card${cardFoldClass(ex.id)}" data-ex="${ex.id}" data-slot="${it.slot}">
   <div class="c-top">
     <div class="motion-tile"><button type="button" class="illus" data-fig="${idx}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Увеличить: ${esc(it.name)}, разбор движения — ${view}"><span class="illus-v">${view}</span><span class="illus-zoom" aria-hidden="true">Увеличить ↗</span></button><div class="motion-bar"><span class="motion-caption">Исходное положение</span><button type="button" data-motion-pause="${idx}" aria-label="Пауза: ${esc(it.name)}">Пауза</button></div></div>
@@ -2313,17 +2315,18 @@ function cardHtml(it, idx) {
     <div class="c-map">${muscleMapSvg(lvl, {aria:'Работающие мышцы: ' + ex.pri.map(m => muscleLabel(m, ex, true)).join(', ')})}</div>
     <ul class="mus">${mus}</ul>
   </div>
-  ${jointsLine(ex, idx)}
+  ${joints}
   ${logBlock(it)}
   <div class="c-hist" hidden></div>
   <div class="c-warm">${warmupHtml(it, workWeightOf(it, null))}</div>
   <div class="c-prog">${progressionHint(it)}</div>
   <div class="c-act">
     <button type="button" class="btn-ghost" data-workout="${ex.id}" aria-haspopup="dialog" aria-controls="workout-view">${cardStartHtml(it)}</button>
-    <span class="c-act-r">${S.mode === 'custom' ? '' : moveButtons(it)}<button type="button" class="btn-ghost" data-swap="${it.slot}" aria-expanded="false" aria-controls="sw-pick-${it.slot}">${ICON.swap}<span>Заменить</span><span class="vh">: ${esc(it.name)}</span></button></span>
+    <span class="c-act-r">${moves}<button type="button" class="btn-ghost" data-swap="${it.slot}" aria-expanded="false" aria-controls="sw-pick-${it.slot}">${ICON.swap}<span>Заменить</span><span class="vh">: ${esc(it.name)}</span></button></span>
     <div class="cp-pick sw-pick" id="sw-pick-${it.slot}" role="group" aria-labelledby="sw-pick-${it.slot}-h" hidden></div>
     ${swapDoneHtml(it)}
   </div>
+  ${cardMoreHtml(it, !!joints, !!moves)}
   ${S.mode === 'custom' ? customToolsHtml(it) : ''}
   <details class="tech">
     <summary>Техника выполнения</summary>

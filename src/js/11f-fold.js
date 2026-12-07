@@ -36,7 +36,17 @@ const setupFoldsHere = () => typeof matchMedia === 'function' && matchMedia('(ma
   try { seen = !!(localStorage.getItem(PLAN_SEEN) || localStorage.getItem(STORE)); localStorage.setItem(PLAN_SEEN, '1'); } catch (e) {}
   if (seen && setupFoldsHere()) S.fold.setup = true;
 })();
-const FOLD_GROUPS = ['mus', 'log'];
+/* 4.122 (Вера 5; решение владельца по вопросу 6): «Компактно» — картинка, название, подходы и «Заменить»; мышцы, метки
+   пиковой нагрузки, «История» и «↑ ↓» — в «Подробно» или по касанию «Подробнее» в карточке (группа more). Было: карточка
+   874 px и 15 элементов, ниже экрана телефона. «Начать отсюда» и «Техника выполнения» остаются: первая — в одной строке
+   с «Заменить» (лишней строки нет), во второй — советы по технике и безопасности. «История» видна и с раскрытой записью
+   подходов (она про записи). Проверки — tools/clarity-4122.test.js, tools/ui-check-4122b.mjs */
+const FOLD_GROUPS = ['mus', 'log', 'more'];
+/* строка «Подробнее» карточки: что в ней раскроется */
+function cardMoreHtml(it, joints, moves) {
+  const what = ['мышцы'].concat(joints ? ['нагрузка на суставы'] : [], ['история'], moves ? ['порядок'] : []);
+  return `<button type="button" class="cg-h c-more" data-cfold="more" aria-expanded="${cardOpen('more', it.ex.id)}"><span class="cg-x"><span class="cg-t">Подробнее</span><span class="cg-s">${what.join(', ')}</span></span>${chev}<span class="vh">: ${esc(it.name)}</span></button>`;
+}
 const cardFold = new Map(); /* «группа:упражнение» → раскрыт ли блок в этой карточке, если человек менял его сам */
 function cardOpen(g, id) { const k = g + ':' + id; return cardFold.has(k) ? cardFold.get(k) : ensureFold(S).cards === 'full'; }
 function cardFoldClass(id) { return FOLD_GROUPS.filter(g => cardOpen(g, id)).map(g => ' open-' + g).join(''); }
@@ -86,9 +96,13 @@ function cardsViewHtml() {
 }
 
 /* ---------- шапка плана: нагрузка по мышцам ---------- */
+/* 4.122 (Артём 7): в свёрнутой строке «Подходов на группу мышц: плечи 10,5, …» дробное число было без пояснения — оно под
+   полосами, а они свёрнуты. Есть дробное — под строкой то же пояснение коротко (видно только в свёрнутом виде: в раскрытом
+   есть полное) */
 function loadFoldHead(title, top) {
-  const open = !ensureFold(S).load;
-  return `<button type="button" class="cg-h lb-h" data-lfold="1" aria-expanded="${open}"><span class="cg-x"><span class="cg-t">${title}</span><span class="cg-s">${top}</span></span>${chev}</button>`;
+  const open = !ensureFold(S).load, half = /\d[,.]5\b/.test(top);
+  return `<button type="button" class="cg-h lb-h" data-lfold="1" aria-expanded="${open}"><span class="cg-x"><span class="cg-t">${title}</span><span class="cg-s">${top}</span></span>${chev}</button>`
+    + (half ? `<p class="lb-half">${'Дробное число — подход засчитан наполовину: в упражнении эта мышца помогает.'}</p>` : '');
 }
 function loadTop(rows) { return rows.slice(0, 3).map(([n, v], i) => `${i ? lowFirst(n) : n} ${fmtNum(v)}`).join(', '); }
 

@@ -232,6 +232,8 @@ await page.close();
    приложения и сбрасывается сменой параметров; в своём плане — свои кнопки */
 {
   const o = await open(390), ids = () => o.evaluate(() => [...document.querySelectorAll('.card')].map(c => c.dataset.ex).join());
+  /* 4.122 (Вера 5): «↑ ↓» — в «Подробно» и по «Подробнее» в карточке; компактная карточка — ui-check-4122b.mjs */
+  await o.evaluate(() => setCardsView('full'));
   const a = await ids();
   await o.click('.card:nth-child(1) [data-move][data-d="1"]'); await o.waitForTimeout(100);
   const b = await ids(), A = a.split(','), B = b.split(',');
@@ -2374,6 +2376,8 @@ await (await import('./ui-check-4120b.mjs')).default({ browser, open, check, fak
 await (await import('./ui-check-4121a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 /* 4.121, часть Б: генератор — отдых по роли упражнения, суперсеты, «Сила» опытного дважды в неделю, строки «Нет: …», разгрузка */
 await (await import('./ui-check-4121b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.122, часть Б: картинка итога (с «Поделиться», без него и в рамке, как на Floot), плашка «Здоровье», карточка «Компактно», журнал */
+await (await import('./ui-check-4122b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

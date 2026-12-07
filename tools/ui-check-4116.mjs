@@ -181,7 +181,8 @@ export default async function run({ browser, check, fakeFigures, file, errors })
     check(sum.min >= 18 && /^\d+×\d+(,\d+×\d+)+$/.test(sum.best), `картинка итога: время тренировки и лучший подход каждого упражнения (${JSON.stringify(sum)})`);
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('#wv-share')]);
     const buf = fs.readFileSync(await dl.path());
-    check(buf.readUInt32BE(16) === 1080 && buf.readUInt32BE(20) === 1350 && /Обычно она в папке «Загрузки»/.test(await p.textContent('#wv-share-msg')), 'картинка итога 1080 × 1350 сохранена, сказано, где искать');
+    /* 4.122 (владелец): скачал ли браузер, страница не знает — «если скачал, она в «Загрузках»», а не «сохранена» (ui-check-4122b.mjs) */
+    check(buf.readUInt32BE(16) === 1080 && buf.readUInt32BE(20) === 1350 && /^Если браузер скачал картинку \(lazy-gym-[\d-]+\.png\), она в папке «Загрузки»/.test(await p.textContent('#wv-share-msg')), 'картинка итога 1080 × 1350 скачана, сказано, где искать');
     await ctx.close();
   }
   srv.close();

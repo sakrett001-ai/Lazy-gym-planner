@@ -614,9 +614,35 @@ function adjustRest(d) {
 function stopRest() { clearInterval(T.id); clearTimeout(T.id); RestAlarm.cancel(); $('#timer').hidden = true; $('#t-minus').disabled = false; }
 
 /* ---------- текст для копирования ---------- */
+/* 4.122 (Кира 2): «Нагрузка в подходе» — одной строкой над списком, а не под каждым упражнением. Нагрузка карточки — правило и
+   процент в скобках («оставляйте силы ещё на 1–2 повтора (≈ 71–77% от максимума на 1 повтор)»); процент у упражнений разный (по
+   повторам), правило обычно одно. Над списком — самое частое правило и что значат скобки; у упражнения — его процент в скобках
+   в конце строки; упражнение со своим правилом — своей строкой, как раньше. Шаблон процента — pctText (11-planner.js): так же
+   разбирается и английская сборка */
+function loadSplit(load) {
+  const [pre, post] = pctText('\u0000').split('\u0000'), tail = post + ')', i = load.lastIndexOf(' (' + pre);
+  if (!post || !load.endsWith(tail) || i < 0) return {rule:load, pct:''};
+  return {rule:load.slice(0, i), pct:load.slice(i + 2 + pre.length, load.length - tail.length)};
+}
+/* общее правило нагрузки планов (самое частое) — для строки над списком */
+function loadCommon(plans) {
+  const n = new Map();
+  for (const p of plans) for (const it of (p && p.items) || []) if (it.rx.load) { const r = loadSplit(it.rx.load).rule; n.set(r, (n.get(r) || 0) + 1); }
+  let best = null, k = 0; for (const [r, c] of n) if (c > k) { best = r; k = c; }
+  return best;
+}
+/* строка над списком: правило и, если у упражнений есть проценты, — что значат скобки */
+function loadLine(common, plans) {
+  if (!common) return [];
+  const pct = plans.some(p => ((p && p.items) || []).some(it => it.rx.load && loadSplit(it.rx.load).rule === common && loadSplit(it.rx.load).pct));
+  return [`${'Нагрузка в подходе'}: ${common}` + (pct ? '; ' + 'в скобках у упражнения — {what}'.replace('{what}', pctText('%')) : '')];
+}
 /* 4.121 (Игорь 15): упражнение суперсета без пары — без заголовка (было: строка «A:» над «A. Приседания…» — пустой заголовок, а
    отдыха в тексте не было вовсе); отдых — в его строке, как в классике */
-function blocksText(p) {
+function blocksText(p, common = null) {
+  /* нагрузка упражнения: с общим правилом — процент в скобках в конце его строки; со своим — строкой под ним */
+  const own = r => r.load && (!common || loadSplit(r.load).rule !== common);
+  const tailPct = r => !r.load || own(r) ? '' : (s => s ? ` (${s})` : '')(loadSplit(r.load).pct);
   const lines = [];
   for (const b of p.blocks) {
     if (b.kind === 'pair' && b.items.length > 1) lines.push(`Суперсет ${b.letter}: ${b.sets} ${plural(b.sets, 'круг', 'круга', 'кругов')}, отдых ${fmtRest(b.rest)} после пары`);
@@ -624,13 +650,13 @@ function blocksText(p) {
     for (const it of b.items) {
       const r = it.rx;
       const side = r.uni ? ' на сторону' : '';
-      if (r.static) { const kgS = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : ''; lines.push(`${it.label}. ${it.name} — ${r.series} × 3 × ${r.reps}${r.unit ? ' ' + r.unit : ''}${side}, ${tempoWords(r.tempo)}, без расслабления, отдых ${fmtRest(r.rest)}${r.series > 1 ? `, между сериями ${fmtRest(r.seriesRest)}` : ''}${kgS}`); if (r.load) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`); if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`); continue; }
+      if (r.static) { const kgS = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : ''; lines.push(`${it.label}. ${it.name} — ${r.series} × 3 × ${r.reps}${r.unit ? ' ' + r.unit : ''}${side}, ${tempoWords(r.tempo)}, без расслабления, отдых ${fmtRest(r.rest)}${r.series > 1 ? `, между сериями ${fmtRest(r.seriesRest)}` : ''}${kgS}${tailPct(r)}`); if (own(r)) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`); if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`); continue; }
       const kg = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : '';
       /* темп, заданный в своём плане (Марина 7: в тексте не было темпа) — словами, как в карточке */
       const tempo = r.tempoOwn && r.tempo ? `, ${'темп'}: ${tempoWords(r.tempo)}` : '';
-      lines.push(r.circ ? `${it.label}. ${it.name} — ${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${typeof distDose === 'function' ? distDose(repsShown(r.reps)) : repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' || (b.kind === 'pair' && b.items.length === 1) ? `, отдых ${fmtRest(b.kind === 'pair' ? b.rest : r.rest)}` : ''}${tempo}`);
-      /* нагрузка — как в карточке: запас повторов и процент (Игорь 25: в тексте для клиента её не было) */
-      if (r.load) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`);
+      lines.push((r.circ ? `${it.label}. ${it.name} — ${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${typeof distDose === 'function' ? distDose(repsShown(r.reps)) : repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' || (b.kind === 'pair' && b.items.length === 1) ? `, отдых ${fmtRest(b.kind === 'pair' ? b.rest : r.rest)}` : ''}${tempo}`) + tailPct(r));
+      /* нагрузка — как в карточке: запас повторов и процент (Игорь 25: в тексте для клиента её не было); 4.122 — общая над списком */
+      if (own(r)) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`);
       if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`);
     }
   }
@@ -646,18 +672,20 @@ function placeLine(p = placeOf()) {
 function planText() {
   const G = GOALS[S.goal];
   if (S.mode === 'program' && prog) {
+    const plans = prog.days.map(d => d.plan), L = loadCommon(plans);
     const out = [`${SPLITS[prog.split].name}, ${S.days} ${plural(S.days, 'тренировка', 'тренировки', 'тренировок')} в неделю — ${G.name.toLowerCase()}`,
-      placeLine(), `Неделя ${S.week} из 4: ${prog.week.name.toLowerCase()}. ${prog.week.note}`];
+      placeLine(), `Неделя ${S.week} из 4: ${prog.week.name.toLowerCase()}. ${prog.week.note}`, ...loadLine(L, plans)];
     for (const d of prog.days) {
       out.push('', `${WD_FULL[d.wd]} — ${d.name}${d.plan.items ? `, ≈${d.plan.minutes} мин` : ''}`);
       /* день без упражнений — та же причина, что на экране: оборудование или бережный режим (renderProgram) */
       const body = !d.plan.items && typeof emptyBodyGroups === 'function' && emptyBodyGroups(d.plan.groups || DAY_T[d.tid].g);
-      if (d.plan.items) out.push(...blocksText(d.plan)); else out.push(body ? 'нет упражнений: все подходящие нагружают то, что вы бережёте' : 'нет упражнений с выбранным оборудованием');
+      if (d.plan.items) out.push(...blocksText(d.plan, L)); else out.push(body ? 'нет упражнений: все подходящие нагружают то, что вы бережёте' : 'нет упражнений с выбранным оборудованием');
     }
     return out.join('\n');
   }
   if (S.mode === 'custom') return customPlanText(customOf(), plan).join('\n');
-  return [`${titleFor()} — ${G.name.toLowerCase()}, ${FORMATS[S.format].name.toLowerCase()}, ≈${plan.minutes} мин`, placeLine(), ''].concat(blocksText(plan)).join('\n');
+  const L = loadCommon([plan]);
+  return [`${titleFor()} — ${G.name.toLowerCase()}, ${FORMATS[S.format].name.toLowerCase()}, ≈${plan.minutes} мин`, placeLine(), ...loadLine(L, [plan]), ''].concat(blocksText(plan, L)).join('\n');
 }
 /* свой план c, собранный в p (его настройки — в S): имя, цель, место, неделя, программа, для кого, заметка, упражнения */
 function customPlanText(c, p) {
@@ -667,7 +695,8 @@ function customPlanText(c, p) {
   const about = [c.group ? `${'Программа'}: ${c.group}` : '', c.for ? `${'Для кого'}: ${c.for}` : '', c.from ? `${'От кого'}: ${c.from}` : ''].filter(Boolean);
   if (about.length) head.push(about.join(' · '));
   if (c.note) head.push(`${'Заметка'}: ${c.note.replace(/\n+/g, ' ')}`);
-  return head.concat('', p && p.items ? blocksText(p) : ['План пока пустой.']);
+  const L = p && p.items ? loadCommon([p]) : null;
+  return head.concat(loadLine(L, [p]), '', p && p.items ? blocksText(p, L) : ['План пока пустой.']);
 }
 
 /* ---------- события ---------- */
@@ -723,8 +752,10 @@ document.addEventListener('click', e => {
     const inp = $('#place-name'); if (inp) { inp.focus(); inp.select(); }
     return;
   }
+  /* 4.122 (Вера 12): «Точно удалить?» — с «Отмена»; фокус остаётся на кнопке удаления */
+  if (t.dataset.placeDelNo !== undefined) { placeDel = false; renderSetup(); const b = $('[data-place-del]'); if (b) b.focus(); return; }
   if (t.dataset.placeDel !== undefined) {
-    if (!placeDel) { placeDel = true; return renderSetup(); }
+    if (!placeDel) { placeDel = true; renderSetup(); const b = $('[data-place-del]'); if (b) b.focus(); return; }
     S.places = S.places.filter(p => p.id !== S.place); placeDel = false; ensurePlaces(S); storePlanSetting('place'); return regen();
   }
   /* «Другой вариант» — что поменялось и «Вернуть» (rerollPlan, 12c-swap.js); фокус — на «Вернуть», иначе на самой кнопке */
