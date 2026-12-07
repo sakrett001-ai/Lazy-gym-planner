@@ -214,8 +214,9 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await w.evaluate(() => $('#start-workout').click()); await w.waitForTimeout(150);
     await w.evaluate(() => { $('#wv-kg').value = '60'; $('#wv-reps').value = '5'; $('#wv-done').click(); }); await w.waitForTimeout(80);
     await w.evaluate(() => closeWorkout()); await w.waitForTimeout(80);
-    const sb = await w.evaluate(() => $('#start-workout').textContent);
-    check(/^Сегодня тренировка сделана ✓итог и записи →$/.test(sb), `после завершённой сегодня тренировки — «Сегодня тренировка сделана ✓ · итог и записи →» (${sb})`);
+    /* 4.123 (Тимур 2): «Тренировка сделана ✓ · итог →» одной строкой, «→» неразрывно со словом (было «Сегодня тренировка сделана ✓ · итог и записи →») */
+    const sb = await w.evaluate(() => $('#start-workout').textContent.replace(/\s+/g, ' '));
+    check(/^Тренировка сделана ✓ · итог →$/.test(sb), `после завершённой сегодня тренировки — «Тренировка сделана ✓ · итог и записи →» (${sb})`);
     await w.evaluate(() => $('#start-workout').click()); await w.waitForTimeout(150);
     check(await w.evaluate(() => !$('#wv-finish').hidden), 'нажатие открывает итог');
     await w.close();
