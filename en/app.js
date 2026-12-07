@@ -1,4 +1,4 @@
-window.PODHOD_VERSION='4.122.0';window.PODHOD_BUILD='4.122.0-e65e0689b4ce';window.PODHOD_RENDER={"skin":"8259a603ce","skeleton":"f6e6839165","anatomy":"ca3197c155"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Отжимания от пола"],"diamond":["Отжимания с узкой постановкой рук"],"dip":["Отжимания на брусьях"],"bbbench":["Жим штанги лёжа"],"dbbench":["Жим гантелей лёжа"],"dbincline":["Жим гантелей на наклонной скамье"],"smithincline":["Жим в машине Смита на наклонной скамье"],"dbfly":["Разводка гантелей лёжа"],"cablefly":["Сведение рук в кроссовере"],"pecdeck":["Сведение рук в тренажёре «бабочка»"],"pullup":["Подтягивания"],"bbrow":["Тяга штанги в наклоне"],"dbrow":["Тяга гантели одной рукой"],"dbrowst":["Тяга гантели одной рукой в разножке"],"latpull":["Тяга верхнего блока"],"latpullv":["Тяга верхнего блока V-рукоятью"],"latpulluh":["Тяга верхнего блока обратным хватом"],"cablerow":["Тяга горизонтального блока"],"cablerowwide":["Тяга горизонтального блока широким хватом"],"deadlift":["Становая тяга"],"hyper":["Гиперэкстензия"],"shrug":["Шраги с гантелями"],"bandrow":["Тяга эспандера к поясу сидя"],"dbpress":["Жим гантелей сидя"],"ohp":["Жим штанги стоя"],"latraise":["Махи гантелями в стороны"],"bandlatraise":["Махи с эспандером в стороны"],"frontraise":["Подъём гантелей перед собой"],"facepull":["Тяга каната к лицу"],"pikepush":["Отжимания в упоре углом"],"bbcurl":["Подъём штанги на бицепс"],"dbcurl":["Подъём гантелей на бицепс"],"hammer":["Молотковые сгибания"],"cablecurl":["Сгибание рук на нижнем блоке"],"ropecurl":["Сгибание рук на нижнем блоке с канатом"],"bandcurl":["Сгибание рук с эспандером"],"chinup":["Подтягивания обратным хватом"],"skull":["Французский жим лёжа"],"pushdown":["Разгибание рук на верхнем блоке"],"ropepushdown":["Разгибание рук на верхнем блоке с канатом"],"bandpushdown":["Разгибание рук с эспандером"],"benchdip":["Обратные отжимания от скамьи"],"ohext":["Разгибание гантели из-за головы"],"wristcurl":["Сгибание запястий со штангой"],"farmer":["Прогулка фермера","Прогулка фермера с гирями"],"hang":["Вис на турнике"],"crunch":["Скручивания"],"plank":["Планка на предплечьях"],"sideplank":["Боковая планка"],"legraise":["Подъём ног в висе"],"lyinglegraise":["Подъём ног лёжа"],"cablecrunch":["Скручивания на блоке стоя на коленях"],"hipthrust":["Ягодичный мост со штангой"],"bridge":["Ягодичный мостик"],"kbswing":["Махи гирей"],"kbdeadlift":["Становая тяга с гирей"],"kbswing1":["Махи гирей одной рукой"],"kbclean":["Взятие гири на грудь"],"kbpress":["Жим гири стоя одной рукой"],"kbfrontsquat":["Фронтальные приседания с гирей"],"kbrow":["Тяга гири в наклоне одной рукой"],"kbfloorpress":["Жим гири лёжа на полу"],"kbsnatch":["Рывок гири"],"kbsllift":["Румынская тяга на одной ноге с гирей"],"kbwindmill":["Мельница с гирей"],"kbhalo":["Гало с гирей"],"kbtgu":["Турецкий подъём с гирей"],"bulgarian":["Болгарские выпады"],"stepup":["Зашагивания на скамью"],"rdl":["Румынская тяга","Румынская тяга со штангой","Румынская тяга с гантелями"],"squat":["Приседания со штангой"],"goblet":["Гоблет-приседания","Гоблет-приседания с гирей"],"airsquat":["Приседания с собственным весом"],"lunge":["Сплит-приседания"],"legpress":["Жим ногами"],"legpresshigh":["Жим ногами с высокой постановкой стоп"],"legpresslow":["Жим ногами с низкой постановкой стоп"],"legext":["Разгибание ног в тренажёре"],"smithsquat":["Приседания в машине Смита"],"legcurl":["Сгибание ног лёжа в тренажёре"],"calfraise":["Подъём на носки стоя"],"lpcalf":["Подъём на носки в тренажёре для жима ногами"],"inclinebb":["Жим штанги на наклонной скамье"],"declinebb":["Жим штанги на скамье с обратным наклоном"],"closegrip":["Жим лёжа узким хватом"],"pullover":["Пуловер с гантелью"],"declinepush":["Отжимания с ногами на скамье"],"invrow":["Австралийские подтягивания"],"straightpull":["Пуловер на блоке прямыми руками"],"goodmorning":["Наклоны со штангой на плечах"],"arnold":["Жим Арнольда"],"cablelat":["Отведение руки на нижнем блоке"],"reversefly":["Обратные разведения в «бабочке»"],"bandfacepull":["Тяга эспандера к лицу"],"cableextrot":["Вращение плеча наружу на блоке"],"bandextrot":["Вращение плеча наружу с эспандером"],"preacher":["Сгибание рук на скамье Скотта"],"inclinecurl":["Сгибание рук на наклонной скамье"],"concentration":["Концентрированный подъём на бицепс"],"kickback":["Разгибание руки с гантелью в наклоне"],"declinecrunch":["Скручивания на скамье для пресса"],"captainraise":["Подъём коленей в упоре на локтях"],"hangknee":["Подъём коленей в висе"],"rollout":["Выкатывание ролика с колен"],"sidebend":["Наклоны в сторону с гантелью"],"glutekick":["Отведение ноги назад на нижнем блоке"],"bandlatpull":["Тяга эспандера сверху на коленях"],"bandlegext":["Разгибание ноги сидя с эспандером"],"bandadduct":["Сведение ноги с эспандером"],"bandabduct":["Отведение ноги с мини-петлёй стоя"],"bandbridge":["Ягодичный мостик с мини-петлёй"],"bandfloorpress":["Жим лёжа на полу с эспандером"],"bandfly":["Сведение рук с эспандером у двери"],"sissysquat":["Сисси-присед с опорой о дверной косяк"],"jumpingjack":["Прыжки «ноги врозь»"],"burpee":["Бёрпи"],"mountain":["Скалолаз"],"jumpsquat":["Приседания с выпрыгиванием"],"thruster":["Трастеры с гантелями"],"wallpush":["Отжимания от стены"],"inclinepush":["Отжимания с руками на возвышении"],"kneepush":["Отжимания с колен"],"widepush":["Отжимания с широкой постановкой рук"],"archer":["Отжимания «лучник»"],"declinepike":["Отжимания в упоре углом с ногами на возвышении"],"superman":["Лодочка"],"ytw":["Разведения лёжа «Y-T-W»"],"towelrow":["Тяга полотенца у двери"],"tablerow":["Тяга под столом"],"reversesnow":["Обратные «снежные ангелы»"],"wallsit":["Стульчик у стены"],"revlunge":["Обратные выпады"],"sidelunge":["Боковые выпады"],"copenhagen":["Копенгагенская планка"],"copenhagenknee":["Копенгагенская планка с опорой коленом"],"pistolbox":["Приседания на одной ноге на скамью"],"sllift":["Румынская тяга на одной ноге"],"glutebridge1":["Ягодичный мостик на одной ноге"],"nordic":["Скандинавские сгибания"],"calf1":["Подъём на носок на одной ноге"],"deadbug":["«Мёртвый жук»"],"birddog":["«Птица-собака»"],"hollow":["Удержание «лодочки» на спине"],"bicycle":["«Велосипед»"],"plankup":["Планка с подъёмом на руки"],"chairdip":["Отжимания от стула"],"towelcurl":["Сгибание рук с полотенцем"],"chestpressm":["Жим от груди в тренажёре"],"smithbench":["Жим лёжа в машине Смита"],"cablelowfly":["Сведение рук в кроссовере снизу"],"leverrowm":["Рычажная тяга к поясу"],"tbarrow":["Тяга Т-грифа в наклоне"],"assistpull":["Подтягивания в гравитроне"],"chestrowdb":["Тяга гантелей лёжа на наклонной скамье"],"shoulderpressm":["Жим сидя в тренажёре"],"smithohp":["Жим сидя в машине Смита"],"assistdip":["Отжимания на брусьях в гравитроне"],"cableohext":["Разгибание рук с канатом над головой"],"cablewood":["«Дровосек» на блоке"],"pullthrough":["Протяжка на блоке между ног"],"cablekickback":["Отведение ноги назад на блоке"],"abduction":["Разведение ног в тренажёре"],"adduction":["Сведение ног в тренажёре"],"cableadduct":["Сведение ноги на нижнем блоке"],"hacksquat":["Приседания в гакк-машине"],"seatedcalf":["Подъём на носки сидя"],"standcalf":["Подъём на носки стоя в тренажёре"],"treadmill":["Беговая дорожка"],"bike":["Велотренажёр"],"rower":["Гребной тренажёр"],"elliptical":["Эллиптический тренажёр"],"stairs":["Степпер / лестница"]},"groups":{"chest":["Грудь"],"back":["Спина"],"shoulders":["Плечи"],"biceps":["Бицепс"],"triceps":["Трицепс"],"forearms":["Предплечья"],"abs":["Пресс"],"glutes":["Ягодицы"],"quads":["Квадрицепс"],"adductors":["Приводящие"],"hams":["Задняя поверхность бедра"],"calves":["Икры"],"cardio":["Кардио"]},"muscles":{"chest":["Грудные"],"delt_f":["Передняя дельта"],"delt_s":["Средняя дельта"],"delt_r":["Задняя дельта"],"biceps":["Бицепс"],"triceps":["Трицепс"],"forearms":["Предплечья"],"abs":["Прямая мышца живота"],"obliques":["Косые мышцы живота"],"traps":["Трапеции"],"midback":["Ромбовидные и середина спины"],"lats":["Широчайшие"],"lowback":["Разгибатели спины"],"glutes":["Ягодичные"],"quads":["Квадрицепс"],"hams":["Задняя поверхность бедра"],"calves":["Икры"],"adductors":["Приводящие бедра"],"hipflex":["Сгибатели бедра"],"serratus":["Передняя зубчатая"],"cuff":["Вращательная манжета"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='en';window.PODHOD_LOCALE={"dec":".","plural":"one","dates":"intl","units":"region"};
+window.PODHOD_VERSION='4.123.0';window.PODHOD_BUILD='4.123.0-8c51fd5d3a9b';window.PODHOD_RENDER={"skin":"c45791433e","skeleton":"4bfed04da6","anatomy":"310bf2298a"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Отжимания от пола"],"diamond":["Отжимания с узкой постановкой рук"],"dip":["Отжимания на брусьях"],"bbbench":["Жим штанги лёжа"],"dbbench":["Жим гантелей лёжа"],"dbincline":["Жим гантелей на наклонной скамье"],"smithincline":["Жим в машине Смита на наклонной скамье"],"dbfly":["Разводка гантелей лёжа"],"cablefly":["Сведение рук в кроссовере"],"pecdeck":["Сведение рук в тренажёре «бабочка»"],"pullup":["Подтягивания"],"bbrow":["Тяга штанги в наклоне"],"dbrow":["Тяга гантели одной рукой"],"dbrowst":["Тяга гантели одной рукой в разножке"],"latpull":["Тяга верхнего блока"],"latpullv":["Тяга верхнего блока V-рукоятью"],"latpulluh":["Тяга верхнего блока обратным хватом"],"cablerow":["Тяга горизонтального блока"],"cablerowwide":["Тяга горизонтального блока широким хватом"],"deadlift":["Становая тяга"],"hyper":["Гиперэкстензия"],"shrug":["Шраги с гантелями"],"bandrow":["Тяга эспандера к поясу сидя"],"dbpress":["Жим гантелей сидя"],"ohp":["Жим штанги стоя"],"latraise":["Махи гантелями в стороны"],"bandlatraise":["Махи с эспандером в стороны"],"frontraise":["Подъём гантелей перед собой"],"facepull":["Тяга каната к лицу"],"pikepush":["Отжимания в упоре углом"],"bbcurl":["Подъём штанги на бицепс"],"dbcurl":["Подъём гантелей на бицепс"],"hammer":["Молотковые сгибания"],"cablecurl":["Сгибание рук на нижнем блоке"],"ropecurl":["Сгибание рук на нижнем блоке с канатом"],"bandcurl":["Сгибание рук с эспандером"],"chinup":["Подтягивания обратным хватом"],"skull":["Французский жим лёжа"],"pushdown":["Разгибание рук на верхнем блоке"],"ropepushdown":["Разгибание рук на верхнем блоке с канатом"],"bandpushdown":["Разгибание рук с эспандером"],"benchdip":["Обратные отжимания от скамьи"],"ohext":["Разгибание гантели из-за головы"],"wristcurl":["Сгибание запястий со штангой"],"farmer":["Прогулка фермера","Прогулка фермера с гирями"],"hang":["Вис на турнике"],"crunch":["Скручивания"],"plank":["Планка на предплечьях"],"sideplank":["Боковая планка"],"legraise":["Подъём ног в висе"],"lyinglegraise":["Подъём ног лёжа"],"cablecrunch":["Скручивания на блоке стоя на коленях"],"hipthrust":["Ягодичный мост со штангой"],"bridge":["Ягодичный мостик"],"kbswing":["Махи гирей"],"kbdeadlift":["Становая тяга с гирей"],"kbswing1":["Махи гирей одной рукой"],"kbclean":["Взятие гири на грудь"],"kbpress":["Жим гири стоя одной рукой"],"kbfrontsquat":["Фронтальные приседания с гирей"],"kbrow":["Тяга гири в наклоне одной рукой"],"kbfloorpress":["Жим гири лёжа на полу"],"kbsnatch":["Рывок гири"],"kbsllift":["Румынская тяга на одной ноге с гирей"],"kbwindmill":["Мельница с гирей"],"kbhalo":["Гало с гирей"],"kbtgu":["Турецкий подъём с гирей"],"bulgarian":["Болгарские выпады"],"stepup":["Зашагивания на скамью"],"rdl":["Румынская тяга","Румынская тяга со штангой","Румынская тяга с гантелями"],"squat":["Приседания со штангой"],"goblet":["Гоблет-приседания","Гоблет-приседания с гирей"],"airsquat":["Приседания с собственным весом"],"lunge":["Сплит-приседания"],"legpress":["Жим ногами"],"legpresshigh":["Жим ногами с высокой постановкой стоп"],"legpresslow":["Жим ногами с низкой постановкой стоп"],"legext":["Разгибание ног в тренажёре"],"smithsquat":["Приседания в машине Смита"],"legcurl":["Сгибание ног лёжа в тренажёре"],"calfraise":["Подъём на носки стоя"],"lpcalf":["Подъём на носки в тренажёре для жима ногами"],"inclinebb":["Жим штанги на наклонной скамье"],"declinebb":["Жим штанги на скамье с обратным наклоном"],"closegrip":["Жим лёжа узким хватом"],"pullover":["Пуловер с гантелью"],"declinepush":["Отжимания с ногами на скамье"],"invrow":["Австралийские подтягивания"],"straightpull":["Пуловер на блоке прямыми руками"],"goodmorning":["Наклоны со штангой на плечах"],"arnold":["Жим Арнольда"],"cablelat":["Отведение руки на нижнем блоке"],"reversefly":["Обратные разведения в «бабочке»"],"bandfacepull":["Тяга эспандера к лицу"],"cableextrot":["Вращение плеча наружу на блоке"],"bandextrot":["Вращение плеча наружу с эспандером"],"preacher":["Сгибание рук на скамье Скотта"],"inclinecurl":["Сгибание рук на наклонной скамье"],"concentration":["Концентрированный подъём на бицепс"],"kickback":["Разгибание руки с гантелью в наклоне"],"declinecrunch":["Скручивания на скамье для пресса"],"captainraise":["Подъём коленей в упоре на локтях"],"hangknee":["Подъём коленей в висе"],"rollout":["Выкатывание ролика с колен"],"sidebend":["Наклоны в сторону с гантелью"],"glutekick":["Отведение ноги назад на нижнем блоке"],"bandlatpull":["Тяга эспандера сверху на коленях"],"bandlegext":["Разгибание ноги сидя с эспандером"],"bandadduct":["Сведение ноги с эспандером"],"bandabduct":["Отведение ноги с мини-петлёй стоя"],"bandbridge":["Ягодичный мостик с мини-петлёй"],"bandfloorpress":["Жим лёжа на полу с эспандером"],"bandfly":["Сведение рук с эспандером у двери"],"sissysquat":["Сисси-присед с опорой о дверной косяк"],"jumpingjack":["Прыжки «ноги врозь»"],"burpee":["Бёрпи"],"mountain":["Скалолаз"],"jumpsquat":["Приседания с выпрыгиванием"],"thruster":["Трастеры с гантелями"],"wallpush":["Отжимания от стены"],"inclinepush":["Отжимания с руками на возвышении"],"kneepush":["Отжимания с колен"],"widepush":["Отжимания с широкой постановкой рук"],"archer":["Отжимания «лучник»"],"declinepike":["Отжимания в упоре углом с ногами на возвышении"],"superman":["Лодочка"],"ytw":["Разведения лёжа «Y-T-W»"],"towelrow":["Тяга полотенца у двери"],"tablerow":["Тяга под столом"],"reversesnow":["Обратные «снежные ангелы»"],"wallsit":["Стульчик у стены"],"revlunge":["Обратные выпады"],"sidelunge":["Боковые выпады"],"copenhagen":["Копенгагенская планка"],"copenhagenknee":["Копенгагенская планка с опорой коленом"],"pistolbox":["Приседания на одной ноге на скамью"],"sllift":["Румынская тяга на одной ноге"],"glutebridge1":["Ягодичный мостик на одной ноге"],"nordic":["Скандинавские сгибания"],"calf1":["Подъём на носок на одной ноге"],"deadbug":["«Мёртвый жук»"],"birddog":["«Птица-собака»"],"hollow":["Удержание «лодочки» на спине"],"bicycle":["«Велосипед»"],"plankup":["Планка с подъёмом на руки"],"chairdip":["Отжимания от стула"],"towelcurl":["Сгибание рук с полотенцем"],"chestpressm":["Жим от груди в тренажёре"],"smithbench":["Жим лёжа в машине Смита"],"cablelowfly":["Сведение рук в кроссовере снизу"],"leverrowm":["Рычажная тяга к поясу"],"tbarrow":["Тяга Т-грифа в наклоне"],"assistpull":["Подтягивания в гравитроне"],"chestrowdb":["Тяга гантелей лёжа на наклонной скамье"],"shoulderpressm":["Жим сидя в тренажёре"],"smithohp":["Жим сидя в машине Смита"],"assistdip":["Отжимания на брусьях в гравитроне"],"cableohext":["Разгибание рук с канатом над головой"],"cablewood":["«Дровосек» на блоке"],"pullthrough":["Протяжка на блоке между ног"],"cablekickback":["Отведение ноги назад на блоке"],"abduction":["Разведение ног в тренажёре"],"adduction":["Сведение ног в тренажёре"],"cableadduct":["Сведение ноги на нижнем блоке"],"hacksquat":["Приседания в гакк-машине"],"seatedcalf":["Подъём на носки сидя"],"standcalf":["Подъём на носки стоя в тренажёре"],"treadmill":["Беговая дорожка"],"bike":["Велотренажёр"],"rower":["Гребной тренажёр"],"elliptical":["Эллиптический тренажёр"],"stairs":["Степпер / лестница"]},"groups":{"chest":["Грудь"],"back":["Спина"],"shoulders":["Плечи"],"biceps":["Бицепс"],"triceps":["Трицепс"],"forearms":["Предплечья"],"abs":["Пресс"],"glutes":["Ягодицы"],"quads":["Квадрицепс"],"adductors":["Приводящие"],"hams":["Задняя поверхность бедра"],"calves":["Икры"],"cardio":["Кардио"]},"muscles":{"chest":["Грудные"],"delt_f":["Передняя дельта"],"delt_s":["Средняя дельта"],"delt_r":["Задняя дельта"],"biceps":["Бицепс"],"triceps":["Трицепс"],"forearms":["Предплечья"],"abs":["Прямая мышца живота"],"obliques":["Косые мышцы живота"],"traps":["Трапеции"],"midback":["Ромбовидные и середина спины"],"lats":["Широчайшие"],"lowback":["Разгибатели спины"],"glutes":["Ягодичные"],"quads":["Квадрицепс"],"hams":["Задняя поверхность бедра"],"calves":["Икры"],"adductors":["Приводящие бедра"],"hipflex":["Сгибатели бедра"],"serratus":["Передняя зубчатая"],"cuff":["Вращательная манжета"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='en';window.PODHOD_LOCALE={"dec":".","plural":"one","dates":"intl","units":"region"};
 /* ===================== SVG-ФИГУРА: общие помощники ===================== */
 const D2R = Math.PI / 180;
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -432,7 +432,8 @@ function rescueDownload(name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(rescueObject())], {type:'application/json'}));
   a.download = name || 'lazy-gym-rescue.json'; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  /* ссылка живёт минуту, а не 1,5 с (4.123, как у копии журнала: 13-log.js, saveFile) */
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
 }
 /* экран спасения: без функций приложения (они могли не загрузиться) */
 /* Заставка загрузки (Артём 7, Кира 8, Виктор 11): пока код приложения грузится и запускается, вместо полупустого каркаса с
@@ -12256,12 +12257,12 @@ function catalogVectorGroup(svg,anim,camera){
 function createMotionFigure(anim,opts){
  if(!window.GymVolume||!anim.catalogRig)return buildFigure(anim,opts);
  anim=catalogAnimFor(anim,opts.has);
- let f=window.GymVolume.create({...opts,data:(t,index,coarse,lean)=>catalogVolumeData(anim,t,index,opts.has,coarse,lean),color:muscleColor,joints:motionPrefs.joints,stress:opts.stress??motionPrefs.stress,
+ let f=window.GymVolume.create({...opts,data:(t,index,coarse,lean)=>catalogVolumeData(anim,t,index,opts.has,coarse,lean),color:muscleColor,joints:motionPrefs.joints,jointsMq:motionPrefs.jointsMq,stress:opts.stress??motionPrefs.stress,
   trace:Array.from({length:41},(_,i)=>anim.catalogRig(i/40).gripL),vectors:catalogVectors(anim),vectorFrame:catalogVectorFrame});
  if(!f){
   f=buildFigure(anim,opts);const svg=f.svg,root=document.createElement('div');root.className='volume-figure';root.setAttribute('role','img');root.setAttribute('aria-label',opts.label);root.dataset.renderer='svg';root.dataset.camera=opts.camera||'above';root.append(svg);f.svg=root;
   const at=f.at;f.at=(t,frame)=>{at(t,frame);root.dataset.pose=String(t);root.dataset.phase=String(frame?.index||0);};
-  const setJoints=show=>svg.classList.toggle('show-joints',!!show);f.setJoints=setJoints;setJoints(motionPrefs.joints);f.at(opts.t||0);
+  const setJoints=show=>svg.classList.toggle('show-joints',!!show);f.setJointsMq=setJoints;f.setJoints=()=>{};setJoints(motionPrefs.jointsMq); /* без объёмной графики фигура — манекен (4.123) */f.at(opts.t||0);
  }
  /* свободная камера (разбор, экран тренировки): сцену можно повернуть, приблизить и сдвинуть жестами и клавишами */
  if(f.orbit){f.svg.setAttribute('role','application');f.svg.setAttribute('aria-roledescription','3D scene');f.svg.setAttribute('aria-description','Arrow keys rotate, plus and minus zoom, 0 restores the view');}
@@ -14996,14 +14997,15 @@ function weekKinds(tmpl, dayG, twice = null, wd = null) {
 
 /* ---------- отрисовка ---------- */
 const $ = (sel, root = document) => root.querySelector(sel);
+/* 4.123 (Тимур 15): одна толщина линии у значков поля 20 × 20 — 1,8 (было 1,7, 1,8 и 2) */
 const ICON = {
   swap:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h10l-3-3M16 13H6l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  dice:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor"/><circle cx="12.8" cy="12.8" r="1.3" fill="currentColor"/><circle cx="10" cy="10" r="1.3" fill="currentColor"/></svg>',
-  copy:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
-  loop:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 15 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  dice:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor"/><circle cx="12.8" cy="12.8" r="1.3" fill="currentColor"/><circle cx="10" cy="10" r="1.3" fill="currentColor"/></svg>',
+  copy:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  loop:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 8.5A6 6 0 1 0 15 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   chart:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16h14M5 13l3.5-4 3 2.5L16 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  cal:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 8h14M7 2.5v3M13 2.5v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
-  save:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h8l3 3v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 3v4h6V3M7 17v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+  cal:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 8h14M7 2.5v3M13 2.5v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  save:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h8l3 3v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 3v4h6V3M7 17v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   share:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3M6.5 6.5 10 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v6h10v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   load:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M6.5 9.5 10 13l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v4h10v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -16847,7 +16849,7 @@ function planOutHtml() {
   const radio = (v, label, on, dis) => `<label class="po-opt"><input type="radio" name="po-scope" value="${v}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${label}</span></label>`;
   /* «Поделиться» — текст со ссылкой через системное меню (Кира 1): его умеют и телефоны без отправки файлов */
   const share = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-  return `<form method="dialog" class="gear po">
+  return `<form method="dialog" class="gear po">${dlgX()}
     <h2>${'Export plan'}</h2>
     <p class="gear-hint">${'The .json file opens in Lazy Gym Planner on any device: “Custom plan” → “Import plan”. It includes the place and the “Protect joints” marks; the log is not included.'}</p>
     <p class="gear-hint">${'The text and “Share” come with a link that opens the plan right away, no file needed. The link has no “Protect joints” marks — its exercises already include the swaps.'}</p>
@@ -16907,7 +16909,7 @@ async function planOutAction(kind) {
     return;
   }
   const r = await saveFile(name, text, 'application/json');
-  msg.textContent = r === 'ok' ? `File saved: ${name}` : r === 'declined' ? 'Save canceled.' : 'Saving the file failed.';
+  msg.textContent = r === 'ok' ? `File saved: ${name}` : r === 'sent' ? savedWhere(name) : r === 'declined' ? 'Save canceled.' : 'Saving the file failed.';
 }
 
 /* ---------- окно загрузки: файл, вставленный текст или ссылка ---------- */
@@ -16966,7 +16968,7 @@ function planInHtml() {
         + (p.items.length ? `<details class="pi-items"${one ? ' open' : ''}><summary>${'Exercises'}</summary><ol>${planInItems(p)}</ol></details>` : '') + `</div>`; }).join('')}</fieldset>
       ${typeof planInMarksHtml === 'function' ? planInMarksHtml(r) : ''}`;
   }
-  return `<form method="dialog" class="gear pi">
+  return `<form method="dialog" class="gear pi">${dlgX()}
     <h2>${link ? 'Plan from a link' : 'Import plan'}</h2>${planInWho(r)}
     ${(h => h ? `<p class="gear-hint">${h}</p>` : '')(planInHint(r, link)) /* 4.116: текст — 11m-plan-link.js (Кира 12, Елена 13, Кира 6) */}
     ${link ? '' : `<button type="button" class="btn btn-2 pi-file" data-file-pick="pi-file">${'Choose file'}</button><input type="file" id="pi-file" accept=".json,application/json,text/plain" hidden tabindex="-1" aria-hidden="true">
@@ -18665,20 +18667,25 @@ function healthTopic(t) {
 }
 /* строки, которые видны всегда: стоп-сигналы, «согласуйте с врачом», что делать при дурноте и при падении сахара */
 const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR;
+/* 4.123 (Тимур 5; решение по плану 4.118): стоп-сигналы — первым абзацем сразу под заголовком плашки, до «Вы отметили…»; затем
+   отмеченное и «спросите врача», остальное, что на виду, и «Подробнее». Слова прежние — меняется только порядок. Плашка — на жёлтых
+   токенах --warn-bg / --warn-ink, абзац стоп-сигналов — с красной чертой слева (красный — только опасное: 29-gentle.css) */
+const healthStop = t => t === HEART_STOP || t === PREG_STOP;
 function healthHtml() {
   const list = ensureHealth(S);
   if (!list.length) return '';
   /* до осмотра врача (боль в груди, обмороки) наверху — «не тренируйтесь»: о враче беременности — строкой, как раньше */
   const preg = list.includes('pregnant'), hold = medHold();
-  /* стоп-сигналы — последним пунктом видимого списка; при беременности — общий абзац с её признаками (PREG_STOP) */
+  /* стоп-сигналы (последний элемент tips) — первым абзацем плашки (4.123); при беременности — общий абзац с её признаками (PREG_STOP) */
   const tips = [preg && !list.includes('heart') ? PREG_BREATH : BREATH_MED].concat(list.some(id => PULSE_MED_MARKS.includes(id)) ? [PULSE_MED] : [], preg && hold ? [PREG_DOC] : [],
     [...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], preg ? PREG_STOP : HEART_STOP);
-  const keep = tips.filter(healthKeep), more = tips.filter(t => !healthKeep(t)), age = healthAgeAsk();
+  const stop = tips.find(healthStop), keep = tips.filter(t => healthKeep(t) && !healthStop(t)), more = tips.filter(t => !healthKeep(t)), age = healthAgeAsk();
   const topics = [...new Set(more.map(healthTopic).filter(Boolean).concat(age ? ['age'] : []))];
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Health: talk to your doctor first</summary>
+    <p class="hb-stop">${esc(stop)}</p>
     <p><b>You marked:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'Do not exercise until a doctor has examined you.' : preg ? PREG_DOC : 'Ask your doctor what kind of exercise suits you.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
     ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
-    <ul class="hb-keep">${keep.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    ${keep.length ? `<ul class="hb-keep">${keep.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <details class="hb-more"${healthMore ? ' open' : ''}><summary>${topics.length ? 'Details: {what}'.replace('{what}', topics.join(', ')) : 'Details'}</summary>
     ${S.goal === 'gentle' ? `<p>${'For now the goal is “Easy” — light weight, slow.'}</p>` : ''}${age ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}${more.length ? `<ul>${more.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <p class="gentle-warn">Your answers are stored on this device only. You can change them in the settings, under “Health”.</p></details></details>`;
@@ -19514,6 +19521,11 @@ if (motionPrefs.vectorsV !== 2) { motionPrefs.vectors = false; motionPrefs.vecto
 if (![.25,.5,1].includes(+motionPrefs.speed)) motionPrefs.speed = .5;
 if(typeof motionPrefs.muscles!=='boolean')motionPrefs.muscles=true;
 if(typeof motionPrefs.stress!=='boolean')motionPrefs.stress=true;
+/* 4.123 (Тимур 6, решение владельца по вопросу 8 плана 4.118): точки суставов на «Манекене» по умолчанию скрыты — свой выбор
+   jointsMq; флажок «Суставы» в разборе включает их. В «Скелете» и «Анатомии» — прежний выбор joints (по умолчанию видны).
+   Флажок показывает и меняет выбор того вида, что сейчас в разборе. Красные метки нагрузки (stress) — отдельно, их это не касается */
+if(typeof motionPrefs.jointsMq!=='boolean')motionPrefs.jointsMq=false;
+const jointsPrefKey=view=>view==='mannequin'?'jointsMq':'joints';
 /* с 4.30.0 основной вид разбора — «Анатомия» (кости и мышцы в почти невидимом силуэте); прежние флажки «Скелет» и
    «Анатомия мышц» заменены выбором вида — один раз ставим анатомию, дальше выбор человека запоминается */
 if (motionPrefs.viewV !== 1) { motionPrefs.view = 'anatomy'; motionPrefs.viewV = 1; delete motionPrefs.skeleton; delete motionPrefs.anatomy; try { localStorage.setItem('podhod.motion.v2', JSON.stringify(motionPrefs)); } catch (e) {} }
@@ -19936,7 +19948,7 @@ function selectMotion(it, clock=0) {
   $('#mv-exercise').value=it.ex.id;
   $('#mv-tools').innerHTML=cpKeepHtml(it.ex.id,'mv');
   $('#mv-view').textContent=CAMERA3[motionCamera(it.ex)].label;
-  $('#mv-speed').value=String(motionPrefs.speed);$('#mv-joints').checked=!!motionPrefs.joints;$('#mv-trace').checked=!!motionPrefs.trace;$('#mv-vectors').checked=!!motionPrefs.vectors;
+  $('#mv-speed').value=String(motionPrefs.speed);$('#mv-joints').checked=!!motionPrefs[jointsPrefKey(figureView())];$('#mv-trace').checked=!!motionPrefs.trace;$('#mv-vectors').checked=!!motionPrefs.vectors;
   $('#mv-tempo').textContent=it.ex.anim.hold?'Hold the position and breathe steadily.':it.ex.anim.timing||it.ex.g==='cardio'||it.ex.kind?'The rhythm is shown schematically. Slowing it down helps you study the movement.':it.rx.static?`Constant tension: ${tempoWords(it.rx.tempo)}, no pauses; the working part of the range is shown — no lockout at the top and no relaxing at the bottom.`:tempoWords(it.rx.tempo)?`Planned tempo: ${tempoWords(it.rx.tempo)}. Playback speed doesn’t change the tempo.`:'Tempo: smooth, no jerking. Playback speed doesn’t change the tempo.';
   const level={};it.ex.pri.forEach(m=>level[m]=1);it.ex.sec.forEach(m=>{if(!level[m])level[m]=.38;});
   $('#mv-muscles').innerHTML=muscleMapSvg(level,{labels:true,aria:'Primary and secondary muscles'});
@@ -19971,6 +19983,7 @@ function applyFigureView(F=detailMotion){
   const group=$('#mv-figure'),note=$('#mv-figure-note');if(!group)return;
   const list=F?[F.f,F.extra].filter(Boolean):[],able=list.length>0&&list.every(f=>typeof f.setLayers==='function');
   const view=able?figureView():'mannequin';
+  $('#mv-joints').checked=!!motionPrefs[jointsPrefKey(view)];
   for(const b of group.querySelectorAll('[data-mv-figure]')){const off=!able&&b.dataset.mvFigure!=='mannequin';b.disabled=off;b.title=off?'Requires 3D graphics (WebGL)':'';b.setAttribute('aria-pressed',String(b.dataset.mvFigure===view));}
   const say=text=>{note.textContent=text;note.hidden=!text;};
   if(view==='mannequin'){for(const f of list)f.setLayers?.(null,null);say('');return;}
@@ -20045,7 +20058,9 @@ function setupMotionViewer() {
   $('#mv-progress').addEventListener('input',e=>{if(!detailMotion)return;const m=motionFrame(detailMotion);detailMotion.paused=true;detailMotion.clock=Number(e.target.value)/1000*(m.total-1);paintMotion(detailMotion,true);});
   $('#mv-speed').addEventListener('change',e=>{motionPrefs.speed=Number(e.target.value);saveMotionPrefs();});
   $('#mv-exercise').addEventListener('change',e=>selectMotion(previewItem(e.target.value)));
-  $('#mv-joints').addEventListener('change',e=>{motionPrefs.joints=e.target.checked;if(detailMotion)for(const f of [detailMotion.f,detailMotion.extra].filter(Boolean)){f.svg.classList.toggle('show-joints',e.target.checked);f.setJoints?.(e.target.checked);}saveMotionPrefs();});
+  /* «Суставы»: выбор того вида, что в разборе (jointsPrefKey); без объёмной графики фигура — манекен */
+  $('#mv-joints').addEventListener('change',e=>{const on=e.target.checked,F=detailMotion,list=F?[F.f,F.extra].filter(Boolean):[],able=list.length>0&&list.every(f=>typeof f.setLayers==='function'),key=jointsPrefKey(able?figureView():'mannequin');
+    motionPrefs[key]=on;for(const f of list){if(key==='jointsMq'){f.setJointsMq?.(on);if(!f.setJointsMq)f.svg.classList.toggle('show-joints',on);}else f.setJoints?.(on);}saveMotionPrefs();});
   $('#mv-vectors').addEventListener('change',e=>{motionPrefs.vectors=e.target.checked;if(detailMotion)for(const f of [detailMotion.f,detailMotion.extra].filter(Boolean))f.setVectors(e.target.checked);saveMotionPrefs();});
   $('#mv-trace').addEventListener('change',e=>{motionPrefs.trace=e.target.checked;if(detailMotion)for(const f of [detailMotion.f,detailMotion.extra].filter(Boolean))f.setTrace(e.target.checked);saveMotionPrefs();});
   $('#mv-muscle-toggle').addEventListener('change',e=>changeMusclePreference(e.target.checked));
@@ -20527,7 +20542,7 @@ const RestAlarm = (() => {
     }
     paintPrefs();
   }
-  function paintButton(b) { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '🔔' : '🔕'; b.title = on ? 'Timer sound is on' : 'Timer sound is off'; }
+  function paintButton(b) { b.setAttribute('aria-pressed', String(on)); b.innerHTML = uiIcon(on ? 'bell' : 'bellOff'); b.title = on ? 'Timer sound is on' : 'Timer sound is off'; }
   function paintPrefs() {
     for (const b of document.querySelectorAll('[data-rest-mode]')) b.setAttribute('aria-pressed', String(b.dataset.restMode === mode));
     for (const c of document.querySelectorAll('[data-rest-warn]')) c.checked = warn;
@@ -22435,6 +22450,12 @@ function journalTabPaint() {
 }
 
 /* ---------- экспорт и восстановление ---------- */
+/* Файл: 'ok' — сохранён (приложение внутри Claude: хранилище загрузок ответило), 'sent' — ссылка скачивания нажата, 'declined',
+   'fail'. 4.123 (ревью 4.122 Б, вопрос 1 — принято): после 'sent' не пишем «сохранена» — скачал ли браузер файл, страница не
+   узнает (у ссылки download нет ни ответа, ни ошибки); текст — как у картинки итога (14c-share-card.js): «если браузер скачал
+   файл — он в «Загрузках»» (savedWhere). Ссылка на файл живёт минуту, а не 1,5 с: браузер, который спросил, куда сохранить
+   (или «Скачать файл ещё раз?» — тот же файл в тот же день), начинал скачивание по уже отозванной ссылке и молча его срывал —
+   так в 4.122 не сохранялась картинка итога на телефоне */
 async function saveFile(name, text, mime) {
   if (LOG.dl) {
     try { await LOG.dl.save({filename:name, data:text}); return 'ok'; }
@@ -22444,11 +22465,13 @@ async function saveFile(name, text, mime) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], {type:mime}));
     a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    return 'ok';
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+    return 'sent';
   }
   return 'fail';
 }
+/* где искать скачанный файл — тем же текстом, что у картинки итога */
+const savedWhere = name => 'If your browser downloaded the file ({name}), it’s in your Downloads folder (on Android: Files or My Files → Downloads).'.replace('{name}', name);
 /* Таблица для Excel: подход — строка. Вес — одного снаряда (как записан); «Левая» и «Правая» — у подходов с Л/П
    («12×10», у удержаний — секунды), основные вес и повторы тогда — слабая сторона; общий вес — последний столбец,
    у подходов без внешнего веса пусто. Разделитель — как ждёт Excel языка (Mike 3): где десятичная запятая (русская версия) —
@@ -22484,12 +22507,14 @@ function csvText() {
 /* имя копии одно на обоих языках, латиницей, как остальные файлы lazy-gym-… (решение владельца по 4.107, вопрос 9) */
 const backupStem = () => 'lazy-gym-backup';
 async function exportLog(kind) {
-  const msg = $('#j-msg'), d = todayKey();
-  const r = kind === 'csv' ? await saveFile(`lazy-gym-log-${d}.csv`, csvText(), 'text/csv')
-    : await saveFile(`${backupStem()}-${d}.json`, JSON.stringify(backupObject()), 'application/json');
-  if (msg) msg.textContent = r === 'ok' ? (kind === 'csv' ? (csvSep() === ';' ? 'Spreadsheet saved. Open it in Excel: columns are separated by semicolons.' : 'Table saved. Open it in Excel: columns are separated by commas.') : 'Full backup saved. You can restore everything from it right here, on any device.')
+  const msg = $('#j-msg'), d = todayKey(), csv = kind === 'csv', name = csv ? `lazy-gym-log-${d}.csv` : `${backupStem()}-${d}.json`;
+  const r = csv ? await saveFile(name, csvText(), 'text/csv') : await saveFile(name, JSON.stringify(backupObject()), 'application/json');
+  if (msg) msg.textContent = r === 'ok' ? (csv ? (csvSep() === ';' ? 'Spreadsheet saved. Open it in Excel: columns are separated by semicolons.' : 'Table saved. Open it in Excel: columns are separated by commas.') : 'Full backup saved. You can restore everything from it right here, on any device.')
+    : r === 'sent' ? `${savedWhere(name)} ${csv ? exportCsvHow() : 'You can restore everything from this backup right here, on any device.'}`
     : r === 'declined' ? 'Save canceled.' : 'Couldn’t save the file.';
 }
+/* таблица для Excel скачана: чем разделены столбцы (журнал и замеры) */
+const exportCsvHow = () => csvSep() === ';' ? 'Open it in Excel: columns are separated by semicolons.' : 'Open it in Excel: columns are separated by commas.';
 /* ---------- восстановление из копии: сначала — что будет, и выбор для планов и настроек (Ксения 4) ---------- */
 let restorePending = null; /* {obj, cut, log, body, settings, heart, choice} */
 function importLog(file) {
@@ -24586,10 +24611,14 @@ function workoutSavedStatic(o){
 }
 function yesterdayKey(){const d=new Date();d.setDate(d.getDate()-1);return dayKey(d);}
 const doneOfText=(n,total)=>`${n} ${'of'} ${total} ${plural(total,'sets','sets','sets')}`;
+/* 4.123 (Тимур 2): подпись — одной строкой при 360–390 px, «→» и «✓» неразрывно со словом (при шрифте 200 % строка может
+   перенестись, но стрелка одна на строке не остаётся); число подходов — второй строкой мелко (49-ui-4123b.css). Было:
+   «Сегодня тренировка сделана ✓ · итог и записи →» и «Продолжить тренировку →» — в две строки, стрелка одна на второй */
 function workoutStartHtml(w=workoutPlanState()){
-  return w.kind==='continue'?`${'Continue workout →'}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
-    :w.kind==='done'&&w.part?`${'Workout finished ✓'}<small class="wip-n">${doneOfText(w.done,w.total)} · ${'summary and entries →'}</small>`
-    :w.kind==='done'?`${'Today’s workout is done ✓'}<small class="wip-n">${'summary and entries →'}</small>`:'Start workout →';
+  const t=s=>`<span class="wip-t">${s}</span>`;
+  return w.kind==='continue'?`${t(`${'Continue workout'}&nbsp;→`)}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
+    :w.kind==='done'&&w.part?`${t(`${'Workout complete'}&nbsp;✓ · ${'summary'}&nbsp;→`)}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
+    :w.kind==='done'?t(`${'Workout done'}&nbsp;✓ · ${'summary'}&nbsp;→`):t(`${'Start workout'}&nbsp;→`);
 }
 /* 4.122 (владелец, п. 3): тренировка идёт — под кнопкой тихая строка «Завершить тренировку»; касание — переспрос «Сделано 3 из 10.
    Завершить тренировку?» с «Завершить» и «Отмена» (новая кнопка — потому что закончить раньше, чем сделаны все подходы,
@@ -24852,7 +24881,7 @@ function workoutShow(index){
   holdSetup(s,sg);
   const cue=MOTION_FOCUS[ex.id];$('#wv-setup').textContent=cue?.setup||ex.tech[0];$('#wv-control').textContent=cue?.control||ex.tech[1];$('#wv-breath').textContent=ex.breath;
   disposeMotion(workout.motion);workout.motion={it,f:null,clock:0,paused:reduceMotion,durations:motionDurations(it)};$('#wv-angle').textContent=CAMERA3[motionCamera(ex)].label;
-  $('#wv-motion').textContent=reduceMotion?'Play':'Pause';mountWorkoutCameras();
+  wvToolPaint($('#wv-motion'),reduceMotion?'Play':'Pause',reduceMotion?'play':'pause');mountWorkoutCameras();
   $('#wv-prev').disabled=workout.index===0;$('#wv-next').disabled=workout.index===workout.queue.length-1;
   Heart.set(s);paintWorkoutEnd();
   saveWorkout();workoutTick();
@@ -25198,7 +25227,7 @@ function paintRestPause(){
   const p=!!workout.restPaused,over=!!workout.restOver,b=$('#wv-rest-pause');
   $('#wv-rest-heading').textContent=over?'Ready for your next set':p?'Rest paused':'Rest';
   $('#wv-rest-over').textContent=p?'The clock is stopped — ▶ resumes the rest':'';$('#wv-rest').classList.toggle('is-paused',p);
-  if(b){b.setAttribute('aria-pressed',String(p));b.textContent=p?'▶':'⏸';b.disabled=over&&!p;}
+  if(b){b.setAttribute('aria-pressed',String(p));b.innerHTML=uiIcon(p?'play':'pause');b.disabled=over&&!p;}
 }
 function workoutRestPause(){
   const now=Date.now(),r=restPauseToggle(workout.restUntil,workout.restPaused,now);
@@ -25511,7 +25540,7 @@ function setupWorkout(){
     if(t.id==='wv-rest-pause'){workoutRestPause();return;}
     /* ±15 с на паузе — от момента паузы (время стоит), сигнал — после «▶» */
     if(t.dataset.wvRest){const end=restAdjust(workout.restUntil,restClock(workout.restPaused,Date.now()),Number(t.dataset.wvRest));if(end!==workout.restUntil){workout.restUntil=end;if(!workout.restPaused)RestAlarm.arm(end,{from:workout.restFrom||undefined});saveWorkout();workoutTick();}return;}
-    if(t.id==='wv-motion'){const m=workout.motion;m.paused=!m.paused;t.textContent=m.paused?'Play':'Pause';return;}
+    if(t.id==='wv-motion'){const m=workout.motion;m.paused=!m.paused;wvToolPaint(t,m.paused?'Play':'Pause',m.paused?'play':'pause');return;}
     if(t.id==='wv-technique'){workoutCapture();if(workout.motion)openMotionItem(workout.motion.it,workout.motion.clock);}
   });
 }
@@ -25536,7 +25565,7 @@ function mountDetailCameras(){
     пары — та же сцена первой фигуры (share): без второго WebGL-контекста и второй сборки шейдеров */
  const m=motionFrame(F),layers=detailLayers(ex),make=(camera,share)=>{
   const f=createMotionFigure(a,{primary:ex.pri,has:F.it.has,ratio:1.15,t:m.t,label:F.it.name,camera,muscles:motionPrefs.muscles,interactive:true,onCamera:paintDetailCamera,onGesture:orbitGesture,layers,share});
-  f.svg.classList.toggle('show-joints',!!motionPrefs.joints);f.setTrace(!!motionPrefs.trace);f.setVectors(!!motionPrefs.vectors);return f;
+  f.svg.classList.toggle('show-joints',!!motionPrefs.jointsMq);f.setTrace(!!motionPrefs.trace);f.setVectors(!!motionPrefs.vectors);return f;
  };
  F.f=make(key);$('#mv-stage').replaceChildren(F.f.svg);
  $('#mv-camera-controls').hidden=cameras.length<2;
@@ -26584,23 +26613,23 @@ function cardTiles(sum) {
 async function cardFonts() {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) return;
   const sample = 'Workout Lazy Gym 0123456789';
-  try { await Promise.all(["400 60px 'Russo One'", "600 40px 'Golos Text'", "500 36px 'Golos Text'", "500 30px 'JetBrains Mono'"].map(f => document.fonts.load(f, sample))); } catch (e) {}
+  try { await Promise.all(["400 60px 'Russo One'", "600 40px 'Golos Text'", "500 36px 'Golos Text'", "500 28px 'Golos Text'"].map(f => document.fonts.load(f, sample))); } catch (e) {}
 }
 async function shareCardBlob(sum) {
   await cardFonts();
   const cv = document.createElement('canvas'); cv.width = CARD_W; cv.height = CARD_H;
   const g = cv.getContext('2d'); if (!g) return null;
-  const C = {bg:'#ECEFF3', card:'#FFFFFF', ink:'#141A23', muted:'#5B6574', line:'#DCE1E8', hot:'#C92723', accent:'#2347C8', good:'#1B7749', soft:'#E2F4EA'};
-  const DISP = "'Russo One', 'Arial Black', sans-serif", BODY = "'Golos Text', system-ui, sans-serif", MONO = "'JetBrains Mono', ui-monospace, monospace";
+  const C = {bg:'#ECEFF3', card:'#FFFFFF', ink:'#141A23', muted:'#5B6574', line:'#DCE1E8', cat:'#B24B00', accent:'#2347C8', good:'#1B7749', soft:'#E2F4EA'};
+  const DISP = "'Russo One', 'Arial Black', sans-serif", BODY = "'Golos Text', system-ui, sans-serif";
   const X = 72, W = CARD_W - 2 * X;
   g.fillStyle = C.bg; g.fillRect(0, 0, CARD_W, CARD_H);
   /* карточка */
   const round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   g.fillStyle = C.card; round(40, 40, CARD_W - 80, CARD_H - 80, 36); g.fill();
   g.textBaseline = 'alphabetic';
-  /* логотип: Lazy Gym Planner, «Gym» — красным, как в шапке приложения */
+  /* логотип: Lazy Gym Planner, «Gym» — оранжевым кота, как в шапке приложения (4.123, решение 9: красный — только опасное) */
   g.font = `400 52px ${DISP}`; let x = X;
-  for (const [t, c] of [['Lazy', C.ink], ['Gym', C.hot], ['Planner', C.ink]]) { g.fillStyle = c; g.fillText(t, x, 136); x += g.measureText(t).width + 2; }
+  for (const [t, c] of [['Lazy', C.ink], ['Gym', C.cat], ['Planner', C.ink]]) { g.fillStyle = c; g.fillText(t, x, 136); x += g.measureText(t).width + 2; }
   g.fillStyle = C.muted; g.font = `500 36px ${BODY}`; g.fillText(cardDate(sum.day), X, 214);
   g.fillStyle = C.ink; g.font = `400 64px ${DISP}`; g.fillText(cardFit(g, 'Workout complete', W), X, 316);
   const title = cardClean(sum.title).trim();
@@ -26646,7 +26675,8 @@ async function shareCardBlob(sum) {
     const cap = 'Point a camera here to open this plan'; g.fillStyle = C.muted; cardSize(g, cap, W - qp.size - 32, `500 {px}px ${BODY}`, 28, 18); g.fillText(cardFit(g, cap, W - qp.size - 32), X, CARD_H - 140);
   }
   /* адрес сайта рядом с кодом — мельче, чтобы не заходить на код (иначе код не читается) */
-  g.fillStyle = C.muted; g.font = `500 28px ${MONO}`; if (qp) cardSize(g, CARD_SITE, W - qp.size - 32, `500 {px}px ${MONO}`, 28, 16); g.fillText(CARD_SITE, X, CARD_H - 92);
+  /* адрес сайта — основным шрифтом: моноширинный — только для чисел (4.123, Тимур 9) */
+  g.fillStyle = C.muted; g.font = `500 28px ${BODY}`; if (qp) cardSize(g, CARD_SITE, W - qp.size - 32, `500 {px}px ${BODY}`, 28, 16); g.fillText(CARD_SITE, X, CARD_H - 92);
   return await new Promise(res => { try { cv.toBlob(b => res(b), 'image/png'); } catch (e) { res(null); } });
 }
 /* скачать картинку файлом: ссылка с download. 'ok' значит только «ссылка нажата»: скачал ли браузер, страница не узнает.
@@ -26954,7 +26984,7 @@ function icsText(start, time, weeksN) {
 function icsDialogHtml() {
   const mon = nextMonday();
   const sched = SCHEDULE[S.days].map(i => WD[i]).join(', ');
-  return `<form method="dialog" class="gear ics">
+  return `<form method="dialog" class="gear ics">${dlgX()}
     <h2>Add to calendar</h2>
     <p class="gear-hint">An .ics file with workouts on your split days (${sched}) for ${ICS.weeks} ${plural(ICS.weeks, 'week', 'weeks', 'weeks')} of the cycle. Open it in your phone or computer calendar — events will be added with a reminder and the workout details.</p>
     <div class="ics-grid">
@@ -26979,8 +27009,8 @@ async function saveIcs() {
   ICS.time = $('#ics-time').value || '19:00'; ICS.weeks = +$('#ics-weeks').value || 4; ICS.alarm = +$('#ics-alarm').value || 0;
   Keep.set(ICS_KEY, JSON.stringify(ICS));
   const txt = icsText(start, ICS.time, ICS.weeks);
-  const r = await saveFile(`lazy-gym-workouts-${dayKey(start)}.ics`, txt, 'text/calendar');
-  $('#ics-msg').textContent = r === 'ok' ? 'File saved. Open it — your calendar will offer to add the events.' : r === 'declined' ? 'Save canceled.' : 'Couldn’t save the file.';
+  const name = `lazy-gym-workouts-${dayKey(start)}.ics`, r = await saveFile(name, txt, 'text/calendar');
+  $('#ics-msg').textContent = r === 'ok' ? 'File saved. Open it — your calendar will offer to add the events.' : r === 'sent' ? `${savedWhere(name)} ${'Open it — your calendar will offer to add the events.'}` : r === 'declined' ? 'Save canceled.' : 'Couldn’t save the file.';
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -27149,7 +27179,7 @@ function refreshWarmup(card) {
 /* настройка инвентаря — в выбранных единицах: в фунтах свои гриф и блины */
 function gearDialogHtml() {
   const g = gearU(), sets = PLATE_SETS[wu()], u = wUnit(), cur = Object.entries(sets).find(([, v]) => v.plates.join() === g.plates.join());
-  return `<form method="dialog" class="gear">
+  return `<form method="dialog" class="gear">${dlgX()}
     <h2>Bar and plates</h2>
     <label>Bar weight, ${u}<input id="gear-bar" type="text" inputmode="decimal" value="${fmtU(g.bar)}"></label>
     <p class="gear-l">Plate set</p>
@@ -27496,7 +27526,7 @@ document.addEventListener('click', e => {
   if (t.dataset.bundo) { bodyUndo(); return; }
   if (t.dataset.bask === 'yes') { bodySubmit($('#b-form'), true); return; }
   if (t.dataset.bask === 'fix') { const inp = bodyAsk && bodyAsk.inp; bodyAsk = null; const m = $('#b-msg'); if (m) m.textContent = ''; const f = inp && inp.isConnected ? inp : $('#b-form [data-bf="kg"]'); if (f) { f.focus(); f.select(); } return; }
-  if (t.id === 'exp-body') { saveFile(`lazy-gym-body-${todayKey()}.csv`, bodyCsv(), 'text/csv').then(r => { const m = $('#j-msg'); if (m) m.textContent = r === 'ok' ? 'Measurements table saved.' : r === 'declined' ? 'Save canceled.' : 'Couldn’t save the file.'; }); }
+  if (t.id === 'exp-body') { const name = `lazy-gym-body-${todayKey()}.csv`; saveFile(name, bodyCsv(), 'text/csv').then(r => { const m = $('#j-msg'); if (m) m.textContent = r === 'ok' ? 'Measurements table saved.' : r === 'sent' ? `${savedWhere(name)} ${exportCsvHow()}` : r === 'declined' ? 'Save canceled.' : 'Couldn’t save the file.'; }); }
 });
 bodyLoad();
 
@@ -27997,6 +28027,13 @@ function keepBootNotes() {
   try { const f = sessionStorage.getItem(KEEP_SAFE); if (f) { sessionStorage.removeItem(KEEP_SAFE); Keep.note('safe', JSON.parse(f) || {}); } } catch (e) {}
   try { if (sessionStorage.getItem(KEEP_RESCUED)) { sessionStorage.removeItem(KEEP_RESCUED); Keep.note('rescued', {}); } } catch (e) {}
 }
+/* под кнопкой копии на плашке: где искать скачанный файл (строка состояния — диктору) */
+function keepSentNote(b) {
+  const box = b.closest('.keep-b') || b.parentElement; if (!box) return;
+  let p = box.parentElement.querySelector('.keep-sent');
+  if (!p) { p = document.createElement('p'); p.className = 'keep-sent'; p.setAttribute('role', 'status'); box.after(p); }
+  p.textContent = savedWhere(`${backupStem()}-${todayKey()}.json`);
+}
 async function keepBackupFile() {
   const name = `${backupStem()}-${todayKey()}.json`;
   const r = await saveFile(name, JSON.stringify(backupObject()), 'application/json');
@@ -28026,7 +28063,8 @@ function keepBrokenFile() {
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-keep]'); if (!t) return;
   const a = t.dataset.keep;
-  if (a === 'backup') keepBackupFile().then(r => { if (r === 'ok') t.textContent = 'Backup saved'; });
+  /* 4.123: «сохранена» — только когда это известно ('ok'); ссылка скачивания нажата ('sent') — где искать файл, под кнопкой */
+  if (a === 'backup') keepBackupFile().then(r => { if (r === 'ok') t.textContent = 'Backup saved'; else if (r === 'sent') keepSentNote(t); });
   else if (a === 'broken') keepBrokenFile();
   /* «Удалить»: первое нажатие — «Точно удалить?» (как у записей журнала), второе стирает отложенное и убирает плашку */
   else if (a === 'drop' && !t.classList.contains('armed')) armDelete(t, 'Delete the damaged data for sure?', 'Delete damaged data');
@@ -28139,6 +28177,40 @@ if (typeof window !== 'undefined' && window.addEventListener) {
   });
   /* после тренировки (окно закрылось) в журнале появилась первая запись — подсказка к месту */
   document.addEventListener('close', e => { if (e.target && e.target.id === 'workout-view') installPaint(); }, true);
+}
+
+/* ===================== 4.123, часть Б: окна, значки ===================== */
+
+/* «Закрыть ×» вверху справа у всех окон (Вера 10; ревью 4.122 Б, вопрос 2 — предложение принято): как у разбора техники
+   (#mv-close), у экрана тренировки — «К плану ×» (тренировка не заканчивается). Окна: «Гриф и блины», «В календарь»,
+   «Выгрузить план», «Загрузить план» / «План по ссылке». Нижние «Закрыть» и «Отмена» рядом с действием — остаются.
+   Кнопка закрывает окно, как нижняя «Закрыть» и Esc: dialog.close() — дальше прежнее событие close окна (системная «Назад»,
+   возврат фокуса, вопросы после «Плана по ссылке» при первом запуске). Вид — 49-ui-4123b.css. */
+const dlgX = () => `<button type="button" class="dlg-x" data-dlg-x>${'Close'}&nbsp;<span aria-hidden="true">×</span></button>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-dlg-x]'); if (!b) return;
+  const d = b.closest('dialog'); if (d && d.open) d.close();
+});
+
+/* Значки вместо эмодзи (Тимур 15): «Звук таймеров» (было 🔔 / 🔕 — цветной эмодзи среди линейных значков) и «Пауза отдыха»
+   (было ⏸ / ▶ — на части телефонов тоже эмодзи). Линия — как у значков плана (ICON, 11-planner.js): поле 20 × 20, толщина 1,8.
+   Функция, а не константа: её зовут и раньше этого файла (12b-rest-alarm.js — при запуске) */
+function uiIcon(name) { return ({
+  bell:'<svg viewBox="0 0 20 20" aria-hidden="true" class="ui-i"><path d="M5.5 13.5V9a4.5 4.5 0 0 1 9 0v4.5l1.5 1.5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.3 17a1.9 1.9 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  bellOff:'<svg viewBox="0 0 20 20" aria-hidden="true" class="ui-i"><path d="M5.5 13.5V9a4.5 4.5 0 0 1 9 0v4.5l1.5 1.5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.3 17a1.9 1.9 0 0 0 3.4 0M3 3l14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  pause:'<svg viewBox="0 0 20 20" aria-hidden="true" class="ui-i"><path d="M7 4.5v11M13 4.5v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  zoom:'<svg viewBox="0 0 20 20" aria-hidden="true" class="ui-i"><circle cx="8.5" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.2 12.2 16.5 16.5M8.5 6.3v4.4M6.3 8.5h4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  play:'<svg viewBox="0 0 20 20" aria-hidden="true" class="ui-i"><path d="M6.5 4.5v11l9-5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+})[name] || ''; }
+
+/* «Пауза» и «Разобрать технику» на сцене экрана подхода (ревью 4.120 А, вопрос 2 — «если мешает»): в низком окне телефона
+   (сцена ниже 284 px, 47-fit-4120.css) кнопки стоят поверх углов рисунка и закрывали стопы и платформу (жим ногами), снаряд,
+   опору (снимки 360 × 664, 390 × 700, 390 × 740 — заметки 4.123 Б). Там они — значками 44 × 44 (49-ui-4123b.css): подпись
+   скрыта, имя для диктора — aria-label (тот же текст, что подпись: на высоком экране имя совпадает с видимым), подсказка —
+   title. Имя кнопки «Пауза» / «Воспроизвести» — как раньше, без aria-pressed (tools/a11y-check.mjs) */
+function wvToolPaint(b, text, icon) {
+  if (!b) return;
+  b.innerHTML = `${uiIcon(icon)}<span class="wv-tool-t">${esc(text)}</span>`; b.title = text; b.setAttribute('aria-label', text);
 }
 
 /* ---------- Замер скорости на настоящем телефоне: скрытая панель ?perf (П8) ----------

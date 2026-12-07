@@ -3,7 +3,7 @@
    отметкам «язык открыт» за последние 30 дней (их присылает pwa.js). Второй язык скачивается целиком, когда его откроют
    с сетью; без сети вместо пустой страницы браузера — подсказка (здесь и в pwa.js). Общие файлы (объём, шрифты, иконки)
    кешируются всегда. Если о языках ничего не известно — оба, как раньше. */
-const VERSION = '4.122.0-e65e0689b4ce';
+const VERSION = '4.123.0-8c51fd5d3a9b';
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'podhod@' + SCOPE + ':';
 const CACHE = CACHE_PREFIX + VERSION;
@@ -15,13 +15,13 @@ const LANGS_CACHE = 'podhod-langs@' + SCOPE, LANGS_URL = SCOPE + '__podhod-langs
 const THUMBS = 'podhod-thumbs2@' + SCOPE, THUMBS_LEGACY = 'podhod-thumbs@' + SCOPE + ':';
 /* Иконки — адрес с хэшем содержимого (список подставляет build.js): файл по такому адресу не меняется, поэтому новая версия
    берёт иконки из кеша прежней, а не из сети (≈0,3 МБ на каждый выпуск; fillShell). В исходнике (проверки) — адреса с версией. */
-const ICON_LIST = '["./icon.svg?v=e6dd9bfb04688dd4","./icon-192.png?v=a879f7a39b2ac9f3","./icon-512.png?v=2f8e3566ab73f211","./icon-maskable-512.png?v=e146f466e6ce003f","./apple-touch-icon.png?v=a74303c486c0d24d","./favicon-32.png?v=fc40014dc8612440"]';
-const ICONS = ICON_LIST.startsWith('[') ? JSON.parse(ICON_LIST) : ['./icon.svg?v=' + VERSION, './icon-192.png?v=' + VERSION, './icon-512.png?v=' + VERSION,
+const ICON_LIST = '["./icon-192.png?v=42db7f25862d21f0","./icon-512.png?v=adbafad664c1ca76","./icon-maskable-512.png?v=40261215b14cd4a9","./apple-touch-icon.png?v=08ad6d11b9677126","./favicon-32.png?v=bf0f04092ae8ebd2"]';
+const ICONS = ICON_LIST.startsWith('[') ? JSON.parse(ICON_LIST) : ['./icon-192.png?v=' + VERSION, './icon-512.png?v=' + VERSION,
   './icon-maskable-512.png?v=' + VERSION, './apple-touch-icon.png?v=' + VERSION, './favicon-32.png?v=' + VERSION];
 const COMMON = ['./volume.js?v=' + VERSION, ...ICONS,
   'fonts/golos-text-cyrillic-400.woff2', 'fonts/golos-text-cyrillic-500.woff2', 'fonts/golos-text-cyrillic-600.woff2',
   'fonts/golos-text-latin-400.woff2', 'fonts/golos-text-latin-500.woff2', 'fonts/golos-text-latin-600.woff2',
-  'fonts/russo-one-cyrillic-400.woff2', 'fonts/russo-one-latin-400.woff2', 'fonts/jetbrains-mono-cyrillic-500.woff2', 'fonts/jetbrains-mono-latin-500.woff2'];
+  'fonts/russo-one-cyrillic-400.woff2', 'fonts/russo-one-latin-400.woff2', 'fonts/jetbrains-mono-cyrillic-500.woff2', 'fonts/jetbrains-mono-latin-500.woff2', 'fonts/jetbrains-mono-latin-700.woff2'];
 const page = dir => ['./' + dir, './' + dir + 'index.html', './' + dir + 'app.css?v=' + VERSION, './' + dir + 'app.js?v=' + VERSION, './' + dir + 'pwa.js?v=' + VERSION,
   './' + dir + 'manifest.webmanifest', './' + dir + 'manifest.webmanifest?v=' + VERSION];
 const LANG_FILES = {ru:page(''), en:page('en/')};
