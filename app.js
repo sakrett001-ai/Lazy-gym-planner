@@ -1,4 +1,4 @@
-window.PODHOD_VERSION='4.121.0';window.PODHOD_BUILD='4.121.0-cd73818091ff';window.PODHOD_RENDER={"skin":"8259a603ce","skeleton":"f6e6839165","anatomy":"ca3197c155"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Push-up"],"diamond":["Close-grip push-up"],"dip":["Dip"],"bbbench":["Barbell bench press"],"dbbench":["Dumbbell bench press"],"dbincline":["Incline dumbbell press"],"smithincline":["Smith machine incline press"],"dbfly":["Dumbbell fly"],"cablefly":["Cable crossover"],"pecdeck":["Pec deck fly"],"pullup":["Pull-up"],"bbrow":["Bent-over row"],"dbrow":["One-arm dumbbell row"],"dbrowst":["One-arm dumbbell row, staggered stance"],"latpull":["Lat pulldown"],"latpullv":["V-handle lat pulldown"],"latpulluh":["Underhand lat pulldown"],"cablerow":["Seated cable row"],"cablerowwide":["Wide-grip seated cable row"],"deadlift":["Deadlift"],"hyper":["Back extension"],"shrug":["Dumbbell shrug"],"bandrow":["Seated band row"],"dbpress":["Seated dumbbell press"],"ohp":["Overhead press"],"latraise":["Dumbbell lateral raise"],"bandlatraise":["Band lateral raise"],"frontraise":["Dumbbell front raise"],"facepull":["Cable face pull"],"pikepush":["Pike push-up"],"bbcurl":["Barbell curl"],"dbcurl":["Dumbbell curl"],"hammer":["Hammer curl"],"cablecurl":["Cable curl"],"ropecurl":["Rope cable curl"],"bandcurl":["Band curl"],"chinup":["Chin-up"],"skull":["Lying triceps extension"],"pushdown":["Triceps pushdown"],"ropepushdown":["Rope triceps pushdown"],"bandpushdown":["Band pushdown"],"benchdip":["Bench dip"],"ohext":["Overhead dumbbell triceps extension"],"wristcurl":["Barbell wrist curl"],"farmer":["Farmer’s carry","Kettlebell farmer’s carry"],"hang":["Dead hang"],"crunch":["Crunch"],"plank":["Forearm plank"],"sideplank":["Side plank"],"legraise":["Hanging leg raise"],"lyinglegraise":["Lying leg raise"],"cablecrunch":["Kneeling cable crunch"],"hipthrust":["Barbell hip thrust"],"bridge":["Glute bridge"],"kbswing":["Kettlebell swing"],"kbdeadlift":["Kettlebell deadlift"],"kbswing1":["One-arm kettlebell swing"],"kbclean":["Kettlebell clean"],"kbpress":["One-arm kettlebell press"],"kbfrontsquat":["Kettlebell front squat"],"kbrow":["One-arm bent-over kettlebell row"],"kbfloorpress":["Kettlebell floor press"],"kbsnatch":["Kettlebell snatch"],"kbsllift":["Single-leg kettlebell Romanian deadlift"],"kbwindmill":["Kettlebell windmill"],"kbhalo":["Kettlebell halo"],"kbtgu":["Kettlebell Turkish get-up"],"bulgarian":["Bulgarian split squat"],"stepup":["Step-up"],"rdl":["Romanian deadlift","Barbell Romanian deadlift","Dumbbell Romanian deadlift"],"squat":["Barbell squat"],"goblet":["Goblet squat","Kettlebell goblet squat"],"airsquat":["Bodyweight squat"],"lunge":["Split squat"],"legpress":["Leg press"],"legpresshigh":["Leg press, feet high"],"legpresslow":["Leg press, feet low"],"legext":["Leg extension"],"smithsquat":["Smith machine squat"],"legcurl":["Lying leg curl"],"calfraise":["Standing calf raise"],"lpcalf":["Leg press calf raise"],"inclinebb":["Incline barbell bench press"],"declinebb":["Decline barbell bench press"],"closegrip":["Close-grip bench press"],"pullover":["Dumbbell pullover"],"declinepush":["Decline push-up"],"invrow":["Inverted row"],"straightpull":["Straight-arm cable pullover"],"goodmorning":["Barbell good morning"],"arnold":["Arnold press"],"cablelat":["Cable lateral raise"],"reversefly":["Reverse pec deck fly"],"bandfacepull":["Band face pull"],"cableextrot":["Cable external rotation"],"bandextrot":["Band external rotation"],"preacher":["Preacher curl"],"inclinecurl":["Incline dumbbell curl"],"concentration":["Concentration curl"],"kickback":["Dumbbell triceps kickback"],"declinecrunch":["Decline crunch"],"captainraise":["Captain’s chair knee raise"],"hangknee":["Hanging knee raise"],"rollout":["Ab wheel rollout"],"sidebend":["Dumbbell side bend"],"glutekick":["Cable glute kickback"],"bandlatpull":["Band lat pulldown"],"bandlegext":["Seated band leg extension"],"bandadduct":["Band hip adduction"],"bandabduct":["Standing mini-band hip abduction"],"bandbridge":["Mini-band glute bridge"],"bandfloorpress":["Band floor press"],"bandfly":["Band chest fly"],"sissysquat":["Assisted sissy squat"],"jumpingjack":["Jumping jack"],"burpee":["Burpee"],"mountain":["Mountain climber"],"jumpsquat":["Jump squat"],"thruster":["Dumbbell thruster"],"wallpush":["Wall push-up"],"inclinepush":["Incline push-up"],"kneepush":["Knee push-up"],"widepush":["Wide push-up"],"archer":["Archer push-up"],"declinepike":["Feet-elevated pike push-up"],"superman":["Superman hold"],"ytw":["Prone Y-T-W raise"],"towelrow":["Door towel row"],"tablerow":["Under-table row"],"reversesnow":["Reverse snow angel"],"wallsit":["Wall sit"],"revlunge":["Reverse lunge"],"sidelunge":["Lateral lunge"],"copenhagen":["Copenhagen plank"],"copenhagenknee":["Short-lever Copenhagen plank"],"pistolbox":["Single-leg box squat"],"sllift":["Single-leg Romanian deadlift"],"glutebridge1":["Single-leg glute bridge"],"nordic":["Nordic curl"],"calf1":["Single-leg calf raise"],"deadbug":["Dead bug"],"birddog":["Bird dog"],"hollow":["Hollow hold"],"bicycle":["Bicycle crunch"],"plankup":["Plank up-down"],"chairdip":["Chair dip"],"towelcurl":["Towel curl"],"chestpressm":["Machine chest press"],"smithbench":["Smith machine bench press"],"cablelowfly":["Low-to-high cable crossover"],"leverrowm":["Chest-supported machine row"],"tbarrow":["T-bar row"],"assistpull":["Assisted pull-up"],"chestrowdb":["Chest-supported incline dumbbell row"],"shoulderpressm":["Machine shoulder press"],"smithohp":["Smith machine shoulder press"],"assistdip":["Assisted dip"],"cableohext":["Overhead rope triceps extension"],"cablewood":["Cable woodchopper"],"pullthrough":["Cable pull-through"],"cablekickback":["Straight-leg cable glute kickback"],"abduction":["Hip abduction machine"],"adduction":["Hip adduction machine"],"cableadduct":["Standing cable hip adduction"],"hacksquat":["Hack squat"],"seatedcalf":["Seated calf raise"],"standcalf":["Standing machine calf raise"],"treadmill":["Treadmill"],"bike":["Stationary bike"],"rower":["Rowing machine"],"elliptical":["Elliptical"],"stairs":["Stair climber"]},"groups":{"chest":["Chest"],"back":["Back"],"shoulders":["Shoulders"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs"],"glutes":["Glutes"],"quads":["Quads"],"adductors":["Adductors"],"hams":["Hamstrings"],"calves":["Calves"],"cardio":["Cardio"]},"muscles":{"chest":["Chest"],"delt_f":["Front delt"],"delt_s":["Side delt"],"delt_r":["Rear delt"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs (rectus abdominis)"],"obliques":["Obliques"],"traps":["Traps"],"midback":["Rhomboids & mid-back"],"lats":["Lats"],"lowback":["Spinal erectors"],"glutes":["Glutes"],"quads":["Quads"],"hams":["Hamstrings"],"calves":["Calves"],"adductors":["Adductors"],"hipflex":["Hip flexors"],"serratus":["Serratus anterior"],"cuff":["Rotator cuff"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='ru';window.PODHOD_LOCALE={"dec":",","plural":"ru","dates":"ru","units":"kg"};
+window.PODHOD_VERSION='4.122.0';window.PODHOD_BUILD='4.122.0-e65e0689b4ce';window.PODHOD_RENDER={"skin":"8259a603ce","skeleton":"f6e6839165","anatomy":"ca3197c155"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Push-up"],"diamond":["Close-grip push-up"],"dip":["Dip"],"bbbench":["Barbell bench press"],"dbbench":["Dumbbell bench press"],"dbincline":["Incline dumbbell press"],"smithincline":["Smith machine incline press"],"dbfly":["Dumbbell fly"],"cablefly":["Cable crossover"],"pecdeck":["Pec deck fly"],"pullup":["Pull-up"],"bbrow":["Bent-over row"],"dbrow":["One-arm dumbbell row"],"dbrowst":["One-arm dumbbell row, staggered stance"],"latpull":["Lat pulldown"],"latpullv":["V-handle lat pulldown"],"latpulluh":["Underhand lat pulldown"],"cablerow":["Seated cable row"],"cablerowwide":["Wide-grip seated cable row"],"deadlift":["Deadlift"],"hyper":["Back extension"],"shrug":["Dumbbell shrug"],"bandrow":["Seated band row"],"dbpress":["Seated dumbbell press"],"ohp":["Overhead press"],"latraise":["Dumbbell lateral raise"],"bandlatraise":["Band lateral raise"],"frontraise":["Dumbbell front raise"],"facepull":["Cable face pull"],"pikepush":["Pike push-up"],"bbcurl":["Barbell curl"],"dbcurl":["Dumbbell curl"],"hammer":["Hammer curl"],"cablecurl":["Cable curl"],"ropecurl":["Rope cable curl"],"bandcurl":["Band curl"],"chinup":["Chin-up"],"skull":["Lying triceps extension"],"pushdown":["Triceps pushdown"],"ropepushdown":["Rope triceps pushdown"],"bandpushdown":["Band pushdown"],"benchdip":["Bench dip"],"ohext":["Overhead dumbbell triceps extension"],"wristcurl":["Barbell wrist curl"],"farmer":["Farmer’s carry","Kettlebell farmer’s carry"],"hang":["Dead hang"],"crunch":["Crunch"],"plank":["Forearm plank"],"sideplank":["Side plank"],"legraise":["Hanging leg raise"],"lyinglegraise":["Lying leg raise"],"cablecrunch":["Kneeling cable crunch"],"hipthrust":["Barbell hip thrust"],"bridge":["Glute bridge"],"kbswing":["Kettlebell swing"],"kbdeadlift":["Kettlebell deadlift"],"kbswing1":["One-arm kettlebell swing"],"kbclean":["Kettlebell clean"],"kbpress":["One-arm kettlebell press"],"kbfrontsquat":["Kettlebell front squat"],"kbrow":["One-arm bent-over kettlebell row"],"kbfloorpress":["Kettlebell floor press"],"kbsnatch":["Kettlebell snatch"],"kbsllift":["Single-leg kettlebell Romanian deadlift"],"kbwindmill":["Kettlebell windmill"],"kbhalo":["Kettlebell halo"],"kbtgu":["Kettlebell Turkish get-up"],"bulgarian":["Bulgarian split squat"],"stepup":["Step-up"],"rdl":["Romanian deadlift","Barbell Romanian deadlift","Dumbbell Romanian deadlift"],"squat":["Barbell squat"],"goblet":["Goblet squat","Kettlebell goblet squat"],"airsquat":["Bodyweight squat"],"lunge":["Split squat"],"legpress":["Leg press"],"legpresshigh":["Leg press, feet high"],"legpresslow":["Leg press, feet low"],"legext":["Leg extension"],"smithsquat":["Smith machine squat"],"legcurl":["Lying leg curl"],"calfraise":["Standing calf raise"],"lpcalf":["Leg press calf raise"],"inclinebb":["Incline barbell bench press"],"declinebb":["Decline barbell bench press"],"closegrip":["Close-grip bench press"],"pullover":["Dumbbell pullover"],"declinepush":["Decline push-up"],"invrow":["Inverted row"],"straightpull":["Straight-arm cable pullover"],"goodmorning":["Barbell good morning"],"arnold":["Arnold press"],"cablelat":["Cable lateral raise"],"reversefly":["Reverse pec deck fly"],"bandfacepull":["Band face pull"],"cableextrot":["Cable external rotation"],"bandextrot":["Band external rotation"],"preacher":["Preacher curl"],"inclinecurl":["Incline dumbbell curl"],"concentration":["Concentration curl"],"kickback":["Dumbbell triceps kickback"],"declinecrunch":["Decline crunch"],"captainraise":["Captain’s chair knee raise"],"hangknee":["Hanging knee raise"],"rollout":["Ab wheel rollout"],"sidebend":["Dumbbell side bend"],"glutekick":["Cable glute kickback"],"bandlatpull":["Band lat pulldown"],"bandlegext":["Seated band leg extension"],"bandadduct":["Band hip adduction"],"bandabduct":["Standing mini-band hip abduction"],"bandbridge":["Mini-band glute bridge"],"bandfloorpress":["Band floor press"],"bandfly":["Band chest fly"],"sissysquat":["Assisted sissy squat"],"jumpingjack":["Jumping jack"],"burpee":["Burpee"],"mountain":["Mountain climber"],"jumpsquat":["Jump squat"],"thruster":["Dumbbell thruster"],"wallpush":["Wall push-up"],"inclinepush":["Incline push-up"],"kneepush":["Knee push-up"],"widepush":["Wide push-up"],"archer":["Archer push-up"],"declinepike":["Feet-elevated pike push-up"],"superman":["Superman hold"],"ytw":["Prone Y-T-W raise"],"towelrow":["Door towel row"],"tablerow":["Under-table row"],"reversesnow":["Reverse snow angel"],"wallsit":["Wall sit"],"revlunge":["Reverse lunge"],"sidelunge":["Lateral lunge"],"copenhagen":["Copenhagen plank"],"copenhagenknee":["Short-lever Copenhagen plank"],"pistolbox":["Single-leg box squat"],"sllift":["Single-leg Romanian deadlift"],"glutebridge1":["Single-leg glute bridge"],"nordic":["Nordic curl"],"calf1":["Single-leg calf raise"],"deadbug":["Dead bug"],"birddog":["Bird dog"],"hollow":["Hollow hold"],"bicycle":["Bicycle crunch"],"plankup":["Plank up-down"],"chairdip":["Chair dip"],"towelcurl":["Towel curl"],"chestpressm":["Machine chest press"],"smithbench":["Smith machine bench press"],"cablelowfly":["Low-to-high cable crossover"],"leverrowm":["Chest-supported machine row"],"tbarrow":["T-bar row"],"assistpull":["Assisted pull-up"],"chestrowdb":["Chest-supported incline dumbbell row"],"shoulderpressm":["Machine shoulder press"],"smithohp":["Smith machine shoulder press"],"assistdip":["Assisted dip"],"cableohext":["Overhead rope triceps extension"],"cablewood":["Cable woodchopper"],"pullthrough":["Cable pull-through"],"cablekickback":["Straight-leg cable glute kickback"],"abduction":["Hip abduction machine"],"adduction":["Hip adduction machine"],"cableadduct":["Standing cable hip adduction"],"hacksquat":["Hack squat"],"seatedcalf":["Seated calf raise"],"standcalf":["Standing machine calf raise"],"treadmill":["Treadmill"],"bike":["Stationary bike"],"rower":["Rowing machine"],"elliptical":["Elliptical"],"stairs":["Stair climber"]},"groups":{"chest":["Chest"],"back":["Back"],"shoulders":["Shoulders"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs"],"glutes":["Glutes"],"quads":["Quads"],"adductors":["Adductors"],"hams":["Hamstrings"],"calves":["Calves"],"cardio":["Cardio"]},"muscles":{"chest":["Chest"],"delt_f":["Front delt"],"delt_s":["Side delt"],"delt_r":["Rear delt"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs (rectus abdominis)"],"obliques":["Obliques"],"traps":["Traps"],"midback":["Rhomboids & mid-back"],"lats":["Lats"],"lowback":["Spinal erectors"],"glutes":["Glutes"],"quads":["Quads"],"hams":["Hamstrings"],"calves":["Calves"],"adductors":["Adductors"],"hipflex":["Hip flexors"],"serratus":["Serratus anterior"],"cuff":["Rotator cuff"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='ru';window.PODHOD_LOCALE={"dec":",","plural":"ru","dates":"ru","units":"kg"};
 /* ===================== SVG-ФИГУРА: общие помощники ===================== */
 const D2R = Math.PI / 180;
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -13878,11 +13878,19 @@ const KINDS = {
    3–4 тренировки в неделю, каждая крупная группа мышц дважды; у опытных по метаанализу больше всего прироста при двух
    тренировках группы в неделю; Grgic J., Schoenfeld B.J. et al., Sports Med 2018; 48:1207–1220 (аннотация): частота влияет на
    прирост максимума в многосуставных упражнениях (p < 0,001), в основном через объём. Число «два» — нижняя граница этих
-   рекомендаций; новичку и «Уже тренируюсь» — как раньше (вопрос владельцу в заметках 4.121) */
+   рекомендаций; новичку — как раньше, «Уже тренируюсь» — с 4.122 (strengthTwice ниже) */
 const TWICE_KINDS = new Set(['squat', 'hinge2', 'bench', 'vpush']);
 /* при 20–30 минутах на тренировку — один раз: в день входит три упражнения, и второй раз одного вида вытеснял первый раз другого
    (было бы: «Сила», 4 дня, 20–30 мин — неделя без жима лёжа) */
-const strengthTwice = () => S.goal === 'strength' && S.level === 'adv' && (S.format === 'classic' || S.format === 'superset') && S.dur !== 'short';
+/* 4.122 (решение владельца по ревью 4.121): и «Уже тренируюсь» — в неделе тренировок всего тела. ACSM 2009, раздел «Frequency»,
+   с. 693 (читал текст, категория B): «for progression to intermediate training, a frequency of 3–4 d·wk−1 be used (3 d if using a
+   total-body workout, 4 d if using a split routine thereby training each major muscle group twice)»; новичку — «train the entire
+   body 2–3 d·wk−1» (категория A), ему — как раньше. В неделе «Верх / низ» и «Жим / тяга / ноги» у «Уже тренируюсь» — как раньше:
+   каждая группа там и так работает дважды (сам сплит), а второй раз движения другим упражнением сдвигал объём недели — на общей
+   сетке недель две группы-недели уходили ниже шкалы («ноги» 9 из 10, приводящие 4,5 из 5 в «Верх / низ» ×4; generator.test.js,
+   число только убывает). tmpl — дни недели (buildProgram); без него — «есть ли такая неделя у этого уровня» */
+const strengthTwiceAt = () => S.goal === 'strength' && (S.format === 'classic' || S.format === 'superset') && S.dur !== 'short';
+const strengthTwice = tmpl => strengthTwiceAt() && (S.level === 'adv' || (S.level === 'mid' && (!tmpl || tmpl.every(t => DAY_T[t] && DAY_T[t].name === 'Всё тело'))));
 /* свои виды движения у «жима» и «тяги» вообще (pickExercises: квота дня) */
 const SIDE_KINDS = {push:['vpush', 'bench'], pull:['hrow', 'vpull']};
 const KIND_TEST = {
@@ -13942,7 +13950,8 @@ const UPPER_G = new Set(['chest', 'back', 'shoulders', 'biceps', 'triceps']);
 function dayExtra(G, count) {
   if (S.format === 'static' || isoLow() || [...G].some(g => LEG_G.has(g))) return [];
   const push = (G.has('chest') || G.has('shoulders')) && !G.has('back'), pull = G.has('back') && !G.has('chest') && !G.has('shoulders');
-  const out = [], at = S.mode === 'program' && typeof strengthTwice === 'function' && strengthTwice() ? 1 : 0;
+  /* дни «Жим» и «Тяга» бывают только в сплите — там «дважды» только у опытного (strengthTwice) */
+  const out = [], at = S.mode === 'program' && typeof strengthTwiceAt === 'function' && strengthTwiceAt() && S.level === 'adv' ? 1 : 0;
   if (push && G.has('shoulders') && count >= 4 + at) out.push('side');
   if (push && G.has('triceps') && count >= 5 + at) out.push('triIso');
   if (pull && count >= 4 + at) out.push('rear');
@@ -14274,7 +14283,7 @@ const FIXED_EQ = new Set(EQUIP.filter(e => e.cat !== 'free').map(e => e.id)), CI
 /* подходов упражнения для счёта недели — обычная неделя (без нагрузки, пика и разгрузки), с уступкой по времени; в круговой —
    круги (как в gvol) */
 function volSets(ex, E, dose, extra = 0, assist = false) {
-  if (S.format === 'circuit') { const c = GOALS[S.goal].circ; let r = c.rounds + (S.level === 'beg' ? -1 : S.level === 'adv' ? 1 : 0); if (dose && dose.s) r = Math.max(Math.min(2, r), Math.min(DOSE_MAX_ROUNDS, r + dose.s)); return Math.max(2, r); }
+  if (S.format === 'circuit') { const c = GOALS[S.goal].circ; let r = c.rounds + (S.level === 'beg' ? -1 : S.level === 'adv' ? 1 : 0); r = doseRounds(r, dose); return Math.max(2, r); }
   return applyDose(prescribe(ex, null, E, extra, {assist}), dose).sets;
 }
 /* Доводка объёма дня недельной программы подходами — как у методиста:
@@ -14489,7 +14498,7 @@ function buildPlanAt(ctx = {}) {
     if (ord.some(it => it.eqIds.some(id => FIXED_EQ.has(id)))) c.rest = Math.max(c.rest, CIRC_MOVE);
     let rounds = c.rounds + (S.level === 'beg' ? -1 : S.level === 'adv' ? 1 : 0);
     /* время на тренировку: кругов больше или меньше (не меньше двух и не больше шести) */
-    if (dose && dose.s) rounds = Math.max(Math.min(2, rounds), Math.min(DOSE_MAX_ROUNDS, rounds + dose.s));
+    rounds = doseRounds(rounds, dose); /* новичку — до четырёх кругов (4.122, 11j-duration.js) */
     /* разгрузка — 60% кругов (как подходов в классике: «примерно на 40% меньше») */
     if (week && week.deload) rounds = Math.round(rounds * 0.6);
     rounds = Math.max(2, rounds);
@@ -14665,7 +14674,7 @@ function buildProgram() {
   const pickGroups = t => fullT(t) ? dayGroups(t).concat(fullAll.filter(x => !dayGroups(t).includes(x))) : dayGroups(t);
   /* квота видов движения недели (weekKinds): день, куда вид движения назначен, — и последний подходящий день, если он так
      и не встал раньше */
-  const twice = strengthTwice() ? TWICE_KINDS : null;
+  const twice = strengthTwice(tmpl) ? TWICE_KINDS : null;
   const kinds = weekKinds(tmpl, dayGroups, twice, SCHEDULE[days]), metN = {}, chain = new Map();
   /* сколько раз вид должен встать за неделю: основные движения «Силы» у опытного — дважды, если для них есть два дня (strengthTwice) */
   const tgtOf = k => kinds.twice && kinds.twice.has(k) ? 2 : 1;
@@ -15083,7 +15092,7 @@ function renderSetup() {
     + `<button type="button" class="place place-add" data-place-add="1">+ Место</button>`;
   const others = S.places.filter(p => p.id !== S.place);
   $('#e-place-tools').innerHTML = `<label class="place-name">Название<input id="place-name" type="text" maxlength="24" value="${esc(cur.name)}" autocomplete="off"></label>`
-    + (S.places.length > 1 ? `<button type="button" class="place-del${placeDel ? ' armed' : ''}" data-place-del="1">${placeDel ? 'Точно удалить?' : 'Удалить место'}</button>` : '')
+    + (S.places.length > 1 ? `<button type="button" class="place-del${placeDel ? ' armed' : ''}" data-place-del="1">${placeDel ? 'Точно удалить?' : 'Удалить место'}</button>${placeDel ? `<button type="button" class="place-del del-no" data-place-del-no="1">${'Отмена'}</button>` : ''}` : '')
     + (others.length ? `<label class="place-adapt">Упражнения для этого места<select id="place-adapt"><option value="">Свои — под это место</option>${others.map(p => `<option value="${p.id}"${S.adapt === p.id ? ' selected' : ''}>Те же, что в «${esc(p.name)}», с заменами</option>`).join('')}</select></label>
       <p class="f-note">${S.adapt ? `Упражнения подобраны под «${esc(placeOf(S, S.adapt).name)}»; то, чего здесь нет, заменено ближайшим аналогом — по тому же движению и тем же мышцам.` : 'Упражнения подбираются из того, что есть в этом месте. Можно взять те же, что в другом месте: чего здесь нет, заменится похожим.'}</p>` : '')
     /* место своего плана — его собственное (4.111): выбранное здесь запоминается у открытого плана */
@@ -15260,6 +15269,8 @@ function cardHtml(it, idx) {
   /* подпись миниатюры: что даст нажатие. «Изометрия» в фитнесе — статика (замечание тестера); «3D-вид · 5 ракурсов» — слова
      для знающих (4.118, Галина 10, Кира 12) */
   const view = 'Крупно, со всех сторон';
+  /* 4.122: «Подробнее» — мышцы, метки, «История», «↑ ↓» (11f-fold.js: cardMoreHtml) */
+  const joints = jointsLine(ex, idx), moves = S.mode === 'custom' ? '' : moveButtons(it);
   return `<li class="card${cardFoldClass(ex.id)}" data-ex="${ex.id}" data-slot="${it.slot}">
   <div class="c-top">
     <div class="motion-tile"><button type="button" class="illus" data-fig="${idx}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Увеличить: ${esc(it.name)}, разбор движения — ${view}"><span class="illus-v">${view}</span><span class="illus-zoom" aria-hidden="true">Увеличить ↗</span></button><div class="motion-bar"><span class="motion-caption">Исходное положение</span><button type="button" data-motion-pause="${idx}" aria-label="Пауза: ${esc(it.name)}">Пауза</button></div></div>
@@ -15279,17 +15290,18 @@ function cardHtml(it, idx) {
     <div class="c-map">${muscleMapSvg(lvl, {aria:'Работающие мышцы: ' + ex.pri.map(m => muscleLabel(m, ex, true)).join(', ')})}</div>
     <ul class="mus">${mus}</ul>
   </div>
-  ${jointsLine(ex, idx)}
+  ${joints}
   ${logBlock(it)}
   <div class="c-hist" hidden></div>
   <div class="c-warm">${warmupHtml(it, workWeightOf(it, null))}</div>
   <div class="c-prog">${progressionHint(it)}</div>
   <div class="c-act">
     <button type="button" class="btn-ghost" data-workout="${ex.id}" aria-haspopup="dialog" aria-controls="workout-view">${cardStartHtml(it)}</button>
-    <span class="c-act-r">${S.mode === 'custom' ? '' : moveButtons(it)}<button type="button" class="btn-ghost" data-swap="${it.slot}" aria-expanded="false" aria-controls="sw-pick-${it.slot}">${ICON.swap}<span>Заменить</span><span class="vh">: ${esc(it.name)}</span></button></span>
+    <span class="c-act-r">${moves}<button type="button" class="btn-ghost" data-swap="${it.slot}" aria-expanded="false" aria-controls="sw-pick-${it.slot}">${ICON.swap}<span>Заменить</span><span class="vh">: ${esc(it.name)}</span></button></span>
     <div class="cp-pick sw-pick" id="sw-pick-${it.slot}" role="group" aria-labelledby="sw-pick-${it.slot}-h" hidden></div>
     ${swapDoneHtml(it)}
   </div>
+  ${cardMoreHtml(it, !!joints, !!moves)}
   ${S.mode === 'custom' ? customToolsHtml(it) : ''}
   <details class="tech">
     <summary>Техника выполнения</summary>
@@ -15399,7 +15411,7 @@ function headButtons() {
         <button type="button" class="btn" id="start-workout" aria-haspopup="dialog" aria-controls="workout-view"${hold ? ' aria-describedby="med-hold-h"' : ''}>${workoutStartHtml(w)}</button>
         ${S.mode === 'custom' ? '' : `<button type="button" class="btn btn-2" id="reroll">${ICON.dice}<span>Другой вариант</span></button>`}
         <button type="button" class="btn btn-2" id="plan-share">${ICON.share}<span>${'Поделиться планом'}</span></button>
-      </div>
+      </div>${typeof workoutEndPlanHtml === 'function' ? workoutEndPlanHtml(w) : ''}
       <p class="p-hint" id="copy-msg" role="status"></p>
       <div class="plan-qr" id="plan-qr" hidden></div>
       ${w.own ? `<p class="p-hint wk-own">${'Тренировка идёт по списку, с которого её начали.'}</p>` : ''}
@@ -16297,7 +16309,7 @@ function customSetupHtml() {
   const known = [...new Set(S.customs.map(p => p.group).filter(Boolean))];
   return `<div id="cp-lists">${lists}</div>` + `<div class="cp-acts"><button type="button" class="place place-add" data-cp-new="1">+ План</button><button type="button" class="btn-ghost" data-cp-copy="1">Копия плана</button><button type="button" class="btn-ghost" data-cp-import="1">${ICON.load}<span>Загрузить план</span></button></div>`
     + `<div class="place-tools"><label class="place-name">Название<input id="cp-name" type="text" maxlength="${CUSTOM_NAME}" value="${esc(c.name)}" autocomplete="off"></label>`
-    + (S.customs.length > 1 ? `<button type="button" class="place-del${cpDel ? ' armed' : ''}" data-cp-del="1">${cpDel ? 'Точно удалить?' : 'Удалить план'}</button>` : '') + `</div>`
+    + (S.customs.length > 1 ? `<button type="button" class="place-del${cpDel ? ' armed' : ''}" data-cp-del="1">${cpDel ? 'Точно удалить?' : 'Удалить план'}</button>${cpDel ? `<button type="button" class="place-del del-no" data-cp-del-no="1">${'Отмена'}</button>` : ''}` : '') + `</div>`
     + `<details class="cp-about"${c.group || c.for || c.note || cpAboutOpen ? ' open' : ''}><summary>Программа, для кого, заметка</summary><div class="cp-about-f">
         <label class="place-name">Программа<input id="cp-group" type="text" maxlength="${CUSTOM_TEXT}" list="cp-groups" value="${esc(c.group || '')}" placeholder="Например: Сила, неделя 1" autocomplete="off"><datalist id="cp-groups">${known.map(g => `<option value="${esc(g)}"></option>`).join('')}</datalist></label>
         <label class="place-name">Для кого<input id="cp-for" type="text" maxlength="${CUSTOM_TEXT}" value="${esc(c.for || '')}" placeholder="Имя ученика" autocomplete="off"></label>
@@ -16593,8 +16605,10 @@ document.addEventListener('click', e => {
     const inp = $('#cp-name'); if (inp) { inp.focus(); inp.select(); }
     return;
   }
+  /* 4.122 (Вера 12): «Точно удалить?» — с «Отмена»; фокус остаётся на кнопке удаления */
+  if (t.dataset.cpDelNo !== undefined) { cpDel = false; renderSetup(); const b = $('[data-cp-del]'); if (b) b.focus(); return; }
   if (t.dataset.cpDel !== undefined) {
-    if (!cpDel) { cpDel = true; return renderSetup(); }
+    if (!cpDel) { cpDel = true; renderSetup(); const b = $('[data-cp-del]'); if (b) b.focus(); return; }
     S.customs = S.customs.filter(c => c.id !== S.custom); ensureCustoms(S); openCustom(S.customs[0].id); return regen();
   }
   if (S.mode !== 'custom' || S.view !== 'plan') return;
@@ -16646,6 +16660,8 @@ document.addEventListener('change', e => {
     const next = {...cur}; if (r.clear) { delete next.kg; delete next.ku; } else { next.kg = r.kg.map(v => Math.round(v * 1e5) / 1e5); next.ku = wu(); }
     const ok = cleanCustomItem(next); if (!ok) return;
     items[s] = ok; planUndo = null;
+    /* вес плана вписан последним — он и в полях экрана тренировки (4.122, 14-workout-mode.js: workoutPlanKgSet) */
+    if (typeof workoutPlanKgSet === 'function') { const pi = plan && plan.items && plan.items.find(x => x.slot === s); workoutPlanKgSet(pi ? pi.ex.id : ok.id); }
     return customRerender(`[data-cp-kg="${s}"][data-k="${t.dataset.k || 0}"]`);
   }
   if (t.dataset.cpSs !== undefined) { const s = +t.dataset.cpSs; customSet(s, 'ss', t.checked ? null : false); return customRerender(`[data-cp-ss="${s}"]`); }
@@ -16924,17 +16940,24 @@ function planInSwap(ex, p, E) {
   return on.some(id => PROTECT_BY[id].rules.some(r => ids.includes(r)) || (STRICT[id] && STRICT[id].test(ex)))
     || (on.includes('knees') && typeof stressKneeDeep === 'function' && stressKneeDeep(ex));
 }
+/* 4.122 (Кира 5): от кого план — первой строкой под заголовком окна, теми же словами, что в тексте плана («От кого: …
+   · Для кого: …», 12-motion-player.js: customPlanText), а не мелкой строкой «от: …» над списком */
+function planInWho(r) {
+  if (!r || r.error || !r.plans || !r.plans.length) return '';
+  const groups = [...new Set(r.plans.map(p => p.group || ''))], common = groups.length === 1 && groups[0];
+  const who = [r.from ? `${'От кого'}: <b>${esc(r.from)}</b>` : '', r.plans[0].for ? `${'Для кого'}: <b>${esc(r.plans[0].for)}</b>` : '', common ? `${'Программа'}: <b>${esc(common)}</b>` : ''].filter(Boolean);
+  return who.length ? `<p class="pi-who">${who.join(' · ')}</p>` : '';
+}
 function planInHtml() {
   const r = planIn, link = !!(r && r.link);
   let body = '';
   if (r && r.error) body = `<p class="warn">${esc(r.error)}</p>`;
   else if (r) {
-    /* общая программа и адресат — один раз сверху; у плана — только то, что отличает его от соседей */
+    /* общая программа и адресат — один раз, под заголовком (planInWho); у плана — только то, что отличает его от соседей */
     const groups = [...new Set(r.plans.map(p => p.group || ''))], common = groups.length === 1 && groups[0];
-    const meta = [common ? `<span>программа: <b>${esc(common)}</b></span>` : '', r.from ? `<span>от: <b>${esc(r.from)}</b></span>` : '', r.plans[0].for ? `<span>для: <b>${esc(r.plans[0].for)}</b></span>` : ''].join('');
     /* один план — список упражнений сразу открыт: человек видит, что ему прислали (решение владельца 3) */
     const one = r.plans.length === 1;
-    body = `${meta ? `<p class="cp-sub pi-meta">${meta}</p>` : ''}${r.note ? `<p class="c-note">${esc(r.note)}</p>` : ''}
+    body = `${r.note ? `<p class="c-note">${esc(r.note)}</p>` : ''}
       ${r.newer ? `<p class="warn">${link || r.fromLink ? 'Ссылка сделана в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.' : 'Файл сделан в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.'}</p>` : ''}
       ${r.unknown.length ? `<p class="warn">Этой версии приложения неизвестны упражнения: ${esc(r.unknown.join(', '))}. Они будут пропущены.</p>` : ''}
       ${r.cut ? `<p class="warn">${link || r.fromLink ? `В ссылке больше ${PLAN_FILE_PLANS} планов — откроются первые ${PLAN_FILE_PLANS}.` : `В файле больше ${PLAN_FILE_PLANS} планов — загрузятся первые ${PLAN_FILE_PLANS}.`}</p>` : ''}
@@ -16944,7 +16967,7 @@ function planInHtml() {
       ${typeof planInMarksHtml === 'function' ? planInMarksHtml(r) : ''}`;
   }
   return `<form method="dialog" class="gear pi">
-    <h2>${link ? 'План по ссылке' : 'Загрузить план'}</h2>
+    <h2>${link ? 'План по ссылке' : 'Загрузить план'}</h2>${planInWho(r)}
     ${(h => h ? `<p class="gear-hint">${h}</p>` : '')(planInHint(r, link)) /* 4.116: текст — 11m-plan-link.js (Кира 12, Елена 13, Кира 6) */}
     ${link ? '' : `<button type="button" class="btn btn-2 pi-file" data-file-pick="pi-file">${'Выбрать файл'}</button><input type="file" id="pi-file" accept=".json,application/json,text/plain" hidden tabindex="-1" aria-hidden="true">
     <details class="pi-paste"${r && r.pasted && r.error ? ' open' : ''}><summary>${'или вставить текст плана'}</summary><textarea id="pi-text" rows="4" placeholder="${esc('Текст со ссылкой на план или текст файла .json')}"></textarea><button type="button" class="btn btn-2" id="pi-read">${'Прочитать'}</button></details>`}
@@ -17067,7 +17090,17 @@ const setupFoldsHere = () => typeof matchMedia === 'function' && matchMedia('(ma
   try { seen = !!(localStorage.getItem(PLAN_SEEN) || localStorage.getItem(STORE)); localStorage.setItem(PLAN_SEEN, '1'); } catch (e) {}
   if (seen && setupFoldsHere()) S.fold.setup = true;
 })();
-const FOLD_GROUPS = ['mus', 'log'];
+/* 4.122 (Вера 5; решение владельца по вопросу 6): «Компактно» — картинка, название, подходы и «Заменить»; мышцы, метки
+   пиковой нагрузки, «История» и «↑ ↓» — в «Подробно» или по касанию «Подробнее» в карточке (группа more). Было: карточка
+   874 px и 15 элементов, ниже экрана телефона. «Начать отсюда» и «Техника выполнения» остаются: первая — в одной строке
+   с «Заменить» (лишней строки нет), во второй — советы по технике и безопасности. «История» видна и с раскрытой записью
+   подходов (она про записи). Проверки — tools/clarity-4122.test.js, tools/ui-check-4122b.mjs */
+const FOLD_GROUPS = ['mus', 'log', 'more'];
+/* строка «Подробнее» карточки: что в ней раскроется */
+function cardMoreHtml(it, joints, moves) {
+  const what = ['мышцы'].concat(joints ? ['нагрузка на суставы'] : [], ['история'], moves ? ['порядок'] : []);
+  return `<button type="button" class="cg-h c-more" data-cfold="more" aria-expanded="${cardOpen('more', it.ex.id)}"><span class="cg-x"><span class="cg-t">Подробнее</span><span class="cg-s">${what.join(', ')}</span></span>${chev}<span class="vh">: ${esc(it.name)}</span></button>`;
+}
 const cardFold = new Map(); /* «группа:упражнение» → раскрыт ли блок в этой карточке, если человек менял его сам */
 function cardOpen(g, id) { const k = g + ':' + id; return cardFold.has(k) ? cardFold.get(k) : ensureFold(S).cards === 'full'; }
 function cardFoldClass(id) { return FOLD_GROUPS.filter(g => cardOpen(g, id)).map(g => ' open-' + g).join(''); }
@@ -17117,9 +17150,13 @@ function cardsViewHtml() {
 }
 
 /* ---------- шапка плана: нагрузка по мышцам ---------- */
+/* 4.122 (Артём 7): в свёрнутой строке «Подходов на группу мышц: плечи 10,5, …» дробное число было без пояснения — оно под
+   полосами, а они свёрнуты. Есть дробное — под строкой то же пояснение коротко (видно только в свёрнутом виде: в раскрытом
+   есть полное) */
 function loadFoldHead(title, top) {
-  const open = !ensureFold(S).load;
-  return `<button type="button" class="cg-h lb-h" data-lfold="1" aria-expanded="${open}"><span class="cg-x"><span class="cg-t">${title}</span><span class="cg-s">${top}</span></span>${chev}</button>`;
+  const open = !ensureFold(S).load, half = /\d[,.]5\b/.test(top);
+  return `<button type="button" class="cg-h lb-h" data-lfold="1" aria-expanded="${open}"><span class="cg-x"><span class="cg-t">${title}</span><span class="cg-s">${top}</span></span>${chev}</button>`
+    + (half ? `<p class="lb-half">${'Дробное число — подход засчитан наполовину: в упражнении эта мышца помогает.'}</p>` : '');
 }
 function loadTop(rows) { return rows.slice(0, 3).map(([n, v], i) => `${i ? lowFirst(n) : n} ${fmtNum(v)}`).join(', '); }
 
@@ -17483,10 +17520,22 @@ function gentleHtml() {
   const strict = protectOn(S).filter(id => STRICT_NOTE[id]), health = typeof ensureHealth === 'function' && ensureHealth(S).length > 0;
   const strictHtml = strict.length ? `<p>${esc(strict.map(id => STRICT_NOTE[id]).join(' '))}${!gentle && !health && typeof goalOverLine === 'function' ? ' ' + esc(goalOverLine()) : ''}</p>` : '';
   /* стоп-сигналы — один раз: при отметке «Здоровье» они в её плашке прямо над этой (Михаил Аркадьевич 14) */
-  return `<details class="gentle-box"${foldShut(ensureFold(S).gentle) ? '' : ' open'}><summary>Как заниматься бережно и когда остановиться</summary>${lead}${strictHtml}
+  /* 4.122 (по безопасности): плашка свёрнута (после «Пропустить» в первых вопросах или при крупном тексте) — стоп-сигналы сердца
+     не прячутся вместе с ней: тот же абзац стоит сразу под её заголовком, вне свёрнутой части (gentle-stop-out); раскрыли —
+     он внутри, на своём месте (gentleStopPlace), один раз. При отметке «Здоровье» они — в её плашке, как раньше */
+  const shut = gentleShut(), stop = health ? '' : `<p class="gentle-stop">${HEART_STOP}</p>`;
+  return `${stop ? '<div class="gentle-wrap">' : ''}<details class="gentle-box"${shut ? '' : ' open'}><summary>Как заниматься бережно и когда остановиться</summary>${lead}${strictHtml}
     <p><b>Боль в суставах во время упражнения</b> по шкале от 0 до 10: до 2 — продолжайте; 3–5 — можно, если к утру боль проходит и от недели к неделе не нарастает; больше 5 — остановитесь, уменьшите вес или амплитуду либо замените упражнение.</p>
-    ${health ? '' : `<p class="gentle-stop">${HEART_STOP}</p>`}
-    <p class="gentle-warn">Правило боли взято из лечения боли в ахилловом сухожилии, нагрузка — из рекомендаций для здоровых взрослых: это ориентир, а не лечение. После травмы или операции, при острой боли, отёке, онемении, ощущении нестабильности сустава — сначала к врачу или реабилитологу.</p></details>`;
+    ${shut ? '' : stop}
+    <p class="gentle-warn">Правило боли взято из лечения боли в ахилловом сухожилии, нагрузка — из рекомендаций для здоровых взрослых: это ориентир, а не лечение. После травмы или операции, при острой боли, отёке, онемении, ощущении нестабильности сустава — сначала к врачу или реабилитологу.</p></details>${shut ? stop.replace('class="gentle-stop"', 'class="gentle-stop gentle-stop-out"') : ''}${stop ? '</div>' : ''}`;
+}
+/* свёрнута ли плашка: выбор человека, при крупном тексте — свёрнута (foldShut). 4.122 (план, п. 6 — Кира 3): после «Пропустить»
+   в первых вопросах она тоже свёрнута — над планом уже строка «Вы пропустили вопросы, поэтому план бережный» (frSkippedHtml),
+   а раскрытая плашка (≈660 px на телефоне 390 × 844) отодвигала первую карточку на третий экран. Свёрнута — не спрятана: заголовок
+   «Как заниматься бережно и когда остановиться» на виду, раскрыл — так и остаётся (f.gentle = 'open'). План и отбор упражнений
+   не меняются: бережный режим, «Что беречь» и «Здоровье» — как были */
+function gentleShut(f = ensureFold(S).gentle) {
+  return foldShut(f) || (f !== 'open' && !!S.frSkipped && S.goal === 'gentle' && S.mode !== 'custom');
 }
 /* беговая дорожка при «Коленях» и «Грыже диска»: шаг без бега (отчёт Елены, п. 14) — у бега есть фаза полёта и удар стопы:
    давление в диске при беге трусцой до 0,95 МПа против 0,5 стоя (Wilke et al. 1999); после пластики ПКС бег — только после
@@ -17525,10 +17574,17 @@ document.addEventListener('click', e => {
   } else S.protect = S.protect.concat(id);
   ensureProtect(S); regen();
 });
+/* стоп-сигналы — там, где их видно: свёрнута плашка — сразу под ней, раскрыта — внутри перед оговоркой; абзац один и тот же */
+function gentleStopPlace(box) {
+  const next = box.nextElementSibling, out = next && next.classList.contains('gentle-stop') ? next : null, inn = box.querySelector('.gentle-stop');
+  if (box.open && out) { out.classList.remove('gentle-stop-out'); box.insertBefore(out, box.querySelector('.gentle-warn')); }
+  else if (!box.open && inn) { inn.classList.add('gentle-stop-out'); box.after(inn); }
+}
 document.addEventListener('toggle', e => {
   if (!e.target.classList || !e.target.classList.contains('gentle-box')) return;
+  gentleStopPlace(e.target);
   /* запоминается только то, что сменил человек: событие toggle приходит и после отрисовки уже раскрытого блока */
-  const shut = !e.target.open, f = ensureFold(S); if (shut === foldShut(f.gentle)) return;
+  const shut = !e.target.open, f = ensureFold(S); if (shut === gentleShut(f.gentle)) return;
   f.gentle = shut ? true : 'open'; saveSettings();
 }, true);
 
@@ -17865,6 +17921,17 @@ ensureDur(S);
 /* время учитывается в собранной тренировке и неделе; в своём плане упражнения и подходы задал человек */
 function durationOf() { return S.mode !== 'custom' && DURATIONS[S.dur] ? DURATIONS[S.dur] : null; }
 /* подходы с уступкой: не меньше двух (и не больше, чем было, если было меньше), не больше шести; отдых — как был */
+/* 4.122 (решение владельца по ревью 4.121): новичку подбор по времени прибавлял подходы до пяти на упражнение (обычные четыре у
+   тяжёлой базы «Силы» и подход сверху; в круговой — пять кругов). ACSM, Ratamess et al., MSSE 2009; 41(3):687–708, с. 691
+   (читал текст, категория доказательности A): «It is recommended that one to three sets per exercise be used by novice individuals
+   initially». Решение владельца — «ограничить прибавку 3–4 подходами»: прибавка новичку — не выше четырёх подходов (кругов) на
+   упражнение; где обычных уже четыре (тяжёлая база «Силы»), прибавки нет. Пятый подход новичку больше не прибавляется ни в
+   классике, ни в суперсетах, ни кругом в круговой. Лишнее время — упражнением больше (до восьми, DOSE_BEG_MAX) или честной
+   строкой под планом «Новичку больше подходов не прибавляем: тренировка ≈N мин» (durationWarn: 'beg') */
+const BEG_DOSE_TOP = 4;
+const doseTop = (n, dose) => dose && dose.s > 0 && S.level === 'beg' ? Math.max(n, BEG_DOSE_TOP) : Infinity;
+/* круги круговой с уступкой по времени: не меньше двух и не больше шести; новичку прибавка — до четырёх кругов (BEG_DOSE_TOP) */
+function doseRounds(r, dose) { return dose && dose.s ? Math.max(Math.min(2, r), Math.min(DOSE_MAX_ROUNDS, doseTop(r, dose), r + dose.s)) : r; }
 function applyDose(rx, dose) {
   if (!dose || !dose.s) return rx;
   if (rx.static) {
@@ -17872,8 +17939,8 @@ function applyDose(rx, dose) {
     return {...rx, series, sets:series * STATIC.perSeries};
   }
   /* у тяжёлой базы — не выше потолка таблицы Прилепина (setsMax), у всех — не выше потолка упражнения (setsTop, 11-planner.js:
-     пять подходов многосуставного, четыре прицельного) */
-  return {...rx, sets:Math.max(Math.min(DOSE_MIN_SETS, rx.sets), Math.min(DOSE_MAX_SETS, rx.setsMax || DOSE_MAX_SETS, rx.setsTop || DOSE_MAX_SETS, rx.sets + dose.s))};
+     пять подходов многосуставного, четыре прицельного); новичку прибавка — до четырёх (BEG_DOSE_TOP) */
+  return {...rx, sets:Math.max(Math.min(DOSE_MIN_SETS, rx.sets), Math.min(DOSE_MAX_SETS, rx.setsMax || DOSE_MAX_SETS, rx.setsTop || DOSE_MAX_SETS, doseTop(rx.sets, dose), rx.sets + dose.s))};
 }
 
 /* Тренировка с учётом времени. Не задано, свой план или число упражнений передано явно — как раньше. */
@@ -17884,7 +17951,7 @@ function buildPlan(ctx = {}) {
   if (!fit) return buildPlanAt(ctx);
   const p = buildPlanAt({...ctx, count:fit.c, dose:fit.dose});
   /* «Подобрано N из M» не к месту: число упражнений выбрал подбор, а не человек */
-  if (p.items) { p.count = p.items.length; p.fit = {dur:S.dur, lo:D.lo, hi:D.hi, est:fit.m, ok:fit.m >= D.lo && fit.m <= D.hi, dose:fit.dose, why:fit.why || null, alt:fit.alt ?? null}; }
+  if (p.items) { p.count = p.items.length; p.fit = {dur:S.dur, lo:D.lo, hi:D.hi, est:fit.m, ok:fit.m >= D.lo && fit.m <= D.hi, dose:fit.dose, why:fit.why || null, alt:fit.alt ?? null, held:!!fit.held}; }
   return p;
 }
 /* Новичку неделя не выходит за шкалу 4–12 подходов на группу (volScale): при 4–5 тренировках по 45–60 мин подходов
@@ -17901,8 +17968,8 @@ function volOver(p, vol) {
    при равенстве — больше упражнений; не попал никто — ближайший к коридору. С потолком объёма недели (новичок) —
    только варианты в его пределах: в коридоре — как обычно, иначе самый длинный из них */
 function fitDuration(ctx, D) {
-  const all = [], capped = !!(ctx.vol && ctx.vol.cap), baseN = new Map();
-  let lostStations = false;
+  const all = [], capped = !!(ctx.vol && ctx.vol.cap), baseN = new Map(), baseM = new Map();
+  let lostStations = false, begHeld = false;
   const run = dose => {
     const got = [];
     for (const c of doseCounts()) {
@@ -17923,7 +17990,9 @@ function fitDuration(ctx, D) {
          неделю цикла — на подход меньше (таблица Прилепина, setsMax) */
       const mains = mainCompounds(p.items.map(it => it.ex)), mm = Math.min(99, ...p.items.filter(it => mains.has(it.ex)).map(it => it.rx.sets - (it.rx.setsMax ? 1 : 0)));
       const r = {c, dose, m:p.minutes, n:p.items.length, t:p.totalSets, mm, over:capped ? volOver(p, ctx.vol) : 0, cap:p.capped || p.trimmed, needOk};
-      if (!dose.s) baseN.set(c, r.n);
+      if (!dose.s) { baseN.set(c, r.n); baseM.set(c, r.m); }
+      /* прибавку новичку не дал потолок четырёх подходов (BEG_DOSE_TOP): тот же вариант не длиннее, чем без прибавки */
+      else if (dose.s > 0 && S.level === 'beg' && baseM.has(c) && r.m <= baseM.get(c)) begHeld = true;
       /* круговая: лишний круг не ценой станций — при потолке подходов за тренировку (sessionCap, 11-planner.js) каждый круг
          добавляет подход всем группам, и вместо круга из четырёх станций выходили две станции по шесть кругов */
       if (S.format === 'circuit' && dose.s > 0 && r.n < (baseN.get(c) ?? 0)) { lostStations = true; if (p.items.length < c) break; continue; }
@@ -17976,10 +18045,10 @@ function fitDuration(ctx, D) {
   const volCut = capped && near.m < D.lo && all.some(r => r.over > 0.2 && r.m > near.m);
   /* кончились упражнения: подбор дал меньше, чем просили, или уже наибольшее число упражнений */
   const ranOut = all.some(r => r.n < r.c) || near.n >= most;
-  const begTop = S.level === 'beg' && (near.n >= most || near.dose.s >= 1);
+  const begTop = S.level === 'beg' && (near.n >= most || near.dose.s >= 1 || begHeld);
   /* потолок подходов на группу за тренировку (sessionCap, 11-planner.js): упражнений и подходов больше не прибавляем */
   if (near.m > D.hi) return shorter ? {...near, why:'over', alt:shorter.m} : {...near, why:'long'};
-  return {...near, why:volCut ? 'begvol' : near.cap || lostStations || all.some(r => r.cap) ? 'cap' : begTop ? 'beg' : !ranOut && longer ? 'step' : 'few', alt:longer ? longer.m : null};
+  return {...near, why:volCut ? 'begvol' : near.cap || lostStations || all.some(r => r.cap) ? 'cap' : begTop ? 'beg' : !ranOut && longer ? 'step' : 'few', alt:longer ? longer.m : null, held:begHeld};
 }
 /* сколько упражнений показать в «Упражнений»: при заданном времени — сколько подобрано в открытой тренировке */
 function shownCount() {
@@ -18170,6 +18239,9 @@ function frMarksTap(t, A, open, root) {
   if (t.dataset.frFold) {
     const k = t.dataset.frFold, o = !open[k]; open[k] = o;
     t.setAttribute('aria-expanded', String(o)); const p = root.querySelector('#fr-fp-' + k); if (p) p.hidden = !o;
+    /* 4.122 (план, п. 7 — Артём 6): двойное касание раскрывало и тут же сворачивало — второе касание на том же месте в первые
+       0,5 с не считается (TapGuard, 00b-tap-guard.js); клавиатура и диктор не задеты */
+    if (typeof TapGuard === 'object') TapGuard.mark();
     return true;
   }
   if (t.dataset.frProtect) {
@@ -18204,7 +18276,14 @@ function frRender(focus = true) {
   $('#fr-lead').textContent = lead + (note ? ' ' + note : ''); $('#fr-lead').hidden = !lead && !note;
   FR.fold = {}; /* «Что беречь» и «Здоровье» на новом шаге — свёрнуты */
   $('#fr-body').innerHTML = st.body();
-  $('#fr-back').hidden = FR.i === 0; $('#fr-skip').hidden = last && !FR.again; $('#fr-skip').textContent = FR.again ? 'Отмена' : 'Пропустить';
+  $('#fr-back').hidden = FR.i === 0; $('#fr-skip').hidden = last && !FR.again;
+  /* 4.122 (Майк 12): переключатель языка — и в окне первых вопросов. Окно модальное, а «EN» в шапке — под ним: человек с английским
+     браузером на сайте Floot (рамка без выбора языка при заходе) и в офлайн-файле проходил вопросы по-русски, прежде чем мог
+     переключиться. Кнопка — на первом шаге, на месте «Назад»; надпись — как у ссылки шапки: в русской версии — её подпись
+     «English version», в английской — «RU» с подписью «Русская версия» (в английской версии текста кириллицей нет, проверка
+     tools/i18n-audit.mjs); нажатие — та же ссылка (на Floot её перехватывает рамка и открывает /en) */
+  const ln = $('a.lang'), fl = $('#fr-lang');
+  if (fl) { fl.hidden = FR.i !== 0 || !!FR.again || !ln; if (ln) { fl.textContent = ln.hreflang === 'en' ? ln.title || ln.textContent : ln.textContent; fl.title = ln.title || ''; fl.lang = ln.hreflang || ''; } } $('#fr-skip').textContent = FR.again ? 'Отмена' : 'Пропустить';
   FR.at = Date.now(); frDraftSave();
   $('#fr-next').hidden = !st.next; $('#fr-next').textContent = st.next || '';
   $('#first-run').dataset.step = id;
@@ -18342,6 +18421,7 @@ function setupFirstRun() {
     if (Date.now() - FR.at < FR_GUARD) return;
     const A = FR.A;
     if (t.id === 'fr-back') return frBack();
+    if (t.id === 'fr-lang') { const ln = $('a.lang'); if (ln) ln.click(); return; }
     if (t.id === 'fr-skip') return frFinish(true);
     if (t.id === 'fr-next') return frForward();
     if (t.dataset.frPlace) { if (A.place !== t.dataset.frPlace) { A.place = t.dataset.frPlace; delete A.equip; delete A.equipFor; } return frForward(); }
@@ -18491,7 +18571,10 @@ function goalOverLine() {
 /* что не подбирается — одной строкой (4.119: добавлены гиря у живота и падение вперёд) */
 const PREG_OUT = 'Не подбираются упражнения лёжа на животе, прыжки, упражнения на равновесие с весом, махи, взятие и рывок гири и упражнения, в которых можно упасть вперёд.';
 /* головокружения и обмороки (4.119; основание — у healthWhy): что не подбирается и что делать при дурноте — ESC 2018, раздел 5.2.1 */
-const DIZZY_OUT = 'Упражнения вниз головой, на равновесие с весом и упражнения, в которых можно упасть вперёд, не подбираются. Если закружилась голова или потемнело в глазах — сразу положите снаряд и сядьте или лягте.';
+/* 4.122: две строки — что делать при дурноте (на виду, healthKeep) и что не подбирается (в «Подробнее»): строка о сахаре на виду
+   (решение координатора) отодвинула при шрифте 200 % первую карточку за 7 экранов (7,5) — слова те же, ничего не убрано */
+const DIZZY_ACT = 'Если закружилась голова или потемнело в глазах — сразу положите снаряд и сядьте или лягте.';
+const DIZZY_OUT = 'Упражнения вниз головой, на равновесие с весом и упражнения, в которых можно упасть вперёд, не подбираются.';
 /* 4.120 (решение владельца по 4.119): расхождение прямых мышц живота — 2019 Canadian Guideline for Physical Activity throughout
    Pregnancy (Mottola M.F. et al., Br J Sports Med 2018, 52(21):1339–1346; читал текст статьи на bjsm.bmj.com, раздел
    «Safety precautions»): «During pregnancy, some women will experience a visible separation of their abdominal muscles, called
@@ -18525,10 +18608,17 @@ const PREG_STOP = 'Сразу прекратите занятие и обрат�
      et al., Eur Heart J 2021, 42:3599–3726; читал текст, PDF на heartfailurematters.org, таблица 12 «Patient education and
      self-care»): избегать больших объёмов жидкости; при тяжёлой сердечной недостаточности или низком натрии можно
      ограничить питьё до 1,5–2 л в сутки; где питьё ограничено — в жару и влажность пить больше, чтобы не обезводиться;
-     питьё подстраивать под вес, жару и влажность. Поэтому «пейте воду» — с оговоркой «если врач не ограничил вам питьё».
-     Строки о воде и заминке короткие: при «давлении» их две добавилось, и при шрифте 200 % первая карточка уходила за 7 экранов
-     (tools/ui-check-4118b.mjs, Галина 10); «если ограничил — спросите врача, сколько пить» и «до, во время и после занятия»
-     сняты ради места — вернуть, когда плашка станет короткой (решение владельца по вопросу 5 плана 4.118);
+     питьё подстраивать под вес, жару и влажность. Поэтому «пейте воду» — с оговоркой «если питьё ограничено — спросите врача,
+     сколько пить». В 4.119 ради места при шрифте 200 % строка была короче; 4.122 (плашка короче — второстепенные строки по
+     «Подробнее», решение владельца по вопросу 5 плана 4.118) — снова полная, как решили по ревью 4.119. Перечитано в 4.122:
+     ACSM «Exercise and Hypertension» (PDF, univr.it) — «beta blockers and diuretics impair the ability to regulate body
+     temperature during exercise», «the role of adequate hydration», «decreasing the exercise dosage (time and intensity) during
+     periods of increased heat or humidity»; «до, во время и после» — позиция ACSM «Exercise and Fluid Replacement» (MSSE 2007,
+     английское резюме в документе VSG, sportgeneeskunde.com): «The goal of prehydrating is to start the activity euhydrated»,
+     «The goal of drinking during exercise is to prevent excessive … dehydration», «After exercise, the goal is to replace any
+     fluid electrolyte deficit»; при ограничении питья — British Heart Foundation, «Fluid restriction for heart failure in hot
+     weather»: в жару и влажность «increase your fluid intake to prevent dehydration», «check with your healthcare team»,
+     «Never change your fluid limit on your own»;
    · лекарства от давления — та же позиция ACSM «Exercise and Hypertension» (Pescatello et al., MSSE 2004; читал текст):
      альфа-блокаторы, блокаторы кальциевых каналов и сосудорасширяющие могут вызвать резкое падение давления, если занятие
      оборвать сразу, — заминку удлинить (4.118, решение владельца по вопросу 3 ревью части Б).
@@ -18536,13 +18626,13 @@ const PREG_STOP = 'Сразу прекратите занятие и обрат�
    сердца» (решение владельца 03.12.2026, вопрос 3: многие с давлением отметят только её — таблетки от давления для них
    сами собой разумеются); строка о сахаре — только при «Лекарствах». Дозы и еду — с врачом */
 const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.';
-const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду, если врач не ограничил вам питьё.';
+const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду до, во время и после занятия; если питьё ограничено — спросите врача, сколько пить в дни тренировок и в жару.';
 const MEDS_BP = 'Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага.';
 const HEALTH_TIPS = {
   heart:[MEDS_HEAT, MEDS_BP],
   meds:[MEDS_SUGAR, MEDS_HEAT, MEDS_BP],
   pregnant:[PREG_OUT, 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_DR],
-  dizzy:DIZZY_OUT,
+  dizzy:[DIZZY_ACT, DIZZY_OUT],
   surgery:'После операции или травмы нагрузку и сроки согласуйте с врачом или реабилитологом; в «Что беречь?» отметьте, что восстанавливается.'
 };
 /* Плашка беременности короче (4.120): при шрифте 200 % с новой строкой о диастазе первая карточка уходила за 7 экранов (было
@@ -18555,19 +18645,43 @@ const PULSE_MED = 'Если вы принимаете лекарства, кот
 const PULSE_MED_MARKS = ['heart', 'chest', 'dizzy', 'chronic', 'meds', 'doctor', 'surgery'];
 const PREG_BREATH = 'При беременности не задерживайте дыхание: выдыхайте на усилии.';
 const PREG_DOC = 'Нагрузку согласуйте с врачом, который ведёт беременность.';
+/* 4.122 (Вера 4, Михаил Аркадьевич 10; решение владельца по вопросу 5 плана 4.118): плашка короче. Всегда видны «посоветуйтесь
+   с врачом» и стоп-сигналы: что отмечено и строка о враче (до осмотра — «не тренируйтесь»), «врач разрешил — если признаки
+   повторятся, прекратите», врач, который ведёт беременность, после операции или травмы — согласовать с врачом или
+   реабилитологом (владелец: «по коленям надо максимально застраховаться»), при головокружениях — что делать при дурноте,
+   при лекарствах — строка о сахаре (инсулин и таблетки, усиливающие выделение инсулина: решение координатора по ревью 4.122 —
+   падение сахара на занятии — острый риск того же рода, что головокружение), стоп-сигналы одним абзацем; цель не «Бережно» —
+   строка «только если врач разрешил». Строка «Пока выбрана цель «Бережно»…» — первой в «Подробнее» (это не о безопасности;
+   с ней и строкой о сахаре на виду при шрифте 200 % первая карточка уходила за 7 экранов). Остальное — по касанию «Подробнее: …» (на кнопке — о чём там: дыхание, пульс, лекарства,
+   беременность, возраст): те же строки в том же порядке, ничего не убрано. Плашка, как и раньше, раскрыта (решение 4.118),
+   «Подробнее» помнится до перезагрузки страницы (healthMore). Проверки — tools/clarity-4122.test.js, tools/ui-check-4122b.mjs */
+let healthMore = false;
+/* о чём второстепенная строка — для надписи «Подробнее: …» */
+function healthTopic(t) {
+  if (t === BREATH_MED || t === PREG_BREATH) return 'дыхание';
+  if (t === PULSE_MED) return 'пульс';
+  if (t === MEDS_SUGAR || t === MEDS_HEAT || t === MEDS_BP) return 'лекарства';
+  return HEALTH_TIPS.pregnant.includes(t) ? 'беременность' : '';
+}
+/* строки, которые видны всегда: стоп-сигналы, «согласуйте с врачом», что делать при дурноте и при падении сахара */
+const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR;
 function healthHtml() {
   const list = ensureHealth(S);
   if (!list.length) return '';
   /* до осмотра врача (боль в груди, обмороки) наверху — «не тренируйтесь»: о враче беременности — строкой, как раньше */
   const preg = list.includes('pregnant'), hold = medHold();
-  /* стоп-сигналы — последним пунктом; при беременности — общий абзац с её признаками (PREG_STOP) */
+  /* стоп-сигналы — последним пунктом видимого списка; при беременности — общий абзац с её признаками (PREG_STOP) */
   const tips = [preg && !list.includes('heart') ? PREG_BREATH : BREATH_MED].concat(list.some(id => PULSE_MED_MARKS.includes(id)) ? [PULSE_MED] : [], preg && hold ? [PREG_DOC] : [],
     [...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], preg ? PREG_STOP : HEART_STOP);
+  const keep = tips.filter(healthKeep), more = tips.filter(t => !healthKeep(t)), age = healthAgeAsk();
+  const topics = [...new Set(more.map(healthTopic).filter(Boolean).concat(age ? ['возраст'] : []))];
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
-    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? ' Пока выбрана цель «Бережно» — лёгкий вес, медленно.' : ' ' + goalOverLine()}</p>
-    ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}${healthAgeAsk() ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}
-    <ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details>`;
+    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
+    ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
+    <ul class="hb-keep">${keep.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <details class="hb-more"${healthMore ? ' open' : ''}><summary>${topics.length ? 'Подробнее: {what}'.replace('{what}', topics.join(', ')) : 'Подробнее'}</summary>
+    ${S.goal === 'gentle' ? `<p>${'Пока выбрана цель «Бережно» — лёгкий вес, медленно.'}</p>` : ''}${age ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}${more.length ? `<ul>${more.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details></details>`;
 }
 
 /* ---------- смена цели при отметке о здоровье или строгой отметке: один переспрос ----------
@@ -18795,7 +18909,10 @@ document.addEventListener('click', e => {
   regen();
 });
 document.addEventListener('toggle', e => {
-  if (!e.target.classList || !e.target.classList.contains('health-box')) return;
+  if (!e.target.classList) return;
+  /* «Подробнее» в плашке — до перезагрузки страницы, в настройки не пишется */
+  if (e.target.classList.contains('hb-more')) { healthMore = e.target.open; return; }
+  if (!e.target.classList.contains('health-box')) return;
   ensureFold(S).health = !e.target.open; saveSettings();
 }, true);
 
@@ -20001,9 +20118,35 @@ function adjustRest(d) {
 function stopRest() { clearInterval(T.id); clearTimeout(T.id); RestAlarm.cancel(); $('#timer').hidden = true; $('#t-minus').disabled = false; }
 
 /* ---------- текст для копирования ---------- */
+/* 4.122 (Кира 2): «Нагрузка в подходе» — одной строкой над списком, а не под каждым упражнением. Нагрузка карточки — правило и
+   процент в скобках («оставляйте силы ещё на 1–2 повтора (≈ 71–77% от максимума на 1 повтор)»); процент у упражнений разный (по
+   повторам), правило обычно одно. Над списком — самое частое правило и что значат скобки; у упражнения — его процент в скобках
+   в конце строки; упражнение со своим правилом — своей строкой, как раньше. Шаблон процента — pctText (11-planner.js): так же
+   разбирается и английская сборка */
+function loadSplit(load) {
+  const [pre, post] = pctText('\u0000').split('\u0000'), tail = post + ')', i = load.lastIndexOf(' (' + pre);
+  if (!post || !load.endsWith(tail) || i < 0) return {rule:load, pct:''};
+  return {rule:load.slice(0, i), pct:load.slice(i + 2 + pre.length, load.length - tail.length)};
+}
+/* общее правило нагрузки планов (самое частое) — для строки над списком */
+function loadCommon(plans) {
+  const n = new Map();
+  for (const p of plans) for (const it of (p && p.items) || []) if (it.rx.load) { const r = loadSplit(it.rx.load).rule; n.set(r, (n.get(r) || 0) + 1); }
+  let best = null, k = 0; for (const [r, c] of n) if (c > k) { best = r; k = c; }
+  return best;
+}
+/* строка над списком: правило и, если у упражнений есть проценты, — что значат скобки */
+function loadLine(common, plans) {
+  if (!common) return [];
+  const pct = plans.some(p => ((p && p.items) || []).some(it => it.rx.load && loadSplit(it.rx.load).rule === common && loadSplit(it.rx.load).pct));
+  return [`${'Нагрузка в подходе'}: ${common}` + (pct ? '; ' + 'в скобках у упражнения — {what}'.replace('{what}', pctText('%')) : '')];
+}
 /* 4.121 (Игорь 15): упражнение суперсета без пары — без заголовка (было: строка «A:» над «A. Приседания…» — пустой заголовок, а
    отдыха в тексте не было вовсе); отдых — в его строке, как в классике */
-function blocksText(p) {
+function blocksText(p, common = null) {
+  /* нагрузка упражнения: с общим правилом — процент в скобках в конце его строки; со своим — строкой под ним */
+  const own = r => r.load && (!common || loadSplit(r.load).rule !== common);
+  const tailPct = r => !r.load || own(r) ? '' : (s => s ? ` (${s})` : '')(loadSplit(r.load).pct);
   const lines = [];
   for (const b of p.blocks) {
     if (b.kind === 'pair' && b.items.length > 1) lines.push(`Суперсет ${b.letter}: ${b.sets} ${plural(b.sets, 'круг', 'круга', 'кругов')}, отдых ${fmtRest(b.rest)} после пары`);
@@ -20011,13 +20154,13 @@ function blocksText(p) {
     for (const it of b.items) {
       const r = it.rx;
       const side = r.uni ? ' на сторону' : '';
-      if (r.static) { const kgS = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : ''; lines.push(`${it.label}. ${it.name} — ${r.series} × 3 × ${r.reps}${r.unit ? ' ' + r.unit : ''}${side}, ${tempoWords(r.tempo)}, без расслабления, отдых ${fmtRest(r.rest)}${r.series > 1 ? `, между сериями ${fmtRest(r.seriesRest)}` : ''}${kgS}`); if (r.load) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`); if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`); continue; }
+      if (r.static) { const kgS = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : ''; lines.push(`${it.label}. ${it.name} — ${r.series} × 3 × ${r.reps}${r.unit ? ' ' + r.unit : ''}${side}, ${tempoWords(r.tempo)}, без расслабления, отдых ${fmtRest(r.rest)}${r.series > 1 ? `, между сериями ${fmtRest(r.seriesRest)}` : ''}${kgS}${tailPct(r)}`); if (own(r)) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`); if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`); continue; }
       const kg = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : '';
       /* темп, заданный в своём плане (Марина 7: в тексте не было темпа) — словами, как в карточке */
       const tempo = r.tempoOwn && r.tempo ? `, ${'темп'}: ${tempoWords(r.tempo)}` : '';
-      lines.push(r.circ ? `${it.label}. ${it.name} — ${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${typeof distDose === 'function' ? distDose(repsShown(r.reps)) : repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' || (b.kind === 'pair' && b.items.length === 1) ? `, отдых ${fmtRest(b.kind === 'pair' ? b.rest : r.rest)}` : ''}${tempo}`);
-      /* нагрузка — как в карточке: запас повторов и процент (Игорь 25: в тексте для клиента её не было) */
-      if (r.load) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`);
+      lines.push((r.circ ? `${it.label}. ${it.name} — ${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${typeof distDose === 'function' ? distDose(repsShown(r.reps)) : repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' || (b.kind === 'pair' && b.items.length === 1) ? `, отдых ${fmtRest(b.kind === 'pair' ? b.rest : r.rest)}` : ''}${tempo}`) + tailPct(r));
+      /* нагрузка — как в карточке: запас повторов и процент (Игорь 25: в тексте для клиента её не было); 4.122 — общая над списком */
+      if (own(r)) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`);
       if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`);
     }
   }
@@ -20033,18 +20176,20 @@ function placeLine(p = placeOf()) {
 function planText() {
   const G = GOALS[S.goal];
   if (S.mode === 'program' && prog) {
+    const plans = prog.days.map(d => d.plan), L = loadCommon(plans);
     const out = [`${SPLITS[prog.split].name}, ${S.days} ${plural(S.days, 'тренировка', 'тренировки', 'тренировок')} в неделю — ${G.name.toLowerCase()}`,
-      placeLine(), `Неделя ${S.week} из 4: ${prog.week.name.toLowerCase()}. ${prog.week.note}`];
+      placeLine(), `Неделя ${S.week} из 4: ${prog.week.name.toLowerCase()}. ${prog.week.note}`, ...loadLine(L, plans)];
     for (const d of prog.days) {
       out.push('', `${WD_FULL[d.wd]} — ${d.name}${d.plan.items ? `, ≈${d.plan.minutes} мин` : ''}`);
       /* день без упражнений — та же причина, что на экране: оборудование или бережный режим (renderProgram) */
       const body = !d.plan.items && typeof emptyBodyGroups === 'function' && emptyBodyGroups(d.plan.groups || DAY_T[d.tid].g);
-      if (d.plan.items) out.push(...blocksText(d.plan)); else out.push(body ? 'нет упражнений: все подходящие нагружают то, что вы бережёте' : 'нет упражнений с выбранным оборудованием');
+      if (d.plan.items) out.push(...blocksText(d.plan, L)); else out.push(body ? 'нет упражнений: все подходящие нагружают то, что вы бережёте' : 'нет упражнений с выбранным оборудованием');
     }
     return out.join('\n');
   }
   if (S.mode === 'custom') return customPlanText(customOf(), plan).join('\n');
-  return [`${titleFor()} — ${G.name.toLowerCase()}, ${FORMATS[S.format].name.toLowerCase()}, ≈${plan.minutes} мин`, placeLine(), ''].concat(blocksText(plan)).join('\n');
+  const L = loadCommon([plan]);
+  return [`${titleFor()} — ${G.name.toLowerCase()}, ${FORMATS[S.format].name.toLowerCase()}, ≈${plan.minutes} мин`, placeLine(), ...loadLine(L, [plan]), ''].concat(blocksText(plan, L)).join('\n');
 }
 /* свой план c, собранный в p (его настройки — в S): имя, цель, место, неделя, программа, для кого, заметка, упражнения */
 function customPlanText(c, p) {
@@ -20054,7 +20199,8 @@ function customPlanText(c, p) {
   const about = [c.group ? `${'Программа'}: ${c.group}` : '', c.for ? `${'Для кого'}: ${c.for}` : '', c.from ? `${'От кого'}: ${c.from}` : ''].filter(Boolean);
   if (about.length) head.push(about.join(' · '));
   if (c.note) head.push(`${'Заметка'}: ${c.note.replace(/\n+/g, ' ')}`);
-  return head.concat('', p && p.items ? blocksText(p) : ['План пока пустой.']);
+  const L = p && p.items ? loadCommon([p]) : null;
+  return head.concat(loadLine(L, [p]), '', p && p.items ? blocksText(p, L) : ['План пока пустой.']);
 }
 
 /* ---------- события ---------- */
@@ -20110,8 +20256,10 @@ document.addEventListener('click', e => {
     const inp = $('#place-name'); if (inp) { inp.focus(); inp.select(); }
     return;
   }
+  /* 4.122 (Вера 12): «Точно удалить?» — с «Отмена»; фокус остаётся на кнопке удаления */
+  if (t.dataset.placeDelNo !== undefined) { placeDel = false; renderSetup(); const b = $('[data-place-del]'); if (b) b.focus(); return; }
   if (t.dataset.placeDel !== undefined) {
-    if (!placeDel) { placeDel = true; return renderSetup(); }
+    if (!placeDel) { placeDel = true; renderSetup(); const b = $('[data-place-del]'); if (b) b.focus(); return; }
     S.places = S.places.filter(p => p.id !== S.place); placeDel = false; ensurePlaces(S); storePlanSetting('place'); return regen();
   }
   /* «Другой вариант» — что поменялось и «Вернуть» (rerollPlan, 12c-swap.js); фокус — на «Вернуть», иначе на самой кнопке */
@@ -20786,14 +20934,28 @@ const OverlayBack = (() => {
     /* переход вперёд на ссылку плана (#plan=…, 11m-plan-link.js) — не «Назад»: окно (тренировка) остаётся, окно плана по
        ссылке откроется поверх (4.114, Ксения 3: экран тренировки закрывался сам) */
     if (e && !e.state && typeof location !== 'undefined' && String(location.hash).startsWith('#plan=')) return;
-    const top = stack.pop(); if (top) top.close();
+    const top = stack.pop(); if (top) { top.close(); return; }
+    /* окон нет — запись вкладки (view ниже): та вкладка, на которой была эта запись */
+    const v = e && e.state && e.state.lgView;
+    if (typeof v === 'string' && typeof showView === 'function') showView(v);
+  }
+  /* 4.122 (план, п. 4 — Вера 1): вкладки «План / Мышцы / Журнал» — в истории. Переход по вкладке нажатием кладёт запись {lgView};
+     системная «Назад» телефона возвращает на прошлую вкладку, а с первой — уходит, как и раньше (было: из «Журнала» «Назад» сразу
+     закрывала приложение). Своя запись — только у перехода нажатием человека (как у окон) и когда окон поверх нет: вкладки под
+     окном не переключают. У прежней записи страницы отмечается её вкладка — к ней «Назад» и вернёт */
+  function view(from, to) {
+    const h = H(); if (!h || from === to || stack.length || later.length || skip || !byHand()) return;
+    try {
+      if (!h.state || typeof h.state.lgView !== 'string') h.replaceState(Object.assign({}, h.state, {lgView:from}), '');
+      h.pushState({lgView:to}, '');
+    } catch (e) {}
   }
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('popstate', onPop);
     /* перезагрузка или возврат на страницу на записи окна: окна нет — запись не нужна */
     try { const h = H(); if (h && h.state && h.state.lgOverlay) { skip++; timer = setTimeout(settle, 1500); h.go(-Math.max(1, h.state.lgDepth | 0)); } } catch (e) {}
   }
-  return {open, closed, has:id => stack.some(x => x.id === id), state:() => ({stack:stack.map(x => x.id), skip, later:later.map(x => x.id)})};
+  return {open, closed, view, has:id => stack.some(x => x.id === id), state:() => ({stack:stack.map(x => x.id), skip, later:later.map(x => x.id)})};
 })();
 
 /* ===================== ЖУРНАЛ ===================== */
@@ -22092,14 +22254,41 @@ function trainingDays(data = LOG.data) {
   }
   return by;
 }
-/* последние тренировки списком: дата, упражнений и подходов, общий вес за день */
-function daysHtml(by = trainingDays(), limit = 5) {
+/* последние тренировки списком: дата, упражнений и подходов, объём за день.
+   4.122 (Вера 6, 7): тренировка раскрывается касанием — упражнения дня с подходами и объёмом (как в истории упражнения); под
+   списком — «Ещё 5» (сколько показано — до перезагрузки страницы: JDAYS); раскрытые дни остаются раскрытыми после перерисовки
+   (JDAY_OPEN). Подпись — «объём», как на экране итога и в истории (было «всего поднято»: Вера 9, 10) */
+const JDAYS_STEP = 5, JDAY_OPEN = new Set();
+let jdaysShown = JDAYS_STEP;
+/* упражнения дня d: название, подходы и объём — в порядке записи */
+function dayExHtml(d) {
+  const rows = [];
+  for (const [id, ss] of Object.entries(LOG.data || {})) {
+    const ex = EXI[id]; if (!ex || !Array.isArray(ss)) continue;
+    const s = ss.find(x => x && x.d === d && Array.isArray(x.s) && x.s.some(Boolean)); if (s) rows.push([ex, s]);
+  }
+  return `<ul class="j-dex">${rows.map(([ex, s]) => `<li><span class="j-dex-n">${esc(typeof exNameHere === 'function' ? exNameHere(ex) : ex.name)}</span><span class="h-s">${histSets(ex, s)}</span></li>`).join('')}</ul>`;
+}
+function daysHtml(by = trainingDays(), limit = jdaysShown) {
   /* дни с пометкой «Больно» (11g-gentle.js: «Пропустить → больно» на экране тренировки) — и без записанных подходов */
   const pain = typeof painDayHtml === 'function' ? painDayHtml : () => '', all = {...by};
   if (typeof ensurePain === 'function') for (const x of ensurePain(S).log) if (!all[x.d]) all[x.d] = {d:x.d, ex:0, sets:0, t:0};
-  const today = todayKey(), days = Object.values(all).sort((a, b) => recentKey(a.d, today) < recentKey(b.d, today) ? 1 : -1).slice(0, limit);
+  const today = todayKey(), sorted = Object.values(all).sort((a, b) => recentKey(a.d, today) < recentKey(b.d, today) ? 1 : -1), days = sorted.slice(0, limit);
   if (!days.length) return '';
-  return `<div class="j-days"><p class="lb-h">${'Последние тренировки · всего поднято'}</p><ul>${days.map(x => `<li><span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnitN(fmtTon(x.t))}</small>` : x.sets ? `<small>${'свой вес'}</small>` : '—'}</b></li>`).join('')}</ul></div>`;
+  const row = x => `<span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnitN(fmtTon(x.t))}</small>` : x.sets ? `<small>${'свой вес'}</small>` : '—'}</b>`;
+  const more = Math.min(JDAYS_STEP, sorted.length - days.length);
+  return `<div class="j-days"><p class="lb-h">${'Последние тренировки · объём'}</p><ul>${days.map(x => x.sets
+    ? `<li class="j-dli"><details class="j-day" data-jday="${x.d}"${JDAY_OPEN.has(x.d) ? ' open' : ''}><summary>${row(x)}</summary>${dayExHtml(x.d)}</details></li>`
+    : `<li>${row(x)}</li>`).join('')}</ul>${more > 0 ? `<button type="button" class="btn-ghost j-more" data-jmore="1">${'Ещё {n}'.replace('{n}', more)}</button>` : ''}</div>`;
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('toggle', e => { const d = e.target && e.target.dataset && e.target.dataset.jday; if (d) { if (e.target.open) JDAY_OPEN.add(d); else JDAY_OPEN.delete(d); } }, true);
+  /* «Ещё 5»: список длиннее, фокус — на первую из показанных тренировок */
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-jmore]'); if (!t) return;
+    const from = jdaysShown; jdaysShown += JDAYS_STEP; renderJournal();
+    const s = document.querySelectorAll('.j-days > ul > li')[from]; const f = s && (s.querySelector('summary') || s); if (f) { if (!f.hasAttribute('tabindex') && f.tagName !== 'SUMMARY') f.tabIndex = -1; f.focus(); }
+  });
 }
 /* Неделя календаря активности начинается с воскресенья там, где так принято (Mike 18: en-US). Только в сборке с датами
    по языку браузера (английская; русская — всегда с понедельника): по региону из navigator.language — США, Канада,
@@ -22151,6 +22340,9 @@ function renderJournal() {
   const byDays = trainingDays();
   entries.sort((a, b) => recentKey(a[1][a[1].length - 1].d, today) < recentKey(b[1][b[1].length - 1].d, today) ? 1 : -1);
   const broken = Keep.broken().length;
+  /* 4.122 (Вера 7): резервная копия и выгрузка — отдельным блоком под тренировками (было — над календарём, первым на телефоне);
+     строка «где хранятся записи» — в нём же, а если записи не сохраняются или хранилище с ошибкой — наверху, как раньше */
+  const storeBad = (Keep.state() !== 'ok' && LOG.mode !== 'cloud') || !!LOG.err, status = `<p class="ls" id="log-status">${statusHtml()}</p>`;
   const tools = `<div class="j-tools">
       ${LOG.canExport ? `<button type="button" class="btn btn-2" id="exp-json">Полная копия</button><button type="button" class="btn btn-2" id="exp-csv">Журнал для Excel</button><button type="button" class="btn btn-2" id="exp-body">Замеры для Excel</button>` : ''}
       <button type="button" class="btn btn-2" data-file-pick="imp-file">Восстановить из копии</button><input type="file" id="imp-file" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true">
@@ -22167,11 +22359,11 @@ function renderJournal() {
         <div><dt>${plural(sets, 'подход', 'подхода', 'подходов')}</dt><dd>${sets}</dd></div>
         <div><dt>${plural(entries.length, 'упражнение', 'упражнения', 'упражнений')}</dt><dd>${entries.length}</dd></div>
       </dl>
-      <p class="ls" id="log-status">${statusHtml()}</p>
-      ${tools}
+      ${storeBad ? status : ''}
     </div>
     <figure class="j-heat"><figcaption class="lb-h">Активность за 12 недель${last ? ` · последняя тренировка ${fmtDay(last, true)}` : ''}</figcaption>${heatmap(new Date(), byDays)}${daysHtml(byDays)}</figure>
-  </header>${entries.length ? muscleLoadHtml() : ''}${bodyHtml()}`;
+  </header>
+  <section class="j-keep" aria-labelledby="j-keep-h"><h2 class="lb-h" id="j-keep-h">${'Резервная копия и выгрузка'}</h2>${storeBad ? '' : status}${tools}</section>${entries.length ? muscleLoadHtml() : ''}${bodyHtml()}`;
   /* упражнение, у которого удалили последнюю запись, остаётся в списке, пока видно «Удалено · Вернуть» */
   const gone = undoLive(LOG.undo);
   if (gone && EXI[gone.id] && !entries.some(([id]) => id === gone.id)) entries.unshift([gone.id, []]);
@@ -22451,6 +22643,9 @@ function rowErrClear(row) {
   row.querySelectorAll('.lt-err, .lt-hint').forEach(p => p.remove());
   row.querySelectorAll('[aria-invalid]').forEach(i => { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
 }
+/* последний подход, отмеченный в карточке ({id, k, at}): «Продолжить тренировку» входит к следующему после него, отдых внизу
+   плана продолжается на экране тренировки (4.122, 14-workout-mode.js: workoutFromPlan) */
+let planTick = null;
 /* sure — вес уже подтвердили («Записать» в вопросе о весе) */
 function tickSet(btn, sure) {
   const id = btn.dataset.tick, row = btn.closest('.lt-r');
@@ -22469,7 +22664,9 @@ function tickSet(btn, sure) {
     row.classList.remove('done'); btn.setAttribute('aria-pressed', 'false');
     for (const f of F) { if (f.kgIn) f.kgIn.value = ''; f.rIn.value = ''; }
     carryKgBox(row.closest('.c-log'));
-    logTouch(id); refreshHist(id); refreshSug(row.closest('.c-log'), it); return;
+    logTouch(id); refreshHist(id); refreshSug(row.closest('.c-log'), it);
+    if (typeof paintStartButtons === 'function') paintStartButtons();
+    return;
   }
   const got = F.map(f => readFields(f, it.ex)), bad = got.find(g => g.bad);
   if (bad) {
@@ -22494,6 +22691,9 @@ function tickSet(btn, sure) {
   carryKgBox(row.closest('.c-log'));
   logTouch(id); refreshHist(id); refreshSug(row.closest('.c-log'), it);
   if (other) { const card = row.closest('.card'); if (card) refreshCard(card); }
+  /* 4.122 (владелец, п. 2): подход записан в карточке — тренировка идёт: «Продолжить тренировку → 3 из 10», а не «Начать» */
+  planTick = {id, k, at:Date.now()};
+  if (typeof paintStartButtons === 'function') paintStartButtons();
   const total = it.rx.circ ? 0 : it.rx.sets;
   const doneN = s.s.filter(Boolean).length;
   if (!it.rx.circ) {
@@ -22658,9 +22858,26 @@ function whileFocused(sel, ms, fn, hold) {
   };
   setTimeout(tick, ms);
 }
+/* 4.122 (Вера 12): рядом с «Точно удалить?» — «Отмена» (как в переспросе цели и в окне снаряжения): переспрос снимается сразу,
+   фокус — снова на «Удалить». Без ответа переспрос по-прежнему снимается сам через 4 с, пока фокус не на «Точно удалить?» или
+   «Отмена»; подтверждение убирает «Отмена» вместе с переспросом */
 function armDelete(btn, ask, label) {
   btn.classList.add('armed'); btn.textContent = 'Точно удалить?'; btn.setAttribute('aria-label', ask); keepSay(ask);
-  whileFocused(btn, ARM_MS, () => { if (btn.isConnected && btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = 'Удалить'; btn.setAttribute('aria-label', label); } });
+  const next = btn.nextElementSibling, no = next && next.classList.contains('del-no') ? next : document.createElement('button');
+  if (no !== next) { no.type = 'button'; no.className = btn.className.replace(/\barmed\b/, '').trim() + ' del-no'; no.textContent = 'Отмена'; btn.after(no); }
+  const disarm = () => {
+    if (btn.isConnected && btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = 'Удалить'; btn.setAttribute('aria-label', label); }
+    if (no.isConnected) no.remove();
+  };
+  no.onclick = () => { disarm(); if (btn.isConnected) btn.focus(); };
+  btn.addEventListener('click', () => { if (no.isConnected) no.remove(); }, {once:true});
+  const wait = () => setTimeout(() => {
+    if (!btn.isConnected || !btn.classList.contains('armed')) { if (no.isConnected) no.remove(); return; }
+    const f = document.activeElement;
+    if (f === btn || f === no) { f.addEventListener('blur', wait, {once:true}); return; }
+    disarm();
+  }, ARM_MS);
+  wait();
 }
 function focusUndo(sel) { const b = document.querySelector(sel); if (b) b.focus(); }
 function undoExpire(fn, sel, u) { whileFocused(sel, UNDO_MS + 50, fn, u ? t => { u.until = t; } : null); }
@@ -22701,6 +22918,11 @@ function histRepaint(id) {
   const card = document.querySelector(`.card[data-ex="${id}"]`); if (card) refreshCard(card);
 }
 
+/* вкладка «План / Мышцы / Журнал»: и по нажатию, и системной «Назад» (12d-back.js: OverlayBack.view, 4.122) */
+function showView(v) {
+  if (!['plan', 'atlas', 'journal'].includes(v)) return;
+  S.view = v; saveSettings(); renderSetup(); renderPlan(); window.scrollTo({top:0});
+}
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
@@ -22723,7 +22945,7 @@ document.addEventListener('click', e => {
   if (t.dataset.histUndo) { histUndo(t.dataset.histUndo); return; }
   if (t.id === 'jr-go') { restoreApply(); return; }
   if (t.id === 'jr-cancel') { restorePending = null; LOG.msg = 'Восстановление отменено — ничего не изменилось.'; renderJournalKeep('#j-msg'); return; }
-  if (t.dataset.view) { S.view = t.dataset.view; saveSettings(); renderSetup(); renderPlan(); window.scrollTo({top:0}); return; }
+  if (t.dataset.view) { if (typeof OverlayBack === 'object' && OverlayBack.view) OverlayBack.view(S.view, t.dataset.view); showView(t.dataset.view); return; }
   if (t.dataset.units) { S.units = t.dataset.units === 'lb' ? 'lb' : 'kg'; saveSettings(); if (S.view === 'journal') renderJournal(); else { renderSetup(); renderPlan(); } const b = document.querySelector(`[data-units="${S.units}"]`); if (b) b.focus(); return; }
   if (t.id === 'exp-csv') { exportLog('csv'); return; }
   if (t.id === 'exp-json') { exportLog('json'); return; }
@@ -24329,7 +24551,7 @@ function workoutMinutes(now=Date.now()){return workout.ended&&Number.isFinite(wo
 function saveWorkout(){
   if(!workout)return;
   const now=Date.now(),c=workoutCount();workout.savedAt=now;
-  Keep.set(WORKOUT_STORE,JSON.stringify({stamp:workout.stamp,day:workout.days[0],days:workout.days,index:workout.index,started:workout.started,spent:workoutSpent(now),restUntil:workout.restUntil,restTotal:workout.restTotal,restFrom:workout.restFrom,restPaused:workout.restPaused,next:workout.next,last:workout.last,drafts:workout.drafts,du:workout.du,endAt:workout.endAt,dur:workout.dur,skipped:workout.skipped,gone:workout.gone,ended:workout.ended,done:c.done,total:c.total,snap:workoutSnap(workout.queue)}));
+  Keep.set(WORKOUT_STORE,JSON.stringify({savedAt:now,stamp:workout.stamp,day:workout.days[0],days:workout.days,index:workout.index,started:workout.started,spent:workoutSpent(now),restUntil:workout.restUntil,restTotal:workout.restTotal,restFrom:workout.restFrom,restPaused:workout.restPaused,next:workout.next,last:workout.last,drafts:workout.drafts,du:workout.du,endAt:workout.endAt,dur:workout.dur,skipped:workout.skipped,gone:workout.gone,ended:workout.ended,done:c.done,total:c.total,snap:workoutSnap(workout.queue)}));
 }
 function workoutLoad(){let o=null;try{o=JSON.parse(localStorage.getItem(WORKOUT_STORE)||'null');}catch(e){}return wkNormalize(o,Date.now(),todayKey());}
 /* план: «Начать тренировку →», «Продолжить тренировку →» со сделанным или вопрос о тренировке прошлого дня */
@@ -24349,7 +24571,12 @@ function workoutPlanState(){
   if(w.kind==='start'&&saved&&saved.ended&&saved.days[saved.days.length-1]===todayKey()){
     const days=wkDaysWith(saved.days,todayKey()),c=wkCount(q,s=>wkSet(LOG.data,s.it.ex.id,s.k,days),saved,(id,k)=>wkSet(LOG.data,id,k,days));
     if(c.total>0&&c.done>=c.total)return{kind:'done',...c};
+    /* 4.122 (владелец, п. 3): закончена раньше — «Тренировка завершена ✓ · 7 из 10 подходов», кнопка открывает её итог */
+    if(c.done>0)return{kind:'done',part:true,...c};
   }
+  /* 4.122 (владелец, п. 2): тренировку не открывали, а подходы записаны в карточках плана — она идёт: «Продолжить тренировку →
+     3 из 10» (или «сделана», если записано всё) */
+  if(w.kind==='start'){const po=wkPlanOnly(q,LOG.data,todayKey());if(po)return po;}
   return w;
 }
 /* сохранённая тренировка шла статодинамикой: в её списке (4.107+) или в отметке плана прежних версий */
@@ -24361,8 +24588,18 @@ function yesterdayKey(){const d=new Date();d.setDate(d.getDate()-1);return dayKe
 const doneOfText=(n,total)=>`${n} ${'из'} ${total} ${plural(total,'подхода','подходов','подходов')}`;
 function workoutStartHtml(w=workoutPlanState()){
   return w.kind==='continue'?`${'Продолжить тренировку →'}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
+    :w.kind==='done'&&w.part?`${'Тренировка завершена ✓'}<small class="wip-n">${doneOfText(w.done,w.total)} · ${'итог и записи →'}</small>`
     :w.kind==='done'?`${'Сегодня тренировка сделана ✓'}<small class="wip-n">${'итог и записи →'}</small>`:'Начать тренировку →';
 }
+/* 4.122 (владелец, п. 3): тренировка идёт — под кнопкой тихая строка «Завершить тренировку»; касание — переспрос «Сделано 3 из 10.
+   Завершить тренировку?» с «Завершить» и «Отмена» (новая кнопка — потому что закончить раньше, чем сделаны все подходы,
+   раньше было нельзя: итог появлялся только при 100 %) */
+function workoutEndPlanHtml(w=workoutPlanState(),ask=false){
+  if(w.kind!=='continue')return '';
+  return `<div class="wip-end" id="wip-end">${ask?`<div class="wv-ask" role="group" aria-labelledby="wip-end-t"><p class="wv-ask-t" id="wip-end-t">${esc(workoutEndAsk(w.done,w.total))}</p><div class="wv-ask-b"><button type="button" class="wv-ask-yes" data-wip="endyes">${'Завершить'}</button><button type="button" class="wv-ask-fix" data-wip="endno">${'Отмена'}</button></div></div>`
+    :`<button type="button" class="link" data-wip="endask">${'Завершить тренировку'}</button>`}</div>`;
+}
+const workoutEndAsk=(done,total)=>'Сделано {n} из {m}. Завершить тренировку?'.replace('{n}',done).replace('{m}',total);
 /* вопрос в плане: тренировка прошлого дня не закончена — её подходы уже в журнале */
 function workoutAskHtml(w=workoutPlanState()){
   if(w.kind==='lost')return `<section class="wip-ask" id="wip-ask" aria-labelledby="wip-ask-h"><h2 id="wip-ask-h">${'Начатая тренировка не продолжится'}</h2><p>${w.fmt?'Она шла в формате «Статодинамика», а в бережном режиме его больше нет.':'План с тех пор собран иначе, и её упражнений в нём нет.'} ${doneOfText(w.done,w.total)} ${'— они уже в журнале. «Начать тренировку» начнёт новую по плану ниже.'}</p>`
@@ -24378,6 +24615,9 @@ function paintStartButtons(){
   const html=workoutStartHtml(w);if(b.innerHTML!==html)b.innerHTML=html;
   const ask=$('#wip-ask'),want=workoutAskHtml(w);
   if(ask&&!want)ask.remove();else if(!ask&&want)b.closest('.p-btns')?.insertAdjacentHTML('beforebegin',want);
+  /* «Завершить тренировку» под кнопкой — пока тренировка идёт; открытый переспрос остаётся открытым (числа — новые) */
+  const end=$('#wip-end'),endWant=workoutEndPlanHtml(w,!!end?.querySelector('.wv-ask'));
+  if(end&&!endWant)end.remove();else if(end&&end.outerHTML!==endWant)end.outerHTML=endWant;else if(!end&&endWant)b.closest('.p-btns')?.insertAdjacentHTML('afterend',endWant);
 }
 /* «Закончить её»: тренировка прошлого дня закрыта, её подходы остаются в журнале */
 function workoutEndSaved(){
@@ -24386,10 +24626,65 @@ function workoutEndSaved(){
 }
 /* введённое в полях подхода: общее (kg, reps) и по сторонам (kl, rl — левая, kr, rr — правая) */
 function workoutInputs(){return{kg:$('#wv-kg').value,reps:$('#wv-reps').value,kl:$('#wv-kg-l').value,rl:$('#wv-reps-l').value,kr:$('#wv-kg-r').value,rr:$('#wv-reps-r').value};}
+/* 4.122 (владелец, п. 1: «заполнил весами план, нажал «Начать тренировку» — все проставленные веса пропали»). Черновик подхода —
+   только то, что человек вписал сам (поле за полем), а не всё, что стояло в полях: уходя с подхода или закрывая экран, его
+   поля раньше записывались целиком, и подставленный вес оставался «вписанным» — вес, поправленный потом в своём плане, на экран
+   тренировки уже не попадал. Теперь поле попадает в черновик при вводе (или из таблицы карточки — workoutCardIn), уходя —
+   обновляются только такие поля; остальное подставляется заново по плану, журналу и подсказке (workoutDefaults) */
+const WV_FIELD={'wv-kg':'kg','wv-reps':'reps','wv-kg-l':'kl','wv-reps-l':'rl','wv-kg-r':'kr','wv-reps-r':'rr'};
 function workoutCapture(){
   if(!workout||$('#wv-active').hidden)return;
   const step=workout.queue[workout.index];if(!step)return;
-  workout.drafts[workoutDraftKey(step)]=workoutInputs();saveWorkout();
+  const d=workout.drafts[workoutDraftKey(step)];if(!d||typeof d!=='object')return;
+  const now=workoutInputs();for(const f of Object.keys(d))if(f in now)d[f]=now[f];saveWorkout();
+}
+/* поле таблицы карточки → поле черновика: вес и повторы, у «Л/П отдельно» — по сторонам */
+const cardDraftField=inp=>inp.dataset.side?(inp.dataset.f==='kg'?'k':'r')+inp.dataset.side:inp.dataset.f==='kg'?'kg':'reps';
+/* вписанное, но не отмеченное в таблицах карточек плана — черновиком в поля экрана тренировки. Вписанное в карточке — последнее,
+   что человек видел перед «Начать тренировку», поэтому главнее черновика; пустое поле карточки черновик не стирает */
+function workoutCardIn(){
+  for(const box of document.querySelectorAll('.c-log[data-log]')){
+    const id=box.dataset.log;
+    for(const row of box.querySelectorAll('.lt-r:not(.done)')){
+      const k=+row.dataset.k,step=workout.queue.find(s=>s.it.ex.id===id&&s.k===k);if(!step||workoutValue(step))continue;
+      for(const inp of row.querySelectorAll('.lt-in')){
+        const v=inp.value.trim();if(!v)continue;
+        const key=workoutDraftKey(step);(workout.drafts[key]&&typeof workout.drafts[key]==='object'?workout.drafts[key]:(workout.drafts[key]={}))[cardDraftField(inp)]=v;
+      }
+    }
+  }
+}
+/* и обратно: вернулись к плану — вписанное на экране тренировки и не записанное стоит в таблицах карточек (как и вписанное там
+   до тренировки); записанное — отмеченными строками, как раньше */
+function workoutCardOut(){
+  if(!workout)return;
+  const boxes=new Set();
+  for(const [key,d] of Object.entries(workout.drafts)){
+    if(!d||typeof d!=='object')continue;
+    const i=key.lastIndexOf(':'),id=key.slice(0,i),box=[...document.querySelectorAll('.c-log[data-log]')].find(b=>b.dataset.log===id);
+    const row=box&&box.querySelector(`.lt-r[data-k="${Number(key.slice(i+1))}"]`);if(!row||row.classList.contains('done'))continue;
+    for(const inp of row.querySelectorAll('.lt-in')){const f=cardDraftField(inp);if(typeof d[f]==='string'&&inp.value!==d[f]){inp.value=d[f];boxes.add(box);}}
+  }
+  for(const box of boxes){carryKgBox(box);const kg=box.querySelector('.lt-in[data-f="kg"]');if(kg)updatePairTotal(kg);}
+}
+/* вес упражнения в своём плане поправили — вписанный раньше вес его подходов (черновик) уступает новому весу плана: последним
+   вписан он (11d-custom.js) */
+function workoutPlanKgSet(id){
+  const drop=drafts=>{let n=0;for(const [key,d] of Object.entries(drafts||{}))if(key.slice(0,key.lastIndexOf(':'))===id&&d&&typeof d==='object')for(const f of ['kg','kl','kr'])if(f in d){delete d[f];n++;}return n;};
+  if(workout&&$('#workout-view')?.open){drop(workout.drafts);return;}
+  let o=null;try{o=JSON.parse(Keep.get(WORKOUT_STORE)||'null');}catch(e){}
+  if(o&&typeof o==='object'&&o.drafts&&drop(o.drafts))Keep.set(WORKOUT_STORE,JSON.stringify(o));
+  if(workout)drop(workout.drafts);
+}
+/* 4.122 (п. 2): последним записали подход в карточке плана (planTick — tickSet, 13-log.js) — уже после того, как экран тренировки
+   закрыли, или его не открывали: вход к следующему несделанному после него; отдых, который идёт внизу плана (T, 12-motion-player.js),
+   продолжается на экране тренировки — с тем же концом и сигналом, «Далее» — этот подход */
+function workoutFromPlan(old,now){
+  const t=typeof planTick==='object'&&planTick;if(!t||!(t.at>(Number(old&&old.savedAt)||0)))return;
+  const q=workout.queue,last=q.findIndex(s=>s.it.ex.id===t.id&&s.k===t.k);if(last<0||!workoutValue(q[last]))return;
+  const next=workoutFirstOpen(q,last);if(next<0)return;
+  Object.assign(workout,{index:next,last,restUntil:0,restTotal:0,restFrom:0,restPaused:0,next:-1});
+  if(typeof T==='object'&&$('#timer')&&!$('#timer').hidden&&T.end>now)Object.assign(workout,{next,restUntil:T.end,restTotal:T.total,restFrom:T.from});
 }
 /* 4.120 (Майк 4: два подхода по 105 кг, переключил на фунты — в поле 105 фунтов вместо 230). Черновики полей (введённое, но
    не записанное — workoutCapture) — в единице du; единицу меняют, пока тренировка закрыта (переключатель — в параметрах
@@ -24415,20 +24710,35 @@ function startWorkout(id,opts={}){
      workoutQueueNow, 18a-data-keep.js (Ксения 12) */
   const old=workoutLoad(),queue=workoutQueueNow(old,{cont:!!opts.cont}),stamp=workoutStamp(queue),today=todayKey(),now=Date.now();
   const oldDays=old?wkDaysWith(old.days,today):[today],done=old?wkCount(queue,s=>wkSet(LOG.data,s.it.ex.id,s.k,oldDays),old).done:0;
-  const how=wkResume(old,{today,stamp,cont:!!opts.cont,done}),keep=how!=='new',same=how==='same'&&old.stamp===stamp;
+  /* 4.122 (владелец, п. 3): тренировка сегодня закончена — в том числе раньше, чем сделано всё, — кнопка плана открывает её итог
+     с тем же временем, пропущенным и заменённым (раньше — только когда сделаны все подходы; иначе начиналась новая). Записали
+     подход после итога — тренировка снова идёт (commitWorkout) */
+  const view=!id&&!opts.cont&&!!old&&old.ended&&old.days[old.days.length-1]===today&&done>0;
+  const how=wkResume(old,{today,stamp,cont:!!opts.cont,done}),keep=how!=='new'||view,same=how==='same'&&old.stamp===stamp;
   workout={queue,stamp,index:0,days:keep?oldDays:[today],started:keep&&Number.isFinite(old.started)?old.started:now,spent:keep?old.spent:0,openAt:now,
-    drafts:keep&&old.drafts&&typeof old.drafts==='object'?old.drafts:{},skipped:keep?old.skipped:[],gone:keep?old.gone:[],ended:false,
+    drafts:keep&&old.drafts&&typeof old.drafts==='object'?old.drafts:{},skipped:keep?old.skipped:[],gone:keep?old.gone:[],ended:view,
     restUntil:0,restTotal:0,restFrom:0,restPaused:0,next:-1,last:-1,motion:null,hold:null,restOver:null,sideNote:'',skipUndo:null,opening:true};
   workoutDraftUnits(keep?old.du:null);
   const first=workoutFirstOpen(queue);
   /* «Сегодня тренировка сделана ✓ · итог и записи»: итог — с её временем (4.120, Артём 4: картинка была без времени) */
-  if(!keep&&first<0&&!id&&old&&old.ended&&old.days[old.days.length-1]===today&&Number.isFinite(old.dur)){workout.dur=old.dur;workout.endAt=Number(old.endAt)||0;if(Number.isFinite(old.started))workout.started=old.started;}
+  if(view&&Number.isFinite(old.dur)){workout.dur=old.dur;workout.endAt=Number(old.endAt)||0;}
+  /* 4.122 (п. 2): подходы записаны в карточках плана, а тренировку не открывали — начало тренировки — когда начато первое из
+     этих упражнений сегодня (session.at), а не когда открыли экран */
+  if(!keep){const ats=queue.map(s=>(LOG.data[s.it.ex.id]||[]).find(x=>x.d===today&&x.s.some(Boolean))).filter(x=>x&&Number.isFinite(x.at)&&x.at<=now).map(x=>x.at);if(ats.length)workout.started=Math.min(...ats);}
   if(same){workout.index=Math.max(0,Math.min(queue.length-1,Math.trunc(old.index)||0));workout.restUntil=Number(old.restUntil)||0;workout.restTotal=Number(old.restTotal)||0;workout.restFrom=Number(old.restFrom)||0;workout.restPaused=old.restPaused;workout.next=Number.isInteger(old.next)?old.next:-1;workout.last=Number.isInteger(old.last)?old.last:-1;}
-  else workout.index=Math.max(0,first);
+  /* 4.122 (п. 2): «Продолжить тренировку» — в текущее упражнение, а не в первое (wkCurrent, 14a-workout-flow.js) */
+  else workout.index=Math.max(0,first<0?first:wkCurrent(queue,LOG.data,workoutDays(),workoutValue,workout.skipped).index);
+  /* «Далее» отдыха записан в карточке плана, пока тренировка была закрыта, — «Далее» — следующий несделанный */
+  if(same&&workout.restUntil&&workout.next>=0&&workout.queue[workout.next]&&workoutValue(queue[workout.next])){const n=workoutFirstOpen(queue,workout.next);if(n>=0)workout.next=n;else{workout.restUntil=0;workout.next=-1;}}
   /* открыли снова на уже записанном подходе (исправляли запись, Руслан 1) — «Продолжить тренировку» ведёт к следующему
      несделанному; отдых, который шёл, — как был */
   if(same&&!(workout.restUntil&&workout.next>=0)&&first>=0&&workoutValue(queue[workout.index]))workout.index=Math.max(0,workoutFirstOpen(queue,workout.index));
+  /* 4.122 (п. 2): после экрана тренировки последним записали подход в карточке плана — входим к следующему после него, и отдых,
+     который идёт внизу плана, продолжается на экране тренировки (с тем же концом и сигналом) */
+  if(!id&&!view&&first>=0)workoutFromPlan(old,now);
   if(id){const i=queue.findIndex(x=>x.it.ex.id===id&&!workoutValue(x));workout.index=i>=0?i:Math.max(0,queue.findIndex(x=>x.it.ex.id===id));workout.restUntil=0;workout.restPaused=0;}
+  /* 4.122 (владелец, п. 1): вписанное в поля записи подходов в карточках плана — в полях экрана тренировки */
+  workoutCardIn();
   /* каждое открытие тренировки — новая попытка показать кости и мышцы (и загрузить их, если прошлая не удалась) */
   workoutFigure.slow=false;workoutFigure.failed=false;workoutFigure.pace.reset();
   const d=$('#workout-view');if(!d.open)d.showModal();document.documentElement.classList.add('workout-open');stopRest();ScreenAwake.on();
@@ -24437,7 +24747,7 @@ function startWorkout(id,opts={}){
   Heart.open(); /* пульсометр: 14b-heart.js */
   $('#wv-context').textContent=S.mode==='program'?`${WD_FULL[prog.days[S.day].wd]} · ${prog.days[S.day].name}`:`${GOALS[S.goal].name} · ${FORMATS[S.format].name}`;
   workoutOptions();
-  if(first<0&&!id)workoutFinish();
+  if((first<0||view||opts.end)&&!id)workoutFinish();
   else if(workout.restUntil&&workout.next>=0&&workout.next<queue.length){RestAlarm.unlock();if(!workout.restPaused)RestAlarm.arm(workout.restUntil,{from:workout.restFrom||undefined});workoutShowRest();}
   else workoutShow(workout.index);
   clearInterval(workoutTimer);workoutTimer=setInterval(workoutTick,250);workoutTick();saveWorkout();workoutOpenSay(keep);scheduleMotionLoop();
@@ -24468,7 +24778,7 @@ function closeWorkout(fromBack){
   /* кнопка, с которой открыли, могла пересобраться вместе с планом (замена в тренировке) — тогда фокус на «Продолжить тренировку» */
   /* «Больно» посреди тренировки — теперь вне подбора: план пересобирается без этих упражнений */
   if(painFlush())renderPlan();
-  logRefresh(null);paintStartButtons();if(typeof installPaint==='function')installPaint(); /* подсказка «Установить» — после тренировки */
+  logRefresh(null);workoutCardOut();paintStartButtons();if(typeof installPaint==='function')installPaint(); /* подсказка «Установить» — после тренировки */
   (workoutReturn?.isConnected?workoutReturn:$('#start-workout'))?.focus();workoutReturn=null;
   /* вид фигуры мог смениться на экране тренировки — карточки плана берут его же */
   if(figs.some(F=>F.card))applyCardsView();
@@ -24544,7 +24854,7 @@ function workoutShow(index){
   disposeMotion(workout.motion);workout.motion={it,f:null,clock:0,paused:reduceMotion,durations:motionDurations(it)};$('#wv-angle').textContent=CAMERA3[motionCamera(ex)].label;
   $('#wv-motion').textContent=reduceMotion?'Воспроизвести':'Пауза';mountWorkoutCameras();
   $('#wv-prev').disabled=workout.index===0;$('#wv-next').disabled=workout.index===workout.queue.length-1;
-  Heart.set(s);
+  Heart.set(s);paintWorkoutEnd();
   saveWorkout();workoutTick();
 }
 /* поля подхода: подписи (вес одной гантели, повторы на каждую сторону), общий ввод или Л/П, подстановка веса */
@@ -24572,22 +24882,24 @@ function workoutFill(s,sg,prev){
 function workoutDefaults(s,sg,prev){
   const it=s.it,ex=it.ex,stored=workoutValue(s);
   /* подходы упражнения в этой тренировке (продолженной — и вчерашние), в выбранной единице: по ним вес на следующие подходы */
-  const draft=workout.drafts[workoutDraftKey(s)],today=workoutSetsOf(ex.id,it),ses=stored?workoutSession(s):null,here=stored?hereSet(stored,ses&&ses.u,it):null;
+  /* черновик — поле за полем (4.122, workoutCapture): вписанное поле — как вписано, остальные — по плану, журналу и подсказке */
+  const d0=workout.drafts[workoutDraftKey(s)],has=f=>!!d0&&typeof d0==='object'&&d0[f]!==undefined;
+  const today=workoutSetsOf(ex.id,it),ses=stored?workoutSession(s):null,here=stored?hereSet(stored,ses&&ses.u,it):null;
   /* вес: записанный сегодня в подходе выше (carriedKg — то же правило, что в карточке: свой вес подхода по плану или
      по пирамиде прошлого раза не перетирается), иначе свой вес подхода, иначе вес подсказки — тот же, что в «Подсказке по
      нагрузке» и в таблице карточки (Дмитрий 11, Ольга 1: «Прибавьте до 12 кг», а в поле было 10), иначе из прошлой тренировки */
   const own=ownKgs(it,sg.prev?sg.prev.s.filter(Boolean):[],sg),planned=own(s.k),kgText=v=>v!=null?fmtKg(v):'',carried=carriedKg(it,today,s.k,null,own);
   const tip=sg.kg!=null&&sg.kg>0?sg.kg:null;
   /* откуда вес в поле — о том и подпись под ним (workoutKgHint): Руслан 16 — «из последней записи», а подставлен вес плана */
-  const from=draft?'draft':here?'stored':carried!=null?'carried':planned!=null?(it.rx.kgPlan?(sg.layoff?'deload':'plan'):['deload','up','down'].includes(sg.tone)?sg.tone:'pyramid'):tip!=null?sg.tone:prev?.[0]!=null?'same':'none';
-  const kg=draft?draft.kg:here?kgText(here[0]):carried!=null?fmtKg(carried):planned!=null?fmtKg(planned):tip!=null?fmtKg(tip):prev?.[0]!=null?fmtKg(prev[0]):'';
+  const from=has('kg')?'draft':here?'stored':carried!=null?'carried':planned!=null?(it.rx.kgPlan?(sg.layoff?'deload':'plan'):['deload','up','down'].includes(sg.tone)?sg.tone:'pyramid'):tip!=null?sg.tone:prev?.[0]!=null?'same':'none';
+  const kg=has('kg')?d0.kg:here?kgText(here[0]):carried!=null?fmtKg(carried):planned!=null?fmtKg(planned):tip!=null?fmtKg(tip):prev?.[0]!=null?fmtKg(prev[0]):'';
   /* подсказка повторов — цель подхода со словом «цель»: серое «12–15» без него выглядело введённым. Цель — одно число (задание
      своего плана, пирамида, цель подсказки «на 1 повтор больше») — она и в поле (Руслан 9: 5×3 по 200 — «3» вписывать каждый раз);
      диапазон без истории — поле пустое: впишите, сколько сделали. Удержание — секунды пишет таймер */
   /* 4.114 (решение владельца): со второго подхода — повторы последнего записанного сегодня подхода, если ступень плана та
      же (carriedReps, 13-log.js); у пирамиды плана — число подхода, как раньше */
   const goal='цель '+distDose(planReps(it.rx,s.k),true),aim=workoutRepsAim(it,sg,s.k),cr=isHold(ex)?null:carriedReps(it,today,s.k,null,own);
-  const out={from,goal,aim,kg,reps:draft?draft.reps:here?String(here[1]):cr!=null?String(cr):aim,repsFrom:draft||here?'':cr!=null?'carried':'aim'};
+  const out={from,goal,aim,kg,reps:has('reps')?d0.reps:here?String(here[1]):cr!=null?String(cr):aim,repsFrom:has('reps')||here?'':cr!=null?'carried':'aim'};
   /* Л/П: записанные стороны, иначе — общий вес; вес стороны по умолчанию — из подхода выше по своей стороне, из прошлых
      сторон, если они были; правая сторона идёт за левой, пока её не правили (workout.rFollow — Руслан 2: одна гантель
      записалась как Л 52,5 / П 50) */
@@ -24595,7 +24907,7 @@ function workoutDefaults(s,sg,prev){
   for(const k of ['l','r']){
     const ck=carriedKg(it,today,s.k,k,own),kgDef=ck!=null?fmtKg(ck):planned!=null?fmtKg(planned):psd?kgText(psd[k][0]):tip!=null?fmtKg(tip):prev?.[0]!=null?fmtKg(prev[0]):'';
     const cs=isHold(ex)?null:carriedReps(it,today,s.k,k,own);
-    out[k]={kg:draft&&draft['k'+k]!==undefined?draft['k'+k]:ssd?kgText(ssd[k][0]):here?kgText(here[0]):kgDef,reps:draft&&draft['r'+k]!==undefined?draft['r'+k]:ssd?String(ssd[k][1]):here?String(here[1]):cs!=null?String(cs):aim};
+    out[k]={kg:has('k'+k)?d0['k'+k]:ssd?kgText(ssd[k][0]):here?kgText(here[0]):kgDef,reps:has('r'+k)?d0['r'+k]:ssd?String(ssd[k][1]):here?String(here[1]):cs!=null?String(cs):aim};
   }
   return out;
 }
@@ -24628,7 +24940,9 @@ function workoutKgHint(from,it,sg,prev,k=-1){
     :from==='plan'?'Вес — по плану.'
     :from==='same'||from==='today'?(sg.noHeavier?'Вес — как в прошлый раз: тяжелее здесь нет, прибавляйте повторы.':'Вес — как в прошлый раз.')
     :'';
-  if(!head)return 'Впишите вес, с которым делаете подход, и результат.'+add;
+  /* 4.122 (план, п. 5 — Вера 8): прошлой записи нет и веса подставить не из чего — «Подберите вес…» здесь, под полями, где его
+     вписывают (была только в карточке плана и в свёрнутой «Подсказке по нагрузке»); фраза — та же, что в карточке (suggestBase) */
+  if(!head)return (sg.tone==='new'&&sg.text?sg.text+' '+'Впишите его и результат.':'Впишите вес, с которым делаете подход, и результат.')+add;
   return head+add+(sg.noHeavier&&(from==='same'||from==='today')?'':tail);
 }
 /* разминка и на экране тренировки (Руслан 21): перед первым подходом упражнения — та же лесенка, что в карточке (17-warmup.js),
@@ -24699,7 +25013,8 @@ function commitWorkout(e,sure){
   if(taken)return workoutCommitTaken(step,got,taken);
   const already=!!workoutValue(step),session=workoutSession(step,true),rest=already?restField(session.s[step.k][2]):null;
   if(!already&&!workout.days.includes(session.d))workout.days.push(session.d);
-  if(!already){markActive(session.d);workout.dur=null;workout.endAt=0;}
+  /* новый подход после итога (и после «Завершить тренировку») — тренировка снова идёт: конец и время посчитаются заново */
+  if(!already){markActive(session.d);workout.dur=null;workout.endAt=0;workout.ended=false;}
   /* записали пропущенное упражнение — оно снова в тренировке */
   if(workout.skipped.includes(ex.id)){workout.skipped=workout.skipped.filter(x=>x!==ex.id);workoutOptions();}
   while(session.s.length<step.k)session.s.push(null);
@@ -24772,7 +25087,7 @@ function workoutShowRest(o={}){
   const w=workout;w.restAt=Infinity;afterPaint(()=>{if(workout===w&&w.restAt===Infinity)w.restAt=Date.now();}); /* WV_SOUND_GUARD */
   /* экран отдыха — с начала, фокус на «Перейти к подходу»; при крупном масштабе кнопка докручивается в окно, а таймер
      остаётся сверху (.wv-rest-clock прилипает к верху — 40-workout-flow.css) */
-  paintQuick();
+  paintQuick();paintWorkoutEnd();
   /* крупный шрифт (Галина 3): «Записать следующий подход» тоже докручивается в окно — она сразу под «Перейти к подходу» */
   $('#workout-view').scrollTop=0;const quick=$('#wv-quick'),hasQuick=quick&&!quick.hidden,go=o.quick&&hasQuick?quick:$('#wv-continue');go.focus({preventScroll:true});
   (hasQuick?quick:go).scrollIntoView({block:'nearest'});if(go!==quick)go.scrollIntoView({block:'nearest'});
@@ -24893,6 +25208,29 @@ function workoutRestPause(){
   $('#wv-rest-say').textContent=r.paused?'Отдых на паузе':'Отдых продолжается';
   paintRestPause();saveWorkout();workoutTick();
 }
+/* ---------- «Завершить тренировку» раньше, чем сделаны все подходы (4.122, владелец, п. 3) ----------
+   Итог появлялся только при 100 %: закончить раньше можно было, лишь пропустив по очереди все оставшиеся упражнения. Теперь
+   под «Исправить последнюю запись» на экране подхода и на экране отдыха — тихая строка «Завершить тренировку» (есть, когда
+   записан хотя бы один подход и сделано не всё; ничего не записано — хватает «К плану»). Касание — переспрос на месте строки
+   «Сделано 7 из 10. Завершить тренировку?» с «Завершить» и «Отмена» (второе касание двойного нажатия попадает в текст вопроса,
+   а не в кнопку); «Завершить» — итог «Выполнено 7 из 10 подходов…», в плане — «Тренировка завершена ✓ · 7 из 10 подходов». */
+function paintWorkoutEnd(){
+  if(!workout)return;
+  const c=workoutCount(),on=c.done>0&&c.done<c.total;
+  for(const box of document.querySelectorAll('.wv-end')){box.hidden=!on;box.querySelector('[data-wv-end="ask"]').hidden=false;box.querySelector('.wv-ask').hidden=true;}
+}
+function workoutEndTap(t){
+  const box=t.closest('.wv-end'),how=t.dataset.wvEnd;if(!box)return;
+  if(how==='ask'){
+    const c=workoutCount();if(!(c.done<c.total)){workoutFinish();return;}
+    box.querySelector('.wv-ask-t').textContent=workoutEndAsk(c.done,c.total);t.hidden=true;box.querySelector('.wv-ask').hidden=false;
+    TapGuard.mark('moved');box.querySelector('[data-wv-end="no"]').focus();wvSay(workoutEndAsk(c.done,c.total));return;
+  }
+  if(how==='no'){paintWorkoutEnd();box.querySelector('[data-wv-end="ask"]').focus();return;}
+  if(how==='yes'){holdStop();workoutCapture();workoutFinish();}
+}
+/* открыт ли переспрос «Завершить тренировку?» — Esc закрывает его, а не экран тренировки */
+function workoutEndOpen(){const a=[...document.querySelectorAll('.wv-end .wv-ask')].find(x=>!x.hidden);return a?a.closest('.wv-end'):null;}
 function workoutFinish(){
   TapGuard.mark();if(!Number.isFinite(workout.dur)){const now=Date.now();workout.endAt=now;workout.dur=workoutDuration(now);}
   workout.restUntil=0;workout.restFrom=0;workout.restPaused=0;workout.next=-1;workout.ended=true;RestAlarm.cancel();holdStop();paintRestPhase(false);$('#wv-active').hidden=true;$('#wv-rest').hidden=true;$('#wv-finish').hidden=false;wvName('wv-finish-heading');
@@ -24901,13 +25239,17 @@ function workoutFinish(){
   const inQ=new Set(its.map(it=>it.ex.id)),days=workoutDays(),gone=workout.gone.filter(g=>!inQ.has(g.id)&&EXI[g.id]).map(g=>({ex:EXI[g.id],name:g.name||EXI[g.id].name,n:g.ks.filter(k=>wkSet(LOG.data,g.id,k,days)).length})).filter(g=>g.n);
   const rows=its.map(it=>({ex:it.ex,name:it.name,n:doneOf(it.ex.id),skip:skip.has(it.ex.id)})).concat(gone.map(g=>({...g,swapped:true})));
   const n=rows.reduce((a,r)=>a+r.n,0),worked=rows.filter(r=>r.n).length,tons=rows.map(r=>r.n?workoutTonnage(r.ex):0),total=tons.reduce((a,b)=>a+b,0);
-  $('#wv-finish-text').textContent=`Выполнено ${n} ${plural(n,'подход','подхода','подходов')} в ${worked} ${plural(worked,'упражнении','упражнениях','упражнениях')}.`+(total>0?` Объём — ${withW(fmtTon(total))}.`:'');
+  /* закончили раньше («Завершить тренировку», 4.122) — итог честно: «Выполнено 7 из 10 подходов…», у упражнения — «2 из 4» */
+  const cnt=workoutCount(),part=cnt.done<cnt.total,planned=id=>workout.queue.filter(s=>s.it.ex.id===id).length;
+  $('#wv-finish-text').textContent=(part?`Выполнено ${doneOfText(n,cnt.total)} в ${worked} ${plural(worked,'упражнении','упражнениях','упражнениях')}.`:`Выполнено ${n} ${plural(n,'подход','подхода','подходов')} в ${worked} ${plural(worked,'упражнении','упражнениях','упражнениях')}.`)+(total>0?` Объём — ${withW(fmtTon(total))}.`:'');
   Heart.finish();
-  $('#wv-summary').innerHTML=rows.map((r,i)=>`<p><span>${esc(r.name)}${r.swapped?` <small>${'заменено'}</small>`:''}</span><strong>${tons[i]>0?`<small>${withW(fmtTon(tons[i]))}</small>`:''}${!r.n&&r.skip?`<small>${'пропущено'}</small>`:r.n+' ✓'}</strong></p>`).join('');saveWorkout();workoutTick();
+  $('#wv-summary').innerHTML=rows.map((r,i)=>`<p><span>${esc(r.name)}${r.swapped?` <small>${'заменено'}</small>`:''}</span><strong>${tons[i]>0?`<small>${withW(fmtTon(tons[i]))}</small>`:''}${!r.n&&r.skip?`<small>${'пропущено'}</small>`:part&&!r.swapped&&!r.skip&&r.n<planned(r.ex.id)?`<small>${r.n} ${'из'} ${planned(r.ex.id)}</small>`:r.n+' ✓'}</strong></p>`).join('');saveWorkout();workoutTick();
   /* картинка итога для «Поделиться» (14c-share-card.js): дата, название, упражнения, подходы, объём — без пульса и веса тела */
   const wd=workout.days.length?workout.days[workout.days.length-1]:todayKey(),title=S.mode==='program'&&prog&&prog.days[S.day]?prog.days[S.day].name:titleFor();
   /* 4.116 (Кира 7, Руслан 21): и время тренировки, и лучший подход упражнения (14c-share-card.js: cardBest) */
-  shareSummarySet({day:wd,title,n,worked,total,min:workoutMinutes(),rows:rows.map((r,i)=>({name:r.name,ex:r.ex,n:r.n,ton:tons[i],skip:!r.n&&!!r.skip,best:r.n?cardBest(r.ex,workoutSetsOf(r.ex.id,{ex:r.ex})):null}))});
+  /* картинка итога (часть Б, cardTiles и cardSetsText в 14c-share-card.js): завершили раньше — «7 из 10 подходов», у упражнения —
+     «2 из 4», как в итоге на экране; заменённое и пропущенное — без «из» */
+  shareSummarySet({day:wd,title,n,worked,total,min:workoutMinutes(),of:part?cnt.total:0,rows:rows.map((r,i)=>({name:r.name,ex:r.ex,n:r.n,of:part&&!r.swapped&&!r.skip?planned(r.ex.id):0,ton:tons[i],skip:!r.n&&!!r.skip,best:r.n?cardBest(r.ex,workoutSetsOf(r.ex.id,{ex:r.ex})):null}))});
   /* диктор (Галина 2): фокус — на «Тренировка завершена», итог — вслух */
   $('#workout-view').scrollTop=0;$('#wv-finish-heading').focus({preventScroll:true});wvSay(`${'Тренировка завершена.'} ${$('#wv-finish-text').textContent}`);
   finishSkipLine();
@@ -25049,10 +25391,13 @@ function workoutSkip(){
 }
 /* «Пропустить → больно» (отчёт Елены п. 12): выбор «Заменить» или «Убрать из плана»; пометка в журнале дня, упражнение
    само в план не возвращается (S.pain, 11g-gentle.js), вернуть — в параметрах, «Беречь суставы» */
-function painBoxToggle(open){
+function painBoxToggle(open,fromBack){
   const b=$('#wv-pain'),box=$('#wv-pain-box');if(!b||!box)return;
   if(open===undefined)open=b.getAttribute('aria-expanded')!=='true';
-  b.setAttribute('aria-expanded',String(open));box.hidden=!open;
+  const was=!box.hidden;b.setAttribute('aria-expanded',String(open));box.hidden=!open;
+  /* «Назад» сворачивает выбор «Заменить / Убрать из плана», как список замен (4.122) */
+  if(open&&!was)OverlayBack.open('wv-pain',()=>{painBoxToggle(false,true);$('#wv-pain')?.focus();});
+  else if(!open&&was&&fromBack!==true)OverlayBack.closed('wv-pain');
   if(open){box.dataset.id=b.dataset.id||'';$('#wv-pain-swap').focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});}
 }
 function workoutPainOff(){
@@ -25078,12 +25423,16 @@ function workoutUnskip(id){
   workoutShow(i>=0?i:Math.max(0,workout.queue.findIndex(x=>x.it.ex.id===id)));$('#wv-skip').focus();
   const s=workout.queue[workout.index];wvSay(`${'Возвращено:'} ${stepSay(s)}. ${workoutValue(s)?'Этот подход уже записан.':`${'Задание:'} ${$('#wv-target').textContent}.`}`);
 }
-function workoutSwapToggle(open){
+/* 4.122 (план, п. 4 — Вера 2): список «Чем заменить» и выбор после «Больно» — со своей записью в истории (12d-back.js): системная
+   «Назад» сворачивает их, а не закрывает тренировку; свернули кнопкой, Esc или выбором — запись снимается. fromBack — свёрнуто
+   «Назад»: запись уже снята */
+function workoutSwapToggle(open,fromBack){
   const b=$('#wv-swap'),box=$('#wv-swap-pick');if(!b||!box)return;
   if(open===undefined)open=b.getAttribute('aria-expanded')!=='true';
   b.setAttribute('aria-expanded',String(open));
-  if(!open){if(!box.hidden){box.hidden=true;box.replaceChildren();}return;}
+  if(!open){if(!box.hidden){box.hidden=true;box.replaceChildren();if(fromBack!==true)OverlayBack.closed('wv-swap');}return;}
   box.innerHTML=swapPickHtml(workout.queue[workout.index].it,{attr:'data-wv-swap',hid:'wv-swap-pick-h'});box.hidden=false;TapGuard.mark('moved');
+  OverlayBack.open('wv-swap',()=>{workoutSwapToggle(false,true);$('#wv-swap').focus();});
   const first=box.querySelector('[data-wv-swap]');if(first)first.focus({preventScroll:true});
   box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
 }
@@ -25106,20 +25455,28 @@ function workoutSwap(nextId){
 }
 function setupWorkout(){
   $('#wv-form').addEventListener('submit',commitWorkout);
+  /* 4.122 (п. 3): «Завершить тренировку» — под «Исправить последнюю запись» на экране подхода и на экране отдыха (paintWorkoutEnd) */
+  for(const [at,sel] of [['set','#wv-undo-set'],['rest','#wv-undo']])$(sel)?.insertAdjacentHTML('afterend',`<div class="wv-end" id="wv-end-${at}" hidden><button type="button" class="wv-link wv-end-b" data-wv-end="ask">${'Завершить тренировку'}</button><div class="wv-ask" role="group" aria-labelledby="wv-end-${at}-t" hidden><p class="wv-ask-t" id="wv-end-${at}-t"></p><div class="wv-ask-b"><button type="button" class="wv-ask-yes" data-wv-end="yes">${'Завершить'}</button><button type="button" class="wv-ask-fix" data-wv-end="no">${'Отмена'}</button></div></div></div>`);
   for(const id of ['wv-kg','wv-reps','wv-kg-l','wv-reps-l','wv-kg-r','wv-reps-r'])$('#'+id).addEventListener('input',()=>{
     /* Л/П: одна гантель — вписали вес левой, правая (пока её не правили) берёт его же */
     if(id==='wv-kg-l'&&workout?.rFollow)$('#wv-kg-r').value=$('#wv-kg-l').value;
     if(id==='wv-kg-r')workout.rFollow=false;
+    /* вписанное поле — в черновик подхода (4.122: только вписанное, workoutCapture) */
+    const st=workout&&workout.queue[workout.index];
+    if(st){const key=workoutDraftKey(st),dr=workout.drafts[key]&&typeof workout.drafts[key]==='object'?workout.drafts[key]:(workout.drafts[key]={});dr[WV_FIELD[id]]=$('#'+id).value;if(id==='wv-kg-l'&&workout.rFollow)dr.kr=$('#wv-kg-r').value;}
     workoutCapture();$('#wv-error').textContent='';$('#'+id).removeAttribute('aria-invalid');workoutAskHide();
     if(id==='wv-kg'){workoutPairTotal();clearTimeout(workout.warmT);workout.warmT=setTimeout(()=>{const st=workout?.queue[workout.index];if(st&&!workoutValue(st))workoutWarmup(st,workoutWarmKg(st));},400);}
   });
   $('#wv-exercise').addEventListener('change',e=>{workoutCapture();const i=workout.queue.findIndex(s=>s.it.ex.id===e.target.value&&!workoutValue(s));workoutShow(i>=0?i:workout.queue.findIndex(s=>s.it.ex.id===e.target.value));});
   /* Esc: открыт вопрос о весе — он закрывается («Исправить»), открыт список замен — сворачивается, тренировка остаётся */
-  $('#workout-view').addEventListener('cancel',e=>{e.preventDefault();if(!$('#wv-kg-ask').hidden){workoutAskFix();return;}if($('#wv-swap').getAttribute('aria-expanded')==='true'){workoutSwapToggle(false);$('#wv-swap').focus();return;}closeWorkout();});
+  $('#workout-view').addEventListener('cancel',e=>{e.preventDefault();if(!$('#wv-kg-ask').hidden){workoutAskFix();return;}const eb=workoutEndOpen();if(eb){paintWorkoutEnd();eb.querySelector('[data-wv-end="ask"]').focus();return;}if($('#wv-swap').getAttribute('aria-expanded')==='true'){workoutSwapToggle(false);$('#wv-swap').focus();return;}closeWorkout();});
   /* вопрос в плане о тренировке прошлого дня */
   document.addEventListener('click',e=>{
     const t=e.target.closest&&e.target.closest('[data-wip]');if(!t)return;
     if(t.dataset.wip==='go'){startWorkout(null,{cont:true});return;}
+    /* 4.122 (п. 3): «Завершить тренировку» под кнопкой плана — переспрос на месте строки, «Завершить» открывает итог */
+    if(t.dataset.wip==='endask'||t.dataset.wip==='endno'){const w=workoutPlanState(),box=$('#wip-end');if(!box)return;const ask=t.dataset.wip==='endask';box.outerHTML=workoutEndPlanHtml(w,ask);TapGuard.mark('moved');$(ask?'#wip-end [data-wip="endno"]':'#wip-end [data-wip="endask"]')?.focus();if(ask&&typeof keepSay==='function')keepSay(workoutEndAsk(w.done,w.total));return;}
+    if(t.dataset.wip==='endyes'){startWorkout(null,{end:true});return;}
     if(t.dataset.wip==='ok'){TapGuard.mark('moved');workoutEndSaved();paintStartButtons();$('#start-workout')?.focus();return;}
     const w=workoutPlanState(),y=w.day&&yesterdayKey()===w.day;TapGuard.mark('moved');workoutEndSaved();paintStartButtons(); /* вопрос исчезает — под палец подъезжает план (Артём 8) */
     const msg=$('#save-msg');if(msg&&w.day)msg.textContent=(y?'Вчерашняя тренировка закончена.':`${'Тренировка'} ${fmtDay(w.day,true)} ${'закончена.'}`)+' '+'Её подходы — в журнале.';
@@ -25138,6 +25495,7 @@ function setupWorkout(){
     if(t.id==='wv-undo'||t.id==='wv-undo-set'){workoutUndo(t.id==='wv-undo-set');return;}
     if(t.id==='wv-continue'){workoutRestTaken();const n=workoutNextOpen();if(n<0){workoutFinish();return;}workoutShow(n);workoutAnnounceStep();return;}
     if(t.id==='wv-quick'){workoutQuick();return;}
+    if(t.dataset.wvEnd){workoutEndTap(t);return;}
     if(t.id==='wv-lr'){workoutLrToggle();return;}
     if(t.id==='wv-kg-yes'){commitWorkout(null,true);return;}
     if(t.id==='wv-kg-fix'){workoutAskFix();return;}
@@ -25316,6 +25674,8 @@ function setupMotionCameras(){
      подход ищется во всех днях тренировки, сначала в сегодняшнем.
    · Время тренировки — сколько был открыт её экран: время в плане и между днями не идёт. Счёт от начала по часам после
      перерыва показывал бы «73 мин», а на следующий день — сутки.
+   · С 4.122 подходы, записанные сегодня в карточках плана, — тоже тренировка (wkPlanOnly), а «Завершить тренировку» закрывает
+     её раньше, чем сделаны все подходы (ended при done < total).
    Подход в журнале — LOG.data[id] = [{d, s:[…]}], номер подхода k — место в s (как в карточке плана). */
 const WK_DAY = /^\d{4}-\d\d-\d\d$/;
 /* сохранённое состояние → проверенное; в записях прежних версий дата — первым полем stamp, времени на экране нет (берётся
@@ -25386,6 +25746,28 @@ function wkPlanState(saved, {today, queue, data}) {
   const done = saved.done ?? c.done, total = saved.total ?? c.total;
   if (last !== today && done > 0) return {kind:'ask', day:last, done, total, can:c.done > 0 && c.done < c.total};
   return {kind:'start'};
+}
+/* 4.122 (владелец после тренировки 07.12.2026: подходы записаны в карточках плана, внизу идёт отдых, а главная кнопка — «Начать
+   тренировку →»): начатой тренировки нет (или она закончена в прошлый день), а сегодня в карточках этого плана уже записаны
+   подходы — это и есть идущая тренировка. 'continue' — «Продолжить тренировку →» и сколько сделано, 'done' — сделано всё;
+   null — сегодня по этому плану ничего не записано */
+function wkPlanOnly(queue, data, today) {
+  const c = wkCount(queue, s => wkSet(data, s.it.ex.id, s.k, [today]));
+  if (!c.done) return null;
+  return c.done < c.total ? {kind:'continue', ...c} : {kind:'done', ...c};
+}
+/* 4.122: куда входит «Продолжить тренировку» — в текущее упражнение, а не в первое: следующий несделанный подход после последнего
+   записанного у упражнения, которое сегодня начали позже других (session.at — когда начато, 13-log.js: todaySession); у записей
+   без отметки времени — после последнего записанного по порядку тренировки. Ничего не записано — первый несделанный.
+   {index, last} — подход, на который войти, и последний записанный (для «Исправить последнюю запись» и отдыха после него) */
+function wkCurrent(queue, data, days, value, skipped = []) {
+  let last = -1, lastAt = -Infinity;
+  queue.forEach((s, i) => {
+    if (!value(s)) return;
+    const ses = wkSession(data, s.it.ex.id, s.k, days), at = ses && Number.isFinite(ses.at) ? ses.at : 0;
+    if (at >= lastAt) { lastAt = at; last = i; }
+  });
+  return {index:wkFirstOpen(queue, last, value, skipped), last, at:lastAt};
 }
 /* минут на экране тренировки: spent — до этого открытия, openAt — когда открыт (0 — закрыт) */
 function wkMinutes(spent, openAt, now) { return Math.max(0, Math.floor((spent + (openAt > 0 ? Math.max(0, now - openAt) : 0)) / 60000)); }
@@ -26023,27 +26405,77 @@ heartLoad();
    (cardBest); строки крупнее, когда упражнений мало, и занимают свободное место (было ≈11 px на экране телефона и пустая
    нижняя половина); невидимые символы направления текста из названий убраны (cardClean: «‮» разворачивал название задом
    наперёд); после сохранения сказано, где картинка. Кота нет — это открытое решение владельца. Проверки —
-   tools/share-4116.test.js и tools/ui-check.mjs. */
+   tools/share-4116.test.js и tools/ui-check.mjs.
+   4.122 (владелец, 07.12.2026, Android: «Картинка сохранена…», а в сохранённых её нет; «если это требует разрешения, приложение
+   должно его запросить»). Разрешения «сохранить в галерею» у веб-приложения нет — запросить нечего: скачанное браузер кладёт
+   в «Загрузки», а в галерею картинка попадает через системное «Поделиться» (там «Сохранить», Telegram и т. п.) или долгим
+   нажатием на картинку. Узнать, скачал ли браузер файл, страница не может (у ссылки download нет ни ответа, ни ошибки), —
+   поэтому «сохранена» больше не пишется. Теперь:
+   · где можно отдать файл системному меню (navigator.canShare({files})) — кнопка «Сохранить или отправить картинку» открывает
+     его с картинкой; проверка — при каждом показе итога и при нажатии: появится разрешение web-share у рамки сайта Floot —
+     кнопка станет такой сама;
+   · где нельзя (компьютер; браузер без отправки файлов; меню отказало не по отмене) — скачивание, честный текст, где искать
+     файл, и картинка крупно под текстом: долгое нажатие на неё (на компьютере — правая кнопка мыши) сохраняет её или отправляет
+     средствами самого браузера, и в рамке без разрешения тоже;
+   · ссылка на картинку живёт до следующего итога, а не 1,5 с: скачивание по ссылке, которую уже отозвали, срывается молча
+     (FileSaver.js по той же причине держит ссылку 40 с);
+   · где меню нет, картинка с подсказкой «нажмите и подержите» видна сразу, как только нарисована, а не только после нажатия
+     (координатор, 07.12.2026: у владельца — сайт Floot на Android, кнопка была «Сохранить картинку итога», то есть меню в рамке
+     не было; надёжно узнать, скачал ли телефон файл из рамки, нельзя — поэтому запасной путь — сразу).
+   Что прочитано — в review/notes.md выпуска 4.122: спецификация Permissions Policy и Intent to Ship «web-share permission
+   policy» (Chromium, M110: список по умолчанию — 'self', в чужих рамках share() — NotAllowedError), MDN «web-share», статья
+   Chrome «New requirements for the Web Share API in third-party iframes», WebKit 275288 (iPhone: в приложении с главного
+   экрана скачивание не идёт и ничего не показывает). Проверки — tools/clarity-4122.test.js, tools/ui-check-4122b.mjs. */
 const CARD_W = 1080, CARD_H = 1350;
 const CARD_MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const CARD_SITE = 'sakrett001-ai.github.io/Lazy-gym-planner';
-let shareSum = null, shareBlob = null, shareMaking = null;
+let shareSum = null, shareBlob = null, shareMaking = null, shareUrl = null;
 /* итог для картинки: {day, title, min, rows:[{name, n, ton, skip, best}], n, worked, total} — из workoutFinish (14-workout-mode.js) */
 function shareSummarySet(sum) {
-  shareSum = sum && sum.n > 0 ? sum : null; shareBlob = null; shareMaking = null;
+  shareSum = sum && sum.n > 0 ? sum : null; shareBlob = null; shareMaking = null; shareUrlDrop();
   /* 4.118 (Кира 8): ссылка на план этой тренировки — для QR-кода на картинке (14d-qr.js); готовится вместе с картинкой */
   if (shareSum && shareSum.link === undefined) { const obj = typeof dayLinkObject === 'function' ? dayLinkObject() : null; shareSum.link = obj ? planLinkUrl(obj).catch(() => null) : null; }
   paintShareButton();
-  if (shareSum) { const mine = shareSum; shareMaking = shareCardBlob(mine).then(b => { if (shareSum === mine) shareBlob = b; return b; }, () => null); }
+  if (shareSum) { const mine = shareSum; shareMaking = shareCardBlob(mine).then(b => { shareReady(mine, b); return b; }, () => null); }
+}
+/* картинка нарисована: без системного меню — сразу крупно, с подсказкой, как сохранить (запасной путь — не после нажатия) */
+function shareReady(sum, b) {
+  if (shareSum !== sum) return;
+  shareBlob = b;
+  if (b && !canShareFiles()) shareImgShow(shareUrlOf(b));
 }
 function canShareFiles() {
   try { return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function' && navigator.canShare({files:[new File([''], 'lazy-gym.png', {type:'image/png'})]}); }
   catch (e) { return false; }
 }
+/* надпись кнопки: системное меню с картинкой — «Сохранить или отправить», без него — скачивание */
+const shareButtonText = can => can ? 'Сохранить или отправить картинку' : 'Сохранить картинку итога';
 function paintShareButton() {
   const b = $('#wv-share'), m = $('#wv-share-msg'); if (!b) return;
-  b.hidden = !shareSum; b.textContent = canShareFiles() ? 'Поделиться итогом' : 'Сохранить картинку итога';
+  b.hidden = !shareSum; b.textContent = shareButtonText(canShareFiles());
   if (m) m.textContent = '';
+  shareImgShow(null);
+}
+/* ссылка на картинку итога — одна на итог: для скачивания и для показа крупно; отзывается, когда итог сменился */
+function shareUrlOf(blob) { if (!shareUrl) try { shareUrl = URL.createObjectURL(blob); } catch (e) { shareUrl = null; } return shareUrl; }
+function shareUrlDrop() { if (shareUrl) try { URL.revokeObjectURL(shareUrl); } catch (e) {} shareUrl = null; }
+/* картинка крупно под кнопкой и над ней подсказка (запасной путь: долгое нажатие — «сохранить» или «поделиться» самого
+   браузера; на компьютере — правая кнопка мыши); null — убрать */
+function shareImgShow(url) {
+  const img = $('#wv-share-img'), tip = $('#wv-share-tip'); if (!img) return false;
+  if (tip) { tip.hidden = !url; tip.textContent = url ? shareTipText(shareTouch()) : ''; }
+  if (!url) { img.hidden = true; img.removeAttribute('src'); return false; }
+  img.src = url; img.hidden = false; return true;
+}
+const shareTipText = touch => touch ? 'Нажмите на картинку и подержите — телефон предложит сохранить её или отправить.' : 'Сохранить картинку можно и так: щёлкните по ней правой кнопкой мыши.';
+/* касания (телефон, планшет) или мышь — от этого зависит, как сохранить показанную картинку */
+const shareTouch = () => { try { return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+/* Текст после скачивания: что браузер скачал, страница не знает — «если скачал, то там»; где искать на Android; что делать,
+   если файла нет. r — 'ok' (ссылка нажата) или 'fail' (нажать не удалось); shown — картинка показана крупно */
+function shareSavedText(r, name, shown, touch) {
+  const keep = !shown ? '' : ' ' + (touch ? 'Не нашли — сохраните картинку ниже долгим нажатием.' : 'Не нашли — сохраните картинку ниже правой кнопкой мыши.');
+  if (r !== 'ok') return (shown ? 'Скачать картинку не получилось.' : 'Сохранить картинку не получилось.') + keep;
+  return 'Если браузер скачал картинку ({name}), она в папке «Загрузки» (на Android — «Мои файлы» или «Файлы» → «Загрузки»).'.replace('{name}', name) + keep;
 }
 /* «18 ноября 2026»; в английской сборке — по языку браузера («November 18, 2026») */
 function cardDate(k) {
@@ -26109,7 +26541,7 @@ function cardWrap(g, text, w, max = 2) {
    помещаются целиком. Строка, которая заходит на высоту QR-кода (qrTop), — уже (narrow). Не помещаются все и в мелком — сколько
    влезло и «и ещё N». Вернёт {L, items:[{y, h, w, one, lines, right, det, dpx}], more, end} */
 function cardRowsFit(g, rows, {top, bottom, W, narrow, qrTop, font}) {
-  const texts = rows.map(r => { const best = cardBestText(r.best, r.ex), sets = `${r.n} ${plural(r.n, 'подход', 'подхода', 'подходов')}`;
+  const texts = rows.map(r => { const best = cardBestText(r.best, r.ex), sets = cardSetsText(r.n, r.of);
     return {name:cardClean(r.name), right:best ? `${sets} · ${best}` : sets, det:best ? `${sets} · ${'лучший:'} ${best}` : sets}; });
   const make = (t, L, w) => {
     g.font = `500 ${L.name}px ${font}`;
@@ -26137,6 +26569,18 @@ function cardRowsFit(g, rows, {top, bottom, W, narrow, qrTop, font}) {
   const L = CARD_ROWS[CARD_ROWS.length - 1], p = place(L, bottom - 46);
   return {L, ...p, more:texts.length - p.items.length};
 }
+/* 4.122 (координатор: часть А добавила «Завершить тренировку» раньше): сделано не всё — «7 из 10 подходов», как в итоге на
+   экране («Выполнено 7 из 10 подходов…»), и у упражнения — «2 из 4 подходов». of — сколько было в плане (из workoutFinish:
+   итог — of, строки — r.of); нет его или сделано всё — как раньше, «7 подходов» */
+function cardSetsText(n, of) { return of > n ? doneOfText(n, of) : `${n} ${plural(n, 'подход', 'подхода', 'подходов')}`; }
+/* плитки итога: время, подходы («7» и «из 10 подходов», если сделано не всё), упражнения, объём */
+function cardTiles(sum) {
+  const tiles = [];
+  if (sum.min > 0) tiles.push([String(sum.min), plural(sum.min, 'минута', 'минуты', 'минут')]);
+  tiles.push([String(sum.n), sum.of > sum.n ? `${'из'} ${sum.of} ${plural(sum.of, 'подхода', 'подходов', 'подходов')}` : plural(sum.n, 'подход', 'подхода', 'подходов')], [String(sum.worked), plural(sum.worked, 'упражнение', 'упражнения', 'упражнений')]);
+  if (sum.total > 0) tiles.push([fmtTon(sum.total), `${'объём'}, ${wUnit()}`]);
+  return tiles;
+}
 async function cardFonts() {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) return;
   const sample = 'Тренировка Lazy Gym 0123456789';
@@ -26162,10 +26606,7 @@ async function shareCardBlob(sum) {
   const title = cardClean(sum.title).trim();
   if (title) { g.fillStyle = C.muted; g.font = `600 40px ${BODY}`; g.fillText(cardFit(g, title, W), X, 378); }
   /* итог: время, подходы, упражнения, объём — число целиком, размер — по ширине плитки (Майк 1) */
-  const tiles = [];
-  if (sum.min > 0) tiles.push([String(sum.min), plural(sum.min, 'минута', 'минуты', 'минут')]);
-  tiles.push([String(sum.n), plural(sum.n, 'подход', 'подхода', 'подходов')], [String(sum.worked), plural(sum.worked, 'упражнение', 'упражнения', 'упражнений')]);
-  if (sum.total > 0) tiles.push([fmtTon(sum.total), `${'объём'}, ${wUnit()}`]);
+  const tiles = cardTiles(sum);
   const gap = 20, tw = (W - gap * (tiles.length - 1)) / tiles.length, ty = 430, th = 170, pad = tiles.length > 3 ? 20 : 24;
   /* числа плиток — одним размером: самым крупным, при котором помещается каждое */
   const vpx = Math.min(...tiles.map(([v]) => cardSize(g, v, tw - 2 * pad, `400 {px}px ${DISP}`, 84, 36)));
@@ -26208,11 +26649,12 @@ async function shareCardBlob(sum) {
   g.fillStyle = C.muted; g.font = `500 28px ${MONO}`; if (qp) cardSize(g, CARD_SITE, W - qp.size - 32, `500 {px}px ${MONO}`, 28, 16); g.fillText(CARD_SITE, X, CARD_H - 92);
   return await new Promise(res => { try { cv.toBlob(b => res(b), 'image/png'); } catch (e) { res(null); } });
 }
-/* сохранить картинку файлом: ссылка с download (как журнал, 13-log.js: saveFile) */
-function saveBlob(name, blob) {
+/* скачать картинку файлом: ссылка с download. 'ok' значит только «ссылка нажата»: скачал ли браузер, страница не узнает.
+   url — ссылка итога (живёт до следующего итога); без неё — своя, отзывается через минуту, а не через 1,5 с */
+function saveBlob(name, blob, url) {
   try {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    const a = document.createElement('a'), own = !url; a.href = url || URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { if (own) URL.revokeObjectURL(a.href); a.remove(); }, own ? 60000 : 1500);
     return 'ok';
   } catch (e) { return 'fail'; }
 }
@@ -26222,12 +26664,13 @@ async function shareCard() {
   if (!blob) { if (msg) msg.textContent = 'Картинку нарисовать не получилось.'; return; }
   const name = `lazy-gym-${sum.day}.png`, file = typeof File === 'function' ? new File([blob], name, {type:'image/png'}) : null;
   if (file && canShareFiles()) {
-    try { await navigator.share({files:[file], title:'Тренировка завершена'}); if (msg) msg.textContent = ''; return; }
-    catch (e) { if (e && e.name === 'AbortError') return; /* отправить не дали (встроенное окно) — сохраняем */ }
+    /* системное меню: «Сохранить», Telegram и т. п.; закрыли меню (AbortError) — ничего не делаем */
+    try { await navigator.share({files:[file], title:'Тренировка завершена'}); if (msg) msg.textContent = ''; shareImgShow(null); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; /* меню не открылось (нет разрешения, истекло нажатие) — скачиваем */ }
   }
-  const r = saveBlob(name, blob);
-  /* где искать (Галина 12): браузер сохраняет скачанное в «Загрузки», если человек не выбрал другую папку */
-  if (msg) msg.textContent = r === 'ok' ? 'Картинка сохранена: {name}. Обычно она в папке «Загрузки» — оттуда её можно отправить или выложить.'.replace('{name}', name) : 'Сохранить картинку не получилось.';
+  const url = shareUrlOf(blob), r = saveBlob(name, blob, url), shown = shareImgShow(url);
+  /* где искать (Галина 12) — честно: «если скачал»; не нашли — картинка крупно, долгое нажатие (владелец, 07.12.2026) */
+  if (msg) msg.textContent = shareSavedText(r, name, shown, shareTouch());
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wv-share'); if (t) shareCard(); });
 
@@ -26496,7 +26939,8 @@ function icsText(start, time, weeksN) {
       const dt = new Date(start); dt.setDate(start.getDate() + w * 7 + d.wd); dt.setHours(hh, mm, 0, 0);
       const end = new Date(dt.getTime() + Math.max(30, d.plan.minutes + 15) * 60000);
       const title = `Тренировка: ${d.name} · неделя ${S.week} (${pr.week.name.toLowerCase()})`;
-      const body = [`${GOALS[S.goal].name}, ${FORMATS[S.format].name.toLowerCase()}, ≈${d.plan.minutes} мин`, pr.week.note, ''].concat(blocksText(d.plan)).join('\n');
+      /* 4.122 (Кира 2): нагрузка — строкой над списком, как в тексте плана (12-motion-player.js: loadCommon) */
+      const L = loadCommon([d.plan]), body = [`${GOALS[S.goal].name}, ${FORMATS[S.format].name.toLowerCase()}, ≈${d.plan.minutes} мин`, pr.week.note, ...loadLine(L, [d.plan]), ''].concat(blocksText(d.plan, L)).join('\n');
       lines.push('BEGIN:VEVENT', `UID:podhod-${icsDate(dt)}-${d.tid}@podhod`, `DTSTAMP:${stamp}`, `DTSTART:${icsDate(dt)}`, `DTEND:${icsDate(end)}`,
         icsFold(`SUMMARY:${icsEsc(title)}`), icsFold(`DESCRIPTION:${icsEsc(body)}`), 'CATEGORIES:Тренировка');
       if (ICS.alarm > 0) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', icsFold(`DESCRIPTION:${icsEsc(icsAlarmText(ICS.alarm, d.name))}`), `TRIGGER:-PT${ICS.alarm}M`, 'END:VALARM');
@@ -26717,8 +27161,10 @@ function gearDialogHtml() {
 }
 function openGear() {
   let d = $('#gear-view');
-  if (!d) { d = document.createElement('dialog'); d.id = 'gear-view'; d.className = 'gear-view'; document.body.appendChild(d); }
+  /* 4.122 (план, п. 4): своя запись в истории — системная «Назад» закрывает это окно, а не экран тренировки под ним (12d-back.js) */
+  if (!d) { d = document.createElement('dialog'); d.id = 'gear-view'; d.className = 'gear-view'; document.body.appendChild(d); d.addEventListener('close', () => { if (!d.open) OverlayBack.closed('gear'); }); }
   d.innerHTML = gearDialogHtml(); d.showModal();
+  OverlayBack.open('gear', () => { if (d.open) d.close(); });
   d.querySelector('form').addEventListener('submit', () => {
     const g = gearU(), bar = parseNum($('#gear-bar').value); if (bar > 0) g.bar = bar;
     /* «25, 20, 2,5»: запятая с пробелом, «;» и пробел разделяют блины, запятая внутри числа — десятичная */
