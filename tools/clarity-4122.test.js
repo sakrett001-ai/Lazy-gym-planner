@@ -131,15 +131,17 @@ const healthBox = (a, health, extra = '') => a.get(`(() => { S.goal = 'gentle'; 
 const split = html => { const i = html.indexOf('<details class="hb-more"'); return {keep:html.slice(0, i), more:html.slice(i)}; };
 const lis = html => [...html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => m[1].replace(/&#39;|&rsquo;/g, '’'));
 
-test('«Здоровье»: всегда видны «посоветуйтесь с врачом» и стоп-сигналы; после операции, при беременности и головокружениях — их строки о враче и дурноте', () => {
+test('«Здоровье»: всегда видны «посоветуйтесь с врачом» и стоп-сигналы; после операции, при беременности, головокружениях и лекарствах — их строки о враче, дурноте и сахаре', () => {
   const a = loadApp();
-  const HEART_STOP = a.get('HEART_STOP'), PREG_STOP = a.get('PREG_STOP');
+  const HEART_STOP = a.get('HEART_STOP'), PREG_STOP = a.get('PREG_STOP'), SUGAR = a.get('MEDS_SUGAR');
   const cases = [
     [['heart'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, []],
-    [['heart', 'meds'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, []],
+    /* решение координатора по ревью 4.122: строка о сахаре — на виду (острый риск, как головокружение) */
+    [['heart', 'meds'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, [SUGAR]],
+    [['meds'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, [SUGAR]],
     [['chronic'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, []],
     [['surgery'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, ['После операции или травмы нагрузку и сроки согласуйте с врачом или реабилитологом; в «Что беречь?» отметьте, что восстанавливается.']],
-    [['dizzy'], 'До осмотра врача не тренируйтесь.', HEART_STOP, [a.get('DIZZY_OUT')]],
+    [['dizzy'], 'До осмотра врача не тренируйтесь.', HEART_STOP, [a.get('DIZZY_ACT')]],
     [['chest', 'pregnant'], 'До осмотра врача не тренируйтесь.', PREG_STOP, ['Нагрузку согласуйте с врачом, который ведёт беременность.']],
     [['pregnant'], 'Нагрузку согласуйте с врачом, который ведёт беременность.', PREG_STOP, []]
   ];
@@ -149,6 +151,7 @@ test('«Здоровье»: всегда видны «посоветуйтесь
     assert.equal(lis(keep).at(-1), stop, h + ': стоп-сигналы — последним пунктом видимого');
     assert.equal(html.split(stop).length, 2, h + ': стоп-сигналы — один раз');
     for (const t of keepAlso) assert(lis(keep).includes(t), h + ': на виду — ' + t);
+    if (!h.includes('meds')) assert(!html.includes(SUGAR), h + ': строки о сахаре нет');
     /* второстепенное — в «Подробнее» и не на виду */
     for (const t of lis(more)) assert(!keep.includes(t), h + ': не повторено');
     assert(more.includes('Ответы хранятся только на этом устройстве'), h);
@@ -170,6 +173,10 @@ test('«Здоровье»: ничего не потеряно — все пре
   }
   const {more} = split(healthBox(a, ['heart']));
   assert.match(more, /<summary>Подробнее: дыхание, пульс, лекарства, возраст<\/summary>/);
+  /* при «Лекарствах» сахар — на виду, в «Подробнее» — вода и заминка, тема «лекарства» на кнопке остаётся */
+  const m = split(healthBox(a, ['meds']));
+  assert(!m.more.includes(get('MEDS_SUGAR')) && m.more.includes(get('MEDS_HEAT')) && m.more.includes(get('MEDS_BP')));
+  assert.match(m.more, /<summary>Подробнее: дыхание, пульс, лекарства<\/summary>/);
   assert(more.includes(get('AGE_ASK_LINE')), 'просьба указать возраст — в «Подробнее»');
   assert.match(split(healthBox(a, ['pregnant'])).more, /<summary>Подробнее: дыхание, беременность<\/summary>/);
   /* «Подробнее» помнится до перезагрузки страницы */
