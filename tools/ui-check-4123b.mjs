@@ -127,8 +127,10 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     brows.push(...await look(p, '#wv-active .wv-eyebrow'));
     await p.evaluate(() => { const d = todayKey(); for (const st of workout.queue) { const ss = LOG.data[st.it.ex.id] = LOG.data[st.it.ex.id] || []; let x = ss.find(z => z.d === d); if (!x) ss.push(x = { d, s: [] }); x.s[st.k] = [40, 8]; } workoutFinish(); });
     await p.waitForFunction(() => !document.querySelector('#wv-share').hidden, null, { timeout: 20000 });
-    const share = (await look(p, '#wv-share'))[0];
-    check(wv.done?.bg === T.accent && share?.bg === T.accent && share?.color === T['accent-ink'], `экран тренировки: «Подход выполнен» и на итоге «Сохранить картинку итога» — синие (было: белая рамкой) (${JSON.stringify({ done: wv.done?.bg, share: share?.bg })})`);
+    /* итог: одна синяя — «Вернуться к плану»; «Сохранить картинку итога» — рамкой */
+    const fin = await p.evaluate(() => [...document.querySelectorAll('#wv-finish button')].filter(b => b.getClientRects().length).map(b => ({ id: b.id, bg: getComputedStyle(b).backgroundColor })));
+    const blue = fin.filter(x => x.bg === T.accent), share = (await look(p, '#wv-share'))[0];
+    check(wv.done?.bg === T.accent && blue.length === 1 && share?.bg !== T.accent && share?.bw >= 1, `экран тренировки: «Подход выполнен» — синяя; на итоге одна синяя кнопка, «Сохранить картинку итога» — рамкой (${JSON.stringify({ done: wv.done?.bg, fin })})`);
     await p.evaluate(() => { closeWorkout(); openMotionItem(previewItem('bbrow')); });
     await p.waitForFunction(() => document.querySelector('#motion-view').open, null, { timeout: 20000 });
     bad['разбор'] = await radii(p);
