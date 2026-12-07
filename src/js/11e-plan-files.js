@@ -252,17 +252,24 @@ function planInSwap(ex, p, E) {
   return on.some(id => PROTECT_BY[id].rules.some(r => ids.includes(r)) || (STRICT[id] && STRICT[id].test(ex)))
     || (on.includes('knees') && typeof stressKneeDeep === 'function' && stressKneeDeep(ex));
 }
+/* 4.122 (Кира 5): от кого план — первой строкой под заголовком окна, теми же словами, что в тексте плана («От кого: …
+   · Для кого: …», 12-motion-player.js: customPlanText), а не мелкой строкой «от: …» над списком */
+function planInWho(r) {
+  if (!r || r.error || !r.plans || !r.plans.length) return '';
+  const groups = [...new Set(r.plans.map(p => p.group || ''))], common = groups.length === 1 && groups[0];
+  const who = [r.from ? `${'От кого'}: <b>${esc(r.from)}</b>` : '', r.plans[0].for ? `${'Для кого'}: <b>${esc(r.plans[0].for)}</b>` : '', common ? `${'Программа'}: <b>${esc(common)}</b>` : ''].filter(Boolean);
+  return who.length ? `<p class="pi-who">${who.join(' · ')}</p>` : '';
+}
 function planInHtml() {
   const r = planIn, link = !!(r && r.link);
   let body = '';
   if (r && r.error) body = `<p class="warn">${esc(r.error)}</p>`;
   else if (r) {
-    /* общая программа и адресат — один раз сверху; у плана — только то, что отличает его от соседей */
+    /* общая программа и адресат — один раз, под заголовком (planInWho); у плана — только то, что отличает его от соседей */
     const groups = [...new Set(r.plans.map(p => p.group || ''))], common = groups.length === 1 && groups[0];
-    const meta = [common ? `<span>программа: <b>${esc(common)}</b></span>` : '', r.from ? `<span>от: <b>${esc(r.from)}</b></span>` : '', r.plans[0].for ? `<span>для: <b>${esc(r.plans[0].for)}</b></span>` : ''].join('');
     /* один план — список упражнений сразу открыт: человек видит, что ему прислали (решение владельца 3) */
     const one = r.plans.length === 1;
-    body = `${meta ? `<p class="cp-sub pi-meta">${meta}</p>` : ''}${r.note ? `<p class="c-note">${esc(r.note)}</p>` : ''}
+    body = `${r.note ? `<p class="c-note">${esc(r.note)}</p>` : ''}
       ${r.newer ? `<p class="warn">${link || r.fromLink ? 'Ссылка сделана в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.' : 'Файл сделан в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.'}</p>` : ''}
       ${r.unknown.length ? `<p class="warn">Этой версии приложения неизвестны упражнения: ${esc(r.unknown.join(', '))}. Они будут пропущены.</p>` : ''}
       ${r.cut ? `<p class="warn">${link || r.fromLink ? `В ссылке больше ${PLAN_FILE_PLANS} планов — откроются первые ${PLAN_FILE_PLANS}.` : `В файле больше ${PLAN_FILE_PLANS} планов — загрузятся первые ${PLAN_FILE_PLANS}.`}</p>` : ''}
@@ -272,7 +279,7 @@ function planInHtml() {
       ${typeof planInMarksHtml === 'function' ? planInMarksHtml(r) : ''}`;
   }
   return `<form method="dialog" class="gear pi">
-    <h2>${link ? 'План по ссылке' : 'Загрузить план'}</h2>
+    <h2>${link ? 'План по ссылке' : 'Загрузить план'}</h2>${planInWho(r)}
     ${(h => h ? `<p class="gear-hint">${h}</p>` : '')(planInHint(r, link)) /* 4.116: текст — 11m-plan-link.js (Кира 12, Елена 13, Кира 6) */}
     ${link ? '' : `<button type="button" class="btn btn-2 pi-file" data-file-pick="pi-file">${'Выбрать файл'}</button><input type="file" id="pi-file" accept=".json,application/json,text/plain" hidden tabindex="-1" aria-hidden="true">
     <details class="pi-paste"${r && r.pasted && r.error ? ' open' : ''}><summary>${'или вставить текст плана'}</summary><textarea id="pi-text" rows="4" placeholder="${esc('Текст со ссылкой на план или текст файла .json')}"></textarea><button type="button" class="btn btn-2" id="pi-read">${'Прочитать'}</button></details>`}

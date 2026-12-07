@@ -118,7 +118,10 @@ function goalOverLine() {
 /* что не подбирается — одной строкой (4.119: добавлены гиря у живота и падение вперёд) */
 const PREG_OUT = 'Не подбираются упражнения лёжа на животе, прыжки, упражнения на равновесие с весом, махи, взятие и рывок гири и упражнения, в которых можно упасть вперёд.';
 /* головокружения и обмороки (4.119; основание — у healthWhy): что не подбирается и что делать при дурноте — ESC 2018, раздел 5.2.1 */
-const DIZZY_OUT = 'Упражнения вниз головой, на равновесие с весом и упражнения, в которых можно упасть вперёд, не подбираются. Если закружилась голова или потемнело в глазах — сразу положите снаряд и сядьте или лягте.';
+/* 4.122: две строки — что делать при дурноте (на виду, healthKeep) и что не подбирается (в «Подробнее»): строка о сахаре на виду
+   (решение координатора) отодвинула при шрифте 200 % первую карточку за 7 экранов (7,5) — слова те же, ничего не убрано */
+const DIZZY_ACT = 'Если закружилась голова или потемнело в глазах — сразу положите снаряд и сядьте или лягте.';
+const DIZZY_OUT = 'Упражнения вниз головой, на равновесие с весом и упражнения, в которых можно упасть вперёд, не подбираются.';
 /* 4.120 (решение владельца по 4.119): расхождение прямых мышц живота — 2019 Canadian Guideline for Physical Activity throughout
    Pregnancy (Mottola M.F. et al., Br J Sports Med 2018, 52(21):1339–1346; читал текст статьи на bjsm.bmj.com, раздел
    «Safety precautions»): «During pregnancy, some women will experience a visible separation of their abdominal muscles, called
@@ -152,10 +155,17 @@ const PREG_STOP = 'Сразу прекратите занятие и обрат�
      et al., Eur Heart J 2021, 42:3599–3726; читал текст, PDF на heartfailurematters.org, таблица 12 «Patient education and
      self-care»): избегать больших объёмов жидкости; при тяжёлой сердечной недостаточности или низком натрии можно
      ограничить питьё до 1,5–2 л в сутки; где питьё ограничено — в жару и влажность пить больше, чтобы не обезводиться;
-     питьё подстраивать под вес, жару и влажность. Поэтому «пейте воду» — с оговоркой «если врач не ограничил вам питьё».
-     Строки о воде и заминке короткие: при «давлении» их две добавилось, и при шрифте 200 % первая карточка уходила за 7 экранов
-     (tools/ui-check-4118b.mjs, Галина 10); «если ограничил — спросите врача, сколько пить» и «до, во время и после занятия»
-     сняты ради места — вернуть, когда плашка станет короткой (решение владельца по вопросу 5 плана 4.118);
+     питьё подстраивать под вес, жару и влажность. Поэтому «пейте воду» — с оговоркой «если питьё ограничено — спросите врача,
+     сколько пить». В 4.119 ради места при шрифте 200 % строка была короче; 4.122 (плашка короче — второстепенные строки по
+     «Подробнее», решение владельца по вопросу 5 плана 4.118) — снова полная, как решили по ревью 4.119. Перечитано в 4.122:
+     ACSM «Exercise and Hypertension» (PDF, univr.it) — «beta blockers and diuretics impair the ability to regulate body
+     temperature during exercise», «the role of adequate hydration», «decreasing the exercise dosage (time and intensity) during
+     periods of increased heat or humidity»; «до, во время и после» — позиция ACSM «Exercise and Fluid Replacement» (MSSE 2007,
+     английское резюме в документе VSG, sportgeneeskunde.com): «The goal of prehydrating is to start the activity euhydrated»,
+     «The goal of drinking during exercise is to prevent excessive … dehydration», «After exercise, the goal is to replace any
+     fluid electrolyte deficit»; при ограничении питья — British Heart Foundation, «Fluid restriction for heart failure in hot
+     weather»: в жару и влажность «increase your fluid intake to prevent dehydration», «check with your healthcare team»,
+     «Never change your fluid limit on your own»;
    · лекарства от давления — та же позиция ACSM «Exercise and Hypertension» (Pescatello et al., MSSE 2004; читал текст):
      альфа-блокаторы, блокаторы кальциевых каналов и сосудорасширяющие могут вызвать резкое падение давления, если занятие
      оборвать сразу, — заминку удлинить (4.118, решение владельца по вопросу 3 ревью части Б).
@@ -163,13 +173,13 @@ const PREG_STOP = 'Сразу прекратите занятие и обрат�
    сердца» (решение владельца 03.12.2026, вопрос 3: многие с давлением отметят только её — таблетки от давления для них
    сами собой разумеются); строка о сахаре — только при «Лекарствах». Дозы и еду — с врачом */
 const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.';
-const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду, если врач не ограничил вам питьё.';
+const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду до, во время и после занятия; если питьё ограничено — спросите врача, сколько пить в дни тренировок и в жару.';
 const MEDS_BP = 'Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага.';
 const HEALTH_TIPS = {
   heart:[MEDS_HEAT, MEDS_BP],
   meds:[MEDS_SUGAR, MEDS_HEAT, MEDS_BP],
   pregnant:[PREG_OUT, 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_DR],
-  dizzy:DIZZY_OUT,
+  dizzy:[DIZZY_ACT, DIZZY_OUT],
   surgery:'После операции или травмы нагрузку и сроки согласуйте с врачом или реабилитологом; в «Что беречь?» отметьте, что восстанавливается.'
 };
 /* Плашка беременности короче (4.120): при шрифте 200 % с новой строкой о диастазе первая карточка уходила за 7 экранов (было
@@ -182,19 +192,43 @@ const PULSE_MED = 'Если вы принимаете лекарства, кот
 const PULSE_MED_MARKS = ['heart', 'chest', 'dizzy', 'chronic', 'meds', 'doctor', 'surgery'];
 const PREG_BREATH = 'При беременности не задерживайте дыхание: выдыхайте на усилии.';
 const PREG_DOC = 'Нагрузку согласуйте с врачом, который ведёт беременность.';
+/* 4.122 (Вера 4, Михаил Аркадьевич 10; решение владельца по вопросу 5 плана 4.118): плашка короче. Всегда видны «посоветуйтесь
+   с врачом» и стоп-сигналы: что отмечено и строка о враче (до осмотра — «не тренируйтесь»), «врач разрешил — если признаки
+   повторятся, прекратите», врач, который ведёт беременность, после операции или травмы — согласовать с врачом или
+   реабилитологом (владелец: «по коленям надо максимально застраховаться»), при головокружениях — что делать при дурноте,
+   при лекарствах — строка о сахаре (инсулин и таблетки, усиливающие выделение инсулина: решение координатора по ревью 4.122 —
+   падение сахара на занятии — острый риск того же рода, что головокружение), стоп-сигналы одним абзацем; цель не «Бережно» —
+   строка «только если врач разрешил». Строка «Пока выбрана цель «Бережно»…» — первой в «Подробнее» (это не о безопасности;
+   с ней и строкой о сахаре на виду при шрифте 200 % первая карточка уходила за 7 экранов). Остальное — по касанию «Подробнее: …» (на кнопке — о чём там: дыхание, пульс, лекарства,
+   беременность, возраст): те же строки в том же порядке, ничего не убрано. Плашка, как и раньше, раскрыта (решение 4.118),
+   «Подробнее» помнится до перезагрузки страницы (healthMore). Проверки — tools/clarity-4122.test.js, tools/ui-check-4122b.mjs */
+let healthMore = false;
+/* о чём второстепенная строка — для надписи «Подробнее: …» */
+function healthTopic(t) {
+  if (t === BREATH_MED || t === PREG_BREATH) return 'дыхание';
+  if (t === PULSE_MED) return 'пульс';
+  if (t === MEDS_SUGAR || t === MEDS_HEAT || t === MEDS_BP) return 'лекарства';
+  return HEALTH_TIPS.pregnant.includes(t) ? 'беременность' : '';
+}
+/* строки, которые видны всегда: стоп-сигналы, «согласуйте с врачом», что делать при дурноте и при падении сахара */
+const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR;
 function healthHtml() {
   const list = ensureHealth(S);
   if (!list.length) return '';
   /* до осмотра врача (боль в груди, обмороки) наверху — «не тренируйтесь»: о враче беременности — строкой, как раньше */
   const preg = list.includes('pregnant'), hold = medHold();
-  /* стоп-сигналы — последним пунктом; при беременности — общий абзац с её признаками (PREG_STOP) */
+  /* стоп-сигналы — последним пунктом видимого списка; при беременности — общий абзац с её признаками (PREG_STOP) */
   const tips = [preg && !list.includes('heart') ? PREG_BREATH : BREATH_MED].concat(list.some(id => PULSE_MED_MARKS.includes(id)) ? [PULSE_MED] : [], preg && hold ? [PREG_DOC] : [],
     [...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], preg ? PREG_STOP : HEART_STOP);
+  const keep = tips.filter(healthKeep), more = tips.filter(t => !healthKeep(t)), age = healthAgeAsk();
+  const topics = [...new Set(more.map(healthTopic).filter(Boolean).concat(age ? ['возраст'] : []))];
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
-    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? ' Пока выбрана цель «Бережно» — лёгкий вес, медленно.' : ' ' + goalOverLine()}</p>
-    ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}${healthAgeAsk() ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}
-    <ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details>`;
+    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
+    ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
+    <ul class="hb-keep">${keep.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <details class="hb-more"${healthMore ? ' open' : ''}><summary>${topics.length ? 'Подробнее: {what}'.replace('{what}', topics.join(', ')) : 'Подробнее'}</summary>
+    ${S.goal === 'gentle' ? `<p>${'Пока выбрана цель «Бережно» — лёгкий вес, медленно.'}</p>` : ''}${age ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}${more.length ? `<ul>${more.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details></details>`;
 }
 
 /* ---------- смена цели при отметке о здоровье или строгой отметке: один переспрос ----------
@@ -422,6 +456,9 @@ document.addEventListener('click', e => {
   regen();
 });
 document.addEventListener('toggle', e => {
-  if (!e.target.classList || !e.target.classList.contains('health-box')) return;
+  if (!e.target.classList) return;
+  /* «Подробнее» в плашке — до перезагрузки страницы, в настройки не пишется */
+  if (e.target.classList.contains('hb-more')) { healthMore = e.target.open; return; }
+  if (!e.target.classList.contains('health-box')) return;
   ensureFold(S).health = !e.target.open; saveSettings();
 }, true);

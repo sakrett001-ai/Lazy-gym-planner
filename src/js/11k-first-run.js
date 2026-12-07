@@ -157,6 +157,9 @@ function frMarksTap(t, A, open, root) {
   if (t.dataset.frFold) {
     const k = t.dataset.frFold, o = !open[k]; open[k] = o;
     t.setAttribute('aria-expanded', String(o)); const p = root.querySelector('#fr-fp-' + k); if (p) p.hidden = !o;
+    /* 4.122 (план, п. 7 — Артём 6): двойное касание раскрывало и тут же сворачивало — второе касание на том же месте в первые
+       0,5 с не считается (TapGuard, 00b-tap-guard.js); клавиатура и диктор не задеты */
+    if (typeof TapGuard === 'object') TapGuard.mark();
     return true;
   }
   if (t.dataset.frProtect) {
@@ -191,7 +194,14 @@ function frRender(focus = true) {
   $('#fr-lead').textContent = lead + (note ? ' ' + note : ''); $('#fr-lead').hidden = !lead && !note;
   FR.fold = {}; /* «Что беречь» и «Здоровье» на новом шаге — свёрнуты */
   $('#fr-body').innerHTML = st.body();
-  $('#fr-back').hidden = FR.i === 0; $('#fr-skip').hidden = last && !FR.again; $('#fr-skip').textContent = FR.again ? 'Отмена' : 'Пропустить';
+  $('#fr-back').hidden = FR.i === 0; $('#fr-skip').hidden = last && !FR.again;
+  /* 4.122 (Майк 12): переключатель языка — и в окне первых вопросов. Окно модальное, а «EN» в шапке — под ним: человек с английским
+     браузером на сайте Floot (рамка без выбора языка при заходе) и в офлайн-файле проходил вопросы по-русски, прежде чем мог
+     переключиться. Кнопка — на первом шаге, на месте «Назад»; надпись — как у ссылки шапки: в русской версии — её подпись
+     «English version», в английской — «RU» с подписью «Русская версия» (в английской версии текста кириллицей нет, проверка
+     tools/i18n-audit.mjs); нажатие — та же ссылка (на Floot её перехватывает рамка и открывает /en) */
+  const ln = $('a.lang'), fl = $('#fr-lang');
+  if (fl) { fl.hidden = FR.i !== 0 || !!FR.again || !ln; if (ln) { fl.textContent = ln.hreflang === 'en' ? ln.title || ln.textContent : ln.textContent; fl.title = ln.title || ''; fl.lang = ln.hreflang || ''; } } $('#fr-skip').textContent = FR.again ? 'Отмена' : 'Пропустить';
   FR.at = Date.now(); frDraftSave();
   $('#fr-next').hidden = !st.next; $('#fr-next').textContent = st.next || '';
   $('#first-run').dataset.step = id;
@@ -329,6 +339,7 @@ function setupFirstRun() {
     if (Date.now() - FR.at < FR_GUARD) return;
     const A = FR.A;
     if (t.id === 'fr-back') return frBack();
+    if (t.id === 'fr-lang') { const ln = $('a.lang'); if (ln) ln.click(); return; }
     if (t.id === 'fr-skip') return frFinish(true);
     if (t.id === 'fr-next') return frForward();
     if (t.dataset.frPlace) { if (A.place !== t.dataset.frPlace) { A.place = t.dataset.frPlace; delete A.equip; delete A.equipFor; } return frForward(); }
