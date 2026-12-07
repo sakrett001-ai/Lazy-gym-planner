@@ -767,7 +767,9 @@ function workoutFinish(){
   /* картинка итога для «Поделиться» (14c-share-card.js): дата, название, упражнения, подходы, объём — без пульса и веса тела */
   const wd=workout.days.length?workout.days[workout.days.length-1]:todayKey(),title=S.mode==='program'&&prog&&prog.days[S.day]?prog.days[S.day].name:titleFor();
   /* 4.116 (Кира 7, Руслан 21): и время тренировки, и лучший подход упражнения (14c-share-card.js: cardBest) */
-  shareSummarySet({day:wd,title,n,worked,total,min:workoutMinutes(),rows:rows.map((r,i)=>({name:r.name,ex:r.ex,n:r.n,ton:tons[i],skip:!r.n&&!!r.skip,best:r.n?cardBest(r.ex,workoutSetsOf(r.ex.id,{ex:r.ex})):null}))});
+  /* картинка итога (часть Б, cardTiles и cardSetsText в 14c-share-card.js): завершили раньше — «7 из 10 подходов», у упражнения —
+     «2 из 4», как в итоге на экране; заменённое и пропущенное — без «из» */
+  shareSummarySet({day:wd,title,n,worked,total,min:workoutMinutes(),of:part?cnt.total:0,rows:rows.map((r,i)=>({name:r.name,ex:r.ex,n:r.n,of:part&&!r.swapped&&!r.skip?planned(r.ex.id):0,ton:tons[i],skip:!r.n&&!!r.skip,best:r.n?cardBest(r.ex,workoutSetsOf(r.ex.id,{ex:r.ex})):null}))});
   /* диктор (Галина 2): фокус — на «Тренировка завершена», итог — вслух */
   $('#workout-view').scrollTop=0;$('#wv-finish-heading').focus({preventScroll:true});wvSay(`${'Тренировка завершена.'} ${$('#wv-finish-text').textContent}`);
   finishSkipLine();

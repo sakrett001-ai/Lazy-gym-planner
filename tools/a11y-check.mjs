@@ -251,8 +251,9 @@ for (const theme of ['light', 'dark']) {
     && c.zoom.startsWith('Увеличить: ') && c.zoom.includes(c.nm) && /^(Пауза|Пуск): /.test(c.pause) && c.pause.includes(c.nm)), `кнопки карточки: имя начинается с надписи и называет упражнение (${JSON.stringify(cards[0])})`);
   check(await page.evaluate(() => !document.querySelector('[data-motion-pause][aria-pressed], #mv-play[aria-pressed], #wv-motion[aria-pressed]')), '«Пауза» и «Пуск» меняют надпись — без aria-pressed (WCAG 4.1.2)');
 
-  /* «Пиковая нагрузка»: кнопка раскрывает пояснение из разбора движения */
-  await page.evaluate(() => { S.groups = ['quads', 'glutes', 'hams', 'calves']; regen(); });
+  /* «Пиковая нагрузка»: кнопка раскрывает пояснение из разбора движения. 4.122 (Вера 5): метки — в «Подробно» и по «Подробнее»
+     в карточке (компактная карточка — ui-check-4122b.mjs); после проверки — снова «Компактно» */
+  await page.evaluate(() => { S.groups = ['quads', 'glutes', 'hams', 'calves']; regen(); setCardsView('full'); });
   const pk = () => page.evaluate(() => {
     const b = document.querySelector('.c-joints-b'), box = b && document.getElementById(b.getAttribute('aria-controls')), ex = b && EXI[b.dataset.peak], r = b && b.getBoundingClientRect();
     return b && { exp: b.getAttribute('aria-expanded'), shown: !!box && !box.hidden && box.getClientRects().length > 0, text: box?.textContent.replace(/\s+/g, ' ').trim() || '', h: r.height,
@@ -266,6 +267,7 @@ for (const theme of ['light', 'dark']) {
     await page.focus('.c-joints-b'); await page.keyboard.press('Enter'); s = await pk();
     check(s.exp === 'false' && !s.shown, 'Enter на кнопке сворачивает пояснение');
   }
+  await page.evaluate(() => setCardsView('compact'));
 
   /* «легче · тяжелее» — цели не меньше 24×24 */
   const lk = await page.evaluate(() => { const out = []; for (const [g, n] of [['chest', 6], ['back', 6], ['quads', 6], ['abs', 5]]) { S.groups = [g]; S.count = n; regen(); for (const b of document.querySelectorAll('.prog .lk')) { const r = b.getBoundingClientRect(); out.push([b.textContent, Math.round(r.width), Math.round(r.height)]); } if (out.length) break; } return out; });

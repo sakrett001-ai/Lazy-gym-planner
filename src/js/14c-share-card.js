@@ -12,27 +12,77 @@
    (cardBest); строки крупнее, когда упражнений мало, и занимают свободное место (было ≈11 px на экране телефона и пустая
    нижняя половина); невидимые символы направления текста из названий убраны (cardClean: «‮» разворачивал название задом
    наперёд); после сохранения сказано, где картинка. Кота нет — это открытое решение владельца. Проверки —
-   tools/share-4116.test.js и tools/ui-check.mjs. */
+   tools/share-4116.test.js и tools/ui-check.mjs.
+   4.122 (владелец, 07.12.2026, Android: «Картинка сохранена…», а в сохранённых её нет; «если это требует разрешения, приложение
+   должно его запросить»). Разрешения «сохранить в галерею» у веб-приложения нет — запросить нечего: скачанное браузер кладёт
+   в «Загрузки», а в галерею картинка попадает через системное «Поделиться» (там «Сохранить», Telegram и т. п.) или долгим
+   нажатием на картинку. Узнать, скачал ли браузер файл, страница не может (у ссылки download нет ни ответа, ни ошибки), —
+   поэтому «сохранена» больше не пишется. Теперь:
+   · где можно отдать файл системному меню (navigator.canShare({files})) — кнопка «Сохранить или отправить картинку» открывает
+     его с картинкой; проверка — при каждом показе итога и при нажатии: появится разрешение web-share у рамки сайта Floot —
+     кнопка станет такой сама;
+   · где нельзя (компьютер; браузер без отправки файлов; меню отказало не по отмене) — скачивание, честный текст, где искать
+     файл, и картинка крупно под текстом: долгое нажатие на неё (на компьютере — правая кнопка мыши) сохраняет её или отправляет
+     средствами самого браузера, и в рамке без разрешения тоже;
+   · ссылка на картинку живёт до следующего итога, а не 1,5 с: скачивание по ссылке, которую уже отозвали, срывается молча
+     (FileSaver.js по той же причине держит ссылку 40 с);
+   · где меню нет, картинка с подсказкой «нажмите и подержите» видна сразу, как только нарисована, а не только после нажатия
+     (координатор, 07.12.2026: у владельца — сайт Floot на Android, кнопка была «Сохранить картинку итога», то есть меню в рамке
+     не было; надёжно узнать, скачал ли телефон файл из рамки, нельзя — поэтому запасной путь — сразу).
+   Что прочитано — в review/notes.md выпуска 4.122: спецификация Permissions Policy и Intent to Ship «web-share permission
+   policy» (Chromium, M110: список по умолчанию — 'self', в чужих рамках share() — NotAllowedError), MDN «web-share», статья
+   Chrome «New requirements for the Web Share API in third-party iframes», WebKit 275288 (iPhone: в приложении с главного
+   экрана скачивание не идёт и ничего не показывает). Проверки — tools/clarity-4122.test.js, tools/ui-check-4122b.mjs. */
 const CARD_W = 1080, CARD_H = 1350;
 const CARD_MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const CARD_SITE = 'sakrett001-ai.github.io/Lazy-gym-planner';
-let shareSum = null, shareBlob = null, shareMaking = null;
+let shareSum = null, shareBlob = null, shareMaking = null, shareUrl = null;
 /* итог для картинки: {day, title, min, rows:[{name, n, ton, skip, best}], n, worked, total} — из workoutFinish (14-workout-mode.js) */
 function shareSummarySet(sum) {
-  shareSum = sum && sum.n > 0 ? sum : null; shareBlob = null; shareMaking = null;
+  shareSum = sum && sum.n > 0 ? sum : null; shareBlob = null; shareMaking = null; shareUrlDrop();
   /* 4.118 (Кира 8): ссылка на план этой тренировки — для QR-кода на картинке (14d-qr.js); готовится вместе с картинкой */
   if (shareSum && shareSum.link === undefined) { const obj = typeof dayLinkObject === 'function' ? dayLinkObject() : null; shareSum.link = obj ? planLinkUrl(obj).catch(() => null) : null; }
   paintShareButton();
-  if (shareSum) { const mine = shareSum; shareMaking = shareCardBlob(mine).then(b => { if (shareSum === mine) shareBlob = b; return b; }, () => null); }
+  if (shareSum) { const mine = shareSum; shareMaking = shareCardBlob(mine).then(b => { shareReady(mine, b); return b; }, () => null); }
+}
+/* картинка нарисована: без системного меню — сразу крупно, с подсказкой, как сохранить (запасной путь — не после нажатия) */
+function shareReady(sum, b) {
+  if (shareSum !== sum) return;
+  shareBlob = b;
+  if (b && !canShareFiles()) shareImgShow(shareUrlOf(b));
 }
 function canShareFiles() {
   try { return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function' && navigator.canShare({files:[new File([''], 'lazy-gym.png', {type:'image/png'})]}); }
   catch (e) { return false; }
 }
+/* надпись кнопки: системное меню с картинкой — «Сохранить или отправить», без него — скачивание */
+const shareButtonText = can => can ? 'Сохранить или отправить картинку' : 'Сохранить картинку итога';
 function paintShareButton() {
   const b = $('#wv-share'), m = $('#wv-share-msg'); if (!b) return;
-  b.hidden = !shareSum; b.textContent = canShareFiles() ? 'Поделиться итогом' : 'Сохранить картинку итога';
+  b.hidden = !shareSum; b.textContent = shareButtonText(canShareFiles());
   if (m) m.textContent = '';
+  shareImgShow(null);
+}
+/* ссылка на картинку итога — одна на итог: для скачивания и для показа крупно; отзывается, когда итог сменился */
+function shareUrlOf(blob) { if (!shareUrl) try { shareUrl = URL.createObjectURL(blob); } catch (e) { shareUrl = null; } return shareUrl; }
+function shareUrlDrop() { if (shareUrl) try { URL.revokeObjectURL(shareUrl); } catch (e) {} shareUrl = null; }
+/* картинка крупно под кнопкой и над ней подсказка (запасной путь: долгое нажатие — «сохранить» или «поделиться» самого
+   браузера; на компьютере — правая кнопка мыши); null — убрать */
+function shareImgShow(url) {
+  const img = $('#wv-share-img'), tip = $('#wv-share-tip'); if (!img) return false;
+  if (tip) { tip.hidden = !url; tip.textContent = url ? shareTipText(shareTouch()) : ''; }
+  if (!url) { img.hidden = true; img.removeAttribute('src'); return false; }
+  img.src = url; img.hidden = false; return true;
+}
+const shareTipText = touch => touch ? 'Нажмите на картинку и подержите — телефон предложит сохранить её или отправить.' : 'Сохранить картинку можно и так: щёлкните по ней правой кнопкой мыши.';
+/* касания (телефон, планшет) или мышь — от этого зависит, как сохранить показанную картинку */
+const shareTouch = () => { try { return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
+/* Текст после скачивания: что браузер скачал, страница не знает — «если скачал, то там»; где искать на Android; что делать,
+   если файла нет. r — 'ok' (ссылка нажата) или 'fail' (нажать не удалось); shown — картинка показана крупно */
+function shareSavedText(r, name, shown, touch) {
+  const keep = !shown ? '' : ' ' + (touch ? 'Не нашли — сохраните картинку ниже долгим нажатием.' : 'Не нашли — сохраните картинку ниже правой кнопкой мыши.');
+  if (r !== 'ok') return (shown ? 'Скачать картинку не получилось.' : 'Сохранить картинку не получилось.') + keep;
+  return 'Если браузер скачал картинку ({name}), она в папке «Загрузки» (на Android — «Мои файлы» или «Файлы» → «Загрузки»).'.replace('{name}', name) + keep;
 }
 /* «18 ноября 2026»; в английской сборке — по языку браузера («November 18, 2026») */
 function cardDate(k) {
@@ -98,7 +148,7 @@ function cardWrap(g, text, w, max = 2) {
    помещаются целиком. Строка, которая заходит на высоту QR-кода (qrTop), — уже (narrow). Не помещаются все и в мелком — сколько
    влезло и «и ещё N». Вернёт {L, items:[{y, h, w, one, lines, right, det, dpx}], more, end} */
 function cardRowsFit(g, rows, {top, bottom, W, narrow, qrTop, font}) {
-  const texts = rows.map(r => { const best = cardBestText(r.best, r.ex), sets = `${r.n} ${plural(r.n, 'подход', 'подхода', 'подходов')}`;
+  const texts = rows.map(r => { const best = cardBestText(r.best, r.ex), sets = cardSetsText(r.n, r.of);
     return {name:cardClean(r.name), right:best ? `${sets} · ${best}` : sets, det:best ? `${sets} · ${'лучший:'} ${best}` : sets}; });
   const make = (t, L, w) => {
     g.font = `500 ${L.name}px ${font}`;
@@ -126,6 +176,18 @@ function cardRowsFit(g, rows, {top, bottom, W, narrow, qrTop, font}) {
   const L = CARD_ROWS[CARD_ROWS.length - 1], p = place(L, bottom - 46);
   return {L, ...p, more:texts.length - p.items.length};
 }
+/* 4.122 (координатор: часть А добавила «Завершить тренировку» раньше): сделано не всё — «7 из 10 подходов», как в итоге на
+   экране («Выполнено 7 из 10 подходов…»), и у упражнения — «2 из 4 подходов». of — сколько было в плане (из workoutFinish:
+   итог — of, строки — r.of); нет его или сделано всё — как раньше, «7 подходов» */
+function cardSetsText(n, of) { return of > n ? doneOfText(n, of) : `${n} ${plural(n, 'подход', 'подхода', 'подходов')}`; }
+/* плитки итога: время, подходы («7» и «из 10 подходов», если сделано не всё), упражнения, объём */
+function cardTiles(sum) {
+  const tiles = [];
+  if (sum.min > 0) tiles.push([String(sum.min), plural(sum.min, 'минута', 'минуты', 'минут')]);
+  tiles.push([String(sum.n), sum.of > sum.n ? `${'из'} ${sum.of} ${plural(sum.of, 'подхода', 'подходов', 'подходов')}` : plural(sum.n, 'подход', 'подхода', 'подходов')], [String(sum.worked), plural(sum.worked, 'упражнение', 'упражнения', 'упражнений')]);
+  if (sum.total > 0) tiles.push([fmtTon(sum.total), `${'объём'}, ${wUnit()}`]);
+  return tiles;
+}
 async function cardFonts() {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) return;
   const sample = 'Тренировка Lazy Gym 0123456789';
@@ -151,10 +213,7 @@ async function shareCardBlob(sum) {
   const title = cardClean(sum.title).trim();
   if (title) { g.fillStyle = C.muted; g.font = `600 40px ${BODY}`; g.fillText(cardFit(g, title, W), X, 378); }
   /* итог: время, подходы, упражнения, объём — число целиком, размер — по ширине плитки (Майк 1) */
-  const tiles = [];
-  if (sum.min > 0) tiles.push([String(sum.min), plural(sum.min, 'минута', 'минуты', 'минут')]);
-  tiles.push([String(sum.n), plural(sum.n, 'подход', 'подхода', 'подходов')], [String(sum.worked), plural(sum.worked, 'упражнение', 'упражнения', 'упражнений')]);
-  if (sum.total > 0) tiles.push([fmtTon(sum.total), `${'объём'}, ${wUnit()}`]);
+  const tiles = cardTiles(sum);
   const gap = 20, tw = (W - gap * (tiles.length - 1)) / tiles.length, ty = 430, th = 170, pad = tiles.length > 3 ? 20 : 24;
   /* числа плиток — одним размером: самым крупным, при котором помещается каждое */
   const vpx = Math.min(...tiles.map(([v]) => cardSize(g, v, tw - 2 * pad, `400 {px}px ${DISP}`, 84, 36)));
@@ -197,11 +256,12 @@ async function shareCardBlob(sum) {
   g.fillStyle = C.muted; g.font = `500 28px ${MONO}`; if (qp) cardSize(g, CARD_SITE, W - qp.size - 32, `500 {px}px ${MONO}`, 28, 16); g.fillText(CARD_SITE, X, CARD_H - 92);
   return await new Promise(res => { try { cv.toBlob(b => res(b), 'image/png'); } catch (e) { res(null); } });
 }
-/* сохранить картинку файлом: ссылка с download (как журнал, 13-log.js: saveFile) */
-function saveBlob(name, blob) {
+/* скачать картинку файлом: ссылка с download. 'ok' значит только «ссылка нажата»: скачал ли браузер, страница не узнает.
+   url — ссылка итога (живёт до следующего итога); без неё — своя, отзывается через минуту, а не через 1,5 с */
+function saveBlob(name, blob, url) {
   try {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    const a = document.createElement('a'), own = !url; a.href = url || URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { if (own) URL.revokeObjectURL(a.href); a.remove(); }, own ? 60000 : 1500);
     return 'ok';
   } catch (e) { return 'fail'; }
 }
@@ -211,11 +271,12 @@ async function shareCard() {
   if (!blob) { if (msg) msg.textContent = 'Картинку нарисовать не получилось.'; return; }
   const name = `lazy-gym-${sum.day}.png`, file = typeof File === 'function' ? new File([blob], name, {type:'image/png'}) : null;
   if (file && canShareFiles()) {
-    try { await navigator.share({files:[file], title:'Тренировка завершена'}); if (msg) msg.textContent = ''; return; }
-    catch (e) { if (e && e.name === 'AbortError') return; /* отправить не дали (встроенное окно) — сохраняем */ }
+    /* системное меню: «Сохранить», Telegram и т. п.; закрыли меню (AbortError) — ничего не делаем */
+    try { await navigator.share({files:[file], title:'Тренировка завершена'}); if (msg) msg.textContent = ''; shareImgShow(null); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; /* меню не открылось (нет разрешения, истекло нажатие) — скачиваем */ }
   }
-  const r = saveBlob(name, blob);
-  /* где искать (Галина 12): браузер сохраняет скачанное в «Загрузки», если человек не выбрал другую папку */
-  if (msg) msg.textContent = r === 'ok' ? 'Картинка сохранена: {name}. Обычно она в папке «Загрузки» — оттуда её можно отправить или выложить.'.replace('{name}', name) : 'Сохранить картинку не получилось.';
+  const url = shareUrlOf(blob), r = saveBlob(name, blob, url), shown = shareImgShow(url);
+  /* где искать (Галина 12) — честно: «если скачал»; не нашли — картинка крупно, долгое нажатие (владелец, 07.12.2026) */
+  if (msg) msg.textContent = shareSavedText(r, name, shown, shareTouch());
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#wv-share'); if (t) shareCard(); });

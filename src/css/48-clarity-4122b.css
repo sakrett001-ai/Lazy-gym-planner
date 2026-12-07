@@ -1,0 +1,68 @@
+/* ===================== 4.122, часть Б: картинка итога, плашка «Здоровье», карточка «Компактно», журнал ===================== */
+
+/* картинка итога крупно под кнопкой (14c-share-card.js: запасной путь — сохранить долгим нажатием): во всю ширину итога, но не
+   выше экрана; долгое нажатие не отключено (на iPhone — «Сохранить в Фото», на Android — «Скачать» и «Поделиться») */
+.wv-share-img { display:block; width:100%; max-width:400px; height:auto; max-height:80vh; object-fit:contain; margin:12px auto 4px; border:1px solid var(--line); border-radius:14px; -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto; }
+.wv-share-img[hidden] { display:none; }
+
+/* плашка «Здоровье» (11l-health.js): всегда видны врач и стоп-сигналы, остальное — «Подробнее: …» под ними. Стоп-сигналы —
+   последним пунктом видимого списка, заметнее (как .gentle-stop) */
+.health-box .hb-keep li:last-child { font-weight:600; }
+.health-box .hb-more { margin:8px 0 0; }
+.health-box .hb-more > summary { display:flex; align-items:center; gap:6px; min-height:44px; color:var(--accent); font-weight:600; }
+.health-box .hb-more > summary::marker { content:''; }
+.health-box .hb-more > summary::-webkit-details-marker { display:none; }
+.health-box .hb-more > summary::after { content:''; flex:none; width:7px; height:7px; margin:0 0 3px 2px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); }
+.health-box .hb-more[open] > summary::after { transform:rotate(-135deg); margin:3px 0 0 2px; }
+.health-box .hb-more > ul { margin-top:2px; }
+
+/* карточка «Компактно» (11f-fold.js: группа more): без мышц, меток пиковой нагрузки, «Истории» (пока запись подходов свёрнута)
+   и «↑ ↓»; «Подробнее» в карточке раскрывает их на своих местах, «Подробно» над карточками — во всех */
+.card:not(.open-more) .c-mus, .card:not(.open-more) .c-joints, .card:not(.open-more) .c-move { display:none; }
+.card:not(.open-more):not(.open-log) .lt-bar [data-hist] { display:none; }
+.card .c-more { border-top:1px solid var(--line); border-radius:0; padding-top:8px; min-height:44px; }
+.card .c-more .cg-s { color:var(--muted); }
+
+/* журнал (13-log.js): тренировка раскрывается — строка дня стала кнопкой-сводкой (те же столбцы), под ней упражнения дня; «Ещё 5» */
+.j-days > ul > li.j-dli { display:block; padding:0; }
+/* столбцы — те же, что у строки дня; значок раскрытия — перед датой (в её столбце хватает места), ширину строки не отнимает */
+.j-day > summary { display:grid; grid-template-columns:4.75rem minmax(0, 1fr) auto; gap:8px; align-items:baseline; padding:6px 0; min-height:44px; box-sizing:border-box; align-content:center; cursor:pointer; list-style:none; }
+.j-day > summary::-webkit-details-marker { display:none; }
+.j-day > summary > .j-dd::before { content:''; display:inline-block; width:5px; height:5px; margin:0 7px 2px 1px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(-45deg); }
+.j-day[open] > summary > .j-dd::before { transform:rotate(45deg); margin-bottom:3px; }
+.j-day > summary:hover { background:var(--surface-2); }
+.j-days .j-dex { list-style:none; margin:0 0 8px; padding:0 0 0 4.75rem; display:grid; gap:6px; }
+.j-days .j-dex li { display:block; padding:0; border:0; font-size:.78125rem; }
+.j-dex-n { display:block; font-weight:600; color:var(--ink); }
+.j-dex .h-s { display:block; color:var(--muted); }
+.j-dex .h-ton { display:block; }
+.j-more { margin:6px 0 0; min-height:44px; }
+@container jdays (max-width:15rem) { .j-day > summary { grid-template-columns:minmax(0, 1fr) auto; } .j-days .j-dex { padding-left:0; } }
+/* резервная копия и выгрузка — под тренировками */
+.j-keep { margin:0 0 18px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+.j-keep > .lb-h { margin:0 0 8px; }
+.j-keep > .ls { margin:0 0 10px; }
+
+/* окно «План по ссылке» (11e-plan-files.js: planInWho): от кого и для кого — первой строкой под заголовком */
+.pi-who { margin:4px 0 8px; font-size:.9375rem; line-height:1.4; color:var(--ink); }
+.pi-who b { font-weight:600; }
+
+/* английская версия: «Intermediate» в кнопке уровня рвалось посередине без знака — «Intermediat / e» (Майк 11; 360 px: столбец
+   93 px, слову с полями нужно ≈ 94). Поля по бокам — 2 px, и тогда слово целиком; где и так не помещается (крупный шрифт) — перенос
+   по слогам с дефисом (только слова от 10 букв, по 4 с каждой стороны), а не на последней букве. Только английская версия:
+   в русской длинные надписи — из двух слов и переносятся по пробелу */
+html[lang="en"] .seg-b { padding-inline:2px; }
+html[lang="en"] .seg-b b { -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-chars:10 4 4; }
+
+/* свёрнутая нагрузка по мышцам (11f-fold.js: loadFoldHead): пояснение к дробным числам — только в свёрнутом виде */
+.lb-half { display:none; }
+.p-load.folded .lb-half { display:block; margin:0 4px 2px; font-size:.75rem; line-height:1.35; color:var(--muted); }
+
+/* «Точно удалить?» и «Отмена» (13-log.js: armDelete) — в строке истории и замера рядом, в своих столбцах */
+.h-list li:has(> .del-no) { grid-template-columns:86px minmax(0, 1fr) auto auto; }
+.h-del.del-no { color:var(--ink); }
+@container hlist (max-width:13rem) { .h-list li:has(> .del-no) { grid-template-columns:minmax(0, 1fr) auto auto; } }
+
+/* подсказка над картинкой итога (14c-share-card.js: shareImgShow) — как сохранить её долгим нажатием */
+.wv-share-tip { margin:12px 0 0; }
+.wv-share-tip[hidden] { display:none; }

@@ -235,7 +235,9 @@ test('copied plan text carries the load and the protected joints (Igor 25)', () 
   m.get('prog = buildProgram(); plan = prog.days[0].plan;');
   const text = a.planText();
   assert.match(text, /Место: Зал · бережём: колени/);
-  assert.match(text, /\n {3}Нагрузка в подходе: оставляйте силы ещё на \d/);
+  /* 4.122 (Кира 2): нагрузка — одной строкой над списком, у упражнения — его процент в скобках (tools/clarity-4122.test.js) */
+  assert.match(text, /\nНагрузка в подходе: оставляйте силы ещё на \d/);
+  assert.match(text, /\n1\. .+ \(≈ \d+(–\d+)?%\)\n/);
 });
 
 test('«Strength» isolation is 8–10 without «heavy»; legs with dumbbells only are not a heavy max (Igor 12, 16)', () => {
