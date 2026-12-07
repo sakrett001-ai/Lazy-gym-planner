@@ -57,3 +57,8 @@ html[lang="en"] .seg-b b { -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-c
 /* свёрнутая нагрузка по мышцам (11f-fold.js: loadFoldHead): пояснение к дробным числам — только в свёрнутом виде */
 .lb-half { display:none; }
 .p-load.folded .lb-half { display:block; margin:0 4px 2px; font-size:.75rem; line-height:1.35; color:var(--muted); }
+
+/* «Точно удалить?» и «Отмена» (13-log.js: armDelete) — в строке истории и замера рядом, в своих столбцах */
+.h-list li:has(> .del-no) { grid-template-columns:86px minmax(0, 1fr) auto auto; }
+.h-del.del-no { color:var(--ink); }
+@container hlist (max-width:13rem) { .h-list li:has(> .del-no) { grid-template-columns:minmax(0, 1fr) auto auto; } }
