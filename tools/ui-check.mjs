@@ -1990,6 +1990,9 @@ const fakeBluetooth = () => {
   await p.evaluate(() => document.querySelector('#gear-view').close());
   /* тренировка: подпись поля и прошлый раз — в фунтах */
   await p.click('#start-workout'); await p.waitForTimeout(250);
+  /* 4.122: подход отмечен в карточке и внизу идёт отдых — тренировка открывается на этом отдыхе («Продолжить тренировку»);
+     подпись поля — на экране подхода, к нему — «Перейти к подходу» */
+  if (await p.evaluate(() => !$('#wv-rest').hidden)) { await p.waitForTimeout(600); await p.click('#wv-continue'); await p.waitForTimeout(150); }
   const wv = await p.evaluate(() => ({ cap: $('#wv-weight-caption').textContent, hidden: $('#wv-weight-label').hidden }));
   check(wv.hidden || /lb/.test(wv.cap), `экран тренировки: «${wv.cap}»`);
   await p.evaluate(() => closeWorkout());
