@@ -1,12 +1,17 @@
 /* Бережный режим (11g-gentle.js): плашка с правилом боли и пометки в списках. */
-.gentle-box, .health-box { border:1px solid var(--line); border-left:3px solid var(--good); background:var(--surface); border-radius:10px; padding:10px 14px; margin:0 0 14px; font-size:.875rem; line-height:1.45; }
+/* 4.123 (Тимур 5): без цветной полосы слева — бережная плашка обычная, «Здоровье» — на жёлтых токенах (ниже) */
+.gentle-box, .health-box { border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:10px 14px; margin:0 0 14px; font-size:var(--fs-14); line-height:1.45; }
 .gentle-box summary, .health-box summary { cursor:pointer; font-weight:600; color:var(--ink); min-height:28px; }
 .gentle-box p, .health-box p { margin:8px 0 0; }
 .gentle-box b, .health-box b { font-weight:600; }
-.gentle-warn { color:var(--muted); font-size:.8125rem; }
+.gentle-warn { color:var(--muted); font-size:var(--fs-14); }
 /* стоп-сигналы сердца и здоровье (11g-gentle.js, 11l-health.js): спокойно, но заметно */
 .gentle-stop { font-weight:600; }
-.health-box { border-left-color:var(--accent, var(--good)); }
+/* «Здоровье» — плашка предупреждения: фон --warn-bg, заголовок --warn-ink, текст --ink. Стоп-сигналы — первым абзацем, с красной
+   чертой слева: красный — только опасное (стоп-сигналы — из списка решения 9 плана 4.118) */
+.health-box { background:var(--warn-bg); border-color:color-mix(in srgb, var(--warn-ink) 28%, var(--warn-bg)); }
+.health-box > summary { color:var(--warn-ink); }
+.health-box .hb-stop { margin:8px 0 0; padding:1px 0 1px 10px; border-left:3px solid var(--hot); font-weight:600; color:var(--ink); }
 .health-box ul { margin:8px 0 0; padding-left:1.2em; }
 .health-box li { margin:4px 0 0; }
 /* строгие отметки «Что беречь?»: «После операции на колене», «Грыжа диска» */
@@ -15,18 +20,18 @@
 /* длинные пункты «Здоровья» переносятся — строки по левому краю, как текст */
 #h-chips .chip, [aria-labelledby="fr-q-health"] .chip { text-align:left; }
 /* «Больно» в журнале (14-workout-mode.js → 11g-gentle.js: painDayHtml) */
-.j-pain { margin:4px 0 0; font-size:.8125rem; color:color-mix(in srgb, var(--hot) 70%, var(--ink)); }
+.j-pain { margin:4px 0 0; font-size:var(--fs-14); color:color-mix(in srgb, var(--hot) 70%, var(--ink)); }
 /* пометка «нагружает колени» в атласе и предупреждение перед «+ В свой план» */
-.mv-tunfit { display:block; margin-top:2px; font-size:.75rem; line-height:1.3; }
-.cp-pick-warn { margin:0 0 8px; font-size:.8125rem; line-height:1.4; }
+.mv-tunfit { display:block; margin-top:2px; font-size:var(--fs-12); line-height:1.3; }
+.cp-pick-warn { margin:0 0 8px; font-size:var(--fs-14); line-height:1.4; }
 .legend-med { color:var(--muted); }
 .unfit { color:color-mix(in srgb, var(--hot) 80%, var(--ink)); font-weight:600; }
 /* «Пропустить → больно» на экране тренировки (14-workout-mode.js) */
-.wv-pain-box { margin:8px 0 0; padding:10px 12px; border:1px solid var(--line); border-left:3px solid var(--hot); border-radius:10px; background:var(--surface); font-size:.875rem; line-height:1.45; }
+.wv-pain-box { margin:8px 0 0; padding:10px 12px; border:1px solid var(--line); border-left:3px solid var(--hot); border-radius:10px; background:var(--surface); font-size:var(--fs-14); line-height:1.45; }
 .wv-pain-box p { margin:0 0 8px; }
-.wv-pain-box .wv-pain-note { margin:8px 0 0; color:var(--muted); font-size:.8125rem; }
+.wv-pain-box .wv-pain-note { margin:8px 0 0; color:var(--muted); font-size:var(--fs-14); }
 /* пульс выше расчётного максимума (14b-heart.js) */
-.wv-hr-warn { margin:6px 0 0; padding:8px 10px; border-radius:8px; background:color-mix(in srgb, var(--hot) 14%, var(--surface)); color:var(--ink); font-weight:600; font-size:.875rem; line-height:1.4; }
+.wv-hr-warn { margin:6px 0 0; padding:8px 10px; border-radius:8px; background:color-mix(in srgb, var(--hot) 14%, var(--surface)); color:var(--ink); font-weight:600; font-size:var(--fs-14); line-height:1.4; }
 .wv-hr-age { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px; }
 .wv-hr-age input { width:4.5em; }
 /* 4.113: обычная отметка под строгой не снимается — строка, как снять (11g-gentle.js: protectHeldSay) */
@@ -36,19 +41,19 @@
 .fr-held:not(:empty) { margin-top:6px; }
 /* 4.113: переспрос при смене цели (11l-health.js: goalAsk) */
 .goal-ask { margin:8px 0 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); }
-.goal-ask p { margin:0 0 8px; font-size:.875rem; line-height:1.4; }
+.goal-ask p { margin:0 0 8px; font-size:var(--fs-14); line-height:1.4; }
 .goal-ask-b { display:flex; flex-wrap:wrap; gap:8px; }
 .goal-ask-b .btn { min-height:44px; }
 /* 4.113: боль в груди, обмороки — «До осмотра врача не тренируйтесь» над «Начать тренировку» (11l-health.js: medHoldHtml) */
 .med-hold { margin:12px 0; padding:12px 14px; border:2px solid var(--hot); border-radius:12px; background:var(--surface); }
-.med-hold h2 { margin:0 0 6px; font-size:1rem; line-height:1.3; }
-.med-hold p { margin:0 0 10px; font-size:.875rem; line-height:1.45; }
+.med-hold h2 { margin:0 0 6px; font-size:var(--fs-16); line-height:1.3; }
+.med-hold p { margin:0 0 10px; font-size:var(--fs-14); line-height:1.45; }
 .med-hold .btn { min-height:44px; }
 .med-hold .med-msg { margin:8px 0 0; }
 .med-hold .med-msg:empty { display:none; }
 /* 4.113: возраст в разделе «Здоровье» параметров (11l-health.js) — то же значение, что в настройке отдыха */
-.h-age { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; max-width:100%; margin:10px 0 0; font-size:.875rem; color:var(--ink); }
-.h-age input { width:4.625rem; height:44px; border:1.5px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font:600 1.1875rem var(--f-mono); text-align:center; font-variant-numeric:tabular-nums; }
+.h-age { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; max-width:100%; margin:10px 0 0; font-size:var(--fs-14); color:var(--ink); }
+.h-age input { width:4.625rem; height:44px; border:1.5px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font:700 var(--fs-18) var(--f-mono); text-align:center; font-variant-numeric:tabular-nums; }
 .h-age input:focus { outline:2px solid var(--accent); outline-offset:1px; }
 .h-age input[aria-invalid="true"] { border-color:var(--hot); }
 .health-box .health-age { font-weight:600; }
