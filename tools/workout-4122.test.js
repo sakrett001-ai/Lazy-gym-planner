@@ -15,7 +15,7 @@ function app() {
   m.get('renderSetup=()=>{}; renderPlan=()=>{}; logRefresh=()=>{}; LOG.mode="local";');
   const a = m.get(`({S, LOG, buildPlan, buildProgram, workoutQueue, todayKey, dayKey, PLACE_DEFAULTS, GROUP_PRESETS, ensurePlaces, ensureCustoms, ensureFold,
     ensureProtect, ensureDur, ensureHealth, wkNormalize, wkSet, wkCount, wkFirstOpen, wkPlanOnly, wkCurrent, wkPlanState, workoutStartHtml,
-    workoutEndPlanHtml, workoutEndAsk, workoutKgHint, suggest, gentleShut, applyDose, doseRounds, prescribe, effEquip, EXI, KIND_TEST, KINDS,
+    workoutEndPlanHtml, workoutEndAsk, workoutKgHint, suggest, gentleShut, gentleHtml, HEART_STOP, applyDose, doseRounds, prescribe, effEquip, EXI, KIND_TEST, KINDS,
     TWICE_KINDS, strengthTwice, localStorage})`);
   a.m = m;
   return a;
@@ -126,6 +126,19 @@ test('after «Пропустить» in the first questions the gentle-mode box 
   assert.equal(a.gentleShut(), true, 'после «Пропустить» — свёрнута');
   a.S.fold.gentle = 'open';
   assert.equal(a.gentleShut(), false, 'раскрыл сам — раскрыта');
+  /* стоп-сигналы сердца не прячутся: свёрнута — абзац сразу после плашки (вне свёрнутой части), раскрыта — внутри, ровно один раз */
+  const stops = h => (h.match(/class="gentle-stop[^"]*"/g) || []).length, after = h => h.slice(h.indexOf('</details>'));
+  a.S.fold.gentle = false;
+  let h = a.gentleHtml();
+  assert(/<details class="gentle-box">/.test(h), 'свёрнута');
+  assert.equal(stops(h), 1, 'стоп-сигналы — один раз');
+  assert(after(h).includes(a.HEART_STOP) && /class="gentle-stop gentle-stop-out"/.test(after(h)), 'свёрнута — стоп-сигналы под плашкой, вне свёрнутой части, текст целиком');
+  a.S.fold.gentle = 'open'; h = a.gentleHtml();
+  assert(/<details class="gentle-box" open>/.test(h) && stops(h) === 1 && !after(h).includes('gentle-stop') && h.includes(a.HEART_STOP), 'раскрыта — внутри, один раз');
+  /* «Здоровье» отмечено — стоп-сигналы в её плашке, здесь их нет (как раньше) */
+  a.S.fold.gentle = false; a.S.health = ['heart']; a.ensureHealth(a.S);
+  assert.equal(stops(a.gentleHtml()), 0, 'при «Здоровье» — в её плашке');
+  a.S.health = []; a.ensureHealth(a.S);
   a.S.fold.gentle = false; a.S.goal = 'mass';
   assert.equal(a.gentleShut(), false, 'сменил цель — строки «Вы пропустили вопросы» нет, плашка как обычно');
   /* бережный план — как был: прыжков и тяжёлой штанги на спину нет */

@@ -303,10 +303,14 @@ function gentleHtml() {
   const strict = protectOn(S).filter(id => STRICT_NOTE[id]), health = typeof ensureHealth === 'function' && ensureHealth(S).length > 0;
   const strictHtml = strict.length ? `<p>${esc(strict.map(id => STRICT_NOTE[id]).join(' '))}${!gentle && !health && typeof goalOverLine === 'function' ? ' ' + esc(goalOverLine()) : ''}</p>` : '';
   /* стоп-сигналы — один раз: при отметке «Здоровье» они в её плашке прямо над этой (Михаил Аркадьевич 14) */
-  return `<details class="gentle-box"${gentleShut() ? '' : ' open'}><summary>Как заниматься бережно и когда остановиться</summary>${lead}${strictHtml}
+  /* 4.122 (по безопасности): плашка свёрнута (после «Пропустить» в первых вопросах или при крупном тексте) — стоп-сигналы сердца
+     не прячутся вместе с ней: тот же абзац стоит сразу под её заголовком, вне свёрнутой части (gentle-stop-out); раскрыли —
+     он внутри, на своём месте (gentleStopPlace), один раз. При отметке «Здоровье» они — в её плашке, как раньше */
+  const shut = gentleShut(), stop = health ? '' : `<p class="gentle-stop">${HEART_STOP}</p>`;
+  return `${stop ? '<div class="gentle-wrap">' : ''}<details class="gentle-box"${shut ? '' : ' open'}><summary>Как заниматься бережно и когда остановиться</summary>${lead}${strictHtml}
     <p><b>Боль в суставах во время упражнения</b> по шкале от 0 до 10: до 2 — продолжайте; 3–5 — можно, если к утру боль проходит и от недели к неделе не нарастает; больше 5 — остановитесь, уменьшите вес или амплитуду либо замените упражнение.</p>
-    ${health ? '' : `<p class="gentle-stop">${HEART_STOP}</p>`}
-    <p class="gentle-warn">Правило боли взято из лечения боли в ахилловом сухожилии, нагрузка — из рекомендаций для здоровых взрослых: это ориентир, а не лечение. После травмы или операции, при острой боли, отёке, онемении, ощущении нестабильности сустава — сначала к врачу или реабилитологу.</p></details>`;
+    ${shut ? '' : stop}
+    <p class="gentle-warn">Правило боли взято из лечения боли в ахилловом сухожилии, нагрузка — из рекомендаций для здоровых взрослых: это ориентир, а не лечение. После травмы или операции, при острой боли, отёке, онемении, ощущении нестабильности сустава — сначала к врачу или реабилитологу.</p></details>${shut ? stop.replace('class="gentle-stop"', 'class="gentle-stop gentle-stop-out"') : ''}${stop ? '</div>' : ''}`;
 }
 /* свёрнута ли плашка: выбор человека, при крупном тексте — свёрнута (foldShut). 4.122 (план, п. 6 — Кира 3): после «Пропустить»
    в первых вопросах она тоже свёрнута — над планом уже строка «Вы пропустили вопросы, поэтому план бережный» (frSkippedHtml),
@@ -353,8 +357,15 @@ document.addEventListener('click', e => {
   } else S.protect = S.protect.concat(id);
   ensureProtect(S); regen();
 });
+/* стоп-сигналы — там, где их видно: свёрнута плашка — сразу под ней, раскрыта — внутри перед оговоркой; абзац один и тот же */
+function gentleStopPlace(box) {
+  const next = box.nextElementSibling, out = next && next.classList.contains('gentle-stop') ? next : null, inn = box.querySelector('.gentle-stop');
+  if (box.open && out) { out.classList.remove('gentle-stop-out'); box.insertBefore(out, box.querySelector('.gentle-warn')); }
+  else if (!box.open && inn) { inn.classList.add('gentle-stop-out'); box.after(inn); }
+}
 document.addEventListener('toggle', e => {
   if (!e.target.classList || !e.target.classList.contains('gentle-box')) return;
+  gentleStopPlace(e.target);
   /* запоминается только то, что сменил человек: событие toggle приходит и после отрисовки уже раскрытого блока */
   const shut = !e.target.open, f = ensureFold(S); if (shut === gentleShut(f.gentle)) return;
   f.gentle = shut ? true : 'open'; saveSettings();

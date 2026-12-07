@@ -192,9 +192,22 @@ export default async function run({ browser, open, check, file, errors }) {
     await p.waitForFunction(() => !$('#first-run').open && document.querySelector('.gentle-box'), null, { timeout: 15000 }).catch(() => {});
     const g = await p.evaluate(() => ({ goal: S.goal, open: document.querySelector('.gentle-box')?.open, skipped: !!$('#fr-skipped'), summary: document.querySelector('.gentle-box summary')?.textContent }));
     check(g.goal === 'gentle' && g.open === false && g.skipped && g.summary === 'Как заниматься бережно и когда остановиться', `после «Пропустить» плашка бережного режима свёрнута, заголовок на виду (${JSON.stringify(g)})`);
+    /* стоп-сигналы сердца («Здоровье» не отмечали — других на странице нет) видны и у свёрнутой плашки: под её заголовком, один раз */
+    const stop = () => p.evaluate(() => { const all = [...document.querySelectorAll('#plan .gentle-stop')], e = all[0], box = document.querySelector('.gentle-box'), r = e && e.getBoundingClientRect();
+      return { n: all.length, shown: !!e && e.offsetHeight > 0 && (!e.checkVisibility || e.checkVisibility()), inside: !!e && box.contains(e), right: !!e && /^Сразу прекратите занятие и обратитесь к врачу/.test(e.textContent), under: !!e && Math.abs(r.top - box.getBoundingClientRect().bottom) < 2,
+        card: Math.round(document.querySelector('#plan .card').getBoundingClientRect().top + scrollY) }; });
+    let st = await stop();
+    check(st.n === 1 && st.shown && !st.inside && st.right && st.under, `после «Пропустить»: плашка свёрнута, стоп-сигналы видны сразу под её заголовком, один раз (${JSON.stringify(st)})`);
     await p.tap('.gentle-box summary'); await p.waitForTimeout(150);
+    st = await stop();
+    check(st.n === 1 && st.shown && st.inside, `раскрыл — стоп-сигналы внутри плашки, один раз (${JSON.stringify(st)})`);
     await p.evaluate(() => regen());
     check(await p.evaluate(() => document.querySelector('.gentle-box').open && S.fold.gentle === 'open'), 'раскрыл сам — так и остаётся');
+    st = await stop();
+    check(st.n === 1 && st.inside, `после пересборки — раскрыта, стоп-сигналы один раз (${JSON.stringify(st)})`);
+    await p.tap('.gentle-box summary'); await p.waitForTimeout(150);
+    st = await stop();
+    check(st.n === 1 && st.shown && !st.inside && st.under, `свернул сам — стоп-сигналы снова под заголовком (${JSON.stringify(st)})`);
     await p.close();
   }
   for (const big of [false, true]) {

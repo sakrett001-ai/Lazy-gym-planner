@@ -28,3 +28,9 @@
   #first-run[data-step="more"] .fr-marks { gap:6px; }
   #first-run[data-step="more"] .fr-fold { min-height:48px; padding-block:5px; }
 }
+
+/* Плашка бережного режима свёрнута — стоп-сигналы сердца под её заголовком, вне свёрнутой части (11g-gentle.js: gentle-stop-out):
+   продолжение той же плашки — рамка и фон те же, без шва */
+.gentle-wrap { min-width:0; }
+.gentle-wrap > .gentle-box:not([open]):has(+ .gentle-stop-out) { margin-bottom:0; border-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0; padding-bottom:4px; }
+.gentle-stop-out { margin:0 0 14px; padding:0 14px 10px; border:1px solid var(--line); border-top:0; border-left:3px solid var(--good); border-radius:0 0 10px 10px; background:var(--surface); font-size:.875rem; line-height:1.45; }
