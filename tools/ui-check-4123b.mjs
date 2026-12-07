@@ -109,6 +109,9 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     const fields = [...await look(p, '#place-name'), ...await look(p, '.place-w input'), ...await look(p, '#h-age'), ...await look(p, '.card .lt-in')];
     const links = [...await look(p, '#fr-again'), ...await look(p, '.e-toggle'), ...await look(p, '.place-del')];
     const brows = [...await look(p, '.p-head .eyebrow'), ...await look(p, '.setup .lbl'), ...await look(p, '.lb-h:not(.cg-h)'), ...await look(p, '.cg-h.lb-h .cg-t')];
+    /* общий вид полей не перебивает красную рамку ошибки */
+    const inval = await p.evaluate(() => ['#h-age', '.place-w input'].map(s => { const e = document.querySelector(s); e.setAttribute('aria-invalid', 'true'); const c = getComputedStyle(e).borderTopColor; e.removeAttribute('aria-invalid'); return c; }));
+    check(inval.every(c => c === T.hot), `поле с ошибкой — по-прежнему красной рамкой (${inval})`);
     /* «Точно удалить?» — красной рамкой */
     await p.click('.place-del'); const armed = (await look(p, '.place-del.armed'))[0];
     check(armed && armed.bc === T.hot && armed.bw >= 1 && armed.bg !== T.hot && armed.color === T.hot, `«Точно удалить?» — красной рамкой, не заливкой (${JSON.stringify(armed)})`);
@@ -233,13 +236,13 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       await p.evaluate(() => { try { firstRunClose(); } catch (e) {} Object.assign(S, { view: 'plan', mode: 'single', groups: ['quads', 'glutes'], count: 4, seed: 3 }); LOG.data = {}; regen(); document.querySelector('#start-workout').click(); });
       await p.waitForFunction(() => document.querySelector('#workout-view').open && document.querySelector('#wv-technique').getBoundingClientRect().width > 0, null, { timeout: 20000 });
       const r = await p.evaluate(() => [...document.querySelectorAll('#wv-motion, #wv-technique')].map(b => { const r = b.getBoundingClientRect(), t = b.querySelector('.wv-tool-t'), i = b.querySelector('.ui-i');
-        return { w: Math.round(r.width), h: Math.round(r.height), text: t.textContent, textShown: t.getBoundingClientRect().width > 2, icon: getComputedStyle(i).display !== 'none', title: b.title }; }));
-      const ok = r.length === 2 && r.every(x => x.text && x.title && (icons ? x.w <= 46 && x.h >= 44 && x.icon && !x.textShown : x.textShown && !x.icon));
+        return { w: Math.round(r.width), h: Math.round(r.height), text: t.textContent, textShown: t.getBoundingClientRect().width > 2, icon: getComputedStyle(i).display !== 'none', title: b.title, name: b.getAttribute('aria-label') }; }));
+      const ok = r.length === 2 && r.every(x => x.text && x.title && x.name === x.text && (icons ? x.w <= 46 && x.h >= 44 && x.icon && !x.textShown : x.textShown && !x.icon));
       check(ok && r[0].text === 'Пауза' && r[1].text === 'Разобрать технику ↗', `экран подхода ${w} × ${h}: «Пауза» и «Разобрать технику» — ${icons ? 'значками 44 × 44, подпись — для диктора и подсказкой' : 'подписью, как раньше'} (${JSON.stringify(r)})`);
       if (icons) {
         await p.click('#wv-motion');
-        const s = await p.evaluate(() => ({ text: document.querySelector('#wv-motion .wv-tool-t').textContent, title: document.querySelector('#wv-motion').title, pressed: document.querySelector('#wv-motion').hasAttribute('aria-pressed') }));
-        check(s.text === 'Воспроизвести' && s.title === 'Воспроизвести' && !s.pressed, `значок паузы на сцене: после нажатия — «Воспроизвести» (подпись и подсказка), без aria-pressed (${JSON.stringify(s)})`);
+        const s = await p.evaluate(() => ({ text: document.querySelector('#wv-motion .wv-tool-t').textContent, title: document.querySelector('#wv-motion').title, name: document.querySelector('#wv-motion').getAttribute('aria-label'), pressed: document.querySelector('#wv-motion').hasAttribute('aria-pressed') }));
+        check(s.text === 'Воспроизвести' && s.title === 'Воспроизвести' && s.name === 'Воспроизвести' && !s.pressed, `значок паузы на сцене: после нажатия — «Воспроизвести» (подпись и подсказка), без aria-pressed (${JSON.stringify(s)})`);
       }
     } finally { await ctx.close(); }
   }

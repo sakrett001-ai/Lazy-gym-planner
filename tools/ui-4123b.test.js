@@ -65,7 +65,7 @@ test('one «selected» look, a blue primary button, outlined secondary ones, one
     assert(s.includes(sel), `«выбрано»: ${sel}`);
   assert.match(s, /background:var\(--accent-soft\); color:var\(--ink\); box-shadow:inset 0 0 0 2px var\(--accent\)/, 'без своей рамки — рамка 2 px тенью внутрь');
   assert.match(s, /\n\.btn \{ background:var\(--accent\); color:var\(--accent-ink\); \}/, 'главная — синяя');
-  assert.match(s, /\.place-del\.armed, \.h-del\.armed \{ color:var\(--hot\); border:1\.5px solid var\(--hot\);/, '«Точно удалить?» — красной рамкой, не заливкой');
+  assert.match(s, /\.place-del\.armed, \.h-del\.armed, \.btn\.armed \{ color:var\(--hot\); border:1\.5px solid var\(--hot\);/, '«Точно удалить?» — красной рамкой, не заливкой');
   assert.match(s, /input\[type="checkbox"\], input\[type="radio"\] \{ width:18px; height:18px; accent-color:var\(--accent\);/);
   /* «Л/П отдельно» — флажок, а не ползунок */
   assert.match(s, /\.lt-lrb\[aria-pressed="true"\]::before, \.wv-lr\[aria-pressed="true"\]::before \{ content:'✓';/);
@@ -133,9 +133,9 @@ test('joint dots in the 3D figure: «Манекен» follows jointsMq, «Ске
 /* ---------- 7. «Закрыть ×» вверху справа у окон ---------- */
 test('windows: «Закрыть ×» at the top right of every dialog, the bottom «Закрыть» / «Отмена» stay (Vera 10)', () => {
   const a = loadApp();
-  assert.equal(plain(a.get('dlgX()')), 'Закрыть |×');
+  assert.equal(plain(a.get('dlgX()')), 'Закрыть\u00a0|×');
   const en = loadApp({lang:'en'});
-  assert.equal(plain(en.get('dlgX()')), 'Close |×');
+  assert.equal(plain(en.get('dlgX()')), 'Close\u00a0|×');
   for (const [name, src, bottom] of [['17-warmup.js', /<form method="dialog" class="gear">\$\{dlgX\(\)\}/, 'gear-cancel'], ['16-ics.js', /class="gear ics">\$\{dlgX\(\)\}/, 'ics-cancel'],
     ['11e-plan-files.js', /class="gear po">\$\{dlgX\(\)\}/, 'po-close'], ['11e-plan-files.js', /class="gear pi">\$\{dlgX\(\)\}/, 'pi-close']]) {
     const js = fs.readFileSync(path.join(root, 'src/js', name), 'utf8');

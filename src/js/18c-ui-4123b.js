@@ -5,7 +5,7 @@
    «Выгрузить план», «Загрузить план» / «План по ссылке». Нижние «Закрыть» и «Отмена» рядом с действием — остаются.
    Кнопка закрывает окно, как нижняя «Закрыть» и Esc: dialog.close() — дальше прежнее событие close окна (системная «Назад»,
    возврат фокуса, вопросы после «Плана по ссылке» при первом запуске). Вид — 49-ui-4123b.css. */
-const dlgX = () => `<button type="button" class="dlg-x" data-dlg-x>${'Закрыть'} <span aria-hidden="true">×</span></button>`;
+const dlgX = () => `<button type="button" class="dlg-x" data-dlg-x>${'Закрыть'}&nbsp;<span aria-hidden="true">×</span></button>`;
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-dlg-x]'); if (!b) return;
   const d = b.closest('dialog'); if (d && d.open) d.close();
@@ -25,9 +25,9 @@ function uiIcon(name) { return ({
 /* «Пауза» и «Разобрать технику» на сцене экрана подхода (ревью 4.120 А, вопрос 2 — «если мешает»): в низком окне телефона
    (сцена ниже 284 px, 47-fit-4120.css) кнопки стоят поверх углов рисунка и закрывали стопы и платформу (жим ногами), снаряд,
    опору (снимки 360 × 664, 390 × 700, 390 × 740 — заметки 4.123 Б). Там они — значками 44 × 44 (49-ui-4123b.css): подпись
-   остаётся — для диктора (скрыта с экрана) и подсказкой (title). Имя кнопки «Пауза» / «Воспроизвести» — как раньше,
-   без aria-pressed (tools/a11y-check.mjs) */
+   скрыта, имя для диктора — aria-label (тот же текст, что подпись: на высоком экране имя совпадает с видимым), подсказка —
+   title. Имя кнопки «Пауза» / «Воспроизвести» — как раньше, без aria-pressed (tools/a11y-check.mjs) */
 function wvToolPaint(b, text, icon) {
   if (!b) return;
-  b.innerHTML = `${uiIcon(icon)}<span class="wv-tool-t">${esc(text)}</span>`; b.title = text;
+  b.innerHTML = `${uiIcon(icon)}<span class="wv-tool-t">${esc(text)}</span>`; b.title = text; b.setAttribute('aria-label', text);
 }
