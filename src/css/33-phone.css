@@ -4,7 +4,9 @@
 /* ---------- У2. Шапка в две строки: логотип и «Атлас движений», под ними разделы и язык; подпись скрыта ---------- */
 @media (max-width:599px) {
   .top { flex-wrap:wrap; align-items:center; gap:10px 8px; padding-block:0 12px; }
-  .logo { order:1; flex:1 1 auto; min-width:0; font-size:var(--fs-22); white-space:nowrap; }
+  /* логотип — одно слово без переноса: 22 px из шкалы, но не шире окна (8,5vw: «LazyGymPlanner» ≈ 8,8 своего размера, поле — окно
+     без 32 px отступов) — на узком окне и при масштабе 200 % (195 px) не раздвигает страницу (исключение шкалы 4.123) */
+  .logo { order:1; flex:1 1 auto; min-width:0; font-size:min(var(--fs-22), 8.5vw); white-space:nowrap; }
   .top .atlas-button { order:2; margin-left:0; min-height:40px; }
   /* разделы не помещаются рядом с логотипом и уходят во вторую строку, язык — справа от них */
   .views { order:3; flex:1 1 calc(100% - 60px); min-width:0; }
