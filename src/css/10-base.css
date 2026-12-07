@@ -148,7 +148,8 @@ h1, h2, h3, h4 { text-wrap:balance; margin:0; }
 .plan { min-width:0; display:grid; gap:14px; }
 .p-head { background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:18px 16px; display:grid; gap:18px; }
 @media (min-width:700px) { .p-head { grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); padding:22px; } }
-.eyebrow { margin:0 0 6px; font:600 var(--fs-12)/1.2 var(--f-body); letter-spacing:.08em; text-transform:uppercase; color:var(--mus-ink); }
+/* 4.123: «брови» — серым, один вид надстрочников на всех экранах (Тимур 20; 49-ui-4123b.css), красный — только опасное (Тимур 4) */
+.eyebrow { margin:0 0 6px; font:600 var(--fs-12)/1.2 var(--f-body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 /* подзаголовок плана — спокойным цветом подписей: красный остаётся предупреждениям (4.112, Виктор 24, решение владельца 23.11.2026) */
 .p-head .eyebrow { color:var(--muted); }
 .p-title { font:400 var(--fs-28)/1.05 var(--f-display); letter-spacing:.005em; }

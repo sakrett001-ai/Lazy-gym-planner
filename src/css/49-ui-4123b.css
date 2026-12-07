@@ -41,7 +41,7 @@
 .wk button.on b { color:var(--ink); }
 /* «Л/П отдельно» — флажок того же вида, что системные (п. 5): квадрат, внутри галочка; был переключатель-ползунок */
 .lt-lrb::before, .wv-lr::before { width:18px; height:18px; border-radius:var(--r-s); border:1.5px solid var(--muted); background:var(--surface); box-sizing:border-box;
-  display:grid; place-items:center; font:700 .75rem/1 var(--f-body); color:var(--accent-ink); }
+  display:grid; place-items:center; font:700 var(--fs-12)/1 var(--f-body); color:var(--accent-ink); }
 .lt-lrb[aria-pressed="true"]::before, .wv-lr[aria-pressed="true"]::before { content:'✓'; background:var(--accent); border-color:var(--accent); }
 
 /* ---------- 4. Главная кнопка всегда синяя (Тимур 8) ----------
@@ -72,7 +72,7 @@
   border:1px solid var(--line); border-radius:var(--r-m); background:var(--surface); color:var(--ink); font-weight:400; text-decoration:none; cursor:pointer;
 }
 .dlg-x, .fr-bar #fr-back:not([hidden]), .fr-bar #fr-skip:not([hidden]) { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 12px; }
-.dlg-x { font-size:.8125rem; gap:0; } /* «Закрыть&nbsp;×» — пробел уже в тексте */
+.dlg-x { font-size:var(--fs-14); gap:0; } /* «Закрыть&nbsp;×» — пробел уже в тексте */
 /* окна с формой (.gear): заголовок слева, «Закрыть ×» справа в той же строке, остальное — во всю ширину под ними */
 .gear { grid-template-columns:minmax(0, 1fr) auto; align-items:start; }
 .gear > * { grid-column:1 / -1; }

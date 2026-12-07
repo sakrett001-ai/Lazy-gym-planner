@@ -163,7 +163,7 @@ test('красный — только опасное: каждое правил�
   const color = sel => RULES.filter(r => r.sel === sel).flatMap(r => r.decl).filter(([p]) => p === 'color' || p === 'background').map(([, v]) => v).join(' ');
   assert.equal(color('.logo span'), 'var(--mus-ink)', '«Gym» — оранжевым кота');
   assert.equal(color('.bs-logo span'), 'var(--mus-ink)', '«Gym» на заставке');
-  assert.match(color('.eyebrow'), /var\(--mus-ink\)/, '«АТЛАС МЫШЦ» и другие «брови»');
+  assert.match(color('.eyebrow'), /var\(--muted\)/, '«АТЛАС МЫШЦ» и другие «брови» — серым, один вид надстрочников (4.123 Б)');
   for (const s of ['.lb-t i', '.ml-sum .st-loaded i']) assert.match(color(s), /var\(--mus\)/, s);
   assert(RULES.some(r => r.sel === '.vb-t i' && r.decl.some(([p, v]) => p === 'background' && v === 'var(--mus)')));
   assert(RULES.some(r => /\.st-loaded \.ml-st i/.test(r.sel) && r.decl.some(([, v]) => v === 'var(--mus)')));

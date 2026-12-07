@@ -107,9 +107,9 @@ export default async function run({ browser, open, check, fakeFigures, file }) {
     const journal = await reds();
     await p.evaluate(() => { S.view = 'atlas'; S.atlasM = 'chest'; regen(); });
     const atlas = await reds();
-    const logo = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.logo span')).color, e = getComputedStyle(document.querySelector('.at-head .eyebrow') || document.querySelector('.eyebrow')).color; return [c, e]; });
-    check(!plan.length && !journal.length && !atlas.length && joints > 0 && logo[0] === 'rgb(178, 75, 0)' && logo[1] === 'rgb(178, 75, 0)',
-      `красный — только опасное: на плане (метки суставов — да), в журнале со спадом и в атласе красного нет; «Gym» и «АТЛАС МЫШЦ» — оранжевым (${JSON.stringify({ plan, journal, atlas, joints, logo })})`);
+    const logo = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.logo span')).color, e = getComputedStyle(document.querySelector('.at-head .eyebrow') || document.querySelector('.eyebrow')).color, d = document.createElement('i'); d.style.color = 'var(--muted)'; document.body.append(d); const m = getComputedStyle(d).color; d.remove(); return [c, e, m]; });
+    check(!plan.length && !journal.length && !atlas.length && joints > 0 && logo[0] === 'rgb(178, 75, 0)' && logo[1] === logo[2],
+      `красный — только опасное: на плане (метки суставов — да), в журнале со спадом и в атласе красного нет; «Gym» — оранжевым, «АТЛАС МЫШЦ» — серым, как все надстрочники (${JSON.stringify({ plan, journal, atlas, joints, logo })})`);
     await p.close();
   }
 
