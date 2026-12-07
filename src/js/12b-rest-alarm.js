@@ -115,7 +115,7 @@ const RestAlarm = (() => {
     }
     paintPrefs();
   }
-  function paintButton(b) { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '🔔' : '🔕'; b.title = on ? 'Звук таймеров включён' : 'Звук таймеров выключен'; }
+  function paintButton(b) { b.setAttribute('aria-pressed', String(on)); b.innerHTML = uiIcon(on ? 'bell' : 'bellOff'); b.title = on ? 'Звук таймеров включён' : 'Звук таймеров выключен'; }
   function paintPrefs() {
     for (const b of document.querySelectorAll('[data-rest-mode]')) b.setAttribute('aria-pressed', String(b.dataset.restMode === mode));
     for (const c of document.querySelectorAll('[data-rest-warn]')) c.checked = warn;

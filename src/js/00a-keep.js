@@ -264,7 +264,8 @@ function rescueDownload(name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(rescueObject())], {type:'application/json'}));
   a.download = name || 'lazy-gym-rescue.json'; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  /* ссылка живёт минуту, а не 1,5 с (4.123, как у копии журнала: 13-log.js, saveFile) */
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
 }
 /* экран спасения: без функций приложения (они могли не загрузиться) */
 /* Заставка загрузки (Артём 7, Кира 8, Виктор 11): пока код приложения грузится и запускается, вместо полупустого каркаса с

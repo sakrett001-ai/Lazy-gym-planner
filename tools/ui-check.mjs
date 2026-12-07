@@ -632,7 +632,8 @@ await page.close();
     S.custom = 'wf'; S.mode = 'custom'; ensureCustoms(S); openCustom('wf'); LOG.data = {}; regen();
   });
   const adv = ms => f.evaluate(ms => { window.__dt += ms; workoutTick(); }, ms);
-  const ws = () => f.evaluate(() => ({ open: $('#workout-view').open, btn: $('#start-workout')?.textContent, ask: !!$('#wip-ask'), el: $('#wv-elapsed').textContent, prog: $('#wv-progress-label').textContent,
+  /* 4.123: в подписи кнопки «→» — через неразрывный пробел; сравниваем с обычным */
+  const ws = () => f.evaluate(() => ({ open: $('#workout-view').open, btn: $('#start-workout')?.textContent.replace(/\s/g, ' '), ask: !!$('#wip-ask'), el: $('#wv-elapsed').textContent, prog: $('#wv-progress-label').textContent,
     title: $('#wv-title').textContent, stack: OverlayBack.state().stack.join(), ov: history.state?.lgOverlay || '', motion: $('#motion-view').open }));
   /* длинное название в выборе — целиком, с переносом */
   await f.click('#start-workout'); await f.waitForTimeout(50);
@@ -733,17 +734,17 @@ await page.close();
     regen(); return y;
   });
   const y = await seedYesterday();
-  const ask = await f.evaluate(() => ({ h: $('#wip-ask h2')?.textContent, p: $('#wip-ask p')?.textContent, b: [...document.querySelectorAll('#wip-ask button')].map(b => b.textContent).join(), btn: $('#start-workout').textContent }));
+  const ask = await f.evaluate(() => ({ h: $('#wip-ask h2')?.textContent, p: $('#wip-ask p')?.textContent, b: [...document.querySelectorAll('#wip-ask button')].map(b => b.textContent).join(), btn: $('#start-workout').textContent.replace(/\s/g, ' ') }));
   check(ask.h === 'Вчерашняя тренировка не закончена' && ask.p === '3 из 8 подходов — они уже в журнале.' && ask.b === 'Продолжить вчерашнюю,Закончить её' && ask.btn === 'Начать тренировку →', `на следующий день — вопрос, а не молчаливая потеря (${JSON.stringify(ask)})`);
   await f.click('[data-wip="go"]'); s = await ws();
   check(s.open && s.prog === '3 из 8 подходов' && s.el === '20 мин в тренировке' && await f.evaluate(() => workout.queue[workout.index].it.ex.id === 'dbbench' && workout.queue[workout.index].k === 1), `«Продолжить вчерашнюю»: вчерашние подходы сделаны, дальше — второй подход жима (${JSON.stringify(s)})`);
   await f.fill('#wv-kg', '20'); await f.fill('#wv-reps', '9'); await f.click('#wv-done');
   check(await f.evaluate(y => JSON.stringify(LOG.data.dbbench.map(x => [x.d === y ? 'y' : x.d === todayKey() ? 't' : x.d, x.s.filter(Boolean).length])) === '[["y",1],["t",1]]' && $('#wv-progress-label').textContent === '4 из 8 подходов', y), 'новый подход — сегодняшним днём, вчерашний на месте');
   await f.click('#wv-close');
-  check(await f.evaluate(() => !$('#wip-ask') && $('#start-workout').textContent === 'Продолжить тренировку →4 из 8 подходов'), 'после продолжения вопроса нет — «Продолжить тренировку →»');
+  check(await f.evaluate(() => !$('#wip-ask') && $('#start-workout').textContent.replace(/\s/g, ' ') === 'Продолжить тренировку →4 из 8 подходов'), 'после продолжения вопроса нет — «Продолжить тренировку →»');
   await seedYesterday();
   await f.click('[data-wip="end"]');
-  check(await f.evaluate(() => !$('#wip-ask') && $('#start-workout').textContent === 'Начать тренировку →' && $('#save-msg').textContent === 'Вчерашняя тренировка закончена. Её подходы — в журнале.' && document.activeElement === $('#start-workout') && JSON.parse(localStorage.getItem('podhod.workout.v3')).ended === true),
+  check(await f.evaluate(() => !$('#wip-ask') && $('#start-workout').textContent.replace(/\s/g, ' ') === 'Начать тренировку →' && $('#save-msg').textContent === 'Вчерашняя тренировка закончена. Её подходы — в журнале.' && document.activeElement === $('#start-workout') && JSON.parse(localStorage.getItem('podhod.workout.v3')).ended === true),
     '«Закончить её»: вопрос убран, «Начать тренировку →», подходы — в журнале');
   /* «Назад» в плане без окон — как раньше: уходит со страницы */
   await f.goBack(); await f.waitForTimeout(150);
@@ -2388,6 +2389,9 @@ await (await import('./ui-check-4122b.mjs')).default({ browser, open, check, fak
 /* 4.123, часть А: вид — моноширинный только у чисел и без ложного полужирного, размеры из шкалы, красный — только опасное,
    плашка «Здоровье» (стоп-сигналы первым абзацем) и бережная, кот на заставке загрузки */
 await (await import('./ui-check-4123a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.123, часть Б: кнопка плана одной строкой, один вид «выбрано», три радиуса, главная кнопка синяя, поля и значки, точки суставов
+   на «Манекене», «Закрыть ×» у окон, честный текст копий, значки на низком экране подхода */
+await (await import('./ui-check-4123b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
