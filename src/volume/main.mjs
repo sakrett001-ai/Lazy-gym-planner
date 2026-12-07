@@ -90,7 +90,7 @@ export function createVolumeFigure(options){
  const data=(t,index,lean=false)=>options.data(t,index,false,lean),initial=data(0,0);
  const scene=createCatalogScene(initial),cameras=scene.cameras;
  /* ракурсы этой фигуры — от человека (scene.settings: в упражнениях у двери повёрнуты вместе с телом) */
- const SETTINGS=scene.settings||CAMERA_SETTINGS,VIEW=SETTINGS===CAMERA_SETTINGS?viewOptions():{...viewOptions(),settings:SETTINGS};root.append(renderer.domElement);let disposed=false,lastT=options.t||0,lastIndex=0,selected='all',muscles=options.muscles!==false,joints=!!options.joints,stress=options.stress!==false,skeleton=null,anatomy=null;
+ const SETTINGS=scene.settings||CAMERA_SETTINGS,VIEW=SETTINGS===CAMERA_SETTINGS?viewOptions():{...viewOptions(),settings:SETTINGS};root.append(renderer.domElement);let disposed=false,lastT=options.t||0,lastIndex=0,selected='all',muscles=options.muscles!==false,joints=!!options.joints,jointsMq=!!options.jointsMq,stress=options.stress!==false,skeleton=null,anatomy=null;
  if(!cameras[options.camera||'above'])throw Error('Unknown volume camera '+options.camera);
  let updateVectors=()=>{};
  /* options.memoBones — фигура, которой показывают одно и то же повторение по сетке фаз (экран тренировки): матрицы костей — из памяти */
@@ -228,7 +228,7 @@ export function createVolumeFigure(options){
    else if(o.userData.fadeOrig){o.material=o.userData.fadeOrig;delete o.userData.fadeOrig;}
   }
  }
- const apply=(t,index,shape=false)=>{const d=data(t,index,!!(skeleton||anatomy));lastPose=d.pose;if(bonesMemo)memoBones(bonesMemo,anatomy?.skeleton||skeleton,t,d);scene.apply(d,{color:options.color,selected,muscles,joints,stress,skeleton,anatomy},{shape});updateVectors(t,index,d.pose);wantAnny();};
+ const apply=(t,index,shape=false)=>{const d=data(t,index,!!(skeleton||anatomy));lastPose=d.pose;if(bonesMemo)memoBones(bonesMemo,anatomy?.skeleton||skeleton,t,d);scene.apply(d,{color:options.color,selected,muscles,joints:skeleton||anatomy?joints:jointsMq,stress,skeleton,anatomy},{shape});updateVectors(t,index,d.pose);wantAnny();};
  const trace=new THREE.Line(new THREE.BufferGeometry().setFromPoints(options.trace.map(p=>new THREE.Vector3(...world(p)))),new THREE.LineBasicMaterial({color:'#b4c3d9',transparent:true,opacity:.7}));trace.visible=false;scene.scene.add(trace);
  const vectors=new THREE.Group();vectors.name='movement-vectors';vectors.visible=false;scene.scene.add(vectors);
  for(const v of options.vectors){const a=new THREE.Vector3(...world(v.a)),b=new THREE.Vector3(...world(v.b)),d=b.clone().sub(a);vectors.add(new THREE.ArrowHelper(d.clone().normalize(),a,d.length(),/^(sh|hip)$/.test(v.key)?0x77a9d3:0xe97155,.075,.035));}
@@ -409,7 +409,8 @@ export function createVolumeFigure(options){
   if(canvas.parentNode===root)root.replaceChild(main.canvas,canvas);else root.append(main.canvas);
   main.w=main.h=0;
  }
- const stamp=()=>{for(const v of views)if(!v.closed){v.root.dataset.pose=String(lastT);v.root.dataset.phase=String(lastIndex);}};
+ /* data-joints, data-stress — что показано в кадре: точки суставов и красные метки нагрузки (для проверок, 4.123) */
+ const stamp=()=>{for(const v of views)if(!v.closed){v.root.dataset.pose=String(lastT);v.root.dataset.phase=String(lastIndex);v.root.dataset.joints=(skeleton||anatomy?joints:jointsMq)?'on':'off';v.root.dataset.stress=stress?'on':'off';}};
  function at(t,frame){if(disposed)return;lastT=t;lastIndex=frame?.index||0;apply(t,lastIndex);stamp();draw();watchPace();}
  const main=makeView(root,options.camera||'above',options);views.push(main);
  // Three restores its GPU resources first; paused views also need a fresh frame.
@@ -423,6 +424,9 @@ export function createVolumeFigure(options){
  const setMuscles=show=>{if(muscles===!!show)return;muscles=!!show;again();};
  const setRegion=id=>{if(selected===id)return;selected=id;again();};
  const setJoints=show=>{if(joints===!!show)return;joints=!!show;again();};
+ /* 4.123 (Тимур 6, решение владельца по вопросу 8): точки суставов на «Манекене» (без слоёв костей и мышц) — своим флажком,
+    по умолчанию скрыты; в «Скелете» и «Анатомии» — joints, как было. Красные метки нагрузки (stress) от этого не зависят */
+ const setJointsMq=show=>{if(jointsMq===!!show)return;jointsMq=!!show;if(!skeleton&&!anatomy)again();};
  const setStress=show=>{if(stress===!!show)return;stress=!!show;again();};
  const layersOn=()=>{for(const v of views){v.root.dataset.skeleton=skeleton?'on':'off';v.root.dataset.anatomy=anatomy?'on':'off';}};
  /* кости (данные Skeleton.load()) или null — выключить */
@@ -448,7 +452,7 @@ export function createVolumeFigure(options){
  function figure(v,linked){
   return{svg:v.root,
    at:linked?(t,frame)=>{if(disposed||v.closed||(t===lastT&&(frame?.index||0)===lastIndex))return;at(t,frame);}:at,
-   get camera(){return v.camera;},setCamera:(key,how)=>v.setCamera(key,how),setMuscles,setRegion,setJoints,setStress,setSkeleton,setAnatomy,setLayers,setTrace,setVectors,
+   get camera(){return v.camera;},setCamera:(key,how)=>v.setCamera(key,how),setMuscles,setRegion,setJoints,setJointsMq,setStress,setSkeleton,setAnatomy,setLayers,setTrace,setVectors,
    /* свободная камера: есть ли она, повёрнута ли вручную, вернуть предустановку, положение (для проверок) */
    get orbit(){return !!v.orbit;},get free(){return !!v.orbit?.free;},resetCamera:()=>v.reset(),cameraState:()=>v.orbit?{...v.viewNow(),aspect:v.orbit.aspect,free:v.orbit.free,moving:!!v.orbit.go,camera:v.camera}:null,
    /* точка мира (м) — в доли половины кадра (−1…1) и глубину: где она на экране сейчас */

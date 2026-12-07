@@ -1,0 +1,327 @@
+/* ===================== 4.123, часть Б: кнопки, «выбрано», радиусы, поля, окна ===================== */
+
+/* ---------- 1. Кнопка плана одной строкой (Тимур 2) ----------
+   «Продолжить тренировку →», «Тренировка завершена ✓ · итог →», «Тренировка сделана ✓ · итог →» — подпись одной строкой,
+   число подходов — второй строкой мелко (14-workout-mode.js: workoutStartHtml). Было: подпись и число стояли рядом в одной
+   строке флекса, и подпись в оставшейся половине ширины переносилась — «→» уходила одна на вторую строку. */
+#start-workout { flex-direction:column; justify-content:center; gap:2px; text-align:center; }
+#start-workout .wip-t, #start-workout .wip-n { display:block; max-width:100%; }
+#start-workout .wip-t { text-wrap:balance; }
+
+/* ---------- 3. Три радиуса (Тимур 8) ----------
+   Было 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2 px и ещё 16, 18, 20, 22 у окон. Стало: крупный — карточки, панели, окна;
+   средний — кнопки, поля, переключатели, маленькие плашки внутри карточки; малый — метки, полосы, сегменты внутри
+   переключателя (угол параллелен рамке: 10 − 4 = 6); «пилюля» 999px и круг 50% — как были. --r (карточки) = крупный.
+   Числа в других файлах переводятся в токены слоем в конце этого файла (tools/radii-4123.mjs). */
+:root { --r-l:14px; --r-m:10px; --r-s:6px; --r:var(--r-l); }
+
+/* ---------- 2. Один вид «выбрано» (Тимур 7) ----------
+   Было: синяя заливка (цель, формат, уровень, время, место, ракурсы, хват, «Компактно / Подробно», виды атласа), тёмная заливка
+   (вкладки «План / Мышцы / Журнал», день в журнале), мягкая заливка с рамкой и галочкой («Беречь суставы», «Здоровье», мышцы),
+   рамка и синий текст (наборы «Заполнить»), мягкая заливка без рамки (вид фигуры, сигнал отдыха), белая с тенью (ракурсы в
+   «Мышцах»). Стало одно: мягкая синяя заливка --accent-soft, рамка 2 px --accent, обычный тёмный текст — как текущий подход
+   на экране тренировки. Различимо не только цветом: у невыбранного рамки нет (или тонкая серая), у выбранного — толстая;
+   там, где можно выбрать несколько («Беречь суставы», «Здоровье», мышцы, места в первых вопросах), — ещё и галочка.
+   Синяя заливка теперь значит одно — главное действие экрана (п. 4): выбранное не путается с кнопкой.
+   Мышцы в «Мышцах» (схема и список) по-прежнему выделены оранжевым — цвет мышцы, как на схеме, а не «выбранный пункт». */
+/* без своей рамки (сегменты в общей подложке, кнопки внутри общей рамки) — рамка тенью внутрь, раскладка не сдвигается */
+.seg-b.on, .views button.on, .fold-seg button.on, .cp-tabs button.on, .at-cams button[aria-pressed="true"],
+.wv-seg button[aria-pressed="true"], .wv-figure button[aria-pressed="true"], #mv-cameras button[aria-pressed="true"] {
+  background:var(--accent-soft); color:var(--ink); box-shadow:inset 0 0 0 2px var(--accent); font-weight:600;
+}
+/* со своей рамкой 1 px — рамка синяя и ещё 1 px тенью внутрь: те же 2 px */
+.place.on, .chip.on, .pre.on, .pre.pre-log.on, .c-var button.on, .mv-gkinds button.on, .wk button.on, .days button.on, .fr-seg .on, .fr-opt.on,
+.motion-cameras button[aria-pressed="true"], .lt-lrb[aria-pressed="true"], .wv-lr[aria-pressed="true"], #wv-rest-pause[aria-pressed="true"] {
+  background:var(--accent-soft); color:var(--ink); border-style:solid; border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);
+}
+/* подписи под названием у выбранного — прежним серым, а не белым на синем */
+.seg-b.on small, .views button.on small, .cp-tabs button.on small, .place.on small, .mv-gkinds button.on small, .days button.on b, .days button.on small, .fr-seg .on small {
+  color:var(--muted); opacity:1;
+}
+.wk button.on b { color:var(--ink); }
+/* «Л/П отдельно» — флажок того же вида, что системные (п. 5): квадрат, внутри галочка; был переключатель-ползунок */
+.lt-lrb::before, .wv-lr::before { width:18px; height:18px; border-radius:var(--r-s); border:1.5px solid var(--muted); background:var(--surface); box-sizing:border-box;
+  display:grid; place-items:center; font:700 var(--fs-12)/1 var(--f-body); color:var(--accent-ink); }
+.lt-lrb[aria-pressed="true"]::before, .wv-lr[aria-pressed="true"]::before { content:'✓'; background:var(--accent); border-color:var(--accent); }
+
+/* ---------- 4. Главная кнопка всегда синяя (Тимур 8) ----------
+   Главное действие — заливка --accent, текст --accent-ink. Было тёмной заливкой: «Записать» (замеры), «Перейти к плану»,
+   «Сохранить» и «Сохранить файл» в окнах, «Добавить план», «Продолжить вчерашнюю», «Готово» в таймере отдыха, «Тренировка
+   с акцентом…», «Да, врач разрешил…», «Сохранить все данные в файл», «Установить»; светлой на тёмной плашке — «Обновить».
+   Уже были синими: «Начать тренировку», «Подход выполнен», «Перейти к подходу», «Вернуться к плану» на итоге (там «Сохранить
+   картинку итога» — второстепенная, рамкой), «Дальше» и «Показать план» в первых вопросах, «Воспроизвести».
+   Второстепенные — рамкой: белая кнопка с серой рамкой (было: серая заливка). Опасное после «Точно удалить?» — красной
+   рамкой, не заливкой. */
+.btn { background:var(--accent); color:var(--accent-ink); }
+.btn-2, .btn-ghost { background:var(--surface); color:var(--ink); border:1px solid var(--line); }
+.pwa-update .btn { background:var(--accent); color:var(--accent-ink); }
+.t-btns #t-skip { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+/* второстепенные кнопки экранов и окон — тем же видом: белые с серой рамкой */
+.mv-head button, .mv-select > button, .wv-head button, .wv-select > button, .wv-rest-adjust button, .t-btns button:not(#t-skip), .stepper button {
+  background:var(--surface); border:1px solid var(--line); color:var(--ink);
+}
+/* «Точно удалить?» — красной рамкой (было: красный текст без рамки) */
+.place-del.armed, .h-del.armed, .btn.armed { color:var(--hot); border:1.5px solid var(--hot); border-radius:var(--r-m); background:var(--surface); padding-inline:10px; }
+
+/* ---------- 7. Закрытие окон одним видом (Вера 10) ----------
+   «Закрыть ×» вверху справа у всех окон (18c-ui-4123b.js: dlgX) — как у разбора; «К плану ×» у экрана тренировки; в первых
+   вопросах «← Назад» и «Пропустить» — кнопками того же вида (вместо синих надписей). */
+/* общий вид: белая, серая рамка, средний радиус, обычное начертание (размер и отступы «Закрыть ×» и «К плану ×» — прежние:
+   на узком телефоне с крупным шрифтом шапка разбора иначе не помещается) */
+.mv-head #mv-close, .wv-head #wv-close, .dlg-x, .fr-bar #fr-back, .fr-bar #fr-skip {
+  border:1px solid var(--line); border-radius:var(--r-m); background:var(--surface); color:var(--ink); font-weight:400; text-decoration:none; cursor:pointer;
+}
+.dlg-x, .fr-bar #fr-back:not([hidden]), .fr-bar #fr-skip:not([hidden]) { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 12px; }
+.dlg-x { font-size:var(--fs-14); gap:0; } /* «Закрыть&nbsp;×» — пробел уже в тексте */
+/* окна с формой (.gear): заголовок слева, «Закрыть ×» справа в той же строке, остальное — во всю ширину под ними */
+.gear { grid-template-columns:minmax(0, 1fr) auto; align-items:start; }
+.gear > * { grid-column:1 / -1; }
+.gear > .dlg-x { grid-column:2; grid-row:1; justify-self:end; margin:-6px -6px 0 0; }
+.gear > h2 { grid-column:1; grid-row:1; align-self:center; }
+
+/* ---------- 5. Поля, флажки, значки, ссылки, надстрочники (Тимур 10, 13, 14, 15, 19, 20) ---------- */
+/* поля ввода: высота не меньше 44 px, рамка 1 px --line, белые (было: в окнах и в поиске — серые, высота 42), средний радиус;
+   крупные поля веса и повторов на экране подхода остаются крупными */
+/* (флажки и кнопки-переключатели — не поля: у них свой вид ниже; :where — вес селектора прежний, «.gear input»: красная рамка
+   ошибки у полей остаётся) */
+:is(.gear, .place-name, .place-w, .cp-f, .cp-find, .mv-gsearch, .b-form, .h-age, .wv-hr-thr) input:where(:not([type="checkbox"], [type="radio"], [type="file"])),
+.gear select, .place-adapt select, .cp-f select, .muscle-region-select select, .mv-select select, .mv-controls select {
+  min-height:44px; border:1px solid var(--line); border-radius:var(--r-m); background:var(--surface); color:var(--ink);
+}
+.lt-in, .lt-ok { height:44px; } /* поля подходов в карточке — той же высоты (было 38 px при мыши, 44 — на телефоне) */
+/* замеры: «Вес» — такой же рамкой, как остальные поля (была тёмная); «Записать» — высотой полей рядом (была 38 px) */
+.b-form .b-main .lt-in { border-color:var(--line); }
+.b-form .btn { height:44px; }
+.p-hint textarea, .pi-paste textarea, .cp-about textarea { border:1px solid var(--line); border-radius:var(--r-m); background:var(--surface); color:var(--ink); }
+/* флажки и кнопки-переключатели: системные, одного размера и цвета (было 13–18 px, «Два ракурса» — без цвета акцента) */
+input[type="checkbox"], input[type="radio"] { width:18px; height:18px; accent-color:var(--accent); flex:none; }
+input[type="range"] { accent-color:var(--accent); }
+/* значки: линейные, 18 px (16 — в чипах), одной толщины линии — 18c-ui-4123b.js, 11-planner.js (ICON) */
+.ui-i { display:block; width:18px; height:18px; flex:none; pointer-events:none; } /* касание — по кнопке, а не по значку внутри */
+[data-rest-sound]:not([hidden]), #wv-rest-pause:not([hidden]) { display:inline-grid; place-items:center; }
+/* ссылки и кнопки-надписи: синие и подчёркнутые (было: где синие без черты, где серые) */
+button.link, .lk, .e-toggle, .wv-link, .fr-link, .fr-again, .place-del:not(.armed) {
+  color:var(--accent); text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; font-weight:600;
+}
+.prog .lk { text-decoration:underline; }
+/* надстрочники: серые, прописными, с разрядкой (было: где синие, где красный — «Атлас мышц», где строчными) */
+.eyebrow, .p-head .eyebrow, .lbl, .sb-head .lbl, .lb-h, .wv-eyebrow, .mv-eyebrow, .fr-eyebrow {
+  color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+}
+/* подписи над полями: серые, обычным начертанием, строчными (размер — общий со шкалой шрифтов части А) */
+.place-name, .place-adapt, .place-w, .b-form label, .gear label, .ics-grid label, .gear-l, .po-set legend, .muscle-region-select, .mv-range-label, .wv-target span, .wv-fields label {
+  color:var(--muted); font-weight:400; text-transform:none; letter-spacing:normal;
+}
+
+/* ---------- 9. «Пауза» и «Разобрать технику» на низком экране подхода (ревью 4.120 А, вопрос 2) ----------
+   Обычно — подписью (значок скрыт). В низком окне телефона сцена ниже 284 px и кнопки стоят поверх углов рисунка — там они
+   значками 44 × 44, подпись — для диктора (aria-label, тот же текст) и подсказкой (18c-ui-4123b.js: wvToolPaint). Граница: поля сцены
+   под кнопки (56 px снизу) кончаются, когда окно ниже ≈ 792 px (47-fit-4120.css: сцена = 100svh − 516, рисунок 178 px). */
+.wv-figure-tools button:not([hidden]) { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.wv-figure-tools .ui-i { display:none; }
+@media (pointer:coarse) and (max-width:700px) and (max-height:790px) {
+  .wv-figure-tools button { width:44px; min-width:44px; height:44px; padding:0; }
+  .wv-figure-tools .ui-i { display:block; }
+  .wv-figure-tools .wv-tool-t { display:none; } /* имя кнопки — aria-label (тот же текст), подсказка — title */
+}
+
+/* radii:begin — слой строит tools/radii-4123.mjs, руками не править */
+/* 10-base.css */
+.seg { border-radius:var(--r-m); }
+.seg-b { border-radius:var(--r-s); }
+.stepper button { border-radius:var(--r-m); }
+.place { border-radius:var(--r-m); }
+.place-name input, .place-adapt select { border-radius:var(--r-m); }
+.place-w input { border-radius:var(--r-m); }
+.btn { border-radius:var(--r-m); }
+.p-hint textarea { border-radius:var(--r-m); }
+.lb-t { border-radius:var(--r-s); }
+.lb-t i { border-radius:var(--r-s); }
+.warn { border-radius:var(--r-m); }
+.phase-static { border-radius:var(--r-m); }
+.views { border-radius:var(--r-m); }
+.views button { border-radius:var(--r-s); }
+.sug { border-radius:var(--r-m); }
+.sug b { border-radius:var(--r-s); }
+.lt-in { border-radius:var(--r-m); }
+.lt-ok { border-radius:var(--r-m); }
+.lt-r.lt-arm { border-radius:var(--r-m); }
+.lt-cfy, .lt-cfn { border-radius:var(--r-m); }
+.gear select { border-radius:var(--r-m); }
+.prog b { border-radius:var(--r-s); }
+.pl { border-radius:var(--r-s); }
+.gear-view { border-radius:var(--r-l); }
+.gear input { border-radius:var(--r-m); }
+.tip { border-radius:var(--r-s); }
+.hm-legend i { border-radius:var(--r-s); }
+.vb-t { border-radius:var(--r-s); }
+.vb-t i { border-radius:var(--r-s); }
+.wk button { border-radius:var(--r-m); }
+.days button { border-radius:var(--r-m); }
+.b-letter { border-radius:var(--r-s); }
+.illus { border-radius:var(--r-m); }
+.c-type { border-radius:var(--r-s); }
+.rx-rest { border-radius:var(--r-s); }
+.btn-ghost { border-radius:var(--r-m); }
+.t-steps li::before { border-radius:var(--r-s); }
+.t-err li::before { border-radius:var(--r-s); }
+.t-tip { border-radius:var(--r-m); }
+.t-btns button { border-radius:var(--r-m); }
+.pwa-update { border-radius:var(--r-l); }
+.b-form input[type=date] { border-radius:var(--r-m); }
+/* 20-motion.css */
+.top .atlas-button { border-radius:var(--r-m); }
+.motion-tile { border-radius:var(--r-l); }
+.motion-tile .illus-v { border-radius:var(--r-s); }
+.illus-zoom { border-radius:var(--r-s); }
+.motion-bar button { border-radius:var(--r-m); }
+.motion-view { border-radius:var(--r-l); }
+.mv-head button,.mv-select>button { border-radius:var(--r-m); }
+.mv-select select,.mv-controls select { border-radius:var(--r-m); }
+.mv-canvas { border-radius:var(--r-l); }
+.mv-cue { border-radius:var(--r-m); }
+#mv-progress::-webkit-slider-runnable-track { border-radius:var(--r-s); }
+#mv-progress::-moz-range-track { border-radius:var(--r-s); }
+#mv-progress:focus-visible { border-radius:var(--r-s); }
+.mv-controls button,.mv-poses button { border-radius:var(--r-m); }
+.mv-muscle-box { border-radius:var(--r-l); }
+@media(max-width:700px) {
+  .motion-view { border-radius:0; }
+}
+/* 21-figure.css */
+.workout-view { border-radius:var(--r-l); }
+.wv-head button,.wv-select>button,.wv-figure-tools button,.wv-rest-adjust button { border-radius:var(--r-m); }
+#wv-progress { border-radius:var(--r-s); }
+#wv-progress::-webkit-progress-value { border-radius:var(--r-s); }
+.wv-select select { border-radius:var(--r-m); }
+.wv-stage-wrap { border-radius:var(--r-l); }
+.wv-cue { border-radius:var(--r-m); }
+.wv-set-chips button { border-radius:var(--r-m); }
+.wv-target { border-radius:var(--r-m); }
+.wv-fields input { border-radius:var(--r-m); }
+.wv-ask { border-radius:var(--r-m); }
+.wv-ask-b button { border-radius:var(--r-m); }
+.wv-primary { border-radius:var(--r-m); }
+.wv-next-card { border-radius:var(--r-l); }
+.wv-seg { border-radius:var(--r-m); }
+.wv-hold { border-radius:var(--r-l); }
+#wv-hold-sound { border-radius:var(--r-m); }
+@media(max-width:700px) {
+  .workout-view { border-radius:0; }
+}
+.wv-figure { border-radius:var(--r-m); }
+.wv-share { border-radius:var(--r-m); }
+/* 22-spatial.css */
+.motion-cameras button { border-radius:var(--r-m); }
+/* 23-muscles.css */
+.muscle-panel { border-radius:var(--r-l); }
+.muscle-scale-gradient { border-radius:var(--r-s); }
+/* 24-atlas.css */
+.at-tile { border-radius:var(--r-l); }
+.at-cams { border-radius:var(--r-m); }
+.at-cams button { border-radius:var(--r-s); }
+.at-row { border-radius:var(--r-m); }
+.at-sw { border-radius:var(--r-s); }
+.at-show { border-radius:var(--r-m); }
+.at-orow { border-radius:var(--r-m); }
+.warn-inline { border-radius:var(--r-m); }
+/* 25-volume.css */
+.volume-figure { border-radius:var(--r-l); }
+.muscle-region-select select { border-radius:var(--r-m); }
+@media(max-width:700px) {
+  .volume-figure { border-radius:0; }
+}
+/* 26-stress.css */
+.stress-track { border-radius:var(--r-s); }
+.stress-panel { border-radius:var(--r-l); }
+.c-joints-x { border-radius:var(--r-m); }
+/* 27-custom.css */
+.fav { border-radius:var(--r-m); }
+.cp-hints { border-radius:var(--r-m); }
+.cp-f input, .cp-f select { border-radius:var(--r-m); }
+.cp-tabs { border-radius:var(--r-m); }
+.cp-tabs button { border-radius:var(--r-s); }
+.cp-row { border-radius:var(--r-m); }
+.cp-addb { border-radius:var(--r-m); }
+.rx-kg { border-radius:var(--r-s); }
+.cp-note textarea { border-radius:var(--r-m); }
+.cp-about { border-radius:var(--r-m); }
+.cp-about textarea { border-radius:var(--r-m); }
+.gear .po-opt { border-radius:var(--r-m); }
+.pi-paste textarea, .po .p-hint textarea { border-radius:var(--r-m); }
+.cp-find input { border-radius:var(--r-m); }
+/* 28-fold.css */
+.cg-h { border-radius:var(--r-m); }
+.fold-seg { border-radius:var(--r-m); }
+.fold-seg button { border-radius:var(--r-s); }
+@media (max-width:959px) {
+  .sb-tog, .setup-fold-end { border-radius:var(--r-m); }
+}
+/* 29-gentle.css */
+.gentle-box, .health-box { border-radius:var(--r-m); }
+.wv-pain-box { border-radius:var(--r-m); }
+.wv-hr-warn { border-radius:var(--r-m); }
+.goal-ask { border-radius:var(--r-m); }
+.med-hold { border-radius:var(--r-m); }
+.h-age input { border-radius:var(--r-m); }
+/* 31-gallery.css */
+.mv-gsearch input { border-radius:var(--r-m); }
+.mv-tile { border-radius:var(--r-l); }
+.mv-thumb { border-radius:var(--r-m); }
+.mv-gpick, .mv-gmsg { border-radius:var(--r-l); }
+.mv-gmsg-x { border-radius:var(--r-m); }
+@media (max-width:700px) {
+  .mv-demo:has(#mv-camera-controls:not([hidden])) #mv-projections:not(.is-dual):has(#mv-stage .volume-figure[data-free="1"]) #mv-view { border-radius:var(--r-s); }
+  #mv-cameras { border-radius:var(--r-m); }
+  #mv-cameras button { border-radius:var(--r-s); }
+}
+/* 35-sides.css */
+.lt-sd { border-radius:var(--r-s); }
+.wv-lr-fields input { border-radius:var(--r-m); }
+/* 36-perf.css */
+#perf-panel button { border-radius:var(--r-m); }
+#perf-panel .perf-body { border-radius:var(--r-l); }
+#perf-panel .perf-low { border-radius:var(--r-s); }
+#perf-panel .perf-warn { border-radius:var(--r-m); }
+#perf-panel .perf-msg textarea { border-radius:var(--r-m); }
+/* 37-swap.css */
+.sw-done { border-radius:var(--r-m); }
+.sw-undo { border-radius:var(--r-m); }
+.reroll-msg { border-radius:var(--r-m); }
+/* 38-heart.css */
+.wv-hr-thr input { border-radius:var(--r-m); }
+/* 40-workout-flow.css */
+.wv-title-pick:has(select:focus-visible) #wv-title { border-radius:var(--r-s); }
+.wv-tool { border-radius:var(--r-m); }
+.wip-ask { border-radius:var(--r-m); }
+.wv-quick { border-radius:var(--r-m); }
+#wv-title:focus-visible, #wv-finish-heading:focus-visible { border-radius:var(--r-s); }
+/* 41-first-run.css */
+.fr-view { border-radius:var(--r-l); }
+.fr-opt { border-radius:var(--r-m); }
+.fr-seg button { border-radius:var(--r-m); }
+.fr-fold { border-radius:var(--r-m); }
+.fr-primary { border-radius:var(--r-m); }
+@media (max-width:700px) {
+  .fr-view { border-radius:0; }
+}
+.fr-skipped { border-radius:var(--r-m); }
+/* 42-keep.css */
+.keep-note { border-radius:var(--r-m); }
+.j-restore .po-opt { border-radius:var(--r-m); }
+.rescue { border-radius:var(--r-l); }
+.bs-bar { border-radius:var(--r-s); }
+.bs-bar i { border-radius:var(--r-s); }
+.bs-reload { border-radius:var(--r-m); }
+@container atlist (max-width:13rem) {
+  .at-row > .at-open { border-bottom-left-radius:var(--r-m); }
+  .at-ex > .at-sw { border-radius:var(--r-s); }
+}
+/* 46-share-4118.css */
+.qr-fig .qr { border-radius:var(--r-s); }
+/* 48-clarity-4122b.css */
+.wv-share-img { border-radius:var(--r-l); }
+.j-keep { border-radius:var(--r-l); }
+/* 48-ui-4122a.css */
+.gentle-stop-out { border-radius:0 0 var(--r-l) var(--r-l); }
+/* radii:end */

@@ -46,7 +46,8 @@ test('sets ticked in the plan cards: «Продолжить тренировку
   /* состояние кнопки — без начатой тренировки в хранилище (её не открывали) */
   const w = a.m.get('workoutPlanState()');
   assert.deepEqual(plain(w), { kind: 'continue', done: 3, total: q.length });
-  assert.equal(strip(a.workoutStartHtml(w)), `Продолжить тренировку → 3 из ${q.length} подходов`);
+  /* 4.123 (Тимур 2): «→» неразрывно со словом (&nbsp;) */
+  assert.equal(strip(a.workoutStartHtml(w)).replace(/&nbsp;/g, ' '), `Продолжить тренировку → 3 из ${q.length} подходов`);
   /* вчерашние записи — не сегодняшняя тренировка */
   const y = (() => { const d = new Date(); d.setDate(d.getDate() - 1); return a.dayKey(d); })();
   a.LOG.data = {}; for (const k of [0, 1]) put(a, q[k].it.ex.id, q[k].k, y, [40, 10]);
@@ -94,11 +95,12 @@ test('finished early: the plan says «Тренировка завершена �
   a.localStorage.setItem('podhod.workout.v3', JSON.stringify({ stamp: a.m.get('workoutStamp(workoutQueue(plan))'), day: today, days: [today], index: 3, ended: true, done: 3, total: q.length, dur: 600000 }));
   const w = a.m.get('workoutPlanState()');
   assert.deepEqual(plain(w), { kind: 'done', part: true, done: 3, total: q.length });
-  assert.equal(strip(a.workoutStartHtml(w)), `Тренировка завершена ✓ 3 из ${q.length} подходов · итог и записи →`);
+  /* 4.123 (Тимур 2): подпись одной строкой «Тренировка завершена ✓ · итог →», число подходов — второй строкой */
+  assert.equal(strip(a.workoutStartHtml(w)).replace(/&nbsp;/g, ' '), `Тренировка завершена ✓ · итог → 3 из ${q.length} подходов`);
   assert.equal(a.workoutEndPlanHtml(w), '', 'закончена — строки «Завершить тренировку» нет');
   /* сделано всё — прежняя надпись */
   q.forEach(s => put(a, s.it.ex.id, s.k, today, [40, 10]));
-  assert.equal(strip(a.workoutStartHtml(a.m.get('workoutPlanState()'))), 'Сегодня тренировка сделана ✓ итог и записи →');
+  assert.equal(strip(a.workoutStartHtml(a.m.get('workoutPlanState()'))).replace(/&nbsp;/g, ' '), 'Тренировка сделана ✓ · итог →');
   /* ничего не записано — ни «Завершить», ни «Продолжить» */
   reset(a); a.m.get('plan = buildPlan({})');
   assert.equal(a.m.get('workoutPlanState()').kind, 'start');

@@ -6,11 +6,10 @@
 .wv-share-img[hidden] { display:none; }
 
 /* плашка «Здоровье» (11l-health.js): всегда видны врач и стоп-сигналы, остальное — «Подробнее: …» под ними. Стоп-сигналы —
-   последним пунктом видимого списка, заметнее (как .gentle-stop) */
+   с 4.123 первым абзацем под заголовком (.hb-stop, 29-gentle.css), заметнее (как .gentle-stop) */
 /* видимые строки — абзацами во всю ширину, без маркеров: при шрифте 200 % отступ маркера (1,2 em ≈ 34 px) добавлял строки */
 .health-box .hb-keep { list-style:none; padding-left:0; }
 .health-box .hb-keep li { margin:8px 0 0; }
-.health-box .hb-keep li:last-child { font-weight:600; }
 .health-box .hb-more { margin:8px 0 0; }
 .health-box .hb-more > summary { display:flex; align-items:center; gap:6px; min-height:44px; color:var(--accent); font-weight:600; }
 .health-box .hb-more > summary::marker { content:''; }
@@ -35,7 +34,7 @@
 .j-day[open] > summary > .j-dd::before { transform:rotate(45deg); margin-bottom:3px; }
 .j-day > summary:hover { background:var(--surface-2); }
 .j-days .j-dex { list-style:none; margin:0 0 8px; padding:0 0 0 4.75rem; display:grid; gap:6px; }
-.j-days .j-dex li { display:block; padding:0; border:0; font-size:.78125rem; }
+.j-days .j-dex li { display:block; padding:0; border:0; font-size:var(--fs-12); }
 .j-dex-n { display:block; font-weight:600; color:var(--ink); }
 .j-dex .h-s { display:block; color:var(--muted); }
 .j-dex .h-ton { display:block; }
@@ -47,7 +46,7 @@
 .j-keep > .ls { margin:0 0 10px; }
 
 /* окно «План по ссылке» (11e-plan-files.js: planInWho): от кого и для кого — первой строкой под заголовком */
-.pi-who { margin:4px 0 8px; font-size:.9375rem; line-height:1.4; color:var(--ink); }
+.pi-who { margin:4px 0 8px; font-size:var(--fs-15); line-height:1.4; color:var(--ink); }
 .pi-who b { font-weight:600; }
 
 /* английская версия: «Intermediate» в кнопке уровня рвалось посередине без знака — «Intermediat / e» (Майк 11; 360 px: столбец
@@ -59,7 +58,7 @@ html[lang="en"] .seg-b b { -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-c
 
 /* свёрнутая нагрузка по мышцам (11f-fold.js: loadFoldHead): пояснение к дробным числам — только в свёрнутом виде */
 .lb-half { display:none; }
-.p-load.folded .lb-half { display:block; margin:0 4px 2px; font-size:.75rem; line-height:1.35; color:var(--muted); }
+.p-load.folded .lb-half { display:block; margin:0 4px 2px; font-size:var(--fs-12); line-height:1.35; color:var(--muted); }
 
 /* «Точно удалить?» и «Отмена» (13-log.js: armDelete) — в строке истории и замера рядом, в своих столбцах */
 .h-list li:has(> .del-no) { grid-template-columns:86px minmax(0, 1fr) auto auto; }

@@ -98,7 +98,8 @@ export default async function run({ browser, open, check, file, errors }) {
       `«Завершить» — итог честно: «Выполнено 4 из 10 подходов…», «0 из 2» у несделанного (${JSON.stringify(fin)})`);
     await p.click('#wv-finish-close');
     const after = await btn(p);
-    check(after === 'Тренировка завершена ✓4 из 10 подходов · итог и записи →' && !(await p.$('#wip-end')), `в плане — «Тренировка завершена ✓ · 4 из 10 подходов» без «Завершить» (${after})`);
+    /* 4.123 (Тимур 2): подпись одной строкой, число подходов — второй строкой */
+    check(after === 'Тренировка завершена ✓ · итог →4 из 10 подходов' && !(await p.$('#wip-end')), `в плане — «Тренировка завершена ✓ · 4 из 10 подходов» без «Завершить» (${after})`);
     await p.click('#start-workout'); await waitOpen(p); s = await wv(p);
     check(s.fin, 'кнопка открывает итог закончившейся тренировки, а не новую');
     await p.click('#wv-finish-close');

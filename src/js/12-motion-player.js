@@ -10,6 +10,11 @@ if (motionPrefs.vectorsV !== 2) { motionPrefs.vectors = false; motionPrefs.vecto
 if (![.25,.5,1].includes(+motionPrefs.speed)) motionPrefs.speed = .5;
 if(typeof motionPrefs.muscles!=='boolean')motionPrefs.muscles=true;
 if(typeof motionPrefs.stress!=='boolean')motionPrefs.stress=true;
+/* 4.123 (Тимур 6, решение владельца по вопросу 8 плана 4.118): точки суставов на «Манекене» по умолчанию скрыты — свой выбор
+   jointsMq; флажок «Суставы» в разборе включает их. В «Скелете» и «Анатомии» — прежний выбор joints (по умолчанию видны).
+   Флажок показывает и меняет выбор того вида, что сейчас в разборе. Красные метки нагрузки (stress) — отдельно, их это не касается */
+if(typeof motionPrefs.jointsMq!=='boolean')motionPrefs.jointsMq=false;
+const jointsPrefKey=view=>view==='mannequin'?'jointsMq':'joints';
 /* с 4.30.0 основной вид разбора — «Анатомия» (кости и мышцы в почти невидимом силуэте); прежние флажки «Скелет» и
    «Анатомия мышц» заменены выбором вида — один раз ставим анатомию, дальше выбор человека запоминается */
 if (motionPrefs.viewV !== 1) { motionPrefs.view = 'anatomy'; motionPrefs.viewV = 1; delete motionPrefs.skeleton; delete motionPrefs.anatomy; try { localStorage.setItem('podhod.motion.v2', JSON.stringify(motionPrefs)); } catch (e) {} }
@@ -432,7 +437,7 @@ function selectMotion(it, clock=0) {
   $('#mv-exercise').value=it.ex.id;
   $('#mv-tools').innerHTML=cpKeepHtml(it.ex.id,'mv');
   $('#mv-view').textContent=CAMERA3[motionCamera(it.ex)].label;
-  $('#mv-speed').value=String(motionPrefs.speed);$('#mv-joints').checked=!!motionPrefs.joints;$('#mv-trace').checked=!!motionPrefs.trace;$('#mv-vectors').checked=!!motionPrefs.vectors;
+  $('#mv-speed').value=String(motionPrefs.speed);$('#mv-joints').checked=!!motionPrefs[jointsPrefKey(figureView())];$('#mv-trace').checked=!!motionPrefs.trace;$('#mv-vectors').checked=!!motionPrefs.vectors;
   $('#mv-tempo').textContent=it.ex.anim.hold?'Удерживайте положение и дышите ровно.':it.ex.anim.timing||it.ex.g==='cardio'||it.ex.kind?'Ритм показан схематично. Замедление помогает разобрать движение.':it.rx.static?`Статодинамика: ${tempoWords(it.rx.tempo)}, без пауз; показана рабочая часть амплитуды — без выпрямления до конца и без расслабления внизу.`:tempoWords(it.rx.tempo)?`Темп по плану: ${tempoWords(it.rx.tempo)}. Скорость просмотра темп не меняет.`:'Темп — плавно, без рывков. Скорость просмотра темп не меняет.';
   const level={};it.ex.pri.forEach(m=>level[m]=1);it.ex.sec.forEach(m=>{if(!level[m])level[m]=.38;});
   $('#mv-muscles').innerHTML=muscleMapSvg(level,{labels:true,aria:'Основные и вспомогательные мышцы'});
@@ -467,6 +472,7 @@ function applyFigureView(F=detailMotion){
   const group=$('#mv-figure'),note=$('#mv-figure-note');if(!group)return;
   const list=F?[F.f,F.extra].filter(Boolean):[],able=list.length>0&&list.every(f=>typeof f.setLayers==='function');
   const view=able?figureView():'mannequin';
+  $('#mv-joints').checked=!!motionPrefs[jointsPrefKey(view)];
   for(const b of group.querySelectorAll('[data-mv-figure]')){const off=!able&&b.dataset.mvFigure!=='mannequin';b.disabled=off;b.title=off?'Нужна объёмная графика (WebGL)':'';b.setAttribute('aria-pressed',String(b.dataset.mvFigure===view));}
   const say=text=>{note.textContent=text;note.hidden=!text;};
   if(view==='mannequin'){for(const f of list)f.setLayers?.(null,null);say('');return;}
@@ -541,7 +547,9 @@ function setupMotionViewer() {
   $('#mv-progress').addEventListener('input',e=>{if(!detailMotion)return;const m=motionFrame(detailMotion);detailMotion.paused=true;detailMotion.clock=Number(e.target.value)/1000*(m.total-1);paintMotion(detailMotion,true);});
   $('#mv-speed').addEventListener('change',e=>{motionPrefs.speed=Number(e.target.value);saveMotionPrefs();});
   $('#mv-exercise').addEventListener('change',e=>selectMotion(previewItem(e.target.value)));
-  $('#mv-joints').addEventListener('change',e=>{motionPrefs.joints=e.target.checked;if(detailMotion)for(const f of [detailMotion.f,detailMotion.extra].filter(Boolean)){f.svg.classList.toggle('show-joints',e.target.checked);f.setJoints?.(e.target.checked);}saveMotionPrefs();});
+  /* «Суставы»: выбор того вида, что в разборе (jointsPrefKey); без объёмной графики фигура — манекен */
+  $('#mv-joints').addEventListener('change',e=>{const on=e.target.checked,F=detailMotion,list=F?[F.f,F.extra].filter(Boolean):[],able=list.length>0&&list.every(f=>typeof f.setLayers==='function'),key=jointsPrefKey(able?figureView():'mannequin');
+    motionPrefs[key]=on;for(const f of list){if(key==='jointsMq'){f.setJointsMq?.(on);if(!f.setJointsMq)f.svg.classList.toggle('show-joints',on);}else f.setJoints?.(on);}saveMotionPrefs();});
   $('#mv-vectors').addEventListener('change',e=>{motionPrefs.vectors=e.target.checked;if(detailMotion)for(const f of [detailMotion.f,detailMotion.extra].filter(Boolean))f.setVectors(e.target.checked);saveMotionPrefs();});
   $('#mv-trace').addEventListener('change',e=>{motionPrefs.trace=e.target.checked;if(detailMotion)for(const f of [detailMotion.f,detailMotion.extra].filter(Boolean))f.setTrace(e.target.checked);saveMotionPrefs();});
   $('#mv-muscle-toggle').addEventListener('change',e=>changeMusclePreference(e.target.checked));

@@ -167,10 +167,10 @@ test('беременность: строка о расхождении мышц 
   const DR = 'Если мышцы живота заметно разошлись по средней линии (диастаз), не делайте упражнений на пресс, например скручиваний, и покажитесь реабилитологу.';
   const preg = box(a, ['pregnant']), li = items(preg), stop = a.get('PREG_STOP'), heart = a.get('HEART_STOP');
   assert(li.includes(DR), li.join('\n'));
-  /* стоп-сигналы: один абзац, последним в видимом списке (4.122: второстепенные строки — ниже, в «Подробнее», 11l-health.js);
-     в нём все признаки обоих прежних абзацев; общий отдельно не повторяется */
-  const keep = items(preg.split('<details class="hb-more"')[0]);
-  assert.equal(keep[keep.length - 1], stop); assert.equal(li.filter(t => t === stop).length, 1); assert(!preg.includes(heart));
+  /* стоп-сигналы: один абзац; 4.123 (Тимур 5) — первым абзацем под заголовком плашки (было — последним в видимом списке; 4.122:
+     второстепенные строки — ниже, в «Подробнее», 11l-health.js); в нём все признаки обоих прежних абзацев; общий отдельно не повторяется */
+  const first = (preg.match(/<\/summary>\s*<p class="hb-stop">([\s\S]*?)<\/p>/) || [])[1];
+  assert.equal(first, stop); assert.equal(preg.split(stop).length, 2); assert(!preg.includes(heart));
   for (const w of ['кровянистые выделения', 'подтекание вод', 'регулярные болезненные схватки', 'боль или давление в груди', 'боль в шее, челюсти или руке', 'необычная одышка',
     'необычная усталость', 'перебои в сердце', 'головокружение или ощущение, что вот-вот потеряете сознание', 'головная боль', 'мышечная слабость, из-за которой трудно держать равновесие',
     'боль или отёк в икре']) assert(stop.includes(w), w);
@@ -182,8 +182,8 @@ test('беременность: строка о расхождении мышц 
   const more = html => items(html.split('<details class="hb-more"')[1] || '');
   assert.equal(more(preg)[0], 'При беременности не задерживайте дыхание: выдыхайте на усилии.'); assert.doesNotMatch(preg, /бета-блокатор/);
   /* беременность и давление: общая строка о дыхании и строка о пульсе — как раньше; стоп-сигналы — тот же один абзац */
-  const both = items(box(a, ['heart', 'pregnant']));
-  assert.equal(more(box(a, ['heart', 'pregnant']))[0], a.get('BREATH_MED')); assert(both.some(t => /бета-блокаторы\), пульс с часов/.test(t))); assert(both.includes(DR)); assert.equal(both.filter(t => t === stop || t === heart).length, 1);
+  const bothHtml = box(a, ['heart', 'pregnant']), both = items(bothHtml);
+  assert.equal(more(box(a, ['heart', 'pregnant']))[0], a.get('BREATH_MED')); assert(both.some(t => /бета-блокаторы\), пульс с часов/.test(t))); assert(both.includes(DR)); assert.equal(bothHtml.split(stop).length + bothHtml.split(heart).length - 2, 1);
   /* боль в груди и беременность: наверху «До осмотра врача не тренируйтесь», врач беременности — строкой */
   const hold = box(a, ['chest', 'pregnant']);
   assert.match(plain(hold), /До осмотра врача не тренируйтесь\./); assert(items(hold).includes('Нагрузку согласуйте с врачом, который ведёт беременность.'));

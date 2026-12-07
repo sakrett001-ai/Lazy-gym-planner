@@ -159,7 +159,7 @@ function planOutHtml() {
   const radio = (v, label, on, dis) => `<label class="po-opt"><input type="radio" name="po-scope" value="${v}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${label}</span></label>`;
   /* «Поделиться» — текст со ссылкой через системное меню (Кира 1): его умеют и телефоны без отправки файлов */
   const share = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-  return `<form method="dialog" class="gear po">
+  return `<form method="dialog" class="gear po">${dlgX()}
     <h2>${'Выгрузить план'}</h2>
     <p class="gear-hint">${'Файл .json откроется в Lazy Gym Planner на любом устройстве: «Свой план» → «Загрузить план». В файле — и место, и отметки «Что беречь»; журнала в нём нет.'}</p>
     <p class="gear-hint">${'Текст и «Поделиться» — со ссылкой: по ней план откроется сразу, без файла. Отметок «Что беречь» в ссылке нет — упражнения в ней уже с заменами.'}</p>
@@ -219,7 +219,7 @@ async function planOutAction(kind) {
     return;
   }
   const r = await saveFile(name, text, 'application/json');
-  msg.textContent = r === 'ok' ? `Файл сохранён: ${name}` : r === 'declined' ? 'Сохранение отменено.' : 'Сохранить файл не получилось.';
+  msg.textContent = r === 'ok' ? `Файл сохранён: ${name}` : r === 'sent' ? savedWhere(name) : r === 'declined' ? 'Сохранение отменено.' : 'Сохранить файл не получилось.';
 }
 
 /* ---------- окно загрузки: файл, вставленный текст или ссылка ---------- */
@@ -278,7 +278,7 @@ function planInHtml() {
         + (p.items.length ? `<details class="pi-items"${one ? ' open' : ''}><summary>${'Упражнения'}</summary><ol>${planInItems(p)}</ol></details>` : '') + `</div>`; }).join('')}</fieldset>
       ${typeof planInMarksHtml === 'function' ? planInMarksHtml(r) : ''}`;
   }
-  return `<form method="dialog" class="gear pi">
+  return `<form method="dialog" class="gear pi">${dlgX()}
     <h2>${link ? 'План по ссылке' : 'Загрузить план'}</h2>${planInWho(r)}
     ${(h => h ? `<p class="gear-hint">${h}</p>` : '')(planInHint(r, link)) /* 4.116: текст — 11m-plan-link.js (Кира 12, Елена 13, Кира 6) */}
     ${link ? '' : `<button type="button" class="btn btn-2 pi-file" data-file-pick="pi-file">${'Выбрать файл'}</button><input type="file" id="pi-file" accept=".json,application/json,text/plain" hidden tabindex="-1" aria-hidden="true">

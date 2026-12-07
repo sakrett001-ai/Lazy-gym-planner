@@ -29,12 +29,12 @@ function catalogVectorGroup(svg,anim,camera){
 function createMotionFigure(anim,opts){
  if(!window.GymVolume||!anim.catalogRig)return buildFigure(anim,opts);
  anim=catalogAnimFor(anim,opts.has);
- let f=window.GymVolume.create({...opts,data:(t,index,coarse,lean)=>catalogVolumeData(anim,t,index,opts.has,coarse,lean),color:muscleColor,joints:motionPrefs.joints,stress:opts.stress??motionPrefs.stress,
+ let f=window.GymVolume.create({...opts,data:(t,index,coarse,lean)=>catalogVolumeData(anim,t,index,opts.has,coarse,lean),color:muscleColor,joints:motionPrefs.joints,jointsMq:motionPrefs.jointsMq,stress:opts.stress??motionPrefs.stress,
   trace:Array.from({length:41},(_,i)=>anim.catalogRig(i/40).gripL),vectors:catalogVectors(anim),vectorFrame:catalogVectorFrame});
  if(!f){
   f=buildFigure(anim,opts);const svg=f.svg,root=document.createElement('div');root.className='volume-figure';root.setAttribute('role','img');root.setAttribute('aria-label',opts.label);root.dataset.renderer='svg';root.dataset.camera=opts.camera||'above';root.append(svg);f.svg=root;
   const at=f.at;f.at=(t,frame)=>{at(t,frame);root.dataset.pose=String(t);root.dataset.phase=String(frame?.index||0);};
-  const setJoints=show=>svg.classList.toggle('show-joints',!!show);f.setJoints=setJoints;setJoints(motionPrefs.joints);f.at(opts.t||0);
+  const setJoints=show=>svg.classList.toggle('show-joints',!!show);f.setJointsMq=setJoints;f.setJoints=()=>{};setJoints(motionPrefs.jointsMq); /* без объёмной графики фигура — манекен (4.123) */f.at(opts.t||0);
  }
  /* свободная камера (разбор, экран тренировки): сцену можно повернуть, приблизить и сдвинуть жестами и клавишами */
  if(f.orbit){f.svg.setAttribute('role','application');f.svg.setAttribute('aria-roledescription','объёмная сцена');f.svg.setAttribute('aria-description','Стрелки — повернуть, плюс и минус — приблизить, 0 — вернуть ракурс');}

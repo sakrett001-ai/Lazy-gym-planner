@@ -51,7 +51,7 @@
 /* первый вопрос: «Где вы будете тренироваться?» — заголовок не крупнее, чем помещается его самое длинное слово
    («тренироваться?» — 8,35 em шрифта заголовка): при шрифте 200 % он всё равно крупнее основного текста */
 .fr-shell { container:frshell / inline-size; }
-#fr-title { font-size:min(clamp(1.5rem, 5.5vw, 1.875rem), 11.5cqi); }
+#fr-title { font-size:min(var(--fs-22), 11.5cqi); }
 /* «Что беречь» и «Здоровье»: «Необязательно» под заголовком помещается целиком */
 @container frshell (max-width:11rem) {
   .fr-fold { padding-inline:12px; column-gap:8px; }

@@ -2,7 +2,7 @@
    выбор при восстановлении копии; «Удалено · Вернуть» в истории; переспрос замера; экран спасения. */
 #keep-notes { display:grid; gap:8px; margin:0 0 12px; }
 #keep-notes:empty { display:none; }
-.keep-note { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:12px 14px; border-radius:12px; background:var(--accent-soft); color:var(--ink); font-size:.875rem; line-height:1.45; }
+.keep-note { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:12px 14px; border-radius:12px; background:var(--accent-soft); color:var(--ink); font-size:var(--fs-14); line-height:1.45; }
 .keep-note p { flex:1 1 18rem; margin:0; min-width:0; overflow-wrap:anywhere; }
 .keep-note.keep-bad { background:var(--hot-soft); border:1.5px solid var(--hot); }
 .keep-note.keep-bad b { color:var(--hot); }
@@ -15,15 +15,15 @@
 .j-private { margin-top:4px; }
 /* восстановление копии: что будет и что взять */
 .j-restore { display:grid; gap:10px; margin-top:12px; padding:14px; border:1.5px solid var(--accent); border-radius:var(--r, 14px); background:var(--surface); }
-.j-restore h2 { margin:0; font-size:1rem; }
+.j-restore h2 { margin:0; font-size:var(--fs-16); }
 .j-restore h2:focus { outline:none; }
 .j-restore h2:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-.j-restore p { margin:0; font-size:.875rem; line-height:1.45; }
+.j-restore p { margin:0; font-size:var(--fs-14); line-height:1.45; }
 .j-restore .po-set { display:grid; gap:6px; }
-.j-restore .po-opt { display:flex; align-items:flex-start; gap:10px; font-size:.875rem; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:9px 12px; cursor:pointer; }
+.j-restore .po-opt { display:flex; align-items:flex-start; gap:10px; font-size:var(--fs-14); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:9px 12px; cursor:pointer; }
 .j-restore .po-opt input { width:18px; height:18px; margin:1px 0 0; flex:none; accent-color:var(--accent); }
 .j-restore .po-opt span { display:grid; gap:2px; min-width:0; }
-.j-restore .po-opt small { color:var(--muted); font-size:.78125rem; }
+.j-restore .po-opt small { color:var(--muted); font-size:var(--fs-12); }
 .j-restore-b { display:flex; flex-wrap:wrap; gap:8px; }
 .j-restore-b .btn { min-height:44px; }
 #j-msg:focus { outline:none; }
@@ -32,23 +32,23 @@
 .h-del { min-height:32px; padding:4px 6px; }
 .h-del.armed { color:var(--hot); font-weight:600; }
 /* замер: причина отказа и вопрос «Записать?» у кнопки */
-.b-form .b-msg { grid-column:1 / -1; margin:0; font-size:.84375rem; line-height:1.45; color:var(--ink); }
+.b-form .b-msg { grid-column:1 / -1; margin:0; font-size:var(--fs-14); line-height:1.45; color:var(--ink); }
 .b-form .b-msg:empty { display:none; }
 .b-ask { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
 .b-ask > span { flex:1 1 14rem; min-width:0; }
 .b-form input[aria-invalid="true"] { border-color:var(--hot); }
 /* экран спасения (приложение не открылось): поверх страницы, без кода приложения */
-.rescue { position:relative; z-index:30; max-width:40rem; margin:16px; padding:18px 16px; border:1.5px solid var(--hot, #C92723); border-radius:14px; background:var(--surface, #fff); color:var(--ink, #111); font:1rem/1.5 system-ui, sans-serif; }
-.rescue h1 { margin:0 0 8px; font-size:1.25rem; }
+.rescue { position:relative; z-index:30; max-width:40rem; margin:16px; padding:18px 16px; border:1.5px solid var(--hot, #C92723); border-radius:14px; background:var(--surface, #fff); color:var(--ink, #111); font:var(--fs-16)/1.5 system-ui, sans-serif; }
+.rescue h1 { margin:0 0 8px; font-size:var(--fs-22); }
 .rescue p { margin:0 0 10px; }
-.rescue-err { margin-top:14px; font-size:.8125rem; color:var(--muted, #555); overflow-wrap:anywhere; }
+.rescue-err { margin-top:14px; font-size:var(--fs-14); color:var(--muted, #555); overflow-wrap:anywhere; }
 .rescue-err summary { min-height:44px; display:flex; align-items:center; cursor:pointer; }
 .rescue-b { display:flex; flex-wrap:wrap; gap:8px; }
 .rescue-b .btn { min-height:44px; }
 /* «Загрузить план»: в плане больше упражнений, чем помещается, — сколько войдёт и «Разбить» */
 .pi-over { display:grid; gap:6px; }
 .pi-over p { margin:0; }
-.gear .pi-split { display:flex; align-items:center; gap:8px; font-size:.875rem; font-weight:600; color:var(--warn-ink); cursor:pointer; }
+.gear .pi-split { display:flex; align-items:center; gap:8px; font-size:var(--fs-14); font-weight:600; color:var(--warn-ink); cursor:pointer; }
 .gear .pi-split input { width:18px; height:18px; margin:0; accent-color:var(--accent); }
 
 /* ---------- заставка загрузки (00a-keep.js: bootSplashOff; разметка — в начале body.html) ----------
@@ -59,18 +59,21 @@
 /* 4.116 (Кира 13): пока свой шрифт логотипа не пришёл, запасной — жирный, как логотип в шапке, а не тонкий. У Russo One
    одно начертание (400): при font-weight 800 без синтеза (font-synthesis:none) он рисуется как есть, а запасной шрифт
    системы берёт своё жирное начертание. Сам шрифт логотипа страница загружает заранее (build.js: preload) */
-.bs-logo { margin:0; font:800 2rem/1.1 var(--f-display); font-synthesis:none; letter-spacing:.02em; overflow-wrap:anywhere; }
-.bs-logo span { color:var(--hot); }
-.bs-text { margin:0; font:500 1rem/1.4 var(--f-body); }
-.bs-note { margin:0; color:var(--muted); font-size:.875rem; line-height:1.4; }
+/* 4.123 (решение 9 плана 4.118): кот с гирей на заставке — векторный рисунок по иконке приложения (body.html), фон — фирменный синий;
+   в rem — растёт с настройкой шрифта */
+.bs-cat { display:block; width:6rem; height:6rem; }
+.bs-logo { margin:0; font:800 var(--fs-28)/1.1 var(--f-display); font-synthesis:none; letter-spacing:.02em; overflow-wrap:anywhere; }
+.bs-logo span { color:var(--mus-ink); }
+.bs-text { margin:0; font:500 var(--fs-16)/1.4 var(--f-body); }
+.bs-note { margin:0; color:var(--muted); font-size:var(--fs-14); line-height:1.4; }
 .bs-bar { width:min(100%, 13rem); height:4px; border-radius:4px; background:var(--line); overflow:hidden; }
 .bs-bar[hidden], .bs-text[hidden], .bs-note[hidden], .bs-fail[hidden] { display:none; }
 .bs-bar i { display:block; width:40%; height:100%; border-radius:4px; background:var(--accent); animation:bs-run 1.2s ease-in-out infinite alternate; }
 @keyframes bs-run { from { transform:translateX(-20%); } to { transform:translateX(170%); } }
 @media (prefers-reduced-motion:reduce) { .bs-bar i { animation:none; width:100%; opacity:.5; } }
 .bs-fail { display:grid; justify-items:center; gap:12px; }
-.bs-fail p { margin:0; font-size:1rem; line-height:1.45; }
-.bs-reload { min-height:48px; padding:10px 20px; border:0; border-radius:12px; background:var(--accent); color:var(--accent-ink); font:600 1rem var(--f-body); cursor:pointer; }
+.bs-fail p { margin:0; font-size:var(--fs-16); line-height:1.45; }
+.bs-reload { min-height:48px; padding:10px 20px; border:0; border-radius:12px; background:var(--accent); color:var(--accent-ink); font:600 var(--fs-16) var(--f-body); cursor:pointer; }
 /* загрузка идёт дольше 30 с (Артём 9: соединение есть, ответа нет — кнопки не было): полоса бежит дальше, «Обновить страницу» —
    второй кнопкой: загрузка ещё может закончиться */
 .bs-reload-2 { background:transparent; color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent); }

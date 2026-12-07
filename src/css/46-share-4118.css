@@ -4,6 +4,6 @@
 .plan-qr { margin:10px 0 0; }
 .qr-fig { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0; }
 .qr-fig .qr { flex:none; max-width:100%; height:auto; background:#fff; border-radius:6px; }
-.qr-fig figcaption { flex:1 1 12rem; font-size:.8125rem; color:var(--muted); }
+.qr-fig figcaption { flex:1 1 12rem; font-size:var(--fs-14); color:var(--muted); }
 /* 4.118 (Майк 7): ярды при фунтах — мелкой подписью рядом с «3 × 20 м» в карточке плана, одним куском (не рвётся) */
 .rx-big .rx-yd { white-space:nowrap; }

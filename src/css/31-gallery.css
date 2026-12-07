@@ -5,22 +5,22 @@
 .mv-gallery { margin-top:18px; }
 .mv-gtools { position:sticky; top:-24px; z-index:2; margin:0 -24px; padding:12px 24px 10px; background:var(--surface); border-bottom:1px solid var(--line); display:grid; gap:10px; }
 .mv-gkinds { display:flex; flex-wrap:wrap; gap:6px; }
-.mv-gkinds button { border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 12px; min-height:38px; font:inherit; font-size:.875rem; font-weight:600; }
-.mv-gkinds button small { font-weight:500; color:var(--muted); margin-left:2px; font-variant-numeric:tabular-nums; }
+.mv-gkinds button { border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 12px; min-height:38px; font:inherit; font-size:var(--fs-14); font-weight:600; }
+.mv-gkinds button small { font-weight:500; font-size:var(--fs-12); color:var(--muted); margin-left:2px; font-variant-numeric:tabular-nums; }
 .mv-gkinds button:hover { border-color:var(--accent); }
 .mv-gkinds button.on { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .mv-gkinds button.on small { color:inherit; opacity:.8; }
 .mv-gfilters { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; }
-.mv-ghere { display:flex; align-items:center; gap:8px; font-size:.875rem; color:var(--ink); min-height:38px; }
+.mv-ghere { display:flex; align-items:center; gap:8px; font-size:var(--fs-14); color:var(--ink); min-height:38px; }
 .mv-ghere input { width:18px; height:18px; accent-color:var(--accent); }
 .mv-gsearch { flex:1 1 13.75rem; max-width:340px; }
-.mv-gsearch input { width:100%; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); color:var(--ink); padding:0 12px; font:inherit; font-size:.9375rem; }
+.mv-gsearch input { width:100%; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); color:var(--ink); padding:0 12px; font:inherit; font-size:var(--fs-15); }
 .mv-gsearch input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-.mv-gcount { margin:12px 0 0; font-size:.8125rem; color:var(--muted); }
+.mv-gcount { margin:12px 0 0; font-size:var(--fs-14); color:var(--muted); }
 .mv-gempty { margin:28px 0; color:var(--muted); }
 .mv-gsec { margin-top:22px; }
-.mv-gsec h3 { margin:0 0 10px; font:600 1.0625rem/1.2 var(--f-body); }
-.mv-gsec h3 small { color:var(--muted); font-weight:500; font-size:.875rem; margin-left:4px; font-variant-numeric:tabular-nums; }
+.mv-gsec h3 { margin:0 0 10px; font:600 var(--fs-18)/1.2 var(--f-body); }
+.mv-gsec h3 small { color:var(--muted); font-weight:500; font-size:var(--fs-14); margin-left:4px; font-variant-numeric:tabular-nums; }
 .mv-ggrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(9.375rem, 1fr)); gap:12px; }
 .mv-tile { display:grid; grid-template-rows:auto auto 1fr; gap:4px; text-align:left; padding:8px 8px 10px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; min-width:0; }
 .mv-tile:hover { border-color:var(--accent); }
@@ -34,10 +34,10 @@
 /* кадр объёмной сцены будет (класс mv-gl ставит 13e-gallery-anatomy.js): до него — неподвижная заглушка цвета сцены, не SVG-манекен */
 .mv-gl .mv-thumb:not(.ready) { background:#0b1119; animation:none; }
 .mv-thumb.anat > svg { visibility:hidden; }
-.mv-gnote { margin:6px 0 0; font-size:.8125rem; color:var(--muted); }
-.mv-tname { margin-top:4px; font-size:.875rem; font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
+.mv-gnote { margin:6px 0 0; font-size:var(--fs-14); color:var(--muted); }
+.mv-tname { margin-top:4px; font-size:var(--fs-14); font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
 .mv-tfav { color:var(--accent); }
-.mv-tsub { font-size:.75rem; color:var(--muted); line-height:1.3; }
+.mv-tsub { font-size:var(--fs-12); color:var(--muted); line-height:1.3; }
 .mv-tile.off .mv-thumb { opacity:.55; }
 .mv-tile.off .mv-tname { color:var(--muted); }
 @keyframes mv-thumb-wait { from { opacity:.55; } to { opacity:1; } }
@@ -57,16 +57,16 @@
    Цель касания 44×44, кружок внутри; «✓» — упражнение уже в плане, который в списке первым */
 .mv-tw { position:relative; display:grid; min-width:0; }
 .mv-tadd { position:absolute; top:4px; right:4px; width:44px; height:44px; padding:0; border:0; background:none; display:grid; place-items:center; cursor:pointer; color:var(--accent); font:inherit; }
-.mv-tadd > span { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--surface); border:1px solid var(--line); box-shadow:0 1px 4px #0003; font-size:1.375rem; font-weight:600; line-height:1; }
+.mv-tadd > span { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--surface); border:1px solid var(--line); box-shadow:0 1px 4px #0003; font-size:var(--fs-22); font-weight:600; line-height:1; }
 .mv-tadd.in { color:var(--good); }
-.mv-tadd.in > span { font-size:1.125rem; border-color:var(--good); }
+.mv-tadd.in > span { font-size:var(--fs-18); border-color:var(--good); }
 .mv-tadd[aria-expanded="true"] > span { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
 @media (hover:hover) { .mv-tadd:hover > span { border-color:var(--accent); } }
 .mv-tadd:focus-visible { outline:none; }
 .mv-tadd:focus-visible > span { outline:2px solid var(--accent); outline-offset:2px; }
 /* поиск: пояснение (другая раскладка, опечатки), пусто — ближайшие по написанию */
-.mv-gsnote { margin:6px 0 0; font-size:.8125rem; color:var(--muted); }
-.mv-gcount.none { margin-top:20px; font-size:1rem; color:var(--ink); }
+.mv-gsnote { margin:6px 0 0; font-size:var(--fs-14); color:var(--muted); }
+.mv-gcount.none { margin-top:20px; font-size:var(--fs-16); color:var(--ink); }
 .mv-gempty { margin:12px 0 24px; color:var(--muted); display:grid; gap:10px; justify-items:start; }
 .mv-gempty p { margin:0; }
 .mv-gnear { display:flex; flex-wrap:wrap; gap:8px; }
@@ -76,17 +76,17 @@
 .mv-gpick { display:grid; gap:6px; max-height:min(70dvh, 34rem); overflow:auto; padding:14px; }
 .mv-gpick[hidden], .mv-gmsg[hidden] { display:none; }
 .mv-gpick-t { margin:0; font-weight:600; overflow-wrap:anywhere; }
-.mv-gpick .cp-pick-h { margin:0; font-size:.78125rem; color:var(--muted); }
+.mv-gpick .cp-pick-h { margin:0; font-size:var(--fs-12); color:var(--muted); }
 .mv-gpick .place { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; width:100%; color:var(--ink); cursor:pointer; }
 @media (hover:hover) { .mv-gpick .place:not([aria-disabled="true"]):hover { border-color:var(--accent); } }
 .mv-gpick .place[aria-disabled="true"] { background:var(--surface-2); border-color:var(--line); cursor:default; }
 .mv-gpick .place[aria-disabled="true"] b { color:var(--muted); }
 .mv-gpick .place-add { justify-content:flex-start; color:var(--muted); }
 .mv-gpick-x { min-height:44px; justify-self:end; }
-.mv-gmsg { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:6px 6px 6px 14px; border-color:var(--accent); font-size:.875rem; line-height:1.35; }
+.mv-gmsg { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:6px 6px 6px 14px; border-color:var(--accent); font-size:var(--fs-14); line-height:1.35; }
 #mv-gmsg-t { flex:1 1 8rem; min-width:0; overflow-wrap:anywhere; }
 .mv-gmsg-a { flex:none; display:flex; align-items:center; gap:4px; margin-left:auto; }
-.mv-gmsg-x { flex:none; width:44px; height:44px; padding:0; border:0; border-radius:10px; background:none; color:var(--muted); font-size:1.375rem; line-height:1; cursor:pointer; }
+.mv-gmsg-x { flex:none; width:44px; height:44px; padding:0; border:0; border-radius:10px; background:none; color:var(--muted); font-size:var(--fs-22); line-height:1; cursor:pointer; }
 @media (hover:hover) { .mv-gmsg-x:hover { color:var(--ink); } }
 /* под сообщением и списком последние плитки видны: место внизу витрины */
 .mv-has-msg .mv-gallery, .mv-has-pick .mv-gallery { padding-bottom:6rem; }

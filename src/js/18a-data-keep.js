@@ -263,6 +263,13 @@ function keepBootNotes() {
   try { const f = sessionStorage.getItem(KEEP_SAFE); if (f) { sessionStorage.removeItem(KEEP_SAFE); Keep.note('safe', JSON.parse(f) || {}); } } catch (e) {}
   try { if (sessionStorage.getItem(KEEP_RESCUED)) { sessionStorage.removeItem(KEEP_RESCUED); Keep.note('rescued', {}); } } catch (e) {}
 }
+/* под кнопкой копии на плашке: где искать скачанный файл (строка состояния — диктору) */
+function keepSentNote(b) {
+  const box = b.closest('.keep-b') || b.parentElement; if (!box) return;
+  let p = box.parentElement.querySelector('.keep-sent');
+  if (!p) { p = document.createElement('p'); p.className = 'keep-sent'; p.setAttribute('role', 'status'); box.after(p); }
+  p.textContent = savedWhere(`${backupStem()}-${todayKey()}.json`);
+}
 async function keepBackupFile() {
   const name = `${backupStem()}-${todayKey()}.json`;
   const r = await saveFile(name, JSON.stringify(backupObject()), 'application/json');
@@ -292,7 +299,8 @@ function keepBrokenFile() {
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-keep]'); if (!t) return;
   const a = t.dataset.keep;
-  if (a === 'backup') keepBackupFile().then(r => { if (r === 'ok') t.textContent = 'Копия сохранена'; });
+  /* 4.123: «сохранена» — только когда это известно ('ok'); ссылка скачивания нажата ('sent') — где искать файл, под кнопкой */
+  if (a === 'backup') keepBackupFile().then(r => { if (r === 'ok') t.textContent = 'Копия сохранена'; else if (r === 'sent') keepSentNote(t); });
   else if (a === 'broken') keepBrokenFile();
   /* «Удалить»: первое нажатие — «Точно удалить?» (как у записей журнала), второе стирает отложенное и убирает плашку */
   else if (a === 'drop' && !t.classList.contains('armed')) armDelete(t, 'Точно удалить испорченные данные?', 'Удалить испорченные данные');

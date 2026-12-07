@@ -16,12 +16,12 @@ const THUMBS = 'podhod-thumbs2@' + SCOPE, THUMBS_LEGACY = 'podhod-thumbs@' + SCO
 /* Иконки — адрес с хэшем содержимого (список подставляет build.js): файл по такому адресу не меняется, поэтому новая версия
    берёт иконки из кеша прежней, а не из сети (≈0,3 МБ на каждый выпуск; fillShell). В исходнике (проверки) — адреса с версией. */
 const ICON_LIST = '__ICONS__';
-const ICONS = ICON_LIST.startsWith('[') ? JSON.parse(ICON_LIST) : ['./icon.svg?v=' + VERSION, './icon-192.png?v=' + VERSION, './icon-512.png?v=' + VERSION,
+const ICONS = ICON_LIST.startsWith('[') ? JSON.parse(ICON_LIST) : ['./icon-192.png?v=' + VERSION, './icon-512.png?v=' + VERSION,
   './icon-maskable-512.png?v=' + VERSION, './apple-touch-icon.png?v=' + VERSION, './favicon-32.png?v=' + VERSION];
 const COMMON = ['./volume.js?v=' + VERSION, ...ICONS,
   'fonts/golos-text-cyrillic-400.woff2', 'fonts/golos-text-cyrillic-500.woff2', 'fonts/golos-text-cyrillic-600.woff2',
   'fonts/golos-text-latin-400.woff2', 'fonts/golos-text-latin-500.woff2', 'fonts/golos-text-latin-600.woff2',
-  'fonts/russo-one-cyrillic-400.woff2', 'fonts/russo-one-latin-400.woff2', 'fonts/jetbrains-mono-cyrillic-500.woff2', 'fonts/jetbrains-mono-latin-500.woff2'];
+  'fonts/russo-one-cyrillic-400.woff2', 'fonts/russo-one-latin-400.woff2', 'fonts/jetbrains-mono-cyrillic-500.woff2', 'fonts/jetbrains-mono-latin-500.woff2', 'fonts/jetbrains-mono-latin-700.woff2'];
 const page = dir => ['./' + dir, './' + dir + 'index.html', './' + dir + 'app.css?v=' + VERSION, './' + dir + 'app.js?v=' + VERSION, './' + dir + 'pwa.js?v=' + VERSION,
   './' + dir + 'manifest.webmanifest', './' + dir + 'manifest.webmanifest?v=' + VERSION];
 const LANG_FILES = {ru:page(''), en:page('en/')};
