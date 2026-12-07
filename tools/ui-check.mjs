@@ -2385,6 +2385,9 @@ await (await import('./ui-check-4121b.mjs')).default({ browser, open, check, fak
 await (await import('./ui-check-4122a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 /* 4.122, часть Б: картинка итога (с «Поделиться», без него и в рамке, как на Floot), плашка «Здоровье», карточка «Компактно», журнал */
 await (await import('./ui-check-4122b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.123, часть Б: кнопка плана одной строкой, один вид «выбрано», три радиуса, главная кнопка синяя, поля и значки, точки суставов
+   на «Манекене», «Закрыть ×» у окон, честный текст копий, значки на низком экране подхода */
+await (await import('./ui-check-4123b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

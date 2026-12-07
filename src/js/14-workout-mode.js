@@ -106,10 +106,14 @@ function workoutSavedStatic(o){
 }
 function yesterdayKey(){const d=new Date();d.setDate(d.getDate()-1);return dayKey(d);}
 const doneOfText=(n,total)=>`${n} ${'из'} ${total} ${plural(total,'подхода','подходов','подходов')}`;
+/* 4.123 (Тимур 2): подпись — одной строкой при 360–390 px, «→» и «✓» неразрывно со словом (при шрифте 200 % строка может
+   перенестись, но стрелка одна на строке не остаётся); число подходов — второй строкой мелко (49-ui-4123b.css). Было:
+   «Сегодня тренировка сделана ✓ · итог и записи →» и «Продолжить тренировку →» — в две строки, стрелка одна на второй */
 function workoutStartHtml(w=workoutPlanState()){
-  return w.kind==='continue'?`${'Продолжить тренировку →'}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
-    :w.kind==='done'&&w.part?`${'Тренировка завершена ✓'}<small class="wip-n">${doneOfText(w.done,w.total)} · ${'итог и записи →'}</small>`
-    :w.kind==='done'?`${'Сегодня тренировка сделана ✓'}<small class="wip-n">${'итог и записи →'}</small>`:'Начать тренировку →';
+  const t=s=>`<span class="wip-t">${s}</span>`;
+  return w.kind==='continue'?`${t(`${'Продолжить тренировку'}&nbsp;→`)}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
+    :w.kind==='done'&&w.part?`${t(`${'Тренировка завершена'}&nbsp;✓ · ${'итог'}&nbsp;→`)}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
+    :w.kind==='done'?t(`${'Тренировка сделана'}&nbsp;✓ · ${'итог'}&nbsp;→`):t(`${'Начать тренировку'}&nbsp;→`);
 }
 /* 4.122 (владелец, п. 3): тренировка идёт — под кнопкой тихая строка «Завершить тренировку»; касание — переспрос «Сделано 3 из 10.
    Завершить тренировку?» с «Завершить» и «Отмена» (новая кнопка — потому что закончить раньше, чем сделаны все подходы,
@@ -372,7 +376,7 @@ function workoutShow(index){
   holdSetup(s,sg);
   const cue=MOTION_FOCUS[ex.id];$('#wv-setup').textContent=cue?.setup||ex.tech[0];$('#wv-control').textContent=cue?.control||ex.tech[1];$('#wv-breath').textContent=ex.breath;
   disposeMotion(workout.motion);workout.motion={it,f:null,clock:0,paused:reduceMotion,durations:motionDurations(it)};$('#wv-angle').textContent=CAMERA3[motionCamera(ex)].label;
-  $('#wv-motion').textContent=reduceMotion?'Воспроизвести':'Пауза';mountWorkoutCameras();
+  wvToolPaint($('#wv-motion'),reduceMotion?'Воспроизвести':'Пауза',reduceMotion?'play':'pause');mountWorkoutCameras();
   $('#wv-prev').disabled=workout.index===0;$('#wv-next').disabled=workout.index===workout.queue.length-1;
   Heart.set(s);paintWorkoutEnd();
   saveWorkout();workoutTick();
@@ -718,7 +722,7 @@ function paintRestPause(){
   const p=!!workout.restPaused,over=!!workout.restOver,b=$('#wv-rest-pause');
   $('#wv-rest-heading').textContent=over?'Можно продолжать':p?'Отдых на паузе':'Отдых';
   $('#wv-rest-over').textContent=p?'Время стоит — ▶ продолжит отдых':'';$('#wv-rest').classList.toggle('is-paused',p);
-  if(b){b.setAttribute('aria-pressed',String(p));b.textContent=p?'▶':'⏸';b.disabled=over&&!p;}
+  if(b){b.setAttribute('aria-pressed',String(p));b.innerHTML=uiIcon(p?'play':'pause');b.disabled=over&&!p;}
 }
 function workoutRestPause(){
   const now=Date.now(),r=restPauseToggle(workout.restUntil,workout.restPaused,now);
@@ -1031,7 +1035,7 @@ function setupWorkout(){
     if(t.id==='wv-rest-pause'){workoutRestPause();return;}
     /* ±15 с на паузе — от момента паузы (время стоит), сигнал — после «▶» */
     if(t.dataset.wvRest){const end=restAdjust(workout.restUntil,restClock(workout.restPaused,Date.now()),Number(t.dataset.wvRest));if(end!==workout.restUntil){workout.restUntil=end;if(!workout.restPaused)RestAlarm.arm(end,{from:workout.restFrom||undefined});saveWorkout();workoutTick();}return;}
-    if(t.id==='wv-motion'){const m=workout.motion;m.paused=!m.paused;t.textContent=m.paused?'Воспроизвести':'Пауза';return;}
+    if(t.id==='wv-motion'){const m=workout.motion;m.paused=!m.paused;wvToolPaint(t,m.paused?'Воспроизвести':'Пауза',m.paused?'play':'pause');return;}
     if(t.id==='wv-technique'){workoutCapture();if(workout.motion)openMotionItem(workout.motion.it,workout.motion.clock);}
   });
 }
@@ -1056,7 +1060,7 @@ function mountDetailCameras(){
     пары — та же сцена первой фигуры (share): без второго WebGL-контекста и второй сборки шейдеров */
  const m=motionFrame(F),layers=detailLayers(ex),make=(camera,share)=>{
   const f=createMotionFigure(a,{primary:ex.pri,has:F.it.has,ratio:1.15,t:m.t,label:F.it.name,camera,muscles:motionPrefs.muscles,interactive:true,onCamera:paintDetailCamera,onGesture:orbitGesture,layers,share});
-  f.svg.classList.toggle('show-joints',!!motionPrefs.joints);f.setTrace(!!motionPrefs.trace);f.setVectors(!!motionPrefs.vectors);return f;
+  f.svg.classList.toggle('show-joints',!!motionPrefs.jointsMq);f.setTrace(!!motionPrefs.trace);f.setVectors(!!motionPrefs.vectors);return f;
  };
  F.f=make(key);$('#mv-stage').replaceChildren(F.f.svg);
  $('#mv-camera-controls').hidden=cameras.length<2;

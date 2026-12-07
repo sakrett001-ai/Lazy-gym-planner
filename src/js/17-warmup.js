@@ -158,7 +158,7 @@ function refreshWarmup(card) {
 /* настройка инвентаря — в выбранных единицах: в фунтах свои гриф и блины */
 function gearDialogHtml() {
   const g = gearU(), sets = PLATE_SETS[wu()], u = wUnit(), cur = Object.entries(sets).find(([, v]) => v.plates.join() === g.plates.join());
-  return `<form method="dialog" class="gear">
+  return `<form method="dialog" class="gear">${dlgX()}
     <h2>Гриф и блины</h2>
     <label>Вес грифа, ${u}<input id="gear-bar" type="text" inputmode="decimal" value="${fmtU(g.bar)}"></label>
     <p class="gear-l">Набор блинов</p>

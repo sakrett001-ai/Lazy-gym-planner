@@ -240,7 +240,7 @@ document.addEventListener('click', e => {
   if (t.dataset.bundo) { bodyUndo(); return; }
   if (t.dataset.bask === 'yes') { bodySubmit($('#b-form'), true); return; }
   if (t.dataset.bask === 'fix') { const inp = bodyAsk && bodyAsk.inp; bodyAsk = null; const m = $('#b-msg'); if (m) m.textContent = ''; const f = inp && inp.isConnected ? inp : $('#b-form [data-bf="kg"]'); if (f) { f.focus(); f.select(); } return; }
-  if (t.id === 'exp-body') { saveFile(`lazy-gym-body-${todayKey()}.csv`, bodyCsv(), 'text/csv').then(r => { const m = $('#j-msg'); if (m) m.textContent = r === 'ok' ? 'Таблица замеров сохранена.' : r === 'declined' ? 'Сохранение отменено.' : 'Сохранить файл не удалось.'; }); }
+  if (t.id === 'exp-body') { const name = `lazy-gym-body-${todayKey()}.csv`; saveFile(name, bodyCsv(), 'text/csv').then(r => { const m = $('#j-msg'); if (m) m.textContent = r === 'ok' ? 'Таблица замеров сохранена.' : r === 'sent' ? `${savedWhere(name)} ${exportCsvHow()}` : r === 'declined' ? 'Сохранение отменено.' : 'Сохранить файл не удалось.'; }); }
 });
 bodyLoad();
 

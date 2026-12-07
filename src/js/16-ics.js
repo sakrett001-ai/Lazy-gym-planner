@@ -48,7 +48,7 @@ function icsText(start, time, weeksN) {
 function icsDialogHtml() {
   const mon = nextMonday();
   const sched = SCHEDULE[S.days].map(i => WD[i]).join(', ');
-  return `<form method="dialog" class="gear ics">
+  return `<form method="dialog" class="gear ics">${dlgX()}
     <h2>В календарь</h2>
     <p class="gear-hint">Файл .ics с тренировками по дням сплита (${sched}) на ${ICS.weeks} ${plural(ICS.weeks, 'неделю', 'недели', 'недель')} цикла. Откройте его в календаре телефона или компьютера — события добавятся с напоминанием и текстом тренировки.</p>
     <div class="ics-grid">
@@ -73,8 +73,8 @@ async function saveIcs() {
   ICS.time = $('#ics-time').value || '19:00'; ICS.weeks = +$('#ics-weeks').value || 4; ICS.alarm = +$('#ics-alarm').value || 0;
   Keep.set(ICS_KEY, JSON.stringify(ICS));
   const txt = icsText(start, ICS.time, ICS.weeks);
-  const r = await saveFile(`lazy-gym-workouts-${dayKey(start)}.ics`, txt, 'text/calendar');
-  $('#ics-msg').textContent = r === 'ok' ? 'Файл сохранён. Откройте его — календарь предложит добавить события.' : r === 'declined' ? 'Сохранение отменено.' : 'Сохранить файл не удалось.';
+  const name = `lazy-gym-workouts-${dayKey(start)}.ics`, r = await saveFile(name, txt, 'text/calendar');
+  $('#ics-msg').textContent = r === 'ok' ? 'Файл сохранён. Откройте его — календарь предложит добавить события.' : r === 'sent' ? `${savedWhere(name)} ${'Откройте его — календарь предложит добавить события.'}` : r === 'declined' ? 'Сохранение отменено.' : 'Сохранить файл не удалось.';
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;

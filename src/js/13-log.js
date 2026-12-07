@@ -1475,6 +1475,12 @@ function journalTabPaint() {
 }
 
 /* ---------- экспорт и восстановление ---------- */
+/* Файл: 'ok' — сохранён (приложение внутри Claude: хранилище загрузок ответило), 'sent' — ссылка скачивания нажата, 'declined',
+   'fail'. 4.123 (ревью 4.122 Б, вопрос 1 — принято): после 'sent' не пишем «сохранена» — скачал ли браузер файл, страница не
+   узнает (у ссылки download нет ни ответа, ни ошибки); текст — как у картинки итога (14c-share-card.js): «если браузер скачал
+   файл — он в «Загрузках»» (savedWhere). Ссылка на файл живёт минуту, а не 1,5 с: браузер, который спросил, куда сохранить
+   (или «Скачать файл ещё раз?» — тот же файл в тот же день), начинал скачивание по уже отозванной ссылке и молча его срывал —
+   так в 4.122 не сохранялась картинка итога на телефоне */
 async function saveFile(name, text, mime) {
   if (LOG.dl) {
     try { await LOG.dl.save({filename:name, data:text}); return 'ok'; }
@@ -1484,11 +1490,13 @@ async function saveFile(name, text, mime) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], {type:mime}));
     a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    return 'ok';
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+    return 'sent';
   }
   return 'fail';
 }
+/* где искать скачанный файл — тем же текстом, что у картинки итога */
+const savedWhere = name => 'Если браузер скачал файл ({name}), он в папке «Загрузки» (на Android — «Мои файлы» или «Файлы» → «Загрузки»).'.replace('{name}', name);
 /* Таблица для Excel: подход — строка. Вес — одного снаряда (как записан); «Левая» и «Правая» — у подходов с Л/П
    («12×10», у удержаний — секунды), основные вес и повторы тогда — слабая сторона; общий вес — последний столбец,
    у подходов без внешнего веса пусто. Разделитель — как ждёт Excel языка (Mike 3): где десятичная запятая (русская версия) —
@@ -1524,12 +1532,14 @@ function csvText() {
 /* имя копии одно на обоих языках, латиницей, как остальные файлы lazy-gym-… (решение владельца по 4.107, вопрос 9) */
 const backupStem = () => 'lazy-gym-backup';
 async function exportLog(kind) {
-  const msg = $('#j-msg'), d = todayKey();
-  const r = kind === 'csv' ? await saveFile(`lazy-gym-log-${d}.csv`, csvText(), 'text/csv')
-    : await saveFile(`${backupStem()}-${d}.json`, JSON.stringify(backupObject()), 'application/json');
-  if (msg) msg.textContent = r === 'ok' ? (kind === 'csv' ? (csvSep() === ';' ? 'Таблица сохранена. Откройте её в Excel: столбцы разделены точкой с запятой.' : 'Таблица сохранена. Откройте её в Excel: столбцы разделены запятой.') : 'Полная копия сохранена. Восстановить из неё всё можно здесь же, на любом устройстве.')
+  const msg = $('#j-msg'), d = todayKey(), csv = kind === 'csv', name = csv ? `lazy-gym-log-${d}.csv` : `${backupStem()}-${d}.json`;
+  const r = csv ? await saveFile(name, csvText(), 'text/csv') : await saveFile(name, JSON.stringify(backupObject()), 'application/json');
+  if (msg) msg.textContent = r === 'ok' ? (csv ? (csvSep() === ';' ? 'Таблица сохранена. Откройте её в Excel: столбцы разделены точкой с запятой.' : 'Таблица сохранена. Откройте её в Excel: столбцы разделены запятой.') : 'Полная копия сохранена. Восстановить из неё всё можно здесь же, на любом устройстве.')
+    : r === 'sent' ? `${savedWhere(name)} ${csv ? exportCsvHow() : 'Восстановить из этой копии всё можно здесь же, на любом устройстве.'}`
     : r === 'declined' ? 'Сохранение отменено.' : 'Сохранить файл не удалось.';
 }
+/* таблица для Excel скачана: чем разделены столбцы (журнал и замеры) */
+const exportCsvHow = () => csvSep() === ';' ? 'Откройте его в Excel: столбцы разделены точкой с запятой.' : 'Откройте его в Excel: столбцы разделены запятой.';
 /* ---------- восстановление из копии: сначала — что будет, и выбор для планов и настроек (Ксения 4) ---------- */
 let restorePending = null; /* {obj, cut, log, body, settings, heart, choice} */
 function importLog(file) {
