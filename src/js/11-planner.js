@@ -912,11 +912,19 @@ const KINDS = {
    3–4 тренировки в неделю, каждая крупная группа мышц дважды; у опытных по метаанализу больше всего прироста при двух
    тренировках группы в неделю; Grgic J., Schoenfeld B.J. et al., Sports Med 2018; 48:1207–1220 (аннотация): частота влияет на
    прирост максимума в многосуставных упражнениях (p < 0,001), в основном через объём. Число «два» — нижняя граница этих
-   рекомендаций; новичку и «Уже тренируюсь» — как раньше (вопрос владельцу в заметках 4.121) */
+   рекомендаций; новичку — как раньше, «Уже тренируюсь» — с 4.122 (strengthTwice ниже) */
 const TWICE_KINDS = new Set(['squat', 'hinge2', 'bench', 'vpush']);
 /* при 20–30 минутах на тренировку — один раз: в день входит три упражнения, и второй раз одного вида вытеснял первый раз другого
    (было бы: «Сила», 4 дня, 20–30 мин — неделя без жима лёжа) */
-const strengthTwice = () => S.goal === 'strength' && S.level === 'adv' && (S.format === 'classic' || S.format === 'superset') && S.dur !== 'short';
+/* 4.122 (решение владельца по ревью 4.121): и «Уже тренируюсь» — в неделе тренировок всего тела. ACSM 2009, раздел «Frequency»,
+   с. 693 (читал текст, категория B): «for progression to intermediate training, a frequency of 3–4 d·wk−1 be used (3 d if using a
+   total-body workout, 4 d if using a split routine thereby training each major muscle group twice)»; новичку — «train the entire
+   body 2–3 d·wk−1» (категория A), ему — как раньше. В неделе «Верх / низ» и «Жим / тяга / ноги» у «Уже тренируюсь» — как раньше:
+   каждая группа там и так работает дважды (сам сплит), а второй раз движения другим упражнением сдвигал объём недели — на общей
+   сетке недель две группы-недели уходили ниже шкалы («ноги» 9 из 10, приводящие 4,5 из 5 в «Верх / низ» ×4; generator.test.js,
+   число только убывает). tmpl — дни недели (buildProgram); без него — «есть ли такая неделя у этого уровня» */
+const strengthTwiceAt = () => S.goal === 'strength' && (S.format === 'classic' || S.format === 'superset') && S.dur !== 'short';
+const strengthTwice = tmpl => strengthTwiceAt() && (S.level === 'adv' || (S.level === 'mid' && (!tmpl || tmpl.every(t => DAY_T[t] && DAY_T[t].name === 'Всё тело'))));
 /* свои виды движения у «жима» и «тяги» вообще (pickExercises: квота дня) */
 const SIDE_KINDS = {push:['vpush', 'bench'], pull:['hrow', 'vpull']};
 const KIND_TEST = {
@@ -976,7 +984,8 @@ const UPPER_G = new Set(['chest', 'back', 'shoulders', 'biceps', 'triceps']);
 function dayExtra(G, count) {
   if (S.format === 'static' || isoLow() || [...G].some(g => LEG_G.has(g))) return [];
   const push = (G.has('chest') || G.has('shoulders')) && !G.has('back'), pull = G.has('back') && !G.has('chest') && !G.has('shoulders');
-  const out = [], at = S.mode === 'program' && typeof strengthTwice === 'function' && strengthTwice() ? 1 : 0;
+  /* дни «Жим» и «Тяга» бывают только в сплите — там «дважды» только у опытного (strengthTwice) */
+  const out = [], at = S.mode === 'program' && typeof strengthTwiceAt === 'function' && strengthTwiceAt() && S.level === 'adv' ? 1 : 0;
   if (push && G.has('shoulders') && count >= 4 + at) out.push('side');
   if (push && G.has('triceps') && count >= 5 + at) out.push('triIso');
   if (pull && count >= 4 + at) out.push('rear');
@@ -1308,7 +1317,7 @@ const FIXED_EQ = new Set(EQUIP.filter(e => e.cat !== 'free').map(e => e.id)), CI
 /* подходов упражнения для счёта недели — обычная неделя (без нагрузки, пика и разгрузки), с уступкой по времени; в круговой —
    круги (как в gvol) */
 function volSets(ex, E, dose, extra = 0, assist = false) {
-  if (S.format === 'circuit') { const c = GOALS[S.goal].circ; let r = c.rounds + (S.level === 'beg' ? -1 : S.level === 'adv' ? 1 : 0); if (dose && dose.s) r = Math.max(Math.min(2, r), Math.min(DOSE_MAX_ROUNDS, r + dose.s)); return Math.max(2, r); }
+  if (S.format === 'circuit') { const c = GOALS[S.goal].circ; let r = c.rounds + (S.level === 'beg' ? -1 : S.level === 'adv' ? 1 : 0); r = doseRounds(r, dose); return Math.max(2, r); }
   return applyDose(prescribe(ex, null, E, extra, {assist}), dose).sets;
 }
 /* Доводка объёма дня недельной программы подходами — как у методиста:
@@ -1523,7 +1532,7 @@ function buildPlanAt(ctx = {}) {
     if (ord.some(it => it.eqIds.some(id => FIXED_EQ.has(id)))) c.rest = Math.max(c.rest, CIRC_MOVE);
     let rounds = c.rounds + (S.level === 'beg' ? -1 : S.level === 'adv' ? 1 : 0);
     /* время на тренировку: кругов больше или меньше (не меньше двух и не больше шести) */
-    if (dose && dose.s) rounds = Math.max(Math.min(2, rounds), Math.min(DOSE_MAX_ROUNDS, rounds + dose.s));
+    rounds = doseRounds(rounds, dose); /* новичку — до четырёх кругов (4.122, 11j-duration.js) */
     /* разгрузка — 60% кругов (как подходов в классике: «примерно на 40% меньше») */
     if (week && week.deload) rounds = Math.round(rounds * 0.6);
     rounds = Math.max(2, rounds);
@@ -1699,7 +1708,7 @@ function buildProgram() {
   const pickGroups = t => fullT(t) ? dayGroups(t).concat(fullAll.filter(x => !dayGroups(t).includes(x))) : dayGroups(t);
   /* квота видов движения недели (weekKinds): день, куда вид движения назначен, — и последний подходящий день, если он так
      и не встал раньше */
-  const twice = strengthTwice() ? TWICE_KINDS : null;
+  const twice = strengthTwice(tmpl) ? TWICE_KINDS : null;
   const kinds = weekKinds(tmpl, dayGroups, twice, SCHEDULE[days]), metN = {}, chain = new Map();
   /* сколько раз вид должен встать за неделю: основные движения «Силы» у опытного — дважды, если для них есть два дня (strengthTwice) */
   const tgtOf = k => kinds.twice && kinds.twice.has(k) ? 2 : 1;
@@ -2433,7 +2442,7 @@ function headButtons() {
         <button type="button" class="btn" id="start-workout" aria-haspopup="dialog" aria-controls="workout-view"${hold ? ' aria-describedby="med-hold-h"' : ''}>${workoutStartHtml(w)}</button>
         ${S.mode === 'custom' ? '' : `<button type="button" class="btn btn-2" id="reroll">${ICON.dice}<span>Другой вариант</span></button>`}
         <button type="button" class="btn btn-2" id="plan-share">${ICON.share}<span>${'Поделиться планом'}</span></button>
-      </div>
+      </div>${typeof workoutEndPlanHtml === 'function' ? workoutEndPlanHtml(w) : ''}
       <p class="p-hint" id="copy-msg" role="status"></p>
       <div class="plan-qr" id="plan-qr" hidden></div>
       ${w.own ? `<p class="p-hint wk-own">${'Тренировка идёт по списку, с которого её начали.'}</p>` : ''}

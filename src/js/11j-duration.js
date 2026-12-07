@@ -43,6 +43,17 @@ ensureDur(S);
 /* время учитывается в собранной тренировке и неделе; в своём плане упражнения и подходы задал человек */
 function durationOf() { return S.mode !== 'custom' && DURATIONS[S.dur] ? DURATIONS[S.dur] : null; }
 /* подходы с уступкой: не меньше двух (и не больше, чем было, если было меньше), не больше шести; отдых — как был */
+/* 4.122 (решение владельца по ревью 4.121): новичку подбор по времени прибавлял подходы до пяти на упражнение (обычные четыре у
+   тяжёлой базы «Силы» и подход сверху; в круговой — пять кругов). ACSM, Ratamess et al., MSSE 2009; 41(3):687–708, с. 691
+   (читал текст, категория доказательности A): «It is recommended that one to three sets per exercise be used by novice individuals
+   initially». Решение владельца — «ограничить прибавку 3–4 подходами»: прибавка новичку — не выше четырёх подходов (кругов) на
+   упражнение; где обычных уже четыре (тяжёлая база «Силы»), прибавки нет. Пятый подход новичку больше не прибавляется ни в
+   классике, ни в суперсетах, ни кругом в круговой. Лишнее время — упражнением больше (до восьми, DOSE_BEG_MAX) или честной
+   строкой под планом «Новичку больше подходов не прибавляем: тренировка ≈N мин» (durationWarn: 'beg') */
+const BEG_DOSE_TOP = 4;
+const doseTop = (n, dose) => dose && dose.s > 0 && S.level === 'beg' ? Math.max(n, BEG_DOSE_TOP) : Infinity;
+/* круги круговой с уступкой по времени: не меньше двух и не больше шести; новичку прибавка — до четырёх кругов (BEG_DOSE_TOP) */
+function doseRounds(r, dose) { return dose && dose.s ? Math.max(Math.min(2, r), Math.min(DOSE_MAX_ROUNDS, doseTop(r, dose), r + dose.s)) : r; }
 function applyDose(rx, dose) {
   if (!dose || !dose.s) return rx;
   if (rx.static) {
@@ -50,8 +61,8 @@ function applyDose(rx, dose) {
     return {...rx, series, sets:series * STATIC.perSeries};
   }
   /* у тяжёлой базы — не выше потолка таблицы Прилепина (setsMax), у всех — не выше потолка упражнения (setsTop, 11-planner.js:
-     пять подходов многосуставного, четыре прицельного) */
-  return {...rx, sets:Math.max(Math.min(DOSE_MIN_SETS, rx.sets), Math.min(DOSE_MAX_SETS, rx.setsMax || DOSE_MAX_SETS, rx.setsTop || DOSE_MAX_SETS, rx.sets + dose.s))};
+     пять подходов многосуставного, четыре прицельного); новичку прибавка — до четырёх (BEG_DOSE_TOP) */
+  return {...rx, sets:Math.max(Math.min(DOSE_MIN_SETS, rx.sets), Math.min(DOSE_MAX_SETS, rx.setsMax || DOSE_MAX_SETS, rx.setsTop || DOSE_MAX_SETS, doseTop(rx.sets, dose), rx.sets + dose.s))};
 }
 
 /* Тренировка с учётом времени. Не задано, свой план или число упражнений передано явно — как раньше. */
@@ -62,7 +73,7 @@ function buildPlan(ctx = {}) {
   if (!fit) return buildPlanAt(ctx);
   const p = buildPlanAt({...ctx, count:fit.c, dose:fit.dose});
   /* «Подобрано N из M» не к месту: число упражнений выбрал подбор, а не человек */
-  if (p.items) { p.count = p.items.length; p.fit = {dur:S.dur, lo:D.lo, hi:D.hi, est:fit.m, ok:fit.m >= D.lo && fit.m <= D.hi, dose:fit.dose, why:fit.why || null, alt:fit.alt ?? null}; }
+  if (p.items) { p.count = p.items.length; p.fit = {dur:S.dur, lo:D.lo, hi:D.hi, est:fit.m, ok:fit.m >= D.lo && fit.m <= D.hi, dose:fit.dose, why:fit.why || null, alt:fit.alt ?? null, held:!!fit.held}; }
   return p;
 }
 /* Новичку неделя не выходит за шкалу 4–12 подходов на группу (volScale): при 4–5 тренировках по 45–60 мин подходов
@@ -79,8 +90,8 @@ function volOver(p, vol) {
    при равенстве — больше упражнений; не попал никто — ближайший к коридору. С потолком объёма недели (новичок) —
    только варианты в его пределах: в коридоре — как обычно, иначе самый длинный из них */
 function fitDuration(ctx, D) {
-  const all = [], capped = !!(ctx.vol && ctx.vol.cap), baseN = new Map();
-  let lostStations = false;
+  const all = [], capped = !!(ctx.vol && ctx.vol.cap), baseN = new Map(), baseM = new Map();
+  let lostStations = false, begHeld = false;
   const run = dose => {
     const got = [];
     for (const c of doseCounts()) {
@@ -101,7 +112,9 @@ function fitDuration(ctx, D) {
          неделю цикла — на подход меньше (таблица Прилепина, setsMax) */
       const mains = mainCompounds(p.items.map(it => it.ex)), mm = Math.min(99, ...p.items.filter(it => mains.has(it.ex)).map(it => it.rx.sets - (it.rx.setsMax ? 1 : 0)));
       const r = {c, dose, m:p.minutes, n:p.items.length, t:p.totalSets, mm, over:capped ? volOver(p, ctx.vol) : 0, cap:p.capped || p.trimmed, needOk};
-      if (!dose.s) baseN.set(c, r.n);
+      if (!dose.s) { baseN.set(c, r.n); baseM.set(c, r.m); }
+      /* прибавку новичку не дал потолок четырёх подходов (BEG_DOSE_TOP): тот же вариант не длиннее, чем без прибавки */
+      else if (dose.s > 0 && S.level === 'beg' && baseM.has(c) && r.m <= baseM.get(c)) begHeld = true;
       /* круговая: лишний круг не ценой станций — при потолке подходов за тренировку (sessionCap, 11-planner.js) каждый круг
          добавляет подход всем группам, и вместо круга из четырёх станций выходили две станции по шесть кругов */
       if (S.format === 'circuit' && dose.s > 0 && r.n < (baseN.get(c) ?? 0)) { lostStations = true; if (p.items.length < c) break; continue; }
@@ -154,10 +167,10 @@ function fitDuration(ctx, D) {
   const volCut = capped && near.m < D.lo && all.some(r => r.over > 0.2 && r.m > near.m);
   /* кончились упражнения: подбор дал меньше, чем просили, или уже наибольшее число упражнений */
   const ranOut = all.some(r => r.n < r.c) || near.n >= most;
-  const begTop = S.level === 'beg' && (near.n >= most || near.dose.s >= 1);
+  const begTop = S.level === 'beg' && (near.n >= most || near.dose.s >= 1 || begHeld);
   /* потолок подходов на группу за тренировку (sessionCap, 11-planner.js): упражнений и подходов больше не прибавляем */
   if (near.m > D.hi) return shorter ? {...near, why:'over', alt:shorter.m} : {...near, why:'long'};
-  return {...near, why:volCut ? 'begvol' : near.cap || lostStations || all.some(r => r.cap) ? 'cap' : begTop ? 'beg' : !ranOut && longer ? 'step' : 'few', alt:longer ? longer.m : null};
+  return {...near, why:volCut ? 'begvol' : near.cap || lostStations || all.some(r => r.cap) ? 'cap' : begTop ? 'beg' : !ranOut && longer ? 'step' : 'few', alt:longer ? longer.m : null, held:begHeld};
 }
 /* сколько упражнений показать в «Упражнений»: при заданном времени — сколько подобрано в открытой тренировке */
 function shownCount() {

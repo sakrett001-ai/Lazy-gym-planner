@@ -44,12 +44,26 @@ const OverlayBack = (() => {
     /* переход вперёд на ссылку плана (#plan=…, 11m-plan-link.js) — не «Назад»: окно (тренировка) остаётся, окно плана по
        ссылке откроется поверх (4.114, Ксения 3: экран тренировки закрывался сам) */
     if (e && !e.state && typeof location !== 'undefined' && String(location.hash).startsWith('#plan=')) return;
-    const top = stack.pop(); if (top) top.close();
+    const top = stack.pop(); if (top) { top.close(); return; }
+    /* окон нет — запись вкладки (view ниже): та вкладка, на которой была эта запись */
+    const v = e && e.state && e.state.lgView;
+    if (typeof v === 'string' && typeof showView === 'function') showView(v);
+  }
+  /* 4.122 (план, п. 4 — Вера 1): вкладки «План / Мышцы / Журнал» — в истории. Переход по вкладке нажатием кладёт запись {lgView};
+     системная «Назад» телефона возвращает на прошлую вкладку, а с первой — уходит, как и раньше (было: из «Журнала» «Назад» сразу
+     закрывала приложение). Своя запись — только у перехода нажатием человека (как у окон) и когда окон поверх нет: вкладки под
+     окном не переключают. У прежней записи страницы отмечается её вкладка — к ней «Назад» и вернёт */
+  function view(from, to) {
+    const h = H(); if (!h || from === to || stack.length || later.length || skip || !byHand()) return;
+    try {
+      if (!h.state || typeof h.state.lgView !== 'string') h.replaceState(Object.assign({}, h.state, {lgView:from}), '');
+      h.pushState({lgView:to}, '');
+    } catch (e) {}
   }
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('popstate', onPop);
     /* перезагрузка или возврат на страницу на записи окна: окна нет — запись не нужна */
     try { const h = H(); if (h && h.state && h.state.lgOverlay) { skip++; timer = setTimeout(settle, 1500); h.go(-Math.max(1, h.state.lgDepth | 0)); } } catch (e) {}
   }
-  return {open, closed, has:id => stack.some(x => x.id === id), state:() => ({stack:stack.map(x => x.id), skip, later:later.map(x => x.id)})};
+  return {open, closed, view, has:id => stack.some(x => x.id === id), state:() => ({stack:stack.map(x => x.id), skip, later:later.map(x => x.id)})};
 })();

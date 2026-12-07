@@ -157,6 +157,9 @@ function frMarksTap(t, A, open, root) {
   if (t.dataset.frFold) {
     const k = t.dataset.frFold, o = !open[k]; open[k] = o;
     t.setAttribute('aria-expanded', String(o)); const p = root.querySelector('#fr-fp-' + k); if (p) p.hidden = !o;
+    /* 4.122 (план, п. 7 — Артём 6): двойное касание раскрывало и тут же сворачивало — второе касание на том же месте в первые
+       0,5 с не считается (TapGuard, 00b-tap-guard.js); клавиатура и диктор не задеты */
+    if (typeof TapGuard === 'object') TapGuard.mark();
     return true;
   }
   if (t.dataset.frProtect) {

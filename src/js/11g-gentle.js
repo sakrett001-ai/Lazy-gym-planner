@@ -303,10 +303,18 @@ function gentleHtml() {
   const strict = protectOn(S).filter(id => STRICT_NOTE[id]), health = typeof ensureHealth === 'function' && ensureHealth(S).length > 0;
   const strictHtml = strict.length ? `<p>${esc(strict.map(id => STRICT_NOTE[id]).join(' '))}${!gentle && !health && typeof goalOverLine === 'function' ? ' ' + esc(goalOverLine()) : ''}</p>` : '';
   /* стоп-сигналы — один раз: при отметке «Здоровье» они в её плашке прямо над этой (Михаил Аркадьевич 14) */
-  return `<details class="gentle-box"${foldShut(ensureFold(S).gentle) ? '' : ' open'}><summary>Как заниматься бережно и когда остановиться</summary>${lead}${strictHtml}
+  return `<details class="gentle-box"${gentleShut() ? '' : ' open'}><summary>Как заниматься бережно и когда остановиться</summary>${lead}${strictHtml}
     <p><b>Боль в суставах во время упражнения</b> по шкале от 0 до 10: до 2 — продолжайте; 3–5 — можно, если к утру боль проходит и от недели к неделе не нарастает; больше 5 — остановитесь, уменьшите вес или амплитуду либо замените упражнение.</p>
     ${health ? '' : `<p class="gentle-stop">${HEART_STOP}</p>`}
     <p class="gentle-warn">Правило боли взято из лечения боли в ахилловом сухожилии, нагрузка — из рекомендаций для здоровых взрослых: это ориентир, а не лечение. После травмы или операции, при острой боли, отёке, онемении, ощущении нестабильности сустава — сначала к врачу или реабилитологу.</p></details>`;
+}
+/* свёрнута ли плашка: выбор человека, при крупном тексте — свёрнута (foldShut). 4.122 (план, п. 6 — Кира 3): после «Пропустить»
+   в первых вопросах она тоже свёрнута — над планом уже строка «Вы пропустили вопросы, поэтому план бережный» (frSkippedHtml),
+   а раскрытая плашка (≈660 px на телефоне 390 × 844) отодвигала первую карточку на третий экран. Свёрнута — не спрятана: заголовок
+   «Как заниматься бережно и когда остановиться» на виду, раскрыл — так и остаётся (f.gentle = 'open'). План и отбор упражнений
+   не меняются: бережный режим, «Что беречь» и «Здоровье» — как были */
+function gentleShut(f = ensureFold(S).gentle) {
+  return foldShut(f) || (f !== 'open' && !!S.frSkipped && S.goal === 'gentle' && S.mode !== 'custom');
 }
 /* беговая дорожка при «Коленях» и «Грыже диска»: шаг без бега (отчёт Елены, п. 14) — у бега есть фаза полёта и удар стопы:
    давление в диске при беге трусцой до 0,95 МПа против 0,5 стоя (Wilke et al. 1999); после пластики ПКС бег — только после
@@ -348,6 +356,6 @@ document.addEventListener('click', e => {
 document.addEventListener('toggle', e => {
   if (!e.target.classList || !e.target.classList.contains('gentle-box')) return;
   /* запоминается только то, что сменил человек: событие toggle приходит и после отрисовки уже раскрытого блока */
-  const shut = !e.target.open, f = ensureFold(S); if (shut === foldShut(f.gentle)) return;
+  const shut = !e.target.open, f = ensureFold(S); if (shut === gentleShut(f.gentle)) return;
   f.gentle = shut ? true : 'open'; saveSettings();
 }, true);

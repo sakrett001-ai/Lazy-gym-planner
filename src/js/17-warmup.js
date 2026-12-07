@@ -170,8 +170,10 @@ function gearDialogHtml() {
 }
 function openGear() {
   let d = $('#gear-view');
-  if (!d) { d = document.createElement('dialog'); d.id = 'gear-view'; d.className = 'gear-view'; document.body.appendChild(d); }
+  /* 4.122 (план, п. 4): своя запись в истории — системная «Назад» закрывает это окно, а не экран тренировки под ним (12d-back.js) */
+  if (!d) { d = document.createElement('dialog'); d.id = 'gear-view'; d.className = 'gear-view'; document.body.appendChild(d); d.addEventListener('close', () => { if (!d.open) OverlayBack.closed('gear'); }); }
   d.innerHTML = gearDialogHtml(); d.showModal();
+  OverlayBack.open('gear', () => { if (d.open) d.close(); });
   d.querySelector('form').addEventListener('submit', () => {
     const g = gearU(), bar = parseNum($('#gear-bar').value); if (bar > 0) g.bar = bar;
     /* «25, 20, 2,5»: запятая с пробелом, «;» и пробел разделяют блины, запятая внутри числа — десятичная */
