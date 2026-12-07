@@ -63,7 +63,8 @@ const musclesBin = fs.readFileSync(path.join(SRC, 'data', 'muscles.bin')), muscl
 const annyBin = fs.readFileSync(path.join(SRC, 'data', 'anny.bin')), annyB64 = annyBin.toString('base64');
 /* Иконки: адрес — по хэшу содержимого (?v=<sha256>), а не по версии сборки. Иконка не менялась — адрес прежний: браузер
    и сервис-воркер (sw.js берёт файл из кеша прежней версии) не скачивают ≈0,3 МБ иконок заново в каждом выпуске. */
-const ICON_FILES = ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
+/* 4.123 (Тимур 28): icon.svg убран — внутри была та же растровая картинка, ни страница, ни манифест на него не ссылались */
+const ICON_FILES = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 const iconUrl = Object.fromEntries(ICON_FILES.filter(f => fs.existsSync(path.join(SRC, f)))
   .map(f => [f, f + '?v=' + require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(SRC, f))).digest('hex').slice(0, 16)]));
 const ASSET_VERSION = VERSION + '-' + require('node:crypto').createHash('sha256').update([volumeSrc,cssSrc,jsSrc,bodySrc,pwaSrc,JSON.stringify(manifestSrc),read(path.join(SRC,'sw.js')),langSrc,read(path.join(__dirname,'i18n/en.json')),read(path.join(SRC,'data','search.json')),skeletonB64,musclesB64,annyB64].join('\n')).digest('hex').slice(0,12);
@@ -80,6 +81,10 @@ const RENDER = {
   anatomy:renderHash(...renderBase, jsFile('09bq-skeleton.js'), skeletonB64, jsFile('09br-muscles.js'), musclesB64)
 };
 const reset = `:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}`;
+/* Цвет полосы состояния (4.123, Тимур 30): фирменный синий #2347C8 — у иконки, кнопок (--accent) и theme_color манифеста: им ОС
+   красит то, что видно до открытия страницы (установка, запуск, список приложений). Пока страница открыта, полоса — цвета
+   страницы, светлой или тёмной темы (мета ниже; одно значение манифеста тему не различает). Так же в рамке Floot
+   (floot/components/Planner.tsx — мета #ECEFF3, floot/static/manifest.json — #2347C8) */
 const headMeta = L => `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">

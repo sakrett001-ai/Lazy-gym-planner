@@ -6,7 +6,7 @@
 .mv-gtools { position:sticky; top:-24px; z-index:2; margin:0 -24px; padding:12px 24px 10px; background:var(--surface); border-bottom:1px solid var(--line); display:grid; gap:10px; }
 .mv-gkinds { display:flex; flex-wrap:wrap; gap:6px; }
 .mv-gkinds button { border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 12px; min-height:38px; font:inherit; font-size:var(--fs-14); font-weight:600; }
-.mv-gkinds button small { font-weight:500; color:var(--muted); margin-left:2px; font-variant-numeric:tabular-nums; }
+.mv-gkinds button small { font-weight:500; font-size:var(--fs-12); color:var(--muted); margin-left:2px; font-variant-numeric:tabular-nums; }
 .mv-gkinds button:hover { border-color:var(--accent); }
 .mv-gkinds button.on { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
 .mv-gkinds button.on small { color:inherit; opacity:.8; }

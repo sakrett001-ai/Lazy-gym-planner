@@ -59,6 +59,9 @@
 /* 4.116 (Кира 13): пока свой шрифт логотипа не пришёл, запасной — жирный, как логотип в шапке, а не тонкий. У Russo One
    одно начертание (400): при font-weight 800 без синтеза (font-synthesis:none) он рисуется как есть, а запасной шрифт
    системы берёт своё жирное начертание. Сам шрифт логотипа страница загружает заранее (build.js: preload) */
+/* 4.123 (решение 9 плана 4.118): кот с гирей на заставке — векторный рисунок по иконке приложения (body.html), фон — фирменный синий;
+   в rem — растёт с настройкой шрифта */
+.bs-cat { display:block; width:6rem; height:6rem; }
 .bs-logo { margin:0; font:800 var(--fs-28)/1.1 var(--f-display); font-synthesis:none; letter-spacing:.02em; overflow-wrap:anywhere; }
 .bs-logo span { color:var(--mus-ink); }
 .bs-text { margin:0; font:500 var(--fs-16)/1.4 var(--f-body); }

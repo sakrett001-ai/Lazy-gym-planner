@@ -455,7 +455,7 @@ h1, h2, h3, h4 { text-wrap:balance; margin:0; }
 .c-head { display:flex; align-items:center; gap:8px; }
 .c-idx { font:400 var(--fs-22)/1 var(--f-display); color:var(--accent); }
 .c-type { font:500 var(--fs-12)/1 var(--f-body); color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:3px 5px; text-transform:uppercase; letter-spacing:.04em; }
-.c-name { font:600 var(--fs-18)/1.25 var(--f-body); }
+.c-name { font:600 var(--fs-16)/1.25 var(--f-body); }
 .c-eq { margin:0; font-size:var(--fs-14); color:var(--muted); }
 .rx { display:flex; align-items:baseline; gap:4px 12px; flex-wrap:wrap; margin-top:6px; }
 .rx-big { font:700 var(--fs-22)/1.1 var(--f-mono); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
