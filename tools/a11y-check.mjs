@@ -137,9 +137,10 @@ const CONTRAST = () => {
   const tokens = {};
   const probe = document.createElement('div'); document.body.append(probe);
   const col = v => { probe.style.color = `var(${v})`; return parse(getComputedStyle(probe).color); };
-  const TEXT = ['--ink', '--muted', '--faint', '--accent', '--hot', '--good', '--warn-ink'], BG = ['--bg', '--surface', '--surface-2', '--illus'];
+  const TEXT = ['--ink', '--muted', '--faint', '--accent', '--hot', '--good', '--warn-ink', '--mus-ink'], BG = ['--bg', '--surface', '--surface-2', '--illus'];
   const pairs = [...TEXT.flatMap(t => BG.map(b => [t, b, 4.5])), ['--accent-ink', '--accent', 4.5], ['--warn-ink', '--warn-bg', 4.5], ['--hot', '--hot-soft', 4.5], ['--good', '--good-soft', 4.5],
-    ['--ink', '--accent-soft', 4.5], ['--muted', '--accent-soft', 4.5], ['--faint', '--accent-soft', 4.5], ['--ink', '--hot-soft', 4.5], ['--muted', '--hot-soft', 4.5], ['--ink', '--mus-soft', 4.5], ['--muted', '--warn-bg', 4.5]];
+    ['--ink', '--accent-soft', 4.5], ['--muted', '--accent-soft', 4.5], ['--faint', '--accent-soft', 4.5], ['--ink', '--hot-soft', 4.5], ['--muted', '--hot-soft', 4.5], ['--ink', '--mus-soft', 4.5], ['--muted', '--warn-bg', 4.5],
+    /* 4.123: плашка «Здоровье» на жёлтом — текст, «Подробнее» (синим) и стоп-сигналы */ ['--ink', '--warn-bg', 4.5], ['--accent', '--warn-bg', 4.5]];
   for (const [t, b, need] of pairs) { const r = ratio(col(t), col(b)); tokens[`${t} на ${b}`] = [Math.round(r * 100) / 100, need]; }
   probe.remove();
   /* весь видимый текст (кроме выключенных кнопок — WCAG их не требует) */
