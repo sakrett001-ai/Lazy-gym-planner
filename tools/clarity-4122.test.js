@@ -130,6 +130,8 @@ test('картинка итога: на экране итога есть мес�
 const healthBox = (a, health, extra = '') => a.get(`(() => { S.goal = 'gentle'; S.medOk = undefined; ${extra} S.health = ${JSON.stringify(health)}; ensureHealth(S); return healthHtml(); })()`);
 const split = html => { const i = html.indexOf('<details class="hb-more"'); return {keep:html.slice(0, i), more:html.slice(i)}; };
 const lis = html => [...html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => m[1].replace(/&#39;|&rsquo;/g, '’'));
+/* абзац стоп-сигналов (4.123: первым абзацем плашки) */
+const stopP = html => { const m = html.match(/<summary>[^<]*<\/summary>\s*<p class="hb-stop">([\s\S]*?)<\/p>/); return m ? m[1].replace(/&#39;|&rsquo;/g, '’') : null; };
 
 test('«Здоровье»: всегда видны «посоветуйтесь с врачом» и стоп-сигналы; после операции, при беременности, головокружениях и лекарствах — их строки о враче, дурноте и сахаре', () => {
   const a = loadApp();
@@ -148,7 +150,9 @@ test('«Здоровье»: всегда видны «посоветуйтесь
   for (const [h, doctor, stop, keepAlso] of cases) {
     const html = healthBox(a, h), {keep, more} = split(html);
     assert(plain(keep).includes(doctor), h + ': врач — на виду');
-    assert.equal(lis(keep).at(-1), stop, h + ': стоп-сигналы — последним пунктом видимого');
+    /* 4.123 (Тимур 5, решение по плану 4.118): стоп-сигналы — первым абзацем под заголовком (было — последним пунктом видимого) */
+    assert.equal(stopP(keep), stop, h + ': стоп-сигналы — первым абзацем под заголовком');
+    assert(keep.indexOf('class="hb-stop"') < keep.indexOf('<p><b>'), h + ': стоп-сигналы — до «Вы отметили»');
     assert.equal(html.split(stop).length, 2, h + ': стоп-сигналы — один раз');
     for (const t of keepAlso) assert(lis(keep).includes(t), h + ': на виду — ' + t);
     if (!h.includes('meds')) assert(!html.includes(SUGAR), h + ': строки о сахаре нет');
@@ -168,7 +172,7 @@ test('«Здоровье»: ничего не потеряно — все пре
     meds:[get('BREATH_MED'), get('PULSE_MED'), get('MEDS_SUGAR'), get('MEDS_HEAT'), get('MEDS_BP'), get('HEART_STOP')],
     pregnant:[get('PREG_BREATH'), get('PREG_OUT'), 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', get('PREG_DR'), get('PREG_STOP')]};
   for (const [h, want] of Object.entries(all)) {
-    const html = healthBox(a, [h]), got = lis(html);
+    const html = healthBox(a, [h]), got = lis(html).concat(stopP(html) || []);
     for (const t of want) assert.equal(got.filter(x => x === t).length, 1, `${h}: ${t.slice(0, 50)}`);
   }
   const {more} = split(healthBox(a, ['heart']));

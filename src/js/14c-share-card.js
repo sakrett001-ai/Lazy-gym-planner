@@ -191,23 +191,23 @@ function cardTiles(sum) {
 async function cardFonts() {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) return;
   const sample = 'Тренировка Lazy Gym 0123456789';
-  try { await Promise.all(["400 60px 'Russo One'", "600 40px 'Golos Text'", "500 36px 'Golos Text'", "500 30px 'JetBrains Mono'"].map(f => document.fonts.load(f, sample))); } catch (e) {}
+  try { await Promise.all(["400 60px 'Russo One'", "600 40px 'Golos Text'", "500 36px 'Golos Text'", "500 28px 'Golos Text'"].map(f => document.fonts.load(f, sample))); } catch (e) {}
 }
 async function shareCardBlob(sum) {
   await cardFonts();
   const cv = document.createElement('canvas'); cv.width = CARD_W; cv.height = CARD_H;
   const g = cv.getContext('2d'); if (!g) return null;
-  const C = {bg:'#ECEFF3', card:'#FFFFFF', ink:'#141A23', muted:'#5B6574', line:'#DCE1E8', hot:'#C92723', accent:'#2347C8', good:'#1B7749', soft:'#E2F4EA'};
-  const DISP = "'Russo One', 'Arial Black', sans-serif", BODY = "'Golos Text', system-ui, sans-serif", MONO = "'JetBrains Mono', ui-monospace, monospace";
+  const C = {bg:'#ECEFF3', card:'#FFFFFF', ink:'#141A23', muted:'#5B6574', line:'#DCE1E8', cat:'#B24B00', accent:'#2347C8', good:'#1B7749', soft:'#E2F4EA'};
+  const DISP = "'Russo One', 'Arial Black', sans-serif", BODY = "'Golos Text', system-ui, sans-serif";
   const X = 72, W = CARD_W - 2 * X;
   g.fillStyle = C.bg; g.fillRect(0, 0, CARD_W, CARD_H);
   /* карточка */
   const round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   g.fillStyle = C.card; round(40, 40, CARD_W - 80, CARD_H - 80, 36); g.fill();
   g.textBaseline = 'alphabetic';
-  /* логотип: Lazy Gym Planner, «Gym» — красным, как в шапке приложения */
+  /* логотип: Lazy Gym Planner, «Gym» — оранжевым кота, как в шапке приложения (4.123, решение 9: красный — только опасное) */
   g.font = `400 52px ${DISP}`; let x = X;
-  for (const [t, c] of [['Lazy', C.ink], ['Gym', C.hot], ['Planner', C.ink]]) { g.fillStyle = c; g.fillText(t, x, 136); x += g.measureText(t).width + 2; }
+  for (const [t, c] of [['Lazy', C.ink], ['Gym', C.cat], ['Planner', C.ink]]) { g.fillStyle = c; g.fillText(t, x, 136); x += g.measureText(t).width + 2; }
   g.fillStyle = C.muted; g.font = `500 36px ${BODY}`; g.fillText(cardDate(sum.day), X, 214);
   g.fillStyle = C.ink; g.font = `400 64px ${DISP}`; g.fillText(cardFit(g, 'Тренировка завершена', W), X, 316);
   const title = cardClean(sum.title).trim();
@@ -253,7 +253,8 @@ async function shareCardBlob(sum) {
     const cap = 'Наведите камеру — откроется этот план'; g.fillStyle = C.muted; cardSize(g, cap, W - qp.size - 32, `500 {px}px ${BODY}`, 28, 18); g.fillText(cardFit(g, cap, W - qp.size - 32), X, CARD_H - 140);
   }
   /* адрес сайта рядом с кодом — мельче, чтобы не заходить на код (иначе код не читается) */
-  g.fillStyle = C.muted; g.font = `500 28px ${MONO}`; if (qp) cardSize(g, CARD_SITE, W - qp.size - 32, `500 {px}px ${MONO}`, 28, 16); g.fillText(CARD_SITE, X, CARD_H - 92);
+  /* адрес сайта — основным шрифтом: моноширинный — только для чисел (4.123, Тимур 9) */
+  g.fillStyle = C.muted; g.font = `500 28px ${BODY}`; if (qp) cardSize(g, CARD_SITE, W - qp.size - 32, `500 {px}px ${BODY}`, 28, 16); g.fillText(CARD_SITE, X, CARD_H - 92);
   return await new Promise(res => { try { cv.toBlob(b => res(b), 'image/png'); } catch (e) { res(null); } });
 }
 /* скачать картинку файлом: ссылка с download. 'ok' значит только «ссылка нажата»: скачал ли браузер, страница не узнает.

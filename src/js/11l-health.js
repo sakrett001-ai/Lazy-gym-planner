@@ -212,20 +212,25 @@ function healthTopic(t) {
 }
 /* строки, которые видны всегда: стоп-сигналы, «согласуйте с врачом», что делать при дурноте и при падении сахара */
 const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR;
+/* 4.123 (Тимур 5; решение по плану 4.118): стоп-сигналы — первым абзацем сразу под заголовком плашки, до «Вы отметили…»; затем
+   отмеченное и «спросите врача», остальное, что на виду, и «Подробнее». Слова прежние — меняется только порядок. Плашка — на жёлтых
+   токенах --warn-bg / --warn-ink, абзац стоп-сигналов — с красной чертой слева (красный — только опасное: 29-gentle.css) */
+const healthStop = t => t === HEART_STOP || t === PREG_STOP;
 function healthHtml() {
   const list = ensureHealth(S);
   if (!list.length) return '';
   /* до осмотра врача (боль в груди, обмороки) наверху — «не тренируйтесь»: о враче беременности — строкой, как раньше */
   const preg = list.includes('pregnant'), hold = medHold();
-  /* стоп-сигналы — последним пунктом видимого списка; при беременности — общий абзац с её признаками (PREG_STOP) */
+  /* стоп-сигналы (последний элемент tips) — первым абзацем плашки (4.123); при беременности — общий абзац с её признаками (PREG_STOP) */
   const tips = [preg && !list.includes('heart') ? PREG_BREATH : BREATH_MED].concat(list.some(id => PULSE_MED_MARKS.includes(id)) ? [PULSE_MED] : [], preg && hold ? [PREG_DOC] : [],
     [...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], preg ? PREG_STOP : HEART_STOP);
-  const keep = tips.filter(healthKeep), more = tips.filter(t => !healthKeep(t)), age = healthAgeAsk();
+  const stop = tips.find(healthStop), keep = tips.filter(t => healthKeep(t) && !healthStop(t)), more = tips.filter(t => !healthKeep(t)), age = healthAgeAsk();
   const topics = [...new Set(more.map(healthTopic).filter(Boolean).concat(age ? ['возраст'] : []))];
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
+    <p class="hb-stop">${esc(stop)}</p>
     <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
     ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
-    <ul class="hb-keep">${keep.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    ${keep.length ? `<ul class="hb-keep">${keep.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <details class="hb-more"${healthMore ? ' open' : ''}><summary>${topics.length ? 'Подробнее: {what}'.replace('{what}', topics.join(', ')) : 'Подробнее'}</summary>
     ${S.goal === 'gentle' ? `<p>${'Пока выбрана цель «Бережно» — лёгкий вес, медленно.'}</p>` : ''}${age ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}${more.length ? `<ul>${more.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details></details>`;

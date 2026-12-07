@@ -2385,6 +2385,9 @@ await (await import('./ui-check-4121b.mjs')).default({ browser, open, check, fak
 await (await import('./ui-check-4122a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 /* 4.122, часть Б: картинка итога (с «Поделиться», без него и в рамке, как на Floot), плашка «Здоровье», карточка «Компактно», журнал */
 await (await import('./ui-check-4122b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.123, часть А: вид — моноширинный только у чисел и без ложного полужирного, размеры из шкалы, красный — только опасное,
+   плашка «Здоровье» (стоп-сигналы первым абзацем) и бережная, кот на заставке загрузки */
+await (await import('./ui-check-4123a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
