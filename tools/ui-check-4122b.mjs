@@ -198,5 +198,13 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       await p.click('#fr-skip'); await p.waitForFunction(() => !document.querySelector('#first-run[open]'), null, { timeout: 10000 });
       check(await p.evaluate(() => !$('#fr-lang').checkVisibility() && $('a.lang').checkVisibility()), 'окно вопросов закрыто — кнопки языка в нём не видно, язык — в шапке');
     } finally { await c2.close(); }
+    /* английская сборка в русском браузере: «RU» с подписью «Русская версия» — как ссылка шапки (текста кириллицей нет) */
+    const c3 = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', firstRun: true });
+    try {
+      const p = await c3.newPage(); p.on('pageerror', e => errors.push(String(e)));
+      await p.goto('file://' + enFile); await p.waitForFunction(() => document.querySelector('#first-run[open]'), null, { timeout: 60000 });
+      const r = await p.evaluate(() => { const b = $('#fr-lang'); return { shown: b.checkVisibility(), text: b.textContent, title: b.title, lang: b.lang, head: $('a.lang').textContent }; });
+      check(r.shown && r.text === 'RU' && r.text === r.head && r.title === 'Русская версия' && r.lang === 'ru', `английская версия, первый запуск: «RU» в окне вопросов, как в шапке (${JSON.stringify(r)})`);
+    } finally { await c3.close(); }
   }
 }
