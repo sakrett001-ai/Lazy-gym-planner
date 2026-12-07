@@ -15,7 +15,7 @@ const plain = h => String(h).replace(/<[^>]+>/g, ' ').replace(/&#39;|&rsquo;/g, 
 function shareApp(lang, share) {
   const a = loadApp({lang});
   const el = {};
-  for (const id of ['#wv-share', '#wv-share-msg', '#wv-share-img']) el[id] = {textContent:'', hidden:true, src:'', removeAttribute(k) { if (k === 'src') this.src = ''; }};
+  for (const id of ['#wv-share', '#wv-share-msg', '#wv-share-img', '#wv-share-tip']) el[id] = {textContent:'', hidden:true, src:'', removeAttribute(k) { if (k === 'src') this.src = ''; }};
   const clicks = [], timers = [], made = [], revoked = [], shared = [];
   Object.assign(a.context.document, {querySelector:s => el[s] || null, body:{appendChild() {}},
     createElement:tag => ({tag, style:{}, click() { clicks.push({href:this.href, download:this.download}); }, remove() {}, setAttribute() {}, addEventListener() {}})});
@@ -65,8 +65,9 @@ test('картинка итога: без отправки файлов — «С
     /* владелец: не писать «сохранена», если не знаем */
     assert.doesNotMatch(msg, /сохранена/i);
     assert.equal(msg, 'Если браузер скачал картинку (lazy-gym-2026-12-07.png), она в папке «Загрузки» (на Android — «Мои файлы» или «Файлы» → «Загрузки»). '
-      + (touch ? 'Не нашли — нажмите на картинку ниже и подержите: телефон предложит сохранить её или отправить.' : 'Не нашли — щёлкните по картинке ниже правой кнопкой мыши и сохраните её.'));
+      + (touch ? 'Не нашли — сохраните картинку ниже долгим нажатием.' : 'Не нашли — сохраните картинку ниже правой кнопкой мыши.'));
     assert.equal(t.el['#wv-share-img'].hidden, false);
+    assert.equal(t.el['#wv-share-tip'].textContent, touch ? 'Нажмите на картинку и подержите — телефон предложит сохранить её или отправить.' : 'Сохранить картинку можно и так: щёлкните по ней правой кнопкой мыши.');
     /* ссылка не отзывается сразу после нажатия (отозванная ссылка срывает скачивание молча); новый итог — отзывается */
     assert.deepEqual(t.revoked, []);
     t.a.get(`shareSummarySet({day:'2026-12-08', n:1, worked:1, total:0, rows:[]})`);
@@ -76,8 +77,23 @@ test('картинка итога: без отправки файлов — «С
   const en = shareApp('en', null);
   en.a.context.matchMedia = () => ({matches:true});
   await en.a.get('shareCard()');
-  assert.equal(en.el['#wv-share-msg'].textContent, 'If your browser downloaded the picture (lazy-gym-2026-12-07.png), it’s in your Downloads folder (on Android: Files or My Files → Downloads). Can’t find it? Press and hold the picture below — your phone will offer to save or send it.');
+  assert.equal(en.el['#wv-share-msg'].textContent, 'If your browser downloaded the picture (lazy-gym-2026-12-07.png), it’s in your Downloads folder (on Android: Files or My Files → Downloads). Can’t find it? Save the picture below with a long press.');
+  assert.equal(en.el['#wv-share-tip'].textContent, 'Press and hold the picture — your phone will offer to save or send it.');
   assert.equal(en.el['#wv-share'].textContent, 'Save the summary picture');
+});
+
+test('картинка итога: без системного меню картинка с подсказкой видна сразу, как только нарисована, — до нажатия; с меню — нет', () => {
+  for (const [share, shown] of [[null, true], [() => undefined, false]]) {
+    const t = shareApp('ru', share);
+    t.a.context.matchMedia = () => ({matches:true});
+    t.a.get(`(() => { const b = shareBlob; shareBlob = null; shareReady(shareSum, b); })()`);
+    assert.equal(t.el['#wv-share-img'].hidden, !shown, share ? 'с меню' : 'без меню');
+    assert.equal(t.el['#wv-share-tip'].hidden, !shown);
+    if (shown) { assert.match(t.el['#wv-share-img'].src, /^blob:test\//); assert.equal(t.el['#wv-share-tip'].textContent, 'Нажмите на картинку и подержите — телефон предложит сохранить её или отправить.'); assert.equal(t.clicks.length, 0, 'ничего не скачано без нажатия'); }
+    /* картинка прошлого итога (итог сменился, пока рисовалась) — не показывается */
+    const u = shareApp('ru', null); u.a.get(`(() => { const b = shareBlob, old = shareSum; shareSummarySet({day:'2026-12-08', n:1, worked:1, total:0, rows:[]}); shareReady(old, b); })()`);
+    assert.equal(u.el['#wv-share-img'].hidden, true);
+  }
 });
 
 test('картинка итога: разрешение появилось потом (рамка Floot с web-share) — кнопка становится «Сохранить или отправить» сама, при следующем итоге', () => {
@@ -93,7 +109,7 @@ test('картинка итога: разрешение появилось по�
 
 test('картинка итога: на экране итога есть место для картинки крупно (alt — для диктора)', () => {
   const body = fs.readFileSync(path.join(root, 'src/body.html'), 'utf8');
-  assert.match(body, /id="wv-share-msg" class="wv-muted" role="status"><\/p><img id="wv-share-img" class="wv-share-img" alt="Картинка итога тренировки"[^>]* hidden>/);
+  assert.match(body, /id="wv-share-msg" class="wv-muted" role="status"><\/p><p id="wv-share-tip" class="wv-muted wv-share-tip" hidden><\/p><img id="wv-share-img" class="wv-share-img" alt="Картинка итога тренировки"[^>]* hidden>/);
   const css = fs.readdirSync(path.join(root, 'src/css')).map(f => fs.readFileSync(path.join(root, 'src/css', f), 'utf8')).join('\n');
   assert.match(css, /\.wv-share-img \{[^}]*-webkit-touch-callout:default/, 'долгое нажатие не отключено');
 });

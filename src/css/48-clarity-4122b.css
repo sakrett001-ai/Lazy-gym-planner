@@ -62,3 +62,7 @@ html[lang="en"] .seg-b b { -webkit-hyphens:auto; hyphens:auto; hyphenate-limit-c
 .h-list li:has(> .del-no) { grid-template-columns:86px minmax(0, 1fr) auto auto; }
 .h-del.del-no { color:var(--ink); }
 @container hlist (max-width:13rem) { .h-list li:has(> .del-no) { grid-template-columns:minmax(0, 1fr) auto auto; } }
+
+/* подсказка над картинкой итога (14c-share-card.js: shareImgShow) — как сохранить её долгим нажатием */
+.wv-share-tip { margin:12px 0 0; }
+.wv-share-tip[hidden] { display:none; }

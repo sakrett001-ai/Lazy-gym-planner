@@ -25,7 +25,10 @@
      файл, и картинка крупно под текстом: долгое нажатие на неё (на компьютере — правая кнопка мыши) сохраняет её или отправляет
      средствами самого браузера, и в рамке без разрешения тоже;
    · ссылка на картинку живёт до следующего итога, а не 1,5 с: скачивание по ссылке, которую уже отозвали, срывается молча
-     (FileSaver.js по той же причине держит ссылку 40 с).
+     (FileSaver.js по той же причине держит ссылку 40 с);
+   · где меню нет, картинка с подсказкой «нажмите и подержите» видна сразу, как только нарисована, а не только после нажатия
+     (координатор, 07.12.2026: у владельца — сайт Floot на Android, кнопка была «Сохранить картинку итога», то есть меню в рамке
+     не было; надёжно узнать, скачал ли телефон файл из рамки, нельзя — поэтому запасной путь — сразу).
    Что прочитано — в review/notes.md выпуска 4.122: спецификация Permissions Policy и Intent to Ship «web-share permission
    policy» (Chromium, M110: список по умолчанию — 'self', в чужих рамках share() — NotAllowedError), MDN «web-share», статья
    Chrome «New requirements for the Web Share API in third-party iframes», WebKit 275288 (iPhone: в приложении с главного
@@ -40,7 +43,13 @@ function shareSummarySet(sum) {
   /* 4.118 (Кира 8): ссылка на план этой тренировки — для QR-кода на картинке (14d-qr.js); готовится вместе с картинкой */
   if (shareSum && shareSum.link === undefined) { const obj = typeof dayLinkObject === 'function' ? dayLinkObject() : null; shareSum.link = obj ? planLinkUrl(obj).catch(() => null) : null; }
   paintShareButton();
-  if (shareSum) { const mine = shareSum; shareMaking = shareCardBlob(mine).then(b => { if (shareSum === mine) shareBlob = b; return b; }, () => null); }
+  if (shareSum) { const mine = shareSum; shareMaking = shareCardBlob(mine).then(b => { shareReady(mine, b); return b; }, () => null); }
+}
+/* картинка нарисована: без системного меню — сразу крупно, с подсказкой, как сохранить (запасной путь — не после нажатия) */
+function shareReady(sum, b) {
+  if (shareSum !== sum) return;
+  shareBlob = b;
+  if (b && !canShareFiles()) shareImgShow(shareUrlOf(b));
 }
 function canShareFiles() {
   try { return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function' && navigator.canShare({files:[new File([''], 'lazy-gym.png', {type:'image/png'})]}); }
@@ -57,18 +66,21 @@ function paintShareButton() {
 /* ссылка на картинку итога — одна на итог: для скачивания и для показа крупно; отзывается, когда итог сменился */
 function shareUrlOf(blob) { if (!shareUrl) try { shareUrl = URL.createObjectURL(blob); } catch (e) { shareUrl = null; } return shareUrl; }
 function shareUrlDrop() { if (shareUrl) try { URL.revokeObjectURL(shareUrl); } catch (e) {} shareUrl = null; }
-/* картинка крупно под кнопкой (запасной путь: долгое нажатие — «сохранить» или «поделиться» самого браузера); null — убрать */
+/* картинка крупно под кнопкой и над ней подсказка (запасной путь: долгое нажатие — «сохранить» или «поделиться» самого
+   браузера; на компьютере — правая кнопка мыши); null — убрать */
 function shareImgShow(url) {
-  const img = $('#wv-share-img'); if (!img) return false;
+  const img = $('#wv-share-img'), tip = $('#wv-share-tip'); if (!img) return false;
+  if (tip) { tip.hidden = !url; tip.textContent = url ? shareTipText(shareTouch()) : ''; }
   if (!url) { img.hidden = true; img.removeAttribute('src'); return false; }
   img.src = url; img.hidden = false; return true;
 }
+const shareTipText = touch => touch ? 'Нажмите на картинку и подержите — телефон предложит сохранить её или отправить.' : 'Сохранить картинку можно и так: щёлкните по ней правой кнопкой мыши.';
 /* касания (телефон, планшет) или мышь — от этого зависит, как сохранить показанную картинку */
 const shareTouch = () => { try { return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 /* Текст после скачивания: что браузер скачал, страница не знает — «если скачал, то там»; где искать на Android; что делать,
    если файла нет. r — 'ok' (ссылка нажата) или 'fail' (нажать не удалось); shown — картинка показана крупно */
 function shareSavedText(r, name, shown, touch) {
-  const keep = !shown ? '' : ' ' + (touch ? 'Не нашли — нажмите на картинку ниже и подержите: телефон предложит сохранить её или отправить.' : 'Не нашли — щёлкните по картинке ниже правой кнопкой мыши и сохраните её.');
+  const keep = !shown ? '' : ' ' + (touch ? 'Не нашли — сохраните картинку ниже долгим нажатием.' : 'Не нашли — сохраните картинку ниже правой кнопкой мыши.');
   if (r !== 'ok') return (shown ? 'Скачать картинку не получилось.' : 'Сохранить картинку не получилось.') + keep;
   return 'Если браузер скачал картинку ({name}), она в папке «Загрузки» (на Android — «Мои файлы» или «Файлы» → «Загрузки»).'.replace('{name}', name) + keep;
 }

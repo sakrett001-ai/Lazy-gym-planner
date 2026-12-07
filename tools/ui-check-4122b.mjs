@@ -21,6 +21,10 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     const p = await open(390, 844);
     await finish(p);
     const btn = await p.textContent('#wv-share');
+    /* координатор (07.12.2026): запасной путь — сразу, до нажатия: картинка и подсказка «нажмите и подержите» */
+    await p.waitForFunction(() => { const i = document.querySelector('#wv-share-img'); return i && !i.hidden && i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 });
+    const pre = await p.evaluate(() => ({ tip: $('#wv-share-tip').hidden ? '' : $('#wv-share-tip').textContent, msg: $('#wv-share-msg').textContent, below: $('#wv-share-img').getBoundingClientRect().top >= $('#wv-share-tip').getBoundingClientRect().bottom }));
+    check(/^(Нажмите на картинку и подержите|Сохранить картинку можно и так)/.test(pre.tip) && !pre.msg && pre.below, `итог без «Поделиться»: картинка и подсказка, как её сохранить, — сразу, до нажатия (${JSON.stringify(pre)})`);
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('#wv-share')]);
     await p.waitForFunction(() => { const i = document.querySelector('#wv-share-img'); return i && !i.hidden && i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 });
     const r = await p.evaluate(() => { const i = $('#wv-share-img'), b = i.getBoundingClientRect(), cs = getComputedStyle(i);
@@ -38,6 +42,7 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await p.evaluate(() => { window.__shared = []; navigator.canShare = d => !!(d && d.files && d.files.length); navigator.share = d => { window.__shared.push({ files: d.files.map(f => [f.name, f.type, f.size]), title: d.title }); return Promise.resolve(); }; });
     await finish(p);
     const btn = await p.textContent('#wv-share');
+    check(await p.evaluate(() => $('#wv-share-img').hidden && $('#wv-share-tip').hidden), 'итог с «Поделиться»: картинки крупно и подсказки нет — главное действие системное меню');
     let downloaded = false; p.on('download', () => { downloaded = true; });
     await p.click('#wv-share'); await p.waitForFunction(() => window.__shared.length > 0, null, { timeout: 10000 });
     const r = await p.evaluate(() => ({ shared: window.__shared, msg: $('#wv-share-msg').textContent, img: !$('#wv-share-img').hidden }));
