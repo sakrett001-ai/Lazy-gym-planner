@@ -10,6 +10,8 @@
      подход ищется во всех днях тренировки, сначала в сегодняшнем.
    · Время тренировки — сколько был открыт её экран: время в плане и между днями не идёт. Счёт от начала по часам после
      перерыва показывал бы «73 мин», а на следующий день — сутки.
+   · С 4.122 подходы, записанные сегодня в карточках плана, — тоже тренировка (wkPlanOnly), а «Завершить тренировку» закрывает
+     её раньше, чем сделаны все подходы (ended при done < total).
    Подход в журнале — LOG.data[id] = [{d, s:[…]}], номер подхода k — место в s (как в карточке плана). */
 const WK_DAY = /^\d{4}-\d\d-\d\d$/;
 /* сохранённое состояние → проверенное; в записях прежних версий дата — первым полем stamp, времени на экране нет (берётся
@@ -80,6 +82,28 @@ function wkPlanState(saved, {today, queue, data}) {
   const done = saved.done ?? c.done, total = saved.total ?? c.total;
   if (last !== today && done > 0) return {kind:'ask', day:last, done, total, can:c.done > 0 && c.done < c.total};
   return {kind:'start'};
+}
+/* 4.122 (владелец после тренировки 07.12.2026: подходы записаны в карточках плана, внизу идёт отдых, а главная кнопка — «Начать
+   тренировку →»): начатой тренировки нет (или она закончена в прошлый день), а сегодня в карточках этого плана уже записаны
+   подходы — это и есть идущая тренировка. 'continue' — «Продолжить тренировку →» и сколько сделано, 'done' — сделано всё;
+   null — сегодня по этому плану ничего не записано */
+function wkPlanOnly(queue, data, today) {
+  const c = wkCount(queue, s => wkSet(data, s.it.ex.id, s.k, [today]));
+  if (!c.done) return null;
+  return c.done < c.total ? {kind:'continue', ...c} : {kind:'done', ...c};
+}
+/* 4.122: куда входит «Продолжить тренировку» — в текущее упражнение, а не в первое: следующий несделанный подход после последнего
+   записанного у упражнения, которое сегодня начали позже других (session.at — когда начато, 13-log.js: todaySession); у записей
+   без отметки времени — после последнего записанного по порядку тренировки. Ничего не записано — первый несделанный.
+   {index, last} — подход, на который войти, и последний записанный (для «Исправить последнюю запись» и отдыха после него) */
+function wkCurrent(queue, data, days, value, skipped = []) {
+  let last = -1, lastAt = -Infinity;
+  queue.forEach((s, i) => {
+    if (!value(s)) return;
+    const ses = wkSession(data, s.it.ex.id, s.k, days), at = ses && Number.isFinite(ses.at) ? ses.at : 0;
+    if (at >= lastAt) { lastAt = at; last = i; }
+  });
+  return {index:wkFirstOpen(queue, last, value, skipped), last, at:lastAt};
 }
 /* минут на экране тренировки: spent — до этого открытия, openAt — когда открыт (0 — закрыт) */
 function wkMinutes(spent, openAt, now) { return Math.max(0, Math.floor((spent + (openAt > 0 ? Math.max(0, now - openAt) : 0)) / 60000)); }

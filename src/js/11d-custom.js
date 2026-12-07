@@ -754,6 +754,8 @@ document.addEventListener('change', e => {
     const next = {...cur}; if (r.clear) { delete next.kg; delete next.ku; } else { next.kg = r.kg.map(v => Math.round(v * 1e5) / 1e5); next.ku = wu(); }
     const ok = cleanCustomItem(next); if (!ok) return;
     items[s] = ok; planUndo = null;
+    /* вес плана вписан последним — он и в полях экрана тренировки (4.122, 14-workout-mode.js: workoutPlanKgSet) */
+    if (typeof workoutPlanKgSet === 'function') { const pi = plan && plan.items && plan.items.find(x => x.slot === s); workoutPlanKgSet(pi ? pi.ex.id : ok.id); }
     return customRerender(`[data-cp-kg="${s}"][data-k="${t.dataset.k || 0}"]`);
   }
   if (t.dataset.cpSs !== undefined) { const s = +t.dataset.cpSs; customSet(s, 'ss', t.checked ? null : false); return customRerender(`[data-cp-ss="${s}"]`); }

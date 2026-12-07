@@ -1990,6 +1990,9 @@ const fakeBluetooth = () => {
   await p.evaluate(() => document.querySelector('#gear-view').close());
   /* тренировка: подпись поля и прошлый раз — в фунтах */
   await p.click('#start-workout'); await p.waitForTimeout(250);
+  /* 4.122: подход отмечен в карточке и внизу идёт отдых — тренировка открывается на этом отдыхе («Продолжить тренировку»);
+     подпись поля — на экране подхода, к нему — «Перейти к подходу» */
+  if (await p.evaluate(() => !$('#wv-rest').hidden)) { await p.waitForTimeout(600); await p.click('#wv-continue'); await p.waitForTimeout(150); }
   const wv = await p.evaluate(() => ({ cap: $('#wv-weight-caption').textContent, hidden: $('#wv-weight-label').hidden }));
   check(wv.hidden || /lb/.test(wv.cap), `экран тренировки: «${wv.cap}»`);
   await p.evaluate(() => closeWorkout());
@@ -2374,6 +2377,10 @@ await (await import('./ui-check-4120b.mjs')).default({ browser, open, check, fak
 await (await import('./ui-check-4121a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 /* 4.121, часть Б: генератор — отдых по роли упражнения, суперсеты, «Сила» опытного дважды в неделю, строки «Нет: …», разгрузка */
 await (await import('./ui-check-4121b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.122, часть А: тренировка из плана — веса из плана на экране тренировки и обратно, «Продолжить тренировку» после подходов в
+   карточках, «Завершить тренировку» раньше 100 %; системная «Назад» (вкладки, «Чем заменить», «Больно», «Гриф и блины»), «Подберите
+   вес…» на экране подхода, плашка после «Пропустить», шаг 4 первых вопросов при 360 × 740 и 200 %, двойное касание «Что беречь?» */
+await (await import('./ui-check-4122a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

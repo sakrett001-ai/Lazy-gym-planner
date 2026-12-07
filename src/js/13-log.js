@@ -1653,6 +1653,9 @@ function rowErrClear(row) {
   row.querySelectorAll('.lt-err, .lt-hint').forEach(p => p.remove());
   row.querySelectorAll('[aria-invalid]').forEach(i => { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
 }
+/* последний подход, отмеченный в карточке ({id, k, at}): «Продолжить тренировку» входит к следующему после него, отдых внизу
+   плана продолжается на экране тренировки (4.122, 14-workout-mode.js: workoutFromPlan) */
+let planTick = null;
 /* sure — вес уже подтвердили («Записать» в вопросе о весе) */
 function tickSet(btn, sure) {
   const id = btn.dataset.tick, row = btn.closest('.lt-r');
@@ -1671,7 +1674,9 @@ function tickSet(btn, sure) {
     row.classList.remove('done'); btn.setAttribute('aria-pressed', 'false');
     for (const f of F) { if (f.kgIn) f.kgIn.value = ''; f.rIn.value = ''; }
     carryKgBox(row.closest('.c-log'));
-    logTouch(id); refreshHist(id); refreshSug(row.closest('.c-log'), it); return;
+    logTouch(id); refreshHist(id); refreshSug(row.closest('.c-log'), it);
+    if (typeof paintStartButtons === 'function') paintStartButtons();
+    return;
   }
   const got = F.map(f => readFields(f, it.ex)), bad = got.find(g => g.bad);
   if (bad) {
@@ -1696,6 +1701,9 @@ function tickSet(btn, sure) {
   carryKgBox(row.closest('.c-log'));
   logTouch(id); refreshHist(id); refreshSug(row.closest('.c-log'), it);
   if (other) { const card = row.closest('.card'); if (card) refreshCard(card); }
+  /* 4.122 (владелец, п. 2): подход записан в карточке — тренировка идёт: «Продолжить тренировку → 3 из 10», а не «Начать» */
+  planTick = {id, k, at:Date.now()};
+  if (typeof paintStartButtons === 'function') paintStartButtons();
   const total = it.rx.circ ? 0 : it.rx.sets;
   const doneN = s.s.filter(Boolean).length;
   if (!it.rx.circ) {
@@ -1903,6 +1911,11 @@ function histRepaint(id) {
   const card = document.querySelector(`.card[data-ex="${id}"]`); if (card) refreshCard(card);
 }
 
+/* вкладка «План / Мышцы / Журнал»: и по нажатию, и системной «Назад» (12d-back.js: OverlayBack.view, 4.122) */
+function showView(v) {
+  if (!['plan', 'atlas', 'journal'].includes(v)) return;
+  S.view = v; saveSettings(); renderSetup(); renderPlan(); window.scrollTo({top:0});
+}
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
@@ -1925,7 +1938,7 @@ document.addEventListener('click', e => {
   if (t.dataset.histUndo) { histUndo(t.dataset.histUndo); return; }
   if (t.id === 'jr-go') { restoreApply(); return; }
   if (t.id === 'jr-cancel') { restorePending = null; LOG.msg = 'Восстановление отменено — ничего не изменилось.'; renderJournalKeep('#j-msg'); return; }
-  if (t.dataset.view) { S.view = t.dataset.view; saveSettings(); renderSetup(); renderPlan(); window.scrollTo({top:0}); return; }
+  if (t.dataset.view) { if (typeof OverlayBack === 'object' && OverlayBack.view) OverlayBack.view(S.view, t.dataset.view); showView(t.dataset.view); return; }
   if (t.dataset.units) { S.units = t.dataset.units === 'lb' ? 'lb' : 'kg'; saveSettings(); if (S.view === 'journal') renderJournal(); else { renderSetup(); renderPlan(); } const b = document.querySelector(`[data-units="${S.units}"]`); if (b) b.focus(); return; }
   if (t.id === 'exp-csv') { exportLog('csv'); return; }
   if (t.id === 'exp-json') { exportLog('json'); return; }
