@@ -107,6 +107,18 @@ test('картинка итога: разрешение появилось по�
   assert.equal(t.a.get('canShareFiles()'), false);
 });
 
+test('картинка итога: тренировку завершили раньше — «7 из 10 подходов» на плитке и «2 из 4 подходов» у упражнения; сделано всё — как раньше', () => {
+  const sp = x => JSON.parse(JSON.stringify(x).replace(/\u00a0|\u202f/g, ' '));
+  const a = loadApp();
+  assert.deepEqual(sp(a.json(`cardTiles({min:19, n:7, of:10, worked:3, total:2100})`)), [['19', 'минут'], ['7', 'из 10 подходов'], ['3', 'упражнения'], ['2 100', 'объём, кг']]);
+  assert.deepEqual(a.json(`cardTiles({min:19, n:16, of:16, worked:4, total:0})`), [['19', 'минут'], ['16', 'подходов'], ['4', 'упражнения']]);
+  assert.deepEqual(a.json(`cardTiles({n:16, worked:4, total:0})`), [['16', 'подходов'], ['4', 'упражнения']], 'без числа из плана — как раньше');
+  assert.equal(a.get(`cardTiles({n:1, of:21, worked:1, total:0})[0][1]`), 'из 21 подхода');
+  assert.equal(a.get('cardSetsText(2, 4)'), '2 из 4 подходов'); assert.equal(a.get('cardSetsText(4, 4)'), '4 подхода'); assert.equal(a.get('cardSetsText(3)'), '3 подхода');
+  const en = loadApp({lang:'en'});
+  assert.equal(en.get(`cardTiles({n:7, of:10, worked:3, total:0})[0][1]`), 'of 10 sets'); assert.equal(en.get('cardSetsText(2, 4)'), '2 of 4 sets');
+});
+
 test('картинка итога: на экране итога есть место для картинки крупно (alt — для диктора)', () => {
   const body = fs.readFileSync(path.join(root, 'src/body.html'), 'utf8');
   assert.match(body, /id="wv-share-msg" class="wv-muted" role="status"><\/p><p id="wv-share-tip" class="wv-muted wv-share-tip" hidden><\/p><img id="wv-share-img" class="wv-share-img" alt="Картинка итога тренировки"[^>]* hidden>/);

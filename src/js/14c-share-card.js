@@ -148,7 +148,7 @@ function cardWrap(g, text, w, max = 2) {
    помещаются целиком. Строка, которая заходит на высоту QR-кода (qrTop), — уже (narrow). Не помещаются все и в мелком — сколько
    влезло и «и ещё N». Вернёт {L, items:[{y, h, w, one, lines, right, det, dpx}], more, end} */
 function cardRowsFit(g, rows, {top, bottom, W, narrow, qrTop, font}) {
-  const texts = rows.map(r => { const best = cardBestText(r.best, r.ex), sets = `${r.n} ${plural(r.n, 'подход', 'подхода', 'подходов')}`;
+  const texts = rows.map(r => { const best = cardBestText(r.best, r.ex), sets = cardSetsText(r.n, r.of);
     return {name:cardClean(r.name), right:best ? `${sets} · ${best}` : sets, det:best ? `${sets} · ${'лучший:'} ${best}` : sets}; });
   const make = (t, L, w) => {
     g.font = `500 ${L.name}px ${font}`;
@@ -176,6 +176,18 @@ function cardRowsFit(g, rows, {top, bottom, W, narrow, qrTop, font}) {
   const L = CARD_ROWS[CARD_ROWS.length - 1], p = place(L, bottom - 46);
   return {L, ...p, more:texts.length - p.items.length};
 }
+/* 4.122 (координатор: часть А добавила «Завершить тренировку» раньше): сделано не всё — «7 из 10 подходов», как в итоге на
+   экране («Выполнено 7 из 10 подходов…»), и у упражнения — «2 из 4 подходов». of — сколько было в плане (из workoutFinish:
+   итог — of, строки — r.of); нет его или сделано всё — как раньше, «7 подходов» */
+function cardSetsText(n, of) { return of > n ? doneOfText(n, of) : `${n} ${plural(n, 'подход', 'подхода', 'подходов')}`; }
+/* плитки итога: время, подходы («7» и «из 10 подходов», если сделано не всё), упражнения, объём */
+function cardTiles(sum) {
+  const tiles = [];
+  if (sum.min > 0) tiles.push([String(sum.min), plural(sum.min, 'минута', 'минуты', 'минут')]);
+  tiles.push([String(sum.n), sum.of > sum.n ? `${'из'} ${sum.of} ${plural(sum.of, 'подхода', 'подходов', 'подходов')}` : plural(sum.n, 'подход', 'подхода', 'подходов')], [String(sum.worked), plural(sum.worked, 'упражнение', 'упражнения', 'упражнений')]);
+  if (sum.total > 0) tiles.push([fmtTon(sum.total), `${'объём'}, ${wUnit()}`]);
+  return tiles;
+}
 async function cardFonts() {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) return;
   const sample = 'Тренировка Lazy Gym 0123456789';
@@ -201,10 +213,7 @@ async function shareCardBlob(sum) {
   const title = cardClean(sum.title).trim();
   if (title) { g.fillStyle = C.muted; g.font = `600 40px ${BODY}`; g.fillText(cardFit(g, title, W), X, 378); }
   /* итог: время, подходы, упражнения, объём — число целиком, размер — по ширине плитки (Майк 1) */
-  const tiles = [];
-  if (sum.min > 0) tiles.push([String(sum.min), plural(sum.min, 'минута', 'минуты', 'минут')]);
-  tiles.push([String(sum.n), plural(sum.n, 'подход', 'подхода', 'подходов')], [String(sum.worked), plural(sum.worked, 'упражнение', 'упражнения', 'упражнений')]);
-  if (sum.total > 0) tiles.push([fmtTon(sum.total), `${'объём'}, ${wUnit()}`]);
+  const tiles = cardTiles(sum);
   const gap = 20, tw = (W - gap * (tiles.length - 1)) / tiles.length, ty = 430, th = 170, pad = tiles.length > 3 ? 20 : 24;
   /* числа плиток — одним размером: самым крупным, при котором помещается каждое */
   const vpx = Math.min(...tiles.map(([v]) => cardSize(g, v, tw - 2 * pad, `400 {px}px ${DISP}`, 84, 36)));
