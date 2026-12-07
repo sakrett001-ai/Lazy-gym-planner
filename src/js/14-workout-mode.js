@@ -763,7 +763,7 @@ function workoutFinish(){
   const cnt=workoutCount(),part=cnt.done<cnt.total,planned=id=>workout.queue.filter(s=>s.it.ex.id===id).length;
   $('#wv-finish-text').textContent=(part?`Выполнено ${doneOfText(n,cnt.total)} в ${worked} ${plural(worked,'упражнении','упражнениях','упражнениях')}.`:`Выполнено ${n} ${plural(n,'подход','подхода','подходов')} в ${worked} ${plural(worked,'упражнении','упражнениях','упражнениях')}.`)+(total>0?` Объём — ${withW(fmtTon(total))}.`:'');
   Heart.finish();
-  $('#wv-summary').innerHTML=rows.map((r,i)=>`<p><span>${esc(r.name)}${r.swapped?` <small>${'заменено'}</small>`:''}</span><strong>${tons[i]>0?`<small>${withW(fmtTon(tons[i]))}</small>`:''}${!r.n&&r.skip?`<small>${'пропущено'}</small>`:part&&!r.swapped&&!r.skip&&r.n<planned(r.ex.id)?`${r.n} ${'из'} ${planned(r.ex.id)}`:r.n+' ✓'}</strong></p>`).join('');saveWorkout();workoutTick();
+  $('#wv-summary').innerHTML=rows.map((r,i)=>`<p><span>${esc(r.name)}${r.swapped?` <small>${'заменено'}</small>`:''}</span><strong>${tons[i]>0?`<small>${withW(fmtTon(tons[i]))}</small>`:''}${!r.n&&r.skip?`<small>${'пропущено'}</small>`:part&&!r.swapped&&!r.skip&&r.n<planned(r.ex.id)?`<small>${r.n} ${'из'} ${planned(r.ex.id)}</small>`:r.n+' ✓'}</strong></p>`).join('');saveWorkout();workoutTick();
   /* картинка итога для «Поделиться» (14c-share-card.js): дата, название, упражнения, подходы, объём — без пульса и веса тела */
   const wd=workout.days.length?workout.days[workout.days.length-1]:todayKey(),title=S.mode==='program'&&prog&&prog.days[S.day]?prog.days[S.day].name:titleFor();
   /* 4.116 (Кира 7, Руслан 21): и время тренировки, и лучший подход упражнения (14c-share-card.js: cardBest) */
