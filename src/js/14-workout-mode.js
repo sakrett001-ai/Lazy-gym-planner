@@ -354,7 +354,7 @@ function workoutShow(index){
   $('#wv-active').hidden=false;$('#wv-rest').hidden=true;$('#wv-finish').hidden=true;wvName('wv-title');
   $('#wv-title').textContent=it.name;$('#wv-exercise').value=ex.id;paintExerciseTools();
   $('#wv-set-label').textContent=setLabel(s);
-  $('#wv-equipment').textContent=it.eqLine;
+  $('#wv-equipment').textContent=it.eqLine;$('#wv-equipment').hidden=!it.eqLine;
   /* совет при грыже и «Пояснице» — там, где делают упражнение, под названием (4.119, Елена 6; 11g-gentle.js: discTip) */
   const tip=typeof discTip==='function'?discTip(ex):'';$('#wv-tip').textContent=tip;$('#wv-tip').hidden=!tip;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */

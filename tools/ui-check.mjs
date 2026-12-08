@@ -2392,6 +2392,9 @@ await (await import('./ui-check-4123a.mjs')).default({ browser, open, check, fak
 /* 4.123, часть Б: кнопка плана одной строкой, один вид «выбрано», три радиуса, главная кнопка синяя, поля и значки, точки суставов
    на «Манекене», «Закрыть ×» у окон, честный текст копий, значки на низком экране подхода */
 await (await import('./ui-check-4123b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.124, часть Б: мышцы тяг сверху и советы меток в разборе, подписи фаз становой, английский атлас (кардио, поиск «inner thigh»),
+   вид фигуры одной кнопкой на низком экране подхода, рамка полей */
+await (await import('./ui-check-4124b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

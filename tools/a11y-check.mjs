@@ -466,7 +466,63 @@ for (const cfg of [{ width: 206 }, { width: 260 }, { width: 390, font: 150 }, { 
   await ctx.close();
 }
 
+/* 10. Рамка полей ввода (WCAG 2.2, 1.4.11 «Контраст нетекстовых элементов»; 4.124, ревью 4.123 Б, вопрос 5): граница поля —
+   единственный признак поля (заливка белая, как вокруг), поэтому её цвет — не ниже 3 : 1 и к заливке поля, и к фону вокруг;
+   поле без рамки — заливкой 3 : 1 к фону. Выключенные поля — не в счёт (так в критерии), поле в фокусе — своей обводкой,
+   записанный подход (.lt-r.done) — нарочно без рамки, как текст (вид записанного; вопрос владельцу в заметках 4.124 Б).
+   Светлая и тёмная тема: параметры (места, веса), карточки «Подробно», журнал (замеры), разбор, атлас «Все упражнения»,
+   тренировка, окна «Гриф и блины», «В календарь», «Выгрузить план». */
+const FIELD_BORDERS = () => {
+  const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const a = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
+  const lum = ({ r, g, b }) => { const f = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const blend = (fg, bg) => ({ r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a + bg.g * (1 - fg.a), b: fg.b * fg.a + bg.b * (1 - fg.a), a: 1 });
+  const ratio = (x, y) => { const a = lum(x), b = lum(y); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+  const bgOf = el => {
+    const stack = [];
+    for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) { stack.push(c); if (c.a >= 1) break; } }
+    let bg = parse(getComputedStyle(document.body).backgroundColor);
+    for (let i = stack.length - 1; i >= 0; i--) bg = stack[i].a >= 1 ? stack[i] : blend(stack[i], bg);
+    return bg;
+  };
+  const scope = document.querySelector('dialog[open]') || document, out = [], seen = new Set(); let n = 0;
+  for (const el of scope.querySelectorAll('input, select, textarea')) {
+    if (/^(checkbox|radio|range|file|hidden|button|submit|reset|color|image)$/.test(el.type) || el.disabled || el === document.activeElement || el.closest('.lt-r.done')) continue;
+    if (!el.getClientRects().length || (el.checkVisibility && !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))) continue;
+    const cs = getComputedStyle(el), inner = bgOf(el), outer = bgOf(el.parentElement), w = parseFloat(cs.borderTopWidth), border = parse(cs.borderTopColor);
+    let k;
+    if (w >= .5 && cs.borderTopStyle !== 'none' && border && border.a > 0) { const b = blend(border, outer); k = Math.min(ratio(b, inner), ratio(b, outer)); }
+    else k = ratio(inner, outer);
+    n++;
+    if (k < 3 - .005) { const key = el.tagName + el.className + cs.borderTopColor; if (!seen.has(key)) { seen.add(key); out.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${el.className || ''} ${Math.round(k * 100) / 100}:1`); } }
+  }
+  return { n, low: out.slice(0, 10) };
+};
+for (const theme of ['light', 'dark']) {
+  const { ctx, page } = await open({ width: 390, theme });
+  await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+  let total = 0;
+  const steps = [
+    ['параметры', () => { S.fold = { setup: false }; regen(); }],
+    ['карточки «Подробно»', () => { setCardsView('full'); }],
+    ['журнал', SCREENS.journal],
+    ['разбор', SCREENS.detail],
+    ['атлас «Все упражнения»', SCREENS.gallery],
+    ['тренировка', SCREENS.workout],
+    ['окно «Гриф и блины»', () => { closeWorkout(); S.view = 'plan'; regen(); openGear(); }],
+    ['окно «В календарь»', () => { document.querySelector('dialog[open]')?.close(); openIcs(); }],
+    ['окно «Выгрузить план»', () => { document.querySelector('dialog[open]')?.close(); openPlanOut(); }],
+  ];
+  for (const [name, go] of steps) {
+    if (typeof go === 'function' && go.length) await go(page); else await page.evaluate(go);
+    await page.waitForTimeout(100);
+    const r = await page.evaluate(FIELD_BORDERS); total += r.n;
+    check(!r.low.length, `рамка полей (${theme}, ${name}): не ниже 3 : 1 к заливке поля и к фону вокруг — ${r.low.join('; ')}`);
+  }
+  check(total >= 15, `рамка полей (${theme}): проверено полей — ${total}`);
+  await ctx.close();
+}
+
 await browser.close();
 if (errors.length) console.error('Ошибки страницы:\n' + [...new Set(errors)].slice(0, 10).join('\n'));
 if (fails.length || errors.length) { console.error(`Проверка доступности: ${fails.length} замечаний`); for (const f of fails) console.error('  ✗ ' + f); process.exit(1); }
-console.log('Доступность: шрифт 150 и 200 % и масштаб 150 и 200 % без прокрутки вбок, наложений и обрезки (план, атлас, журнал, разбор, тренировка, отдых, шаги мастера первого запуска), подписи не мельче 12 px, контраст токенов и текста в светлой и тёмной теме, план без живой области и с коротким объявлением, имена кнопок с видимой надписью и упражнением, «Пиковая нагрузка» раскрывается кнопкой, «из 21 подхода», цели «легче · тяжелее», таймер отдыха при фокусе внизу, «+» на плитках атласа и выбор плана.');
+console.log('Доступность: шрифт 150 и 200 % и масштаб 150 и 200 % без прокрутки вбок, наложений и обрезки (план, атлас, журнал, разбор, тренировка, отдых, шаги мастера первого запуска), подписи не мельче 12 px, контраст токенов и текста в светлой и тёмной теме, рамка полей ввода не ниже 3 : 1 в обеих темах, план без живой области и с коротким объявлением, имена кнопок с видимой надписью и упражнением, «Пиковая нагрузка» раскрывается кнопкой, «из 21 подхода», цели «легче · тяжелее», таймер отдыха при фокусе внизу, «+» на плитках атласа и выбор плана.');

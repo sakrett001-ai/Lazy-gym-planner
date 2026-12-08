@@ -539,10 +539,15 @@ function propHas(ex, E) {
    решение владельца 8: отложить */
 const HOUSEHOLD = {towelrow:'полотенце и закрытая дверь', towelcurl:'полотенце', tablerow:'прочный стол', chairdip:'устойчивый стул',
   sissysquat:'дверной косяк для опоры', nordic:'опора для стоп или помощник'};
-function equipLine(ex, E) {
-  const ch = [...new Set(chosenEquip(ex, E).map(eqName))];
+/* Кардиотренажёр — само упражнение: «Беговая дорожка» под названием «Беговая дорожка» не повторяется (4.124, Майк 10:
+   в атласе и карточке было «Treadmill» и под ним «Treadmill»). В строке «нужно: …» (чего нет в этом месте) тренажёр
+   называется, как раньше: all — полный список. Пустая строка — инвентарь назван в названии. */
+const eqNamed = (ex, id) => ex.g === 'cardio' && (EQUIP.find(e => e.id === id) || {}).cat === 'cardio';
+function equipLine(ex, E, all = false) {
+  const ids = chosenEquip(ex, E), shown = all ? ids : ids.filter(id => !eqNamed(ex, id));
+  const ch = [...new Set(shown.map(eqName))];
   const opt = (ex.opt || []).filter(id => E.has(id)).map(id => eqName(id).toLowerCase() + ' по желанию');
-  if (!ch.length) return [HOUSEHOLD[ex.id] ? 'Нужно: {what}'.replace('{what}', HOUSEHOLD[ex.id]) : 'Без снаряжения'].concat(opt).join(' · ');
+  if (!ids.length) return [HOUSEHOLD[ex.id] ? 'Нужно: {what}'.replace('{what}', HOUSEHOLD[ex.id]) : 'Без снаряжения'].concat(opt).join(' · ');
   return ch.concat(opt).join(' · ');
 }
 /* группы упражнения: целевая и группы основных мышц (только для чтения: множество общее, считается один раз) */
@@ -2312,7 +2317,7 @@ function cardHtml(it, idx) {
     <div class="c-info">
       <div class="c-head"><span class="c-idx">${it.label}</span><span class="c-type">${ex.type === 'c' ? 'много мышц' : 'прицельное'}</span>${favButton(ex.id)}</div>
       <h3 class="c-name">${esc(it.name)}</h3>
-      <p class="c-eq">${esc(it.eqLine)}</p>
+      ${it.eqLine ? `<p class="c-eq">${esc(it.eqLine)}</p>` : ''}
       ${it.sub ? `<p class="c-sub"><b>Вместо: ${esc(exName(it.sub.from, effEquip(programEquip() || S.equip)))}</b>${it.sub.note ? ` · ${esc(it.sub.note)}` : ''}</p>` : ''}
       ${rxHtml(it)}
       ${meta.length ? `<p class="c-meta">${meta.join('<i>\u00a0·</i> ')}</p>` : ''}
