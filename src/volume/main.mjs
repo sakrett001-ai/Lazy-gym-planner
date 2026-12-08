@@ -399,7 +399,6 @@ export function createVolumeFigure(options){
   try{for(const v of views){if(v.closed)continue;if(!first&&sm?.enabled){sm.autoUpdate=false;sm.needsUpdate=false;}drawView(v);first=false;}}
   finally{if(sm)sm.autoUpdate=auto;}
  }
- /* размер ракурса — по его месту на странице; true — изменился */
  /* Кнопки поверх сцены (vo.overlays — элементы приложения): их прямоугольники в долях половины кадра [x0, y0, x1, y1], только
     те, что заходят на рисунок глубже OVERLAY_EDGE px (кнопка, лишь касающаяся края, не в счёт); с запасом OVERLAY_GAP px.
     Сменились — предустановка считается заново (если камеру не трогали) */
@@ -416,6 +415,7 @@ export function createVolumeFigure(options){
   }
   return out;
  }
+ /* размер ракурса — по его месту на странице (и кнопки поверх него); true — изменился */
  function measure(v){
   const rect=v.root.getBoundingClientRect(),w=Math.max(1,Math.min(1100,rect.width||620)),h=Math.max(1,Math.round(rect.height||w/(v.o.ratio||1.15)));
   const was=v.stale;v.stale=!v.root.isConnected;
