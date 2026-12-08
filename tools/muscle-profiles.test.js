@@ -191,8 +191,12 @@ test('labels and notes agree: profile vs working muscles, phrase case, lowering 
  for(const e of model.EX.filter(e=>!e.anim.muscleProfile&&!e.anim.hold&&e.g!=='cardio'&&!e.kind)){
   const n=p(e.id).notes.concentric;assert(!/, [А-ЯЁ]/.test(n),e.id+': no capitals mid-sentence: '+n);
   if(e.anim.eccFirst){assert.equal(p(e.id).notes.eccentric,'Мышцы контролируют опускание.',e.id);assert.match(p(e.id).notes.start,/^Верхняя точка/,e.id);assert.match(p(e.id).notes.end,/^Нижняя точка/,e.id);}
-  else assert.equal(p(e.id).notes.eccentric,'Мышцы контролируют возврат.',e.id);
+  /* 4.124 (замечание анатома 5): у упражнений с подписью фазы возврата «Опускание…» (становая, турецкий подъём) — и пояснение
+     про опускание; у остальных — прежнее «возврат» */
+  else assert.equal(p(e.id).notes.eccentric,/^Опускание/.test(model.get('phaseText')(e).labels[2])?'Мышцы контролируют опускание.':'Мышцы контролируют возврат.',e.id);
  }
+ for(const id of ['deadlift','kbdeadlift','kbtgu'])assert.equal(p(id).notes.eccentric,'Мышцы контролируют опускание.',id);
+ for(const id of ['bbcurl','latpullv','legext'])assert.equal(p(id).notes.eccentric,'Мышцы контролируют возврат.',id);
  /* в 0 % приседа подпись «Верхняя точка» (разворот без паузы) — пояснение берётся по ней */
  const goblet=ex('goblet'),f=motionFrame({it:{ex:goblet},durations:[3000,0,1000,0],clock:0});
  assert.equal(f.label,'Верхняя точка');assert.equal(f.turn,3);assert.match(muscleFrame(goblet.anim,f.t,f.turn).note,/^Верхняя точка/);

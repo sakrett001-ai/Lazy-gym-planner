@@ -2395,6 +2395,9 @@ await (await import('./ui-check-4123b.mjs')).default({ browser, open, check, fak
 /* 4.124, часть А: кадр — на низком экране подхода стопы, кисти с рукоятями и голова мимо кнопок поверх сцены; разбор по телу и
    снаряду с отдалением до всего тренажёра; «Сзади» у жима ногами — сверху за головой */
 await (await import('./ui-check-4124a.mjs')).default({ browser, check, file, errors });
+/* 4.124, часть Б: мышцы тяг сверху и советы меток в разборе, подписи фаз становой, английский атлас (кардио, поиск «inner thigh»),
+   вид фигуры одной кнопкой на низком экране подхода, рамка полей */
+await (await import('./ui-check-4124b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

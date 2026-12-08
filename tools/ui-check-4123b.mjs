@@ -8,7 +8,7 @@ const txt = s => (s || '').replace(/\s+/g, ' ').trim();
 /* цвет токена — так, как его считает браузер (rgb(...)) */
 const tokenColors = p => p.evaluate(() => {
   const d = document.createElement('div'); document.body.appendChild(d); const out = {};
-  for (const k of ['accent', 'accent-soft', 'accent-ink', 'line', 'surface', 'surface-2', 'hot', 'muted', 'ink']) { d.style.color = `var(--${k})`; out[k] = getComputedStyle(d).color; }
+  for (const k of ['accent', 'accent-soft', 'accent-ink', 'line', 'field-line', 'surface', 'surface-2', 'hot', 'muted', 'ink']) { d.style.color = `var(--${k})`; out[k] = getComputedStyle(d).color; }
   d.remove(); return out;
 });
 /* вид элемента: заливка, рамка, тень-рамка */
@@ -168,8 +168,9 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     const badR = Object.entries(bad).filter(([, v]) => v.length);
     check(!badR.length, `радиусы — только крупный, средний и малый (${Object.keys(bad).join(', ')}): ${JSON.stringify(badR)}`);
     const R = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--r-m').trim());
-    const badF = fields.filter(x => x.h < 44 || x.r !== R || x.bc !== T.line || x.bw !== 1 || (x.bg !== T.surface && !/lt-in/.test(x.sel)));
-    check(fields.length >= 15 && !badF.length, `поля ввода одного вида: высота от 44 px, рамка 1 px серая, средний радиус, белые (${fields.length}; не так: ${JSON.stringify(badF.slice(0, 3))})`);
+    /* 4.124 (ревью 4.123 Б, вопрос 6): рамка полей — свой токен --field-line, не ниже 3 : 1 (WCAG 1.4.11; 50-ui-4124b.css), а не --line карточек */
+    const badF = fields.filter(x => x.h < 44 || x.r !== R || x.bc !== T['field-line'] || x.bw !== 1 || (x.bg !== T.surface && !/lt-in/.test(x.sel)));
+    check(fields.length >= 15 && !badF.length, `поля ввода одного вида: высота от 44 px, рамка 1 px токеном рамки полей, средний радиус, белые (${fields.length}; не так: ${JSON.stringify(badF.slice(0, 3))})`);
     const badL = links.filter(x => x.color !== T.accent || x.td !== 'underline');
     check(links.length >= 3 && !badL.length, `ссылки одного вида: синие, подчёркнутые (${JSON.stringify(badL)})`);
     const badB = brows.filter(x => x.color !== T.muted || x.tt !== 'uppercase');

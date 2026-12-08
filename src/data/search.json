@@ -34,6 +34,7 @@
   "bbcurl": {"ru": ["сгибание рук со штангой"], "en": ["barbell biceps curl"]},
   "dbcurl": {"ru": ["сгибание рук с гантелями"], "en": ["dumbbell biceps curl"]},
   "hammer": {"ru": ["молотки", "хаммер"]},
+  "inclinecurl": {"ru": ["сгибание рук с гантелями на наклонной скамье"], "en": ["incline dumbbell curl"]},
   "skull": {"en": ["skull crusher", "French press", "JM press"]},
   "pushdown": {"ru": ["трицепс на блоке"], "en": ["pressdown", "cable triceps pushdown"]},
   "ohext": {"ru": ["французский жим сидя", "французский жим стоя"]},
@@ -96,7 +97,8 @@
   "glutes": {"ru": ["ягодичные"]},
   "quads": {"ru": ["квадры", "передняя поверхность бедра"], "en": ["quadriceps"]},
   "hams": {"ru": ["бицепс бедра", "задняя группа бедра"]},
-  "calves": {"ru": ["икроножные"], "en": ["calf"]}
+  "calves": {"ru": ["икроножные"], "en": ["calf"]},
+  "adductors": {"ru": ["внутренняя поверхность бедра", "внутренняя часть бедра"], "en": ["inner thigh", "inner thighs", "groin"]}
  },
  "muscles": {
   "obliques": {"ru": ["косые"]},
