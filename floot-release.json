@@ -2,20 +2,20 @@
   "schemaVersion": 1,
   "repository": "sakrett001-ai/Lazy-gym-planner",
   "sourceBranch": "main",
-  "sourceCommit": "db2c1f7bbc9a4894dab2345fd903c6441c85546a",
-  "version": "4.123.0",
+  "sourceCommit": "18f52c355e7160f5b80f54b97e9cd5c248c7fd5d",
+  "version": "4.124.0",
   "checks": "passed",
-  "builtAt": "2026-12-07T18:26:54.447Z",
+  "builtAt": "2026-12-08T21:50:07.736Z",
   "documents": {
     "ru": {
-      "path": "floot/releases/db2c1f7bbc9a4894dab2345fd903c6441c85546a/planner-ru.html",
-      "sha256": "8091c5497c65536119207bac9678fdc2d86ddf91d955c33bc1ab51ec5d8d69d9",
-      "bytes": 3963110
+      "path": "floot/releases/18f52c355e7160f5b80f54b97e9cd5c248c7fd5d/planner-ru.html",
+      "sha256": "957c306261c077e372d0d2583a9dfea055f0118e0bcf2437b6e3bedf2d63ba03",
+      "bytes": 3978826
     },
     "en": {
-      "path": "floot/releases/db2c1f7bbc9a4894dab2345fd903c6441c85546a/planner-en.html",
-      "sha256": "3a4abde76eb85d10ab7b6030070d679badb4bc61cee6c91cc711f911634e4ad2",
-      "bytes": 3818376
+      "path": "floot/releases/18f52c355e7160f5b80f54b97e9cd5c248c7fd5d/planner-en.html",
+      "sha256": "3ef191807a98cab996e4b105009f11d33ad46c3b2e0e8aa9091c6b6c42b4bff4",
+      "bytes": 3832846
     }
   }
 }
