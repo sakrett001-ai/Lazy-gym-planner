@@ -157,7 +157,11 @@ export function createCatalogScene(first){
  const light=(color,power,dir)=>{const l=new THREE.DirectionalLight(color,power);l.position.set(...dir);scene.add(l);scene.add(l.target);return l;};
  const key=light(...STUDIO.key),fill=light(...STUDIO.fill),rim=light(...STUDIO.rim);key.name='key-light';fill.name='fill-light';rim.name='rim-light';
  const floorTexture=radialTexture(...STUDIO.floor);
- const floor=mesh(scene,new THREE.PlaneGeometry(12,12),new THREE.MeshStandardMaterial({map:floorTexture,roughness:.94,metalness:0}),'floor');floor.rotation.x=-Math.PI/2;floor.position.y=-.014;floor.castShadow=false;floor.position.z=.6;
+ /* Пол — 40 × 40 м, световое пятно — по-прежнему на 12 м в середине (дальше — цвет края растяжки): с 4.124 свободная камера при
+    отдалении отъезжает (orbit.mjs) и стоит дальше 6 м от середины — край прежнего пола 12 × 12 м был виден полосой под сценой */
+ const FLOOR_SIZE=40,FLOOR_SPOT=12,floorGeometry=new THREE.PlaneGeometry(FLOOR_SIZE,FLOOR_SIZE),uv=floorGeometry.attributes.uv;
+ for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)-.5)*FLOOR_SIZE/FLOOR_SPOT+.5,(uv.getY(i)-.5)*FLOOR_SIZE/FLOOR_SPOT+.5);
+ const floor=mesh(scene,floorGeometry,new THREE.MeshStandardMaterial({map:floorTexture,roughness:.94,metalness:0}),'floor');floor.rotation.x=-Math.PI/2;floor.position.y=-.014;floor.castShadow=false;floor.position.z=.6;
  const floorGrid=fadingGrid(5,20,0x485b76,[0,-.01,1]);scene.add(floorGrid);
  /* тело — всегда манекен (src/volume/body.mjs): прежней запасной фигуры из колец и профилей больше нет */
  const mannequin=createMannequinBody(scene,first,{skin,joint,sole,mesh});

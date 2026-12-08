@@ -125,7 +125,8 @@ export function cameraPose(frame,v,aspect,o={}){
  const{fov}=viewOptions(o),a=axes(v.yaw,v.pitch),C=boxCenter(frame.box),r=reachRadius(C,sceneBox(frame)),d=eyeDistance(v,fov);
  const position=[0,1,2].map(i=>C[i]+d*a.back[i]+v.ox*a.right[i]+v.oy*a.up[i]);
  const pose={...a,position,zoom:lensZoom(v,fov),far:d+r+20};
- if(fov>0)return{...pose,fov,near:Math.max(.05,(d-r)*.5)};
+ /* ближняя плоскость — не дальше 1 м: отъехавшая при отдалении камера иначе срезала пол перед собой полосой внизу кадра */
+ if(fov>0)return{...pose,fov,near:Math.max(.05,Math.min(1,(d-r)*.5))};
  return{...pose,half:[v.s*aspect,v.s],near:.01};
 }
 /* точка мира — в доли половины кадра (−1…1 — в кадре) и глубину; для проверок и подписей */
