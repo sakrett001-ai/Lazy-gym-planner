@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {createCatalogScene,world,CAMERA_SETTINGS} from './scene.mjs';
 import {phaseMemory} from './muscles.mjs';
-import {PERSPECTIVE_FOV,FRAME_PAD,PRESET_MS,KEY_MS,KEY_YAW,KEY_PITCH,KEY_ZOOM,frameCollector,validFrame,presetView,presetAngles,cameraPose,projectPoint,viewLimits,rotateView,panView,zoomView,blendView,sameAngles,sameView,dragAngle} from './orbit.mjs';
+import {PERSPECTIVE_FOV,FRAME_PAD,PRESET_MS,KEY_MS,KEY_YAW,KEY_PITCH,KEY_ZOOM,frameCollector,validFrame,presetView,presetAngles,cameraPose,projectPoint,viewLimits,rotateView,panView,zoomView,blendView,sameAngles,sameView,dragAngle,clearView} from './orbit.mjs';
 import {attachOrbit} from './controls.mjs';
 
 let rendererUnavailable=false;
@@ -36,7 +36,7 @@ let boundsLoaded=false,boundsSave=0;
 const boundsBuild=()=>window.PODHOD_BUILD||null;
 function hashText(s){let h1=0x811c9dc5,h2=0x01000193;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,0x01000193);h2=Math.imul(h2^c,0x5bd1e995)^(h2>>>15);}return(h1>>>0).toString(36)+(h2>>>0).toString(36);}
 /* _view — рамка свободной камеры (orbit.mjs: коробка движения и кадры предустановок с перспективой) */
-const boundsValid=b=>b&&typeof b==='object'&&Object.entries(b).every(([k,e])=>k==='_view'||k==='_fade'||k==='_fadeLimbs'||k==='_fadeHands'||k==='_fadeMove'||e&&['minX','maxX','minY','maxY'].every(k=>Number.isFinite(e[k])));
+const boundsValid=b=>b&&typeof b==='object'&&Object.entries(b).every(([k,e])=>k==='_view'||k==='_fade'||k==='_fadeLimbs'||k==='_fadeHands'||k==='_fadeMove'||k==='_keys'||e&&['minX','maxX','minY','maxY'].every(k=>Number.isFinite(e[k])));
 function boundsGet(key){
  if(!boundsLoaded){
   boundsLoaded=true;
@@ -249,17 +249,25 @@ export function createVolumeFigure(options){
  /* та же выборка поз даёт и рамку свободной камеры (_view, orbit.mjs): коробку движения и кадры предустановок с перспективой.
     Кадры выборки — только точки (нормали кожи и областей рамке не нужны): рамка та же, считается быстрее */
  /* options.fit='held' — экран тренировки (4.117, Кира 9; решение владельца по 4.114): кадр свободной камеры — по телу и тому,
-    что держат руки (scene.HELD_ROLES), без рамы тренажёра: человек крупнее. Разбор, атлас и карточки — по всему, как раньше */
- const held=options.fit==='held';
+    что держат руки (scene.HELD_ROLES), без рамы тренажёра: человек крупнее. С 4.124 (Тимур 23: в разборе тренажёр целиком, а
+    человек мелкий) так же и в разборе — у любой свободной камеры (options.interactive), если fit не задан явно ('all' — по всему).
+    Рама тренажёра входит в коробку всей сцены (collect.extend): до неё свободную камеру можно отдалить. Ортографические камеры
+    карточек и атласа — по всему, как раньше */
+ const held=options.fit?options.fit==='held':!!options.interactive;
+ /* Ключевые точки движения (4.124, Андрей Викторович 3) — стопы, кисти с рукоятью, колени, голова в тех же 13 положениях: по
+    ним кадр предустановки обходит кнопки поверх сцены (options.overlays, orbit.mjs clearView). [x, y, z, радиус], мир, м */
+ const KEY_RADII={head:.12,gripL:.08,gripR:.08,handleL:.06,handleR:.06,toeL:.05,toeR:.05,heelL:.05,heelR:.05,ballL:.05,ballR:.05,knL:.07,knR:.07};
+ const keysOf=P=>Object.entries(KEY_RADII).filter(([k])=>Array.isArray(P[k])).map(([k,r])=>[...world(P[k]),r]);
+ let keyPoints=null;
  const fitKey=initial.exerciseId+'|'+hashText(JSON.stringify([initial.props,options.vectors]))+(held?'|held':''),savedBounds=boundsGet(fitKey);
  let fit=null;
- if(savedBounds&&Object.keys(scene.bounds).every(key=>savedBounds[key])&&validFrame(savedBounds._view,VIEW)&&Array.isArray(savedBounds._fade)&&Array.isArray(savedBounds._fadeLimbs)&&Array.isArray(savedBounds._fadeHands)&&savedBounds._fadeMove&&typeof savedBounds._fadeMove==='object'){for(const key of Object.keys(scene.bounds))Object.assign(scene.bounds[key],savedBounds[key]);fit=savedBounds._view;fadePoints=savedBounds._fade.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeLimbs=savedBounds._fadeLimbs.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeHands=savedBounds._fadeHands.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeMove=savedBounds._fadeMove;}
+ if(savedBounds&&Object.keys(scene.bounds).every(key=>savedBounds[key])&&validFrame(savedBounds._view,VIEW)&&Array.isArray(savedBounds._fade)&&Array.isArray(savedBounds._fadeLimbs)&&Array.isArray(savedBounds._fadeHands)&&Array.isArray(savedBounds._keys)&&savedBounds._fadeMove&&typeof savedBounds._fadeMove==='object'){for(const key of Object.keys(scene.bounds))Object.assign(scene.bounds[key],savedBounds[key]);fit=savedBounds._view;fadePoints=savedBounds._fade.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeLimbs=savedBounds._fadeLimbs.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeHands=savedBounds._fadeHands.map(p=>new THREE.Vector3(p[0],p[1],p[2]));fadeMove=savedBounds._fadeMove;keyPoints=savedBounds._keys;}
  else{
   const collect=frameCollector(SETTINGS,VIEW);
-  fadePoints=[];fadeLimbs=[];fadeHands=[];fadeMove={};
-  for(let i=0;i<=FIT_STEPS;i++){apply(i/FIT_STEPS,0,true);scene.includeBounds(undefined,collect.add,held?'held':undefined);if(lastPose&&i%FADE_EVERY===0){fadePoints.push(...fadeTargets(lastPose));fadeLimbs.push(...fadeLimbTargets(lastPose));fadeHands.push(...fadeHandTargets(lastPose));collectMovers(fadeMove);}}
+  fadePoints=[];fadeLimbs=[];fadeHands=[];fadeMove={};keyPoints=[];
+  for(let i=0;i<=FIT_STEPS;i++){apply(i/FIT_STEPS,0,true);scene.includeBounds(undefined,collect.add,held?'held':undefined,collect.extend);if(lastPose)keyPoints.push(...keysOf(lastPose));if(lastPose&&i%FADE_EVERY===0){fadePoints.push(...fadeTargets(lastPose));fadeLimbs.push(...fadeLimbTargets(lastPose));fadeHands.push(...fadeHandTargets(lastPose));collectMovers(fadeMove);}}
   fit=collect.data();
-  boundsSet(fitKey,{...Object.fromEntries(Object.entries(scene.bounds).map(([key,e])=>[key,{minX:round4(e.minX),maxX:round4(e.maxX),minY:round4(e.minY),maxY:round4(e.maxY)}])),...(fit?{_view:fit}:{}),_fade:fadePoints.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeLimbs:fadeLimbs.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeHands:fadeHands.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeMove:Object.fromEntries(Object.entries(fadeMove).map(([k,b])=>[k,b.map(round4)]))});
+  boundsSet(fitKey,{...Object.fromEntries(Object.entries(scene.bounds).map(([key,e])=>[key,{minX:round4(e.minX),maxX:round4(e.maxX),minY:round4(e.minY),maxY:round4(e.maxY)}])),...(fit?{_view:fit}:{}),_fade:fadePoints.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeLimbs:fadeLimbs.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeHands:fadeHands.map(v=>[Math.round(v.x*100)/100,Math.round(v.y*100)/100,Math.round(v.z*100)/100]),_fadeMove:Object.fromEntries(Object.entries(fadeMove).map(([k,b])=>[k,b.map(round4)])),_keys:keyPoints.map(p=>p.map(v=>Math.round(v*1e3)/1e3))});
  }
  /* вид фигуры с первого кадра (options.layers — кости и мышцы, как setLayers): без лишнего кадра манекена перед анатомией.
     Тогда и материалы прежней фигуры на этом рендерере отпускаются после кадра в нужном виде — их собранные программы
@@ -296,8 +304,10 @@ export function createVolumeFigure(options){
  function makeView(vroot,key,vo){
   const o=vo.interactive&&fit?{cam:PERSPECTIVE_FOV>0?new THREE.PerspectiveCamera(PERSPECTIVE_FOV,1,.05,40):new THREE.OrthographicCamera(-1,1,1,-1,.01,40),
    aspect:vo.ratio||1.15,v:null,go:null,free:false,user:false,basis:new THREE.Matrix4(),R:new THREE.Vector3(),U:new THREE.Vector3(),B:new THREE.Vector3()}:null;
-  const v={root:vroot,camera:key,o:vo,orbit:o,canvas:null,ctx:null,w:0,h:0,stale:true,pending:0,dirty:false,drawnAt:-1,closed:false,detach:null,observer:null};
-  const presetOf=k=>presetView(fit,k,o.aspect,VIEW);
+  const v={root:vroot,camera:key,o:vo,orbit:o,canvas:null,ctx:null,w:0,h:0,stale:true,pending:0,dirty:false,drawnAt:-1,closed:false,detach:null,observer:null,rects:null};
+  /* предустановка: кадр по движению; если поверх сцены кнопки (vo.overlays) — сдвинут и чуть отдалён так, чтобы стопы, кисти
+     и голова были мимо них (clearView) */
+  const presetOf=k=>{const p=presetView(fit,k,o.aspect,VIEW);return v.rects?.length&&keyPoints?.length?clearView(fit,p,o.aspect,keyPoints,v.rects,VIEW):p;};
   if(o){o.v=presetOf(key);vroot.dataset.orbit='';vroot.dataset.free='0';vroot.tabIndex=0;}
   /* положение камеры сейчас: во время перехода — по времени кадра; переход дошёл — он закончен */
   v.viewNow=()=>{
@@ -390,9 +400,27 @@ export function createVolumeFigure(options){
   finally{if(sm)sm.autoUpdate=auto;}
  }
  /* размер ракурса — по его месту на странице; true — изменился */
+ /* Кнопки поверх сцены (vo.overlays — элементы приложения): их прямоугольники в долях половины кадра [x0, y0, x1, y1], только
+    те, что заходят на рисунок глубже OVERLAY_EDGE px (кнопка, лишь касающаяся края, не в счёт); с запасом OVERLAY_GAP px.
+    Сменились — предустановка считается заново (если камеру не трогали) */
+ const OVERLAY_GAP=4,OVERLAY_EDGE=6;
+ function overlayRects(v,R){
+  if(!v.orbit||typeof v.o.overlays!=='function'||!R.width||!R.height)return null;
+  let list=[];try{list=v.o.overlays()||[];}catch(e){return null;}
+  const out=[];
+  for(const e of list){
+   const r=e?.getBoundingClientRect?.();if(!r||!(r.width>0&&r.height>0))continue;
+   if(Math.min(r.right,R.right)-Math.max(r.left,R.left)<OVERLAY_EDGE||Math.min(r.bottom,R.bottom)-Math.max(r.top,R.top)<OVERLAY_EDGE)continue;
+   const l=Math.max(r.left-OVERLAY_GAP,R.left),t=Math.max(r.top-OVERLAY_GAP,R.top),rr=Math.min(r.right+OVERLAY_GAP,R.right),b=Math.min(r.bottom+OVERLAY_GAP,R.bottom);
+   const f=x=>Math.round(x*1e3)/1e3;out.push([f((l-R.left)/R.width*2-1),f(1-(b-R.top)/R.height*2),f((rr-R.left)/R.width*2-1),f(1-(t-R.top)/R.height*2)]);
+  }
+  return out;
+ }
  function measure(v){
   const rect=v.root.getBoundingClientRect(),w=Math.max(1,Math.min(1100,rect.width||620)),h=Math.max(1,Math.round(rect.height||w/(v.o.ratio||1.15)));
-  const was=v.stale;v.stale=!v.root.isConnected;if(v.w===w&&v.h===h)return was&&!v.stale;
+  const was=v.stale;v.stale=!v.root.isConnected;
+  const rects=v.stale?v.rects:overlayRects(v,rect),moved=JSON.stringify(rects)!==JSON.stringify(v.rects);v.rects=rects;
+  if(v.w===w&&v.h===h){if(moved&&!v.stale){v.aspect(w/h);return true;}return was&&!v.stale;}
   v.w=w;v.h=h;v.aspect(w/h);
   if(v.canvas){const pr=renderer.getPixelRatio?.()||1,cw=Math.floor(w*pr),ch=Math.floor(h*pr);if(v.canvas.width!==cw)v.canvas.width=cw;if(v.canvas.height!==ch)v.canvas.height=ch;}
   return true;

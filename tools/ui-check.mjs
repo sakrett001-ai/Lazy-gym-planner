@@ -1011,8 +1011,8 @@ await page.close();
   check(w1.free && w1.label === 'Свободный ракурс' && w1.pressed === 0, `экран тренировки: сцена поворачивается, подпись «${w1.label}»`);
   await d.evaluate(() => closeWorkout());
   /* 4.117 (Кира 9; решение владельца по 4.114, п. 1): кадр экрана тренировки — по телу и снаряду, без рамы тренажёра. Жим ногами
-     «Сбоку»: голова, таз, кисти, колено и носки — в кадре, и человек на экране тренировки крупнее, чем в разборе того же ракурса
-     (кадр разбора — по всей сцене, он не меняется) */
+     «Сбоку»: голова, таз, кисти, колено и носки — в кадре. С 4.124 (Тимур 23) и кадр разбора — по телу и снаряду: в обоих человек
+     в кадре; что он крупнее, чем в кадре по всей сцене (как разбор был до 4.124), — ui-check-4124a.mjs (та же сцена с fit:'all') */
   const spanOf = w => d.evaluate(w => {
     const F = w === 'wv' ? workout.motion : detailMotion, R = F.it.ex.anim.catalogRig(0);
     const q = ['head', 'hip', 'handL', 'handR', 'knL', 'toeL', 'toeR'].map(k => F.f.projectWorld([R[k][0] / 100, (186 - R[k][1]) / 100, R[k][2] / 100]));
@@ -1025,7 +1025,7 @@ await page.close();
   await d.evaluate(() => { closeMotion(); S.customs = [{ id: 'fc', name: 'Камера', items: [{ id: 'legpresshigh' }] }]; S.custom = 'fc'; ensureCustoms(S); openCustom('fc'); regen(); startWorkout('legpresshigh'); workout.motion.paused = true; });
   await d.waitForFunction(() => document.querySelector('#wv-stage .volume-figure')?.dataset.orbit === '' && workout?.motion?.it.ex.id === 'legpresshigh', null, { timeout: 60000 });
   const fw = await spanOf('wv');
-  check(fd.cam === 'side' && fw.cam === 'side' && fw.inside && fw.span > fd.span * 1.3, `экран тренировки: кадр по телу и снаряду — в жиме ногами «Сбоку» человек крупнее, чем в разборе (${fd.span.toFixed(2)} → ${fw.span.toFixed(2)} кадра), и в кадре`);
+  check(fd.cam === 'side' && fw.cam === 'side' && fw.inside && fd.inside, `экран тренировки и разбор: кадр по телу и снаряду — в жиме ногами «Сбоку» человек в кадре (разбор ${fd.span.toFixed(2)}, тренировка ${fw.span.toFixed(2)} кадра)`);
   await d.evaluate(() => closeWorkout());
   await d.close();
 
@@ -2392,6 +2392,9 @@ await (await import('./ui-check-4123a.mjs')).default({ browser, open, check, fak
 /* 4.123, часть Б: кнопка плана одной строкой, один вид «выбрано», три радиуса, главная кнопка синяя, поля и значки, точки суставов
    на «Манекене», «Закрыть ×» у окон, честный текст копий, значки на низком экране подхода */
 await (await import('./ui-check-4123b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.124, часть А: кадр — на низком экране подхода стопы, кисти с рукоятями и голова мимо кнопок поверх сцены; разбор по телу и
+   снаряду с отдалением до всего тренажёра; «Сзади» у жима ногами — сверху за головой */
+await (await import('./ui-check-4124a.mjs')).default({ browser, check, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
