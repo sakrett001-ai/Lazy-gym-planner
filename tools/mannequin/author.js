@@ -38,6 +38,8 @@ function bakeOne(id, spec) {
   if (spec.dynamic) out.dynamic = spec.dynamic;
   if (spec.loop) out.loop = true;
   if (spec.laterality) out.laterality = spec.laterality;
+  /* views — наклон предустановок ракурсов для этого упражнения ({ back: −35 }: «Сзади» сверху; src/volume/scene.mjs cameraSettings) */
+  if (spec.views) out.views = spec.views;
   if (spec.loads) out.loads = spec.loads;
   return out;
 }

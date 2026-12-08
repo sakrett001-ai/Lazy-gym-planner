@@ -48,16 +48,9 @@ function motionFrame(F, clock=F.clock) {
   /* статодинамика: только рабочая часть амплитуды, без выпрямления и без провала */
   const part=F.it.rx&&F.it.rx.partial;if(part&&!F.it.ex.anim.loop&&!F.it.ex.anim.hold)t=part[0]+(part[1]-part[0])*t;
   const a = F.it.ex.anim;
-  let labels = a.eccFirst ? ['Опускание','Нижняя точка','Подъём','Верхняя точка'] : ['Рабочая фаза','Конечная точка','Возврат','Исходное положение'];
-  if (F.it.ex.id === 'kbswing' || F.it.ex.id === 'kbswing1') labels=['Мах вперёд','Верхняя точка','Замах назад','Исходное положение'];
-  /* скандинавские сгибания: t 0→1 — толчок руками и возврат вверх, главная работа бёдер — медленное опускание 1→0
-     (уступающая; профиль мышц — 09b-muscle-profiles.js) */
-  if (F.it.ex.id === 'nordic') labels=['Подъём','Верхняя точка','Опускание','Нижняя точка'];
-  if (F.it.ex.id === 'kbsnatch') labels=['Рывок','Фиксация над головой','Сброс в замах','Замах'];
-  if (F.it.ex.id === 'kbtgu') labels=['Подъём с пола','Стоя','Опускание на пол','Лёжа'];
-  if (F.it.ex.id === 'kbhalo') labels=['Вокруг головы вправо','За головой','Вокруг головы влево','Перед грудью'];
-  if (F.it.ex.id === 'kbclean') labels=['Взятие на грудь','Стойка','Сброс в замах','Замах'];
-  if (F.it.ex.id === 'deadlift' || F.it.ex.id === 'kbdeadlift') labels=['Подъём','Верхняя точка','Опускание','Исходное положение'];
+  /* подписи фаз — общие с пояснениями «Мышц по фазам» и кнопкой положения (09d-catalog-muscles.js: PHASE_TEXT, phaseText);
+     скандинавские сгибания: t 0→1 — толчок руками и возврат вверх, главная работа бёдер — медленное опускание 1→0 */
+  const labels = phaseText(F.it.ex).labels;
   /* точка разворота без паузы (4.110, замечание анатома 13): у приседа нижняя точка — граница двух фаз, и подпись прыгала —
      «Опускание» у ползунка, «Подъём» у кнопки «Конечная точка». Последние и первые 8 % фазы рядом с разворотом, где пауза
      короче 250 мс, подписаны самой точкой разворота */
@@ -437,6 +430,12 @@ function selectMotion(it, clock=0) {
   $('#mv-exercise').value=it.ex.id;
   $('#mv-tools').innerHTML=cpKeepHtml(it.ex.id,'mv');
   $('#mv-view').textContent=CAMERA3[motionCamera(it.ex)].label;
+  /* кнопка положения t = 1 — словами подписи этой точки (4.124, замечание анатома 5): у становой «Верхняя точка», у приседа
+     «Нижняя точка»; у удержаний и замкнутых циклов (там подписи по кругу) — прежняя «Конечная точка» */
+  const endPose=document.querySelector('[data-mv-pose="end"]');if(endPose)endPose.textContent=it.ex.anim.hold||it.ex.anim.loop?'Конечная точка':phaseText(it.ex).labels[1];
+  /* кнопка середины фазы возврата — словами этой фазы (4.124, то же замечание): у становой «Опускание», у приседа «Подъём», у махов
+     «Замах назад»; у остальных подпись фазы и так «Возврат» */
+  const backPose=document.querySelector('[data-mv-pose="return"]');if(backPose)backPose.textContent=it.ex.anim.hold||it.ex.anim.loop?'Возврат':phaseText(it.ex).labels[2];
   $('#mv-speed').value=String(motionPrefs.speed);$('#mv-joints').checked=!!motionPrefs[jointsPrefKey(figureView())];$('#mv-trace').checked=!!motionPrefs.trace;$('#mv-vectors').checked=!!motionPrefs.vectors;
   $('#mv-tempo').textContent=it.ex.anim.hold?'Удерживайте положение и дышите ровно.':it.ex.anim.timing||it.ex.g==='cardio'||it.ex.kind?'Ритм показан схематично. Замедление помогает разобрать движение.':it.rx.static?`Статодинамика: ${tempoWords(it.rx.tempo)}, без пауз; показана рабочая часть амплитуды — без выпрямления до конца и без расслабления внизу.`:tempoWords(it.rx.tempo)?`Темп по плану: ${tempoWords(it.rx.tempo)}. Скорость просмотра темп не меняет.`:'Темп — плавно, без рывков. Скорость просмотра темп не меняет.';
   const level={};it.ex.pri.forEach(m=>level[m]=1);it.ex.sec.forEach(m=>{if(!level[m])level[m]=.38;});

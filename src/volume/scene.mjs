@@ -32,11 +32,14 @@ export function facingYaw(pose){
    рабочей стороны (4.117, замечание анатома 12: в тяге гири в наклоне одной рукой «Сбоку» показывал свободную руку, рабочая
    была за корпусом). Ракурсы отражаются относительно направления человека: «Сбоку», «Под углом», «Сверху под углом» и
    «Сзади под углом» — с той стороны, где рабочая рука; «Спереди» и «Сзади» — прежние. Без стороны и с правой рабочей —
-   как раньше (камера «Сбоку» — справа от человека) */
-export function cameraSettings(yaw=0,side=null){
+   как раньше (камера «Сбоку» — справа от человека).
+   tilt — наклон отдельных предустановок для упражнения ({ back: −35 }, views в спецификации, 4.124): в жиме ногами «Сзади» на
+   уровне головы показывал спинку, голову и плечи, а колени и бёдра были за ними (Андрей Викторович 6); сверху за головой видно
+   работу ног */
+export function cameraSettings(yaw=0,side=null,tilt=null){
  const mirror=side==='L';
- if(!yaw&&!mirror)return CAMERA_SETTINGS;
- return Object.fromEntries(Object.entries(CAMERA_SETTINGS).map(([id,[y,e]])=>[id,[(mirror?-y:y)+yaw,e]]));
+ if(!yaw&&!mirror&&!tilt)return CAMERA_SETTINGS;
+ return Object.fromEntries(Object.entries(CAMERA_SETTINGS).map(([id,[y,e]])=>[id,[(mirror?-y:y)+yaw,Number.isFinite(tilt?.[id])?tilt[id]:e]]));
 }
 function frame(a,b,reference){
  const z=unit(sub(b,a));let x=sub(reference,z.map(v=>v*dot(reference,z)));
@@ -154,7 +157,11 @@ export function createCatalogScene(first){
  const light=(color,power,dir)=>{const l=new THREE.DirectionalLight(color,power);l.position.set(...dir);scene.add(l);scene.add(l.target);return l;};
  const key=light(...STUDIO.key),fill=light(...STUDIO.fill),rim=light(...STUDIO.rim);key.name='key-light';fill.name='fill-light';rim.name='rim-light';
  const floorTexture=radialTexture(...STUDIO.floor);
- const floor=mesh(scene,new THREE.PlaneGeometry(12,12),new THREE.MeshStandardMaterial({map:floorTexture,roughness:.94,metalness:0}),'floor');floor.rotation.x=-Math.PI/2;floor.position.y=-.014;floor.castShadow=false;floor.position.z=.6;
+ /* Пол — 40 × 40 м, световое пятно — по-прежнему на 12 м в середине (дальше — цвет края растяжки): с 4.124 свободная камера при
+    отдалении отъезжает (orbit.mjs) и стоит дальше 6 м от середины — край прежнего пола 12 × 12 м был виден полосой под сценой */
+ const FLOOR_SIZE=40,FLOOR_SPOT=12,floorGeometry=new THREE.PlaneGeometry(FLOOR_SIZE,FLOOR_SIZE),uv=floorGeometry.attributes.uv;
+ for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)-.5)*FLOOR_SIZE/FLOOR_SPOT+.5,(uv.getY(i)-.5)*FLOOR_SIZE/FLOOR_SPOT+.5);
+ const floor=mesh(scene,floorGeometry,new THREE.MeshStandardMaterial({map:floorTexture,roughness:.94,metalness:0}),'floor');floor.rotation.x=-Math.PI/2;floor.position.y=-.014;floor.castShadow=false;floor.position.z=.6;
  const floorGrid=fadingGrid(5,20,0x485b76,[0,-.01,1]);scene.add(floorGrid);
  /* тело — всегда манекен (src/volume/body.mjs): прежней запасной фигуры из колец и профилей больше нет */
  const mannequin=createMannequinBody(scene,first,{skin,joint,sole,mesh});
@@ -282,7 +289,7 @@ export function createCatalogScene(first){
   data.props.forEach((s,i)=>{propNodes[i].group.userData.role=s.role||'frame';if(!keep||!isStaticProp(s))updateProp(propNodes[i],s);});applyStress(options.stress?data.stress||[]:[]);scene.updateMatrixWorld(true);
   if(!keep)mergeStatic(data.props);
  }
- const settings=cameraSettings(facingYaw(first?.pose),first?.workSide);
+ const settings=cameraSettings(facingYaw(first?.pose),first?.workSide,first?.pose?.views);
  const cameras=Object.fromEntries(Object.entries(settings).map(([id,[yaw,elev]])=>{
   const y=yaw*Math.PI/180,e=elev*Math.PI/180,eye=[-Math.sin(y)*Math.cos(e),-Math.sin(e),Math.cos(y)*Math.cos(e)];
   const c=new THREE.OrthographicCamera(-1,1,1,-1,.01,30);c.position.fromArray(eye.map(v=>v*8));c.lookAt(0,0,0);c.updateMatrixWorld(true);return[id,c];
@@ -294,12 +301,13 @@ export function createCatalogScene(first){
  const under=(o,g)=>{for(let p=o;p;p=p.parent)if(p===g)return true;return false;};
  const offBody=o=>(annyShown?under(o,mannequin.group):under(o,anny.group));
  /* visit(x, y, z) — каждая точка рамки в мире (рамка свободной камеры разбора, orbit.mjs); pick='held' — в visit только тело
-    и детали HELD_ROLES (рамка экрана тренировки), рамки ортографических камер — по-прежнему по всему */
+    и детали HELD_ROLES (рамка разбора и экрана тренировки), рамки ортографических камер — по-прежнему по всему; rest(x, y, z) —
+    точки, которые pick в кадр не взял (рама тренажёра): по ним свободная камера знает всю сцену — до неё можно отдалить (4.124) */
  const heldMesh=o=>{for(let p=o;p&&p!==scene;p=p.parent)if(p.userData.role!==undefined)return HELD_ROLES.has(p.userData.role);return true;};
- function includeBounds(only,visit,pick){
+ function includeBounds(only,visit,pick,rest){
   const root=only==='body'?(annyShown?anny.group:mannequin.group):scene;
   let pass=true;
-  const add=p=>{if(pass)visit?.(p.x,p.y,p.z);for(const[id,c]of Object.entries(cameras)){const q=p.clone().applyMatrix4(c.matrixWorldInverse),e=bounds[id];e.minX=Math.min(e.minX,q.x);e.maxX=Math.max(e.maxX,q.x);e.minY=Math.min(e.minY,q.y);e.maxY=Math.max(e.maxY,q.y);}};
+  const add=p=>{if(pass)visit?.(p.x,p.y,p.z);else rest?.(p.x,p.y,p.z);for(const[id,c]of Object.entries(cameras)){const q=p.clone().applyMatrix4(c.matrixWorldInverse),e=bounds[id];e.minX=Math.min(e.minX,q.x);e.maxX=Math.max(e.maxX,q.x);e.minY=Math.min(e.minY,q.y);e.maxY=Math.max(e.maxY,q.y);}};
   root.traverse(o=>{if(!o.isMesh||!o.visible||o===floor||o.name==='dot-ring'||o.parent?.name==='joint-dots'||o.parent?.parent===stressGroup||o.userData.merged||o.userData.ghostTwin||offBody(o))return;
    pass=pick!=='held'||heldMesh(o);
    /* кожа Anny — сетка в стойке, скиннинг на видеокарте: её место в кадре — по точкам выборки (сцена, м) */

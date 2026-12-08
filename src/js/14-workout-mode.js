@@ -354,7 +354,7 @@ function workoutShow(index){
   $('#wv-active').hidden=false;$('#wv-rest').hidden=true;$('#wv-finish').hidden=true;wvName('wv-title');
   $('#wv-title').textContent=it.name;$('#wv-exercise').value=ex.id;paintExerciseTools();
   $('#wv-set-label').textContent=setLabel(s);
-  $('#wv-equipment').textContent=it.eqLine;
+  $('#wv-equipment').textContent=it.eqLine;$('#wv-equipment').hidden=!it.eqLine;
   /* совет при грыже и «Пояснице» — там, где делают упражнение, под названием (4.119, Елена 6; 11g-gentle.js: discTip) */
   const tip=typeof discTip==='function'?discTip(ex):'';$('#wv-tip').textContent=tip;$('#wv-tip').hidden=!tip;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */
@@ -1133,10 +1133,16 @@ function paintOrbitHint(F){
  const on=!!F?.f?.orbit&&!orbitHintSeen();el.hidden=!on;
  if(on)el.textContent=coarsePointer()?'Потяните вбок — повернуть, щипок — приблизить':'Потяните — повернуть, колесо — приблизить, двойной щелчок — вернуть ракурс';
 }
+/* Кнопки поверх сцены экрана подхода (подпись ракурса, вид фигуры, «Пауза», «Разобрать технику»): на низком экране они лежат
+   на углах рисунка (47-fit-4120.css), и кадр предустановки обходит их стопами, кистями и головой (4.124, src/volume/orbit.mjs
+   clearView). Всё, что в рамке сцены поверх #wv-stage; у панели кнопок — сами кнопки */
+function workoutOverlays(){
+ return [...document.querySelectorAll('.wv-stage-wrap > :not(#wv-stage)')].flatMap(e=>e.classList.contains('wv-figure-tools')?[...e.children]:[e]);
+}
 function mountWorkoutCameras(){
  if(!workout?.motion)return;
  const F=workout.motion,ex=F.it.ex,key=motionCamera(ex),m=motionFrame(F);
- disposeMotion(F);F.f=createMotionFigure(ex.anim,{has:F.it.has,ratio:1.15,t:m.t,label:F.it.name,camera:key,muscles:motionPrefs.muscles,memoBones:true,interactive:true,fit:'held',onCamera:paintWorkoutCamera,onGesture:orbitGesture,layers:workoutLayers(F)});F.f.setVectors(!!motionPrefs.vectors);
+ disposeMotion(F);F.f=createMotionFigure(ex.anim,{has:F.it.has,ratio:1.15,t:m.t,label:F.it.name,camera:key,muscles:motionPrefs.muscles,memoBones:true,interactive:true,fit:'held',overlays:workoutOverlays,onCamera:paintWorkoutCamera,onGesture:orbitGesture,layers:workoutLayers(F)});F.f.setVectors(!!motionPrefs.vectors);
  $('#wv-stage').replaceChildren(F.f.svg);$('#wv-cameras').innerHTML=cameraButtons(ex,key);$('#wv-cameras').hidden=!ex.anim.catalogCameras;
  $('#wv-angle').textContent=CAMERA3[key].label;configureMusclePanel('wv',F.it);configureStressPanel('wv',F);workoutFigure.pace.settle();applyWorkoutView(F);paintWorkoutMotion();
 }

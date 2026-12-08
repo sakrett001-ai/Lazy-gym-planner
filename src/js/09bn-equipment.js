@@ -532,6 +532,8 @@ function rig(entry){
   /* R.t — фаза повтора: по ней движется то, что не следует за телом (лента дорожки, BIND.treadBelt) */
   const R=poseAt(t);R.t=t;if(entry.loop)R.loop=true;
   R.props=build(entry.equipment||[],R);R.contacts=(entry.contacts||[]).map(c=>({...c}));R.exerciseBasis='mannequin';
+  /* наклон предустановок ракурсов упражнения (views в спецификации: { back: −35 }) — для сцены (src/volume/scene.mjs) */
+  if(entry.views)R.views=entry.views;
   return R;
  };
 }
