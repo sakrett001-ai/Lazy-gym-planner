@@ -3,6 +3,7 @@
    Порядок построения позы: корпус → опора (скамья, пол) → стопы → кисти со снарядом → равновесие с массой снарядов. */
 const { ctx } = require('../compose.js');
 const EQ = require('../../../src/js/09bn-equipment.js');
+const { BK, benchKneelRoot, benchKneel } = require('../bench-kneel.js');
 const S = ['L', 'R'];
 const once = f => { let v; return () => v ?? (v = f()); };
 const DB_KG = 10, KB_KG = 16;
@@ -596,20 +597,18 @@ module.exports = {
      Плечо отведено от корпуса на ~20°, чтобы гантель проходила сбоку от таза и бедра опорной ноги. */
   kickback: {
     keys: [0, .25, .5, .75, 1],
-    equipment: [{ type: 'flatBench', id: 'bench' }, { type: 'dumbbell', id: 'db', hand: 'L' }],
-    contacts: [{ body: 'kneeR', prop: 'bench:pad' }, { body: 'palmR', prop: 'bench:pad' }, { body: 'soleL', prop: 'floor' }, { body: 'gripL', prop: 'db' }],
+    equipment: [{ type: 'flatBench', id: 'bench', at: [0, 0, BK.benchZ] }, { type: 'dumbbell', id: 'db', hand: 'L' }],
+    contacts: [{ body: 'kneeR', prop: 'bench:pad' }, { body: 'shinR', prop: 'bench:pad' }, { body: 'palmR', prop: 'bench:pad' }, { body: 'soleL', prop: 'floor' }, { body: 'gripL', prop: 'db' }],
     gripRadius: { L: 1.6, R: 1.4 },
     pose(t, C) {
-      const { V } = C, q = C.base(), e = C.ease(t), a = 4 * C.D2R;
-      C.root(q, [9, 87.1, -20], [0, Math.sin(a), Math.cos(a)], [0, -Math.cos(a), Math.sin(a)]);
-      q.thoracic = [-3, 0, 0]; q.lumbar = [0, 0, 0]; q.neck = [-10, 0, 0];
+      const { V } = C, q = C.base(), e = C.ease(t);
+      benchKneelRoot(C, q, 4);
+      q.thoracic = [-3, 0, BK.thor]; q.lumbar = [0, 0, BK.lumbar]; q.neck = [-10, 0, 0];
       q.L.girdle = [-2, -8]; q.R.girdle = [0, 4];
-      /* бедро опорной на скамье ноги наклонено: колено на 20° позади таза, иначе стоящая нога не достаёт до пола */
-      const kb = 20 * C.D2R, kz = -24 - C.M.B.th * Math.sin(kb);
-      C.rootAtHip(q, 'R', [-1, 44 + 5.4 + C.M.B.th * Math.cos(kb), -24]);
-      C.kneel(q, 'R', [-1, 44, kz], [0, 0, -1], [0, 1, 0], { toes: 'flat', plantar: 44 });
+      /* опорные колено и голень на скамье (как в dbrow): tools/mannequin/bench-kneel.js */
+      benchKneel(C, q);
       let f = C.fk(q);
-      palmBest(C, q, 'R', [f.P.ghR[0] + 4, 44, f.P.ghR[2] + 12], [0, 1, 0], fan(C, [0, 1, 0], [.9, 0, 1], 10).filter(v => v[2] > .3), [[-.4, 0, -1], [-.6, .2, -1], [-.2, 0, -1], [-.8, 0, -.6]].map(v => V.unit(v)));
+      palmBest(C, q, 'R', [f.P.ghR[0] + 4, 44, f.P.ghR[2] + BK.palm], [0, 1, 0], fan(C, [0, 1, 0], [.9, 0, 1], 10).filter(v => v[2] > .3), [[-.4, 0, -1], [-.6, .2, -1], [-.2, 0, -1], [-.8, 0, -.6]].map(v => V.unit(v)));
       C.foot(q, 'L', [22, 0, -23], 0, V.unit([.3, 0, 1]), { forward: V.unit([.22, 0, 1]) });
       f = C.fk(q);
       const gh = f.P.ghL, lat = C.lat(q, 'L'), back = [0, 0, -1];

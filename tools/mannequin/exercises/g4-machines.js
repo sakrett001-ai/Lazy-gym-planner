@@ -211,6 +211,9 @@ function lpSled(L, pc, h = L.h) {
   for (const sg of [1, -1]) parts.push({ name: 'hornPost' + (sg > 0 ? 'L' : 'R'), kind: 'beam', a: [sg * 28, 7, lowEdge[2] + 62], b: [sg * 28, 21, lowEdge[2] + 62], w: 6, h: 6, mount: 'car' + (sg > 0 ? 'L' : 'R') });
   return parts;
 }
+/* «Сзади» у жима ногами — сверху за головой (4.124, Андрей Викторович 6): на уровне головы её и плечи видно на фоне платформы, а
+   бёдра и колени — за ними; с наклона 35° над головой видно, как сгибаются и разгибаются колени и идёт платформа */
+const LP_VIEWS = { back: -35 };
 /* жим ногами со стопами, сдвинутыми вдоль платформы на shift см (+ — к верхнему краю); kTop, kBot — угол в колене
    в верхней и нижней точке. Подушечки уходят от поверхности направляющих на shift·cos 25°, вдоль направляющих —
    на shift·sin 25° (это поглощает положение платформы, которое подбирается по углу в колене). */
@@ -224,6 +227,7 @@ function lpFeetSpec(shift, kTop, kBot) {
   });
   return {
     keys: [0, .25, .5, .75, 1],
+    views: LP_VIEWS,
     equipment: (() => { const L = LP(); return [L.machine, { type: 'g4sled', id: 'sled', rail: [V3(L.R0, L.d, -10), V3(L.R0, L.d, 186)], up: L.nu, bind: { mix: ['ballL', 'ballR'] }, mountTo: 'lp:railL', parts: lpSled(L, pc, h) }]; })(),
     contacts: [{ body: 'buttocks', prop: 'lp:seat' }, { body: 'back', prop: 'lp:back' }, { body: 'soleL', prop: 'sled:plate' }, { body: 'soleR', prop: 'sled:plate' },
       { body: 'gripL', prop: 'lp:handleL' }, { body: 'gripR', prop: 'lp:handleR' }],
@@ -1079,6 +1083,7 @@ module.exports = {
      работает голеностоп. t=0 — пятки опущены ниже края (растяжение), t=1 — платформа выжата носками. */
   lpcalf: {
     keys: [0, .25, .5, .75, 1],
+    views: LP_VIEWS,
     equipment: (() => { const L = LP(); return [L.machine, { type: 'g4sled', id: 'sled', rail: [V3(L.R0, L.d, -10), V3(L.R0, L.d, 186)], up: L.nu, bind: { mix: ['ballL', 'ballR'] }, mountTo: 'lp:railL', parts: lpSled(L, 26, LPC_H) }]; })(),
     contacts: [{ body: 'buttocks', prop: 'lp:seat' }, { body: 'back', prop: 'lp:back' }, { body: 'soleL', prop: 'sled:plate' }, { body: 'soleR', prop: 'sled:plate' },
       { body: 'gripL', prop: 'lp:handleL' }, { body: 'gripR', prop: 'lp:handleR' }],

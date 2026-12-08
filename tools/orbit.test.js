@@ -201,7 +201,7 @@ test('one-arm exercises: side presets look from the working arm',async()=>{
 /* 4.117 (Кира 9; решение владельца по 4.114, п. 1): кадр экрана тренировки — по телу и тому, что держат руки
    (scene.includeBounds(…, 'held'), main.mjs: fit:'held'), без рамы тренажёра. Тело и снаряд — в кадре во всех 25 положениях
    при каждой предустановке и пропорциях сцены экрана подхода; человек в тренажёре заметно крупнее, чем в кадре по всей
-   сцене (разбор и атлас его не меняют); без тренажёра — не мельче. */
+   сцене; без тренажёра — не мельче. С 4.124 так же и разбор (tools/atlas-4124a.test.js: отдаление — до всего тренажёра). */
 test('workout frame: the body and what the hands hold stay in every preset frame in all 25 poses; in machines the person is much larger than in the whole-scene frame',async()=>{
  const{O,S,m}=await setup();
  const{catalogVolumeData,muscleColor}=m.get('({catalogVolumeData,muscleColor})');
