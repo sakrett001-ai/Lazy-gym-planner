@@ -41,8 +41,15 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     }
     await motion('deadlift');
     await p.evaluate(() => document.querySelector('[data-mv-pose="return"]').click());
-    const back = await p.evaluate(() => ({ label: document.querySelector('#mv-phase').textContent, note: document.querySelector('#mv-muscle-note').textContent }));
-    check(back.label === 'Опускание' && back.note === 'Мышцы контролируют опускание.', `разбор становой: при опускании — «Мышцы контролируют опускание.» (${JSON.stringify(back)})`);
+    const back = await p.evaluate(() => ({ btn: document.querySelector('[data-mv-pose="return"]').textContent, label: document.querySelector('#mv-phase').textContent, note: document.querySelector('#mv-muscle-note').textContent }));
+    check(back.btn === 'Опускание' && back.label === 'Опускание' && back.note === 'Мышцы контролируют опускание.', `разбор становой: кнопка середины опускания, подпись и пояснение — «Опускание» (${JSON.stringify(back)})`);
+    /* кнопка середины фазы возврата — той же подписью, что над рисунком в этот момент */
+    for (const [id, want] of [['squat', 'Подъём'], ['bbcurl', 'Возврат'], ['kbswing', 'Замах назад']]) {
+      await motion(id);
+      await p.evaluate(() => document.querySelector('[data-mv-pose="return"]').click());
+      const r = await p.evaluate(() => ({ btn: document.querySelector('[data-mv-pose="return"]').textContent, label: document.querySelector('#mv-phase').textContent }));
+      check(r.btn === want && r.label === want, `разбор, ${id}: кнопка середины возврата и подпись фазы — «${want}» (${JSON.stringify(r)})`);
+    }
     await p.close();
   }
 
