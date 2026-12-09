@@ -19,6 +19,15 @@ const ScreenAwake=(()=>{
 })();
 /* удержания с таймером — упражнения на время, кроме кардио (беговая дорожка, прыжки — не удержание) */
 const isHold=ex=>ex.kind==='time'&&ex.g!=='cardio';
+/* 4.125 (Михаил Аркадьевич Н9): кардио одним отрезком на время, которое карточка плана пишет в минутах («1 × 10 мин»,
+   repsShown), — и на экране тренировки в минутах: задание, подход, «Прошлый раз», поле «Минуты» (можно «12,5» и «12:30»),
+   «Далее» на отдыхе. В журнал — секунды, как раньше (13-log.js: readSetInput). Интервалы «30–45 с» — в секундах */
+const cardioMin=(it,k=0)=>it.ex.kind==='time'&&it.ex.g==='cardio'&&repsShown(planReps(it.rx,k))!==planReps(it.rx,k);
+/* задание подхода словами: «10 мин» у кардио в минутах, иначе — как раньше (дистанция при фунтах — с ярдами) */
+const stepDose=(it,k)=>cardioMin(it,k)?repsShown(planReps(it.rx,k)):distDose(planReps(it.rx,k));
+/* секунды → «10» или «10:30» (поле и «Прошлый раз»); «10», «12,5», «12:30» → секунды, неверное — null */
+function minText(sec){const v=Math.round(Number(sec));if(!(v>0))return '';const m=Math.floor(v/60),r=v%60;return r?`${m}:${String(r).padStart(2,'0')}`:String(m);}
+function minSec(t){const v=String(t).trim().replace(',','.');let m=/^(\d+):([0-5]\d)$/.exec(v);if(m)return +m[1]*60+ +m[2];return /^\d+(\.\d+)?$/.test(v)?Math.round(parseFloat(v)*60):null;}
 /* Подпись подхода. «Классика» перед номером ничего не говорит (4.118, Галина 9: «Классика · подход 1 из 2»): у обычных подходов —
    «Подход 1 из 2»; у суперсета, круговой и статодинамики — их слова, как раньше. Слово формата хранится и в начатой тренировке
    (на языке, где её начали), поэтому — регулярным выражением на обоих языках */
@@ -356,25 +365,28 @@ function workoutShow(index){
   $('#wv-set-label').textContent=setLabel(s);
   $('#wv-equipment').textContent=it.eqLine;$('#wv-equipment').hidden=!it.eqLine;
   /* совет при грыже и «Пояснице» — там, где делают упражнение, под названием (4.119, Елена 6; 11g-gentle.js: discTip) */
-  const tip=typeof discTip==='function'?discTip(ex):'';$('#wv-tip').textContent=tip;$('#wv-tip').hidden=!tip;
+  /* 4.125 (Михаил Аркадьевич Н2): при давлении, сердце, беременности — дыхание без задержки там же, на виду (11l-health.js: breathHere) */
+  const br=typeof breathHere==='function'?breathHere(ex):{cue:ex.breath,tip:''};
+  const tip=[typeof discTip==='function'?discTip(ex):'',br.tip].filter(Boolean).join(' ');$('#wv-tip').textContent=tip;$('#wv-tip').hidden=!tip;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */
   /* дистанция при фунтах — «20 м (22 ярда)» (4.118, 13-log.js: distDose) */
-  $('#wv-target').textContent=distDose(planReps(it.rx,s.k))+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
+  $('#wv-target').textContent=stepDose(it,s.k)+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
   /* на телефоне задание — в строке над названием (как «Далее» на экране отдыха), блок «Задание» скрыт (43-stage-first.css) */
   $('#wv-set-aim').textContent=' · '+$('#wv-target').textContent;
-  const unit=ex.kind==='time'?'с':ex.kind==='dist'?distUnit(prev?.[1]):'повт.',psd=prev&&setSides(prev,ex);
+  const cmin=cardioMin(it,s.k),unit=cmin?'мин':ex.kind==='time'?'с':ex.kind==='dist'?distUnit(prev?.[1]):'повт.',psd=prev&&setSides(prev,ex);
   /* прошлых тренировок нет: «Первая запись», пока в тренировке ничего не записано, потом — «—» */
   const todayN=workoutSetsOf(ex.id).filter(Boolean).length;
-  $('#wv-previous').textContent=psd?`${setText(prev,ex)} ${unit}`:prev?`${prev[0]!=null?fmtW(prev[0])+' × ':''}${isDist(ex)?fmtU(prev[1]):prev[1]} ${unit}`:todayN?'—':'Первая запись';
+  $('#wv-previous').textContent=psd?`${setText(prev,ex)} ${unit}`:prev?`${prev[0]!=null?fmtW(prev[0])+' × ':''}${isDist(ex)?fmtU(prev[1]):cmin?minText(prev[1]):prev[1]} ${unit}`:todayN?'—':'Первая запись';
   $('#wv-previous-date').textContent=sg.prev?fmtDay(sg.prev.d,true):'';
   /* «Прошлый раз —» с прочерком места не занимает (4.120, Артём 2: экран подхода — на первом экране; 47-fit-4120.css) */
   $('.wv-target').classList.toggle('wv-no-prev',$('#wv-previous').textContent==='—');
   $('#wv-set-chips').innerHTML=workout.queue.map((x,i)=>x.it.ex.id===ex.id?`<button type="button" data-wv-index="${i}" class="${workoutValue(x)?'is-done ':''}${i===workout.index?'is-current':''}" aria-label="Подход ${x.k+1}${workoutValue(x)?', выполнен':''}" aria-current="${i===workout.index?'step':'false'}">${workoutValue(x)?'✓ ':''}${x.k+1}</button>`:'').join('');
   workoutFill(s,sg,prev);
   $('#wv-done').textContent=stored?'Сохранить изменения':'Подход выполнен';$('#wv-save-status').textContent=stored?'Этот подход уже записан.':'Запись появится в общем журнале.';
-  $('#wv-suggestion').textContent=sg.text;
+  /* кардио в минутах: первая запись — «сколько минут» (в карточке плана таблица в секундах — там «секунд», 13-log.js: suggest) */
+  $('#wv-suggestion').textContent=cmin&&!sg.prev?'Первая запись. Отметьте, сколько минут получилось.':sg.text;
   holdSetup(s,sg);
-  const cue=MOTION_FOCUS[ex.id];$('#wv-setup').textContent=cue?.setup||ex.tech[0];$('#wv-control').textContent=cue?.control||ex.tech[1];$('#wv-breath').textContent=ex.breath;
+  const cue=MOTION_FOCUS[ex.id];$('#wv-setup').textContent=cue?.setup||ex.tech[0];$('#wv-control').textContent=cue?.control||ex.tech[1];$('#wv-breath').textContent=br.cue;
   disposeMotion(workout.motion);workout.motion={it,f:null,clock:0,paused:reduceMotion,durations:motionDurations(it)};$('#wv-angle').textContent=CAMERA3[motionCamera(ex)].label;
   wvToolPaint($('#wv-motion'),reduceMotion?'Воспроизвести':'Пауза',reduceMotion?'play':'pause');mountWorkoutCameras();
   $('#wv-prev').disabled=workout.index===0;$('#wv-next').disabled=workout.index===workout.queue.length-1;
@@ -387,9 +399,10 @@ function workoutFill(s,sg,prev){
   $('#wv-unilateral').hidden=!side;$('#wv-unilateral').textContent=hold?'Обе стороны — в одном подходе: левая, пауза 10 с, правая. Записываются обе стороны, прогресс — по времени слабой стороны.'
     :lr?'Запишите результат каждой стороны. Прогресс и подсказки — по слабой стороне.':sidesOf(ex)==='alt'?'Чередуйте стороны. Запишите количество повторов для одной стороны.':'Выполните обе стороны. Запишите количество повторов для одной стороны.';
   $('#wv-lr-bar').hidden=!side;$('#wv-lr').setAttribute('aria-pressed',String(lr));$('#wv-one').hidden=lr;$('#wv-lr-fields').hidden=!lr;
-  $('#wv-weight-label').hidden=lt==='none';$('#wv-weight-caption').textContent=wl?wl.full:`Вес, ${wUnit()}`;$('#wv-rep-caption').textContent=side&&!ex.kind?'Повторы на каждую сторону':repLabel(ex);
+  const cmin=cardioMin(it,s.k);
+  $('#wv-weight-label').hidden=lt==='none';$('#wv-weight-caption').textContent=wl?wl.full:`Вес, ${wUnit()}`;$('#wv-rep-caption').textContent=side&&!ex.kind?'Повторы на каждую сторону':cmin?'Минуты':repLabel(ex);
   $('#wv-lr-fields').classList.toggle('wv-lr-nokg',lt==='none');$('#wv-lr-kg-cap').textContent=wl?wl.full:`Вес, ${wUnit()}`;$('#wv-lr-rep-cap').textContent=repLabel(ex);
-  for(const id of ['wv-reps','wv-reps-l','wv-reps-r'])$('#'+id).setAttribute('inputmode',ex.kind==='dist'?'decimal':'numeric');
+  for(const id of ['wv-reps','wv-reps-l','wv-reps-r'])$('#'+id).setAttribute('inputmode',ex.kind==='dist'||cmin?'decimal':'numeric');
   /* что стоит в полях — workoutDefaults (те же числа — у «Подход выполнен» на экране отдыха) */
   const D=workoutDefaults(s,sg,prev),from=D.from;
   $('#wv-kg').value=D.kg;$('#wv-reps').value=D.reps;$('#wv-reps').placeholder=D.goal;
@@ -397,7 +410,7 @@ function workoutFill(s,sg,prev){
   workout.rFollow=$('#wv-kg-r').value===$('#wv-kg-l').value;
   workoutPairTotal();
   $('#wv-input-hint').textContent=hold?(lt==='extra'?'Дополнительный вес можно оставить пустым. ':'')+'«Стоп» запишет секунды и начнёт отдых. Секунды можно ввести и вручную.'
-    :lt==='extra'?(wl.impl==='db'?'Без гантелей оставьте вес пустым. Введите фактический результат.':'Дополнительный вес можно оставить пустым. Введите фактический результат.'):lt==='none'?'Укажите фактический результат подхода.':workoutKgHint(from,it,sg,prev,s.k);
+    :lt==='extra'?(wl.impl==='db'?'Без гантелей оставьте вес пустым. Введите фактический результат.':'Дополнительный вес можно оставить пустым. Введите фактический результат.'):cmin?'Впишите, сколько минут получилось, например 10 или 12,5.':lt==='none'?'Укажите фактический результат подхода.':workoutKgHint(from,it,sg,prev,s.k);
   workoutWarmup(s,from==='stored'||from==='draft'&&stored?null:workoutWarmKg(s));
   $('#wv-error').textContent='';for(const id of ['wv-kg','wv-reps','wv-kg-l','wv-reps-l','wv-kg-r','wv-reps-r'])$('#'+id).removeAttribute('aria-invalid');
 }
@@ -422,8 +435,10 @@ function workoutDefaults(s,sg,prev){
      диапазон без истории — поле пустое: впишите, сколько сделали. Удержание — секунды пишет таймер */
   /* 4.114 (решение владельца): со второго подхода — повторы последнего записанного сегодня подхода, если ступень плана та
      же (carriedReps, 13-log.js); у пирамиды плана — число подхода, как раньше */
-  const goal='цель '+distDose(planReps(it.rx,s.k),true),aim=workoutRepsAim(it,sg,s.k),cr=isHold(ex)?null:carriedReps(it,today,s.k,null,own);
-  const out={from,goal,aim,kg,reps:has('reps')?d0.reps:here?String(here[1]):cr!=null?String(cr):aim,repsFrom:has('reps')||here?'':cr!=null?'carried':'aim'};
+  /* кардио в минутах (cardioMin): цель и записанное — в минутах; черновик — как вписан */
+  const cmin=cardioMin(it,s.k),rs=v=>cmin?minText(v):String(v);
+  const goal='цель '+(cmin?repsShown(planReps(it.rx,s.k)):distDose(planReps(it.rx,s.k),true)),aim=workoutRepsAim(it,sg,s.k),cr=isHold(ex)?null:carriedReps(it,today,s.k,null,own);
+  const out={from,goal,aim,kg,reps:has('reps')?d0.reps:here?rs(here[1]):cr!=null?rs(cr):aim,repsFrom:has('reps')||here?'':cr!=null?'carried':'aim'};
   /* Л/П: записанные стороны, иначе — общий вес; вес стороны по умолчанию — из подхода выше по своей стороне, из прошлых
      сторон, если они были; правая сторона идёт за левой, пока её не правили (workout.rFollow — Руслан 2: одна гантель
      записалась как Л 52,5 / П 50) */
@@ -520,7 +535,11 @@ function commitWorkout(e,sure){
   const step=workout.queue[workout.index],ex=step.it.ex,lt=loadType(ex),lr=lrOn(ex);
   /* одна пара «вес × повторы» или две — левая и правая */
   /* те же правила, что у таблицы в карточке (readSetInput, 13-log.js): вписано в выбранных единицах, хранится в килограммах */
-  const read=(kgEl,repsEl)=>{const r=readSetInput(lt==='none'?'':kgEl.value,repsEl.value,ex);return r.bad?{bad:r.bad==='kg'?kgEl:repsEl,msg:r.msg}:r;};
+  /* кардио в минутах (cardioMin): вписанные минуты — в секунды журнала */
+  const cmin=cardioMin(step.it,step.k);
+  const read=(kgEl,repsEl)=>{
+    if(cmin&&String(repsEl.value).trim()){const sec=minSec(repsEl.value);if(sec==null||!(sec>0))return{bad:repsEl,msg:'Впишите минуты числом, например 10, 12,5 или 12:30.'};const r=readSetInput('',String(sec),ex);return r.bad?{bad:repsEl,msg:r.msg}:r;}
+    const r=readSetInput(lt==='none'?'':kgEl.value,repsEl.value,ex);return r.bad?{bad:r.bad==='kg'?kgEl:repsEl,msg:r.msg}:r;};
   const got=lr?[read($('#wv-kg-l'),$('#wv-reps-l')),read($('#wv-kg-r'),$('#wv-reps-r'))]:[read($('#wv-kg'),$('#wv-reps'))],bad=got.find(g=>g.bad),pair=workout.holdPair;
   workout.holdPair=null;
   if(bad){$('#wv-error').textContent=bad.msg;bad.bad.setAttribute('aria-invalid','true');bad.bad.focus();return;}
@@ -606,7 +625,7 @@ function workoutRestTaken(){
 function workoutShowRest(o={}){
   holdStop();TapGuard.mark();$('#wv-active').hidden=true;$('#wv-rest').hidden=false;$('#wv-finish').hidden=true;wvName('wv-rest-heading');RestAlarm.paintButton($('#wv-sound'));RestAlarm.paintPrefs();
   const next=workout.queue[workout.next];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${distDose(planReps(next.it.rx,next.k))}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${stepDose(next.it,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=workout.sideNote||restNote();workout.sideNote='';workout.restOver=null;paintRestPause();workoutTick();
   const w=workout;w.restAt=Infinity;afterPaint(()=>{if(workout===w&&w.restAt===Infinity)w.restAt=Date.now();}); /* WV_SOUND_GUARD */
   /* экран отдыха — с начала, фокус на «Перейти к подходу»; при крупном масштабе кнопка докручивается в окно, а таймер
@@ -642,7 +661,7 @@ function workoutQuickSet(){
   if(!workout||!(workout.next>=0))return null;
   const s=workout.queue[workout.next];if(!s||workoutValue(s))return null;
   const it=s.it,ex=it.ex;
-  if(isHold(ex)||lrOn(ex)||!workoutSetsOf(ex.id).filter(Boolean).length)return null;
+  if(isHold(ex)||cardioMin(it,s.k)||lrOn(ex)||!workoutSetsOf(ex.id).filter(Boolean).length)return null;
   const sg=suggest(it),prev=sg.prev?.s[s.k]||sg.prev?.s.filter(Boolean).slice(-1)[0],D=workoutDefaults(s,sg,prev);
   if(!String(D.reps).trim())return null;
   const r=readSetInput(loadType(ex)==='none'?'':D.kg,D.reps,ex);
@@ -692,7 +711,7 @@ function workoutRestOther(){
   const n=workoutNextOpen();if(n===workout.next)return;
   if(n<0){workoutFinish();return;}
   const was=workout.queue[workout.next];workout.next=n;const next=workout.queue[n];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${distDose(planReps(next.it.rx,next.k))}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${stepDose(next.it,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=`${'Подход'} ${was.k+1} ${'записан в другой вкладке.'} ${'Далее:'} ${stepSay(next)}.`;
   paintQuick();saveWorkout();
 }
@@ -766,6 +785,8 @@ function workoutFinish(){
   /* закончили раньше («Завершить тренировку», 4.122) — итог честно: «Выполнено 7 из 10 подходов…», у упражнения — «2 из 4» */
   const cnt=workoutCount(),part=cnt.done<cnt.total,planned=id=>workout.queue.filter(s=>s.it.ex.id===id).length;
   $('#wv-finish-text').textContent=(part?`Выполнено ${doneOfText(n,cnt.total)} в ${worked} ${plural(worked,'упражнении','упражнениях','упражнениях')}.`:`Выполнено ${n} ${plural(n,'подход','подхода','подходов')} в ${worked} ${plural(worked,'упражнении','упражнениях','упражнениях')}.`)+(total>0?` Объём — ${withW(fmtTon(total))}.`:'');
+  /* 4.125 (Михаил Аркадьевич Н5): при лекарствах от давления — строка о заминке здесь, когда человек заканчивает (11l-health.js) */
+  {const c=typeof finishCoolLine==='function'?finishCoolLine():'';$('#wv-finish-cool').textContent=c;$('#wv-finish-cool').hidden=!c;}
   Heart.finish();
   $('#wv-summary').innerHTML=rows.map((r,i)=>`<p><span>${esc(r.name)}${r.swapped?` <small>${'заменено'}</small>`:''}</span><strong>${tons[i]>0?`<small>${withW(fmtTon(tons[i]))}</small>`:''}${!r.n&&r.skip?`<small>${'пропущено'}</small>`:part&&!r.swapped&&!r.skip&&r.n<planned(r.ex.id)?`<small>${r.n} ${'из'} ${planned(r.ex.id)}</small>`:r.n+' ✓'}</strong></p>`).join('');saveWorkout();workoutTick();
   /* картинка итога для «Поделиться» (14c-share-card.js): дата, название, упражнения, подходы, объём — без пульса и веса тела */

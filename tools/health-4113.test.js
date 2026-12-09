@@ -263,8 +263,10 @@ test('возраст: поле в «Здоровье» — то же значе�
   const bad = {...inp, value:'300'}; a.fire('input', bad); assert.equal(a.get('Heart.age()'), 67); assert.equal(bad['aria-invalid'], 'true');
   /* без отметок о сердце — без просьбы */
   const b = app({'podhod.settings.v1':JSON.stringify({...BASE, health:['meds']})}); assert.equal(b.get('healthAgeAsk()'), false);
-  /* в первых вопросах возраст не спрашиваем */
-  assert.doesNotMatch(a.get('FR_STEP.more.body()'), /Возраст|возраст/);
+  /* в первых вопросах возраст не спрашиваем — без отметки о давлении, сердце, боли в груди. 4.125 (решение владельца 09.12.2026,
+     Михаил Аркадьевич Н3): при такой отметке — спрашиваем (возраст и предел пульса от врача, tools/safety-4125a.test.js) */
+  assert.match(a.get('FR.A = {}; FR_STEP.more.body()'), /<div class="fr-hr" id="fr-hr" hidden>/);
+  assert.match(a.get(`FR.A = {health:['heart']}; FR_STEP.more.body()`), /<div class="fr-hr" id="fr-hr">/);
 });
 
 /* ---------- 9. «Пропустить»: план бережный, сверху — почему и «Ответить на вопросы →» ---------- */

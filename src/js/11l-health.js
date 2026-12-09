@@ -64,6 +64,32 @@ function breathCaveat(ex) {
   if (!hold && !heavy && !over && !down) return '';
   return down ? BREATH_MED + ' ' + HEAD_DOWN_MED : BREATH_MED;
 }
+/* ---------- дыхание на экране тренировки при давлении, сердце, беременности ----------
+   4.125 (Михаил Аркадьевич Н2, «опасно»): на экране тренировки («Как начать и что контролировать») к приседу и жиму штанги
+   стояло «Вдох и задержка на опускании…», а оговорка плана (breathCaveat) туда не попадала — человек с давлением под штангой
+   видел только совет задержать дыхание. Теперь при отметках «давление или сердце» и «беременность» (глаукомы среди отметок
+   нет) у тех же упражнений, где в плане есть оговорка, вместо своей строки о дыхании — дыхание без задержки, а под названием
+   упражнения — короткая строка на виду (BREATH_SAFE). Что прочитано:
+   · Williams M.A. et al., «Resistance Exercise in Individuals With and Without Cardiovascular Disease: 2007 Update», Circulation
+     2007, 116:572–584 (читал текст на ahajournals.org, 4.125): таблица 4 — «avoiding breathholding and straining (Valsalva
+     maneuver) by exhaling during the contraction or exertion phase of the lift and inhaling during the relaxation phase»;
+     раздел о безопасности — «correct breathing technique and avoidance of the Valsalva manuever»;
+   · MacDougall J.D. et al., J Appl Physiol 1985, 58(3):785–790 (аннотация, experts.mcmaster.ca, 4.125): жим ногами двумя
+     ногами — в среднем 320/250 мм рт. ст., у одного — выше 480/350; давление во рту 30–50 мм рт. ст. при максимальном подъёме —
+     часть подъёма давления дала проба Вальсальвы;
+   · беременность — Mottola et al. 2019 (см. шапку оговорки): при дурноте от натуживания — не задерживать дыхание.
+   В плане при этих отметках и цели «Сила» или «Масса» строка о дыхании — на виду в плашке «Здоровье», а не под «Подробнее»
+   (healthHtml). Проверки — tools/safety-4125a.test.js, tools/ui-check-4125a.mjs */
+const HEALTH_NO_HOLD = ['heart', 'pregnant'];
+const BREATH_SAFE = 'Выдох на усилии, без задержки дыхания.';
+const breathNoHold = () => ensureHealth(S).filter(id => HEALTH_NO_HOLD.includes(id));
+/* {cue — строка «Дыхание» на экране тренировки, tip — строка на виду под названием (пусто — не нужна)} */
+function breathHere(ex) {
+  const marks = breathNoHold();
+  if (!marks.length || !breathCaveat(ex)) return {cue:ex.breath || '', tip:''};
+  const what = marks.map(id => HEALTH_BY[id].name.toLowerCase()).join('; ');
+  return {cue:'Выдох на усилии, вдох на обратном движении. Не задерживайте дыхание и не натуживайтесь — вы отметили: {marks}.'.replace('{marks}', what), tip:BREATH_SAFE};
+}
 
 /* При отмеченных давлении или сердце, боли в груди, головокружениях и беременности упражнения вниз головой не подбираются
    (давление в глазу в положении вниз головой — с 17 до 28–29 мм рт. ст., Jasien et al. 2015; при головокружении — риск
@@ -82,7 +108,24 @@ const HEALTH_NO_HEAD_DOWN = ['heart', 'chest', 'dizzy', 'pregnant'];
    и когда он случается при занятии с высоким риском (вождение, работа с машинами, полёт, спортивные соревнования); при
    предвестниках — сразу сесть или лечь и напрячь мышцы ног (раздел 5.2.1). Прямо о силовых упражнениях на одной ноге там
    ничего нет: правило по аналогии с уже убранными упражнениями вниз головой (чтобы не упасть, вставая): с весом в руках
-   на одной ноге быстро сесть нельзя, а падение со снарядом — травма. Почему не подходит — словами, для замен и списков. */
+   на одной ноге быстро сесть нельзя, а падение со снарядом — травма. Почему не подходит — словами, для замен и списков.
+   4.125 (Михаил Аркадьевич Н1: беременной и при обмороках после «Врач разрешил» в «Силе», «Массе», «Рельефе» подбиралось
+   выкатывание ролика с колен, хотя плашка обещает «упражнения, в которых можно упасть вперёд, не подбираются»). Правила здесь
+   не смотрят на цель: они действуют при любой цели и после «Врач разрешил» (fitsBody — подбор, «Другой вариант», замены,
+   свой план); в «Бережно» ролик и раньше не попадал только потому, что он третьего уровня. Теперь:
+   · ролик под руками (stressRollFall, 09f-joint-stress.js) — при беременности и при головокружениях: «можно упасть вперёд»;
+   · при беременности — и подъём ног или коленей в висе (вис, stressHang, и целевая группа — пресс): тело раскачивается на
+     турнике, хват слабеет, соскок — падение с высоты перекладины; ролик и подъём коленей в висе — упражнения с самой сильной
+     работой прямой и косых мышц живота (Escamilla R.F. et al., Phys Ther 2006, 86(5):656–671 — аннотация: «rectus abdominis,
+     internal oblique… EMG activity were highest for the Power Wheel (pike, knee-up, and roll-out), hanging knee-up with
+     straps…»). Подтягивания и вис на перекладине не трогаем (вопрос владельцу — в заметках ревью 4.125);
+   · при беременности — снаряд на животе (stressBellyLoad): ягодичный мост со штангой. Основание: ACOG Committee Opinion 804
+     (2020) среди того, чего избегать при беременности, называет занятия с риском падения и с риском травмы живота — по таблице 4
+     систематического обзора Rudin L.R. et al., «Professional Exercise Recommendations for Healthy Women Who Are Pregnant»,
+     Women's Health Reports 2021, 2(1):400–412 (читал текст на PMC; сам текст ACOG снова не открылся — acog.org и
+     journals.lww.com без доступа); Канадское руководство 2019 (Mottola et al., BJSM 2018; читал текст, 4.125): «Women are
+     recommended to avoid activities which involve physical contact or danger of falling» — они «may increase the risk of fetal
+     trauma». Замены остаются: ягодичный мостик, мостик с мини-петлёй, подъём ног лёжа, «мёртвый жук». */
 function healthWhy(ex) {
   const h = ensureHealth(S);
   if ((S.goal === 'gentle' || h.some(id => HEALTH_NO_HEAD_DOWN.includes(id))) && headDown(ex)) return 'положение вниз головой';
@@ -92,11 +135,13 @@ function healthWhy(ex) {
     if (stressJump(ex)) return 'беременность: прыжки';
     if (stressBalanceLoaded(ex)) return 'беременность: равновесие с весом';
     if (stressBallistic(ex)) return 'беременность: гиря разгоняется у живота';
-    if (stressFallCatch(ex)) return 'беременность: можно упасть вперёд';
+    if (stressFallCatch(ex) || stressRollFall(ex)) return 'беременность: можно упасть вперёд';
+    if (stressHang(ex) && ex.g === 'abs') return 'беременность: вис с подъёмом ног';
+    if (stressBellyLoad(ex)) return 'беременность: снаряд лежит на животе';
   }
   if (h.includes('dizzy')) {
     if (stressBalanceLoaded(ex)) return 'головокружения: равновесие с весом';
-    if (stressFallCatch(ex)) return 'головокружения: можно упасть вперёд';
+    if (stressFallCatch(ex) || stressRollFall(ex)) return 'головокружения: можно упасть вперёд';
   }
   return '';
 }
@@ -117,6 +162,9 @@ function goalOverLine() {
    спрашиваем (решение владельца). */
 /* что не подбирается — одной строкой (4.119: добавлены гиря у живота и падение вперёд) */
 const PREG_OUT = 'Не подбираются упражнения лёжа на животе, прыжки, упражнения на равновесие с весом, махи, взятие и рывок гири и упражнения, в которых можно упасть вперёд.';
+/* 4.125 (Михаил Аркадьевич Н1; основание — у healthWhy): ролик для пресса — уже в «можно упасть вперёд»; вис с подъёмом ног и
+   снаряд на животе — отдельной строкой рядом (в «Подробнее», как PREG_OUT) */
+const PREG_OUT2 = 'Подъём ног или коленей в висе и ягодичный мост со штангой тоже не подбираются: с перекладины можно сорваться, а гриф лежит на животе.';
 /* головокружения и обмороки (4.119; основание — у healthWhy): что не подбирается и что делать при дурноте — ESC 2018, раздел 5.2.1 */
 /* 4.122: две строки — что делать при дурноте (на виду, healthKeep) и что не подбирается (в «Подробнее»): строка о сахаре на виду
    (решение координатора) отодвинула при шрифте 200 % первую карточку за 7 экранов (7,5) — слова те же, ничего не убрано */
@@ -175,10 +223,35 @@ const PREG_STOP = 'Сразу прекратите занятие и обрат�
 const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.';
 const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду до, во время и после занятия; если питьё ограничено — спросите врача, сколько пить в дни тренировок и в жару.';
 const MEDS_BP = 'Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага.';
+/* 4.125 (Михаил Аркадьевич Н6): при отметке «давление или сердце» — в какой день без тяжёлых нагрузок. 2020 ESC Guidelines on
+   sports cardiology and exercise in patients with cardiovascular disease (Pelliccia A. et al., Eur Heart J 2021, 42(1):17–96;
+   читал текст, PDF documentserver.uhasselt.be, 4.125): раздел 4.2.3 — «If arterial hypertension is poorly controlled (resting
+   SBP > 160 mmHg), a maximal exercise test should be postponed until the BP is controlled»; таблица рекомендаций раздела 4.3.3
+   (класс III, уровень C) — «In individuals with uncontrolled hypertension (SBP>160 mmHg) high-intensity exercise is not
+   recommended until blood pressure has been controlled». Поэтому — «тяжёлые и интенсивные нагрузки», а не «любые занятия»:
+   лёгкая нагрузка в такой день источником не запрещена. На виду (healthKeep): это проверка до занятия, как стоп-сигналы */
+const BP_DAY = 'Если верхнее давление в покое выше 160, тяжёлые и интенсивные нагрузки не рекомендуются, пока врач не подберёт лечение: в такой день — только лёгкая нагрузка.';
+/* 4.125 (Михаил Аркадьевич Н7): при «Лекарствах» — признаки низкого сахара и что делать, и «проверьте сахар до занятия».
+   Что прочитано (4.125): ADA, Colberg S.R. et al., «Physical Activity/Exercise and Diabetes», Diabetes Care 2016, 39(11):2065–2079
+   (текст на PMC) — гипогликемия от занятий бывает у получающих инсулин или стимуляторы его выделения; «blood glucose
+   concentrations should always be checked prior to exercise» (о диабете 1 типа), таблица 4 — «Check blood glucose before and
+   after exercise; treat hypoglycemia with glucose» (о бета-блокаторах); признаки — MedlinePlus, «Low blood sugar — self-care»
+   (medlineplus.gov/ency/patientinstructions/000085.htm): «Shaking», «Sweating», «Hunger», «Trouble thinking clearly», «Fast or
+   pounding heartbeat»; «When you exercise, check your blood sugar levels»; NIDDK, «Low Blood Glucose (Hypoglycemia)»: дрожь,
+   голод, спутанность, учащённое сердцебиение; «Eat or drink 15 to 20 grams of glucose or carbohydrates right away», «check your
+   blood glucose before, during, and after physical activity». Строка — сразу под строкой о сахаре, на виду, с красной чертой,
+   как стоп-сигналы; абзац стоп-сигналов сердца — прежний слово в слово (tools/clarity-4122.test.js, tools/look-4123a.test.js).
+   Отдельной отметки «Диабет» нет (решение координатора: вопрос владельцу — в заметках ревью 4.125) */
+const MEDS_HYPO = 'Проверьте сахар до занятия. Дрожь, пот, сильное сердцебиение, внезапный голод, путаница в мыслях — возможно, упал сахар: остановитесь, съешьте или выпейте быстрые углеводы и проверьте сахар.';
+/* 4.125 (Михаил Аркадьевич Н5): та же строка о заминке — на экране «Тренировка завершена» при отметках «давление или сердце» и
+   «Лекарства»: после силовой нагрузки давление снижается, у тех, кто принимает альфа-блокаторы, блокаторы кальциевых каналов и
+   сосудорасширяющие, резкая остановка может уронить его сильно (ACSM, Pescatello et al. 2004 — см. выше); напоминание нужно в
+   ту минуту, когда человек заканчивает. Слова — те же, что в плане (MEDS_BP) */
+function finishCoolLine() { return ensureHealth(S).some(id => id === 'heart' || id === 'meds') ? MEDS_BP : ''; }
 const HEALTH_TIPS = {
-  heart:[MEDS_HEAT, MEDS_BP],
-  meds:[MEDS_SUGAR, MEDS_HEAT, MEDS_BP],
-  pregnant:[PREG_OUT, 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_DR],
+  heart:[BP_DAY, MEDS_HEAT, MEDS_BP],
+  meds:[MEDS_SUGAR, MEDS_HYPO, MEDS_HEAT, MEDS_BP],
+  pregnant:[PREG_OUT, PREG_OUT2, 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_DR],
   dizzy:[DIZZY_ACT, DIZZY_OUT],
   surgery:'После операции или травмы нагрузку и сроки согласуйте с врачом или реабилитологом; в «Что беречь?» отметьте, что восстанавливается.'
 };
@@ -211,7 +284,7 @@ function healthTopic(t) {
   return HEALTH_TIPS.pregnant.includes(t) ? 'беременность' : '';
 }
 /* строки, которые видны всегда: стоп-сигналы, «согласуйте с врачом», что делать при дурноте и при падении сахара */
-const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR;
+const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR || t === MEDS_HYPO || t === BP_DAY;
 /* 4.123 (Тимур 5; решение по плану 4.118): стоп-сигналы — первым абзацем сразу под заголовком плашки, до «Вы отметили…»; затем
    отмеченное и «спросите врача», остальное, что на виду, и «Подробнее». Слова прежние — меняется только порядок. Плашка — на жёлтых
    токенах --warn-bg / --warn-ink, абзац стоп-сигналов — с красной чертой слева (красный — только опасное: 29-gentle.css) */
@@ -224,13 +297,15 @@ function healthHtml() {
   /* стоп-сигналы (последний элемент tips) — первым абзацем плашки (4.123); при беременности — общий абзац с её признаками (PREG_STOP) */
   const tips = [preg && !list.includes('heart') ? PREG_BREATH : BREATH_MED].concat(list.some(id => PULSE_MED_MARKS.includes(id)) ? [PULSE_MED] : [], preg && hold ? [PREG_DOC] : [],
     [...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], preg ? PREG_STOP : HEART_STOP);
-  const stop = tips.find(healthStop), keep = tips.filter(t => healthKeep(t) && !healthStop(t)), more = tips.filter(t => !healthKeep(t)), age = healthAgeAsk();
+  /* 4.125 (Михаил Аркадьевич Н2): цель «Сила» или «Масса» при давлении, сердце или беременности — строка о дыхании на виду */
+  const breathOn = ['strength', 'mass'].includes(S.goal) && breathNoHold().length > 0, shown = t => healthKeep(t) || (breathOn && (t === BREATH_MED || t === PREG_BREATH));
+  const stop = tips.find(healthStop), keep = tips.filter(t => shown(t) && !healthStop(t)), more = tips.filter(t => !shown(t)), age = healthAgeAsk();
   const topics = [...new Set(more.map(healthTopic).filter(Boolean).concat(age ? ['возраст'] : []))];
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
     <p class="hb-stop">${esc(stop)}</p>
     <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
     ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
-    ${keep.length ? `<ul class="hb-keep">${keep.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    ${keep.length ? `<ul class="hb-keep">${keep.map(t => `<li${t === MEDS_HYPO ? ' class="hb-stop-li"' : ''}>${esc(t)}</li>`).join('')}</ul>` : ''}
     <details class="hb-more"${healthMore ? ' open' : ''}><summary>${topics.length ? 'Подробнее: {what}'.replace('{what}', topics.join(', ')) : 'Подробнее'}</summary>
     ${S.goal === 'gentle' ? `<p>${'Пока выбрана цель «Бережно» — лёгкий вес, медленно.'}</p>` : ''}${age ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}${more.length ? `<ul>${more.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details></details>`;
@@ -410,6 +485,10 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
 });
 
 /* ---------- возраст: в разделе «Здоровье» параметров и в настройке отдыха — одно значение (Heart.prefs().age) ----------
+   4.125 (Михаил Аркадьевич Н3; решение владельца 09.12.2026): при отметке «давление или сердце» (и «боль в груди») возраст —
+   и в первых вопросах (11k-first-run.js: frHrHtml), рядом — «Предел пульса от врача» (Heart.lim(), 14b-heart.js: hrOverLim):
+   в параметрах он виден при этих отметках или когда уже задан. Почему без предела от врача порог не раньше 100 % расчётного
+   максимума — в шапке 14b-heart.js. Ниже — прежнее (4.113; «в первых вопросах возраст не спрашиваем» — до 4.125):
    4.113 (Михаил Аркадьевич 7, 8): поле было только в настройке «Конец отдыха», а она видна лишь с работающим пульсометром —
    на iPhone и в Firefox возраст не задать, и ступень снижения веса после перерыва с 65 лет (Bosquet et al. 2013, 15-autoreg.js)
    не включалась. При отметке о давлении, сердце или боли в груди без возраста — просьба указать его сразу: в плашке
@@ -418,6 +497,14 @@ const HEALTH_AGE_ASK = ['heart', 'chest'];
 const healthAge = () => typeof Heart !== 'undefined' && Heart.age ? Heart.age() : null;
 function healthAgeAsk() { return !healthAge() && ensureHealth(S).some(id => HEALTH_AGE_ASK.includes(id)); }
 const AGE_ASK_LINE = 'Укажите возраст в параметрах, в разделе «Здоровье»: тогда предупреждение о слишком высоком пульсе будет по вашему возрасту.';
+/* предел пульса от врача в параметрах: то же значение, что в настройке отдыха и в первых вопросах */
+const healthLim = () => typeof Heart !== 'undefined' && Heart.lim ? Heart.lim() : null;
+function healthLimInput(inp) {
+  const s = inp.value.trim(), n = Number(s);
+  if (!s) { Heart.setPrefs({lim:null}); inp.removeAttribute('aria-invalid'); }
+  else if (Number.isInteger(n) && n >= HR_LIM.min && n <= HR_LIM.max) { Heart.setPrefs({lim:n}); inp.removeAttribute('aria-invalid'); }
+  else inp.setAttribute('aria-invalid', 'true');
+}
 function healthAgeInput(inp) {
   const s = inp.value.trim(), n = Number(s);
   if (!s) { Heart.setPrefs({age:null}); inp.removeAttribute('aria-invalid'); }
@@ -432,7 +519,7 @@ function healthAgeNote() {
     + 'От возраста зависят предупреждение о слишком высоком пульсе (расчётный максимум 208 − 0,7 × возраст) и снижение веса после перерыва — с 65 лет сильнее. То же поле — в настройке отдыха на тренировке.';
 }
 if (typeof document !== 'undefined' && document.addEventListener) {
-  document.addEventListener('input', e => { if (e.target && e.target.id === 'h-age' && typeof Heart !== 'undefined') healthAgeInput(e.target); });
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'h-age' && typeof Heart !== 'undefined') healthAgeInput(e.target); if (e.target && e.target.id === 'h-lim' && typeof Heart !== 'undefined') healthLimInput(e.target); });
   /* поле покинули — план с новым возрастом (строка о возрасте в плашке, снижение после перерыва) */
   document.addEventListener('change', e => { if (e.target && e.target.id === 'h-age' && typeof renderPlan === 'function') renderPlan(); });
 }
@@ -442,6 +529,11 @@ function renderHealth() {
   const box = $('#h-chips'); if (!box) return;
   const age = $('#h-age'); if (age && document.activeElement !== age) { const v = healthAge(); age.value = v ? String(v) : ''; age.removeAttribute('aria-invalid'); }
   const an = $('#h-age-note'); if (an) an.textContent = healthAgeNote();
+  /* предел пульса от врача — при давлении, сердце, боли в груди или когда уже задан */
+  const lb = $('#h-lim-box'), lim = $('#h-lim');
+  if (lb) lb.hidden = !healthLim() && !ensureHealth(S).some(id => HEALTH_AGE_ASK.includes(id));
+  if (lim && document.activeElement !== lim) { const v = healthLim(); lim.value = v ? String(v) : ''; lim.removeAttribute('aria-invalid'); }
+  const ln = $('#h-lim-note'); if (ln && typeof HR_LIM_NOTE === 'string') ln.textContent = HR_LIM_NOTE;
   const on = new Set(ensureHealth(S));
   box.innerHTML = HEALTH.map(h => `<button type="button" class="chip${on.has(h.id) ? ' on' : ''}" data-health="${h.id}" aria-pressed="${on.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('');
   $('#h-note').textContent = on.size ? 'Сначала посоветуйтесь с врачом. Над планом — что важно при отмеченном. Ответы хранятся только на этом устройстве.'
