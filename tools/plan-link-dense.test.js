@@ -61,19 +61,23 @@ test('старые ссылки «z» и «j» открываются как р�
   const y = await a.link(obj), deflate = s => 'y' + a.get('b64uEncode')(zlib.deflateRawSync(Buffer.from(s)));
   for (const bad of [y.slice(0, y.length / 2 | 0), 'y', 'y!!!', deflate('{"a":1}'), deflate('[1,"x"]'), deflate('не json')]) assert.match((await a.read(bad)).error, /повреждена|обрезали/, bad.slice(0, 20));
   assert.match((await a.read(deflate('[1,[]]'))).error, /нет планов/);
-  /* коды, которых эта версия не знает (новое оборудование, новая цель), и номер новее — «в более новой версии» */
-  const r = await a.read(deflate(JSON.stringify([2, [[[['bbbench', 3, 90, '8'], ['sledpush', 3, 60, '20 м']], 'Новый', null, 'power', 0, 1, [1, 'neck'], ['Зал', null, [3, 'sled']]]]])));
+  /* коды, которых эта версия не знает (новое оборудование, новая цель), и номер новее — «в более новой версии» (с 4.125 версия
+     плотной ссылки — 2: с отметками «Что беречь» автора, tools/safety-4125b.test.js; новее — 3) */
+  const r = await a.read(deflate(JSON.stringify([3, [[[['bbbench', 3, 90, '8'], ['sledpush', 3, 60, '20 м']], 'Новый', null, 'power', 0, 1, [1, 'neck'], ['Зал', null, [3, 'sled']]]]])));
   assert.equal(r.error, undefined); assert.equal(r.newer, true); assert.deepEqual(r.unknown, ['sledpush']);
   assert.deepEqual(r.plans[0].items.map(it => it.id), ['bbbench']); assert.equal(r.plans[0].goal, undefined, 'неизвестная цель — мимо'); assert.equal(r.plans[0].format, 'classic');
   assert.deepEqual(r.plans[0].placeIn.equip, ['db', 'bb'], 'инвентарь по маске, неизвестный — мимо');
 });
 
-test('в плотной ссылке нет личных данных: отметок, здоровья, журнала, единиц', async () => {
+test('в плотной ссылке нет личных данных: здоровья, журнала, единиц; отметки «Что беречь» — только предложением в конце (4.125)', async () => {
   const a = app();
   a.m.get(`S.protect = ['knees', 'lowback']; S.health = ['heart']; S.pain = {off:['squat'], log:[], pend:[]}; S.units = 'lb'; LOG.data = {bbbench:[{d:'2026-11-10', s:[[80.5, 5]]}]}; ensureProtect(S); plan = buildPlan({})`);
   const y = await a.link(a.get('currentLinkObject()'));
   const dense = JSON.parse(zlib.inflateRawSync(Buffer.from(y.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString('utf8'));
-  assert(!/knees|lowback|heart|80\.5|2026-11-10|"lb"|squat/.test(JSON.stringify(dense)), JSON.stringify(dense).slice(0, 200));
+  /* решение владельца 09.12.2026: ссылка несёт «Что беречь» автора как предложение получателю (dense[3]), «Здоровье» — нет */
+  assert.deepEqual(dense[3], ['knees']);
+  assert(!/knees|lowback|heart|80\.5|2026-11-10|"lb"|squat/.test(JSON.stringify(dense.slice(0, 3))), JSON.stringify(dense).slice(0, 200));
+  assert(!/lowback|heart|80\.5|2026-11-10|"lb"|squat/.test(JSON.stringify(dense)), JSON.stringify(dense).slice(0, 200));
 });
 
 test('замороженные списки плотной ссылки: порядок не меняется, новое — только в конец', () => {

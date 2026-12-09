@@ -53,11 +53,24 @@ const GENTLE_SKIP_PATTERNS = new Set(['jump', 'burpee', 'climb']), GENTLE_SKIP =
    · disc — без ударной нагрузки (метка «приземление»: прыжки): давление в диске L4–5 при беге трусцой — до 0,95 МПа против
      0,5 стоя (Wilke et al. 1999, Spine 24(8):755–762). Сгибание, скручивание, разгибание корпуса на весу, длинный рычаг
      и осевая нагрузка стоя — уже в «Пояснице». На беговой дорожке при обеих отметках — шаг без бега (treadmillWalk). */
+/* 4.125 (Елена Н7): «Тяга эспандера к поясу сидя» — совет при грыже «сядьте на возвышение или согните колени» (DISC_TIPS ниже),
+   а фигура и «Как начать» — сидя на полу с прямыми ногами («Сядьте на пол, ноги прямые»); позу не меняем, поэтому при отметке
+   «Грыжа диска» её не подбираем: замена на те же мышцы — «Тяга полотенца у двери» стоя. Основание: давление в диске L4–5 сидя
+   с наклоном вперёд — 0,83 МПа против 0,46 сидя спокойно и 0,5 стоя (Wilke et al. 1999, Spine 24(8):755–762; читал текст:
+   «sitting with maximum flexion» 0,83, «relaxed sitting without backrest» 0,46, «relaxed standing» 0,5); сидя на полу
+   с прямыми ногами задняя поверхность бедра тянет таз назад и поясница сгибается — замечание врача ЛФК (Елена Н7), прямого
+   исследования этого положения не нашёл. Показать безопасный вариант можно только новой позой — её здесь не делали */
+const DISC_SKIP = {bandrow:'сидя на полу с прямыми ногами'}, DISC_ALT = {bandrow:'towelrow'};
+/* похожее упражнение, которое при грыже подходит, — для разбора в атласе (stressLead, stressNoneText в 11-planner.js) */
+function discAltLine(ex) {
+  const alt = DISC_ALT[ex.id] && EXI[DISC_ALT[ex.id]];
+  return alt && strictHit(ex) === 'disc' && fitsBody(alt) ? 'Похожее упражнение стоя — «{name}».'.replace('{name}', exNameHere(alt)) : '';
+}
 const STRICT = {
   /* 4.113 (Елена 5): и без опоры коленом о коврик или скамью — хирург запрещает упор на колено (stressKneeSupport) */
   kneeOp:{why:ex => typeof stressKneeSupport === 'function' && stressKneeSupport(ex) ? 'опора коленом' : 'поворот корпуса на опорной ноге',
     test:ex => (typeof stressPivot === 'function' && stressPivot(ex) >= STRESS_PIVOT) || (typeof stressKneeSupport === 'function' && stressKneeSupport(ex))},
-  disc:{why:'ударная нагрузка на позвоночник', test:ex => stressIdsOf(ex).includes('landing')}
+  disc:{why:ex => DISC_SKIP[ex.id] || 'ударная нагрузка на позвоночник', test:ex => !!DISC_SKIP[ex.id] || stressIdsOf(ex).includes('landing')}
 };
 
 /* известные отметки в порядке списка; строгая отметка включает обычную */
@@ -99,11 +112,45 @@ function ensurePain(s) {
    там же и в tools/health-4119.test.js). */
 const PAIN_TWINS = [['cablekickback', 'glutekick']];
 const painTwins = id => PAIN_TWINS.filter(p => p.includes(id)).flat().filter(x => x !== id);
-/* то же движение, что id: двойники и варианты (без него самого) */
-function painSame(id) {
+/* то же движение с другим снарядом, хватом или постановкой: двойники и варианты по позе манекена (без него самого) */
+function painLike(id) {
   const ex = EXI[id], same = ex && typeof stressSameMove === 'function' ? stressSameMove(ex) : [];
   return [...new Set(painTwins(id).concat(same))].filter(x => x !== id && EXI[x]);
 }
+/* 4.125 (Елена Н1, Галина Ивановна Н1 — «опасно»; решение владельца 09.12.2026): после «Больно» в «Ягодичном мостике с
+   мини-петлёй» единственной заменой и первым упражнением нового плана был «Ягодичный мостик на одной ноге», после «Отжиманий
+   от стены» — отжимания от пола. Теперь вместе с упражнением не подбираются и не предлагаются варианты того же вида движения
+   той же целевой группы, если они тяжелее: «тяжелее» — по данным каталога, без новых порогов:
+   · дальше по лестнице сложности того же движения (PROGRESSIONS, 10-progressions.js: от лёгкого к тяжёлому — отжимания от
+     стены → с руками на возвышении → с колен → от пола; мостик → на одной ноге → со штангой; основание лестниц — ACSM, Ratamess
+     et al. 2009, и NSCA, 2016, см. там же): больше плечо рычага или вес;
+   · выше уровень сложности каталога (lvl);
+   · на одной ноге или руке без снаряда вместо упражнения двумя (вес тела не уменьшить — нагрузка на одну сторону вдвое). Для
+     мостика на одной ноге — Lehecka B.J. et al., Int J Sports Phys Ther 2017, 12(4):543–549 (читал текст, PMC5534144):
+     в обычном мостике на одной ноге (колено 90°) двуглавая мышца бедра — 75 % максимального произвольного сокращения,
+     большая ягодичная — 51 %. С гирей или гантелью в одной руке вес выбирают сами — это не «тяжелее».
+   Вид движения — swapKind (12c-swap.js: рисунок движения, уточнённый для мостов, махов, наклонов), или та же лестница сложности.
+   Легче (раньше по лестнице, ниже уровнем) и другое движение на те же мышцы — можно. Это меняет решение 4.119: мостик на
+   одной ноге и ягодичный мост со штангой после «Больно» в мостике больше не «другое движение». */
+const PAIN_HEAVY = new Map();
+function painHeavier(a, b) {
+  if (!a || !b || a === b) return false;
+  /* та же лестница — то же движение, даже если целевая группа другая (узкие отжимания — трицепс) */
+  const chains = PROGRESSIONS.filter(c => c.includes(a.id) && c.includes(b.id));
+  if (chains.some(c => c.indexOf(b.id) > c.indexOf(a.id))) return true;
+  const ka = typeof swapKind === 'function' ? swapKind(a) : PATTERN[a.id], kb = typeof swapKind === 'function' ? swapKind(b) : PATTERN[b.id];
+  if (a.g !== b.g || !(chains.length || (ka && ka === kb))) return false;
+  return (b.lvl || 1) > (a.lvl || 1) || (!!b.uni && !a.uni && !(b.eq || []).length);
+}
+/* тяжёлые варианты того же движения, что id (и его вариантов с другим снарядом) */
+function painHeavy(id) {
+  if (PAIN_HEAVY.has(id)) return PAIN_HEAVY.get(id);
+  const like = painLike(id), from = [id].concat(like).map(x => EXI[x]).filter(Boolean);
+  const out = EX.filter(b => b.id !== id && !like.includes(b.id) && from.some(a => painHeavier(a, b))).map(b => b.id);
+  PAIN_HEAVY.set(id, out); return out;
+}
+/* то же движение, что id: с другим снарядом, хватом или постановкой — и его тяжёлые варианты (без него самого) */
+function painSame(id) { return [...new Set(painLike(id).concat(EXI[id] ? painHeavy(id) : []))]; }
 /* какое из отмеченных «больно» убирает ex: оно само или упражнение того же движения; null — не убрано */
 function painBy(ex) { const off = ensurePain(S).off; return off.includes(ex.id) ? ex.id : off.find(id => painSame(id).includes(ex.id)) || null; }
 function painOff(ex) { return !!painBy(ex); }
@@ -115,6 +162,8 @@ function painMark(id, how, d, to, pending = false) {
   else if (!p.off.includes(id)) p.off.push(id);
   p.log = p.log.filter(x => !(x.d === d && x.id === id)).concat({d, id, how, ...(to && EXI[to] ? {to} : {})}).slice(-PAIN_LOG_MAX);
   saveSettings();
+  /* 4.125 (Елена Н6): список «Убраны, потому что было больно» в параметрах — сразу, а не после перезагрузки страницы */
+  if (typeof document !== 'undefined' && typeof $ === 'function' && $('#j-pain')) renderProtect();
 }
 function painReturn(id) { const p = ensurePain(S); p.off = p.off.filter(x => x !== id); p.pend = p.pend.filter(x => x !== id); saveSettings(); }
 function painFlush() { const p = ensurePain(S); if (!p.pend.length) return false; p.off = [...new Set(p.off.concat(p.pend))]; p.pend = []; saveSettings(); return true; }
@@ -176,6 +225,8 @@ function protectHits(ex) {
 }
 /* строгая отметка, правило которой нарушает упражнение (первая) */
 function strictHit(ex) { for (const id of protectOn(S)) if (STRICT[id] && STRICT[id].test(ex)) return id; return null; }
+/* почему строгая отметка id не пускает ex — словами (у «После операции на колене» и «Грыжи диска» причина зависит от упражнения) */
+const strictWhy = (id, ex) => typeof STRICT[id].why === 'function' ? STRICT[id].why(ex) : STRICT[id].why;
 function jointOk(ex) { return !protectHits(ex).length && !strictHit(ex); }
 /* в «Бережно» — и без болгарских выпадов: задняя нога на скамье, равновесие на передней ноге и пик на её колено (Игорь 18;
    в шапке плашки — «сложные упражнения не подбираются») */
@@ -201,10 +252,11 @@ function unfitWhy(ex) {
   const hits = protectHits(ex);
   if (hits.length) return `нагружает ${hitsText(hits)}`;
   const strict = strictHit(ex);
-  if (strict) return `${typeof STRICT[strict].why === 'function' ? STRICT[strict].why(ex) : STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}`;
+  if (strict) return `${strictWhy(strict, ex)} — ${PROTECT_BY[strict].name.toLowerCase()}`;
   if (kneeDeepBlocked(ex)) return 'глубокий сгиб колена';
   const pain = painBy(ex);
-  if (pain) return pain === ex.id ? 'вы отметили «больно»' : 'то же движение, что «{name}»: вы отметили «больно»'.replace('{name}', exNameHere(EXI[pain]));
+  if (pain) return pain === ex.id ? 'вы отметили «больно»' : painLike(pain).includes(ex.id) ? 'то же движение, что «{name}»: вы отметили «больно»'.replace('{name}', exNameHere(EXI[pain]))
+    : 'то же движение, что «{name}», но тяжелее: вы отметили «больно»'.replace('{name}', exNameHere(EXI[pain]));
   if (typeof healthWhy === 'function' && healthWhy(ex)) return healthWhy(ex);
   if (!gentleOk(ex)) return ex.lvl > 2 ? 'сложный вариант' : HEAVY_SPINE.has(ex.id) ? 'тяжёлая штанга на спину и поясницу' : gentleRear(ex) ? 'равновесие: задняя нога на скамье' : 'ударная или рывковая нагрузка';
   return '';
@@ -258,21 +310,24 @@ function protectHeldSay(el, id, holder) { if (!el) return; el.textContent = prot
 /* что добавляют строгие отметки — простыми словами */
 const STRICT_NOTE = {
   kneeOp:'После операции на колене — ещё и без поворотов корпуса на опорной ноге; на дорожке — шагом, без бега. Нагрузку и сроки согласуйте с врачом или реабилитологом.',
-  disc:'При грыже диска — ещё и без прыжков; на дорожке — шагом, без бега. Нагрузку согласуйте с врачом.'
+  disc:'При грыже диска — ещё и без прыжков и без тяги сидя на полу с прямыми ногами; на дорожке — шагом, без бега. Нагрузку согласуйте с врачом.'
 };
 /* убранные «Пропустить → больно»: вернуть в подбор */
 function painListHtml() {
   const off = [...ensurePain(S).off, ...S.pain.pend].filter(id => EXI[id]);
   if (!off.length) return '';
-  /* вместе с ними не подбирается то же движение с другим снарядом (4.119) — сказано, что именно */
-  const same = [...new Set(off.flatMap(painSame))].filter(id => !off.includes(id)).map(id => exNameHere(EXI[id]));
+  /* вместе с ними не подбирается то же движение с другим снарядом (4.119) и его тяжёлые варианты (4.125) — сказано, что именно */
+  const like = [...new Set(off.flatMap(painLike))].filter(id => !off.includes(id)), heavy = [...new Set(off.flatMap(painHeavy))].filter(id => !off.includes(id) && !like.includes(id));
+  const names = list => list.map(id => exNameHere(EXI[id])).join(', ');
   return `<p class="f-note">${'Убраны, потому что было больно:'}</p><div class="chips">${off.map(id => `<button type="button" class="chip on" data-pain-back="${id}" aria-label="${esc('Вернуть в подбор: ' + exNameHere(EXI[id]))}">${esc(exNameHere(EXI[id]))} <span aria-hidden="true">×</span></button>`).join('')}</div>`
-    + (same.length ? `<p class="f-note">${esc('Вместе с ними не подбирается то же движение с другим снарядом или хватом: {names}.'.replace('{names}', same.join(', ')))}</p>` : '');
+    + (like.length ? `<p class="f-note">${esc('Вместе с ними не подбирается то же движение с другим снарядом или хватом: {names}.'.replace('{names}', names(like)))}</p>` : '')
+    + (heavy.length ? `<p class="f-note">${esc('И не подбираются более тяжёлые варианты того же движения: {names}.'.replace('{names}', names(heavy)))}</p>` : '');
 }
 /* строка после «Больно → Убрать из плана»: что ещё не будет подбираться (14-workout-mode.js) */
 function painSameLine(id) {
-  const same = painSame(id).map(x => exNameHere(EXI[x]));
-  return same.length ? 'То же движение тоже не подбирается: {names}.'.replace('{names}', same.join(', ')) : '';
+  const like = painLike(id), heavy = painHeavy(id).filter(x => !like.includes(x)), names = list => list.map(x => exNameHere(EXI[x])).join(', ');
+  return [like.length ? 'То же движение тоже не подбирается: {names}.'.replace('{names}', names(like)) : '',
+    heavy.length ? 'Более тяжёлые варианты этого движения — тоже: {names}.'.replace('{names}', names(heavy)) : ''].filter(Boolean).join(' ');
 }
 
 /* ---------- плашка в плане: дозировка, правило боли, стоп-сигналы, когда к врачу ---------- */
@@ -331,7 +386,12 @@ function treadmillWalk(ex) { const on = protectOn(S); return (on.includes('knees
    те же советы с началом «Бережём поясницу»; при «Грыже диска» (она включает «Поясницу») — один совет, вариант грыжи */
 const DISC_TIPS = {
   bandrow:{disc:'При грыже диска: сядьте на возвышение или согните колени, поясница ровная.', lumbar:'Бережём поясницу: сядьте на возвышение или согните колени, поясница ровная.'},
-  legpresshigh:{disc:'При грыже диска: опускайте платформу, пока таз не отрывается от спинки.', lumbar:'Бережём поясницу: опускайте платформу, пока таз не отрывается от спинки.'}
+  legpresshigh:{disc:'При грыже диска: опускайте платформу, пока таз не отрывается от спинки.', lumbar:'Бережём поясницу: опускайте платформу, пока таз не отрывается от спинки.'},
+  /* 4.125 (Елена Н9): «Подъём на носки стоя — гантели по желанию»: у шрагов и прогулки фермера гантели в опущенных руках —
+     метка «осевая нагрузка», а здесь гантели не в позе манекена (по желанию), метки нет. Совет в карточке, а не новая метка:
+     порогов меток не меняем. Основание: давление в диске L4–5 стоя — 0,5 МПа, с 20 кг в руках у тела — 1,1 МПа (Wilke et al. 1999,
+     Spine 24(8):755–762; читал текст: «relaxed standing» 0,5, «holding 20 kg close to the body» 1,1) */
+  calfraise:{disc:'При грыже диска: без гантелей или сидя — вес в руках давит на позвоночник сверху.', lumbar:'Бережём поясницу: без гантелей или сидя — вес в руках давит на позвоночник сверху.'}
 };
 function discTip(ex) {
   const t = ex && DISC_TIPS[ex.id]; if (!t) return '';

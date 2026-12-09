@@ -415,7 +415,10 @@ function customSetupHtml() {
 }
 function customRowHtml(ex, E) {
   const here = available(ex, E), inPlan = customHas(ex.id), full = customOf().items.length >= CUSTOM_MAX, name = exName(ex, here ? E : effEquip(EQUIP.map(e => e.id)));
-  const add = inPlan ? `<button type="button" class="cp-addb in" disabled>✓ В плане</button>`
+  /* 4.125 (Елена Н8): в своём плане, но в план не вошло («Бережный режим: нечем заменить») — не галочка, а как есть */
+  const lost = inPlan && typeof plan !== 'undefined' && plan && plan.custom && (plan.lost || []).some(x => x.id === ex.id);
+  const add = lost ? `<button type="button" class="cp-addb in lost" disabled>${available(ex, plan.E) ? 'Не вошло: нечем заменить' : 'Не вошло: нет инвентаря'}</button>`
+    : inPlan ? `<button type="button" class="cp-addb in" disabled>✓ В плане</button>`
     : full ? `<button type="button" class="cp-addb" disabled>Не больше ${CUSTOM_MAX}</button>`
     : `<button type="button" class="cp-addb" data-cp-add="${ex.id}" aria-label="Добавить в план: ${esc(name)}">+ В план</button>`;
   return `<li class="cp-row${here ? '' : ' away'}">${favButton(ex.id)}<button type="button" class="cp-open" data-cp-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Разобрать движение: ${esc(name)}"><b>${esc(name)}</b><small>${esc([here ? equipLine(ex, E) : 'здесь нет инвентаря — в плане будет замена', ex.pri.slice(0, 2).map(m => MUSCLE_NAMES[m].toLowerCase()).join(', ')].filter(Boolean).join(' · '))}${ex.lvl >= 3 ? ' · сложное' : ''}${unfitHtml(ex, true)}</small></button>${add}</li>`;
