@@ -147,17 +147,23 @@ test('пульс: предел от врача — предупреждение 
   assert.deepEqual(a.json('heartBackup().prefs'), {rest:'time', thr:null, age:62});
 });
 
-test('пульс на отдыхе 5 минут не опускается ниже порога — «на сегодня закончите», отдых больше не продлевается; ниже порога — счёт заново', () => {
+test('пульс на отдыхе 5 минут не опускается ниже порога — «на сегодня закончите», отдых сам не кончается; ниже порога — счёт заново', () => {
   const a = loadApp();
   assert.equal(a.get('HR_STUCK'), 5 * 60 * 1000);
   const step = (st, o) => a.json(`hrRestStep(${JSON.stringify(st)}, ${JSON.stringify(o)})`);
-  /* «по пульсу», порог 110, пульс 150: продление по 15 с до 5 минут, потом — stuck, без продления */
+  /* «по пульсу», порог 110, пульс 150: продление по 15 с; через 5 минут — stuck, а отдых по-прежнему продлевается (не «Можно продолжать») */
   const run = (mode, readings) => { const out = []; a.get('globalThis.__st = {}');
     for (const [now, bpm, until] of readings) out.push(a.json(`hrRestStep(__st, ${JSON.stringify({mode, thr:110, now, until, bpm, at:now})})`)); return out; };
   let r = run('hr', [[59500, 150, 60000], [74500, 150, 75000], [300000, 150, 300500], [359600, 150, 360000], [361000, 150, 361500]]);
   assert.equal(r[0].act, 'extend'); assert.equal(r[1].act, 'extend');
-  assert.equal(r[3].why, 'stuck'); assert.equal(r[3].act, null, 'после 5 минут — без продления');
+  assert.equal(r[3].why, 'stuck'); assert.equal(r[3].act, 'extend', 'после 5 минут — «на сегодня закончите», отдых не кончается сам');
   assert.equal(r[4].why, 'stuck', 'и дальше — «на сегодня закончите»');
+  /* «пульс или время»: через 5 минут высокого пульса до конца плана — тоже продлевается, а не «Можно продолжать» */
+  r = run('first', [[1000, 150, 400000], [302000, 150, 302500]]);
+  assert.equal(r[1].why, 'stuck'); assert.equal(r[1].act, 'extend');
+  /* пульс опустился ниже порога и отдых кончился по пульсу — «не снижается» уже не появится */
+  r = run('first', [[1000, 105, 900000], [2000, 104, 900000], [400000, 150, 900000]]);
+  assert.equal(r[1].act, 'end'); assert.equal(r[2].why, 'below');
   /* показание ниже порога в середине — счёт заново */
   r = run('hr', [[1000, 150, 60000], [200000, 105, 260000], [201000, 150, 260000], [400000, 150, 400500]]);
   assert.notEqual(r[3].why, 'stuck', '5 минут подряд не набралось');
@@ -196,20 +202,28 @@ test('итог тренировки при давлении и лекарств�
   for (const h of [[], ['pregnant'], ['dizzy'], ['surgery'], ['chronic']]) assert.equal(cool(h), '', String(h));
 });
 
-test('давление: в какой день без тяжёлых нагрузок (ESC 2020) — на виду; лекарства: проверить сахар и признаки низкого сахара — на виду, с красной чертой; стоп-сигналы — прежние слово в слово', () => {
+test('давление: в какой день без тяжёлых нагрузок (ESC 2020) — в «Подробнее»; лекарства: проверить сахар и признаки низкого сахара — на виду, с красной чертой (до осмотра врача — в «Подробнее»); стоп-сигналы — прежние слово в слово', () => {
   for (const lang of ['ru', 'en']) {
     const a = loadApp({lang});
-    const box = h => { const x = a.get(`(() => { S.goal = 'gentle'; S.medOk = undefined; S.health = ${JSON.stringify(h)}; ensureHealth(S); return healthHtml(); })()`), i = x.indexOf('<details class="hb-more"'); return {all:x, keep:x.slice(0, i), more:x.slice(i)}; };
+    const box = (h, ok = false) => { const x = a.get(`(() => { S.goal = 'gentle'; S.health = ${JSON.stringify(h)}; ensureHealth(S); S.medOk = ${ok} ? medSig() : undefined; return healthHtml(); })()`), i = x.indexOf('<details class="hb-more"'); return {all:x, keep:x.slice(0, i), more:x.slice(i)}; };
     const BP_DAY = a.get('BP_DAY'), HYPO = a.get('MEDS_HYPO'), STOP = a.get('HEART_STOP');
-    assert(box(['heart']).keep.includes(BP_DAY) && !box(['meds']).all.includes(BP_DAY), lang + ': строка о давлении — при отметке «давление»');
-    const meds = box(['heart', 'meds']);
-    assert(meds.keep.includes(`<li class="hb-stop-li">${HYPO.replace(/’/g, '&rsquo;')}</li>`) || meds.keep.includes(`<li class="hb-stop-li">${HYPO}</li>`), lang + ': сахар — на виду, с чертой');
+    const heart = box(['heart']);
+    assert(heart.more.includes(BP_DAY) && !heart.keep.includes(BP_DAY) && !box(['meds']).all.includes(BP_DAY), lang + ': строка о давлении — при отметке «давление», в «Подробнее»');
+    assert.match(heart.more, lang === 'ru' ? /<summary>Подробнее: дыхание, пульс, лекарства, давление, возраст<\/summary>/ : /<summary>Details: [a-z ,]*blood pressure[a-z ,]*<\/summary>/, lang + ': тема на кнопке');
+    const li = `<li class="hb-stop-li">${HYPO}</li>`;
+    for (const [h, ok] of [[['meds'], false], [['heart', 'meds'], false], [['heart', 'meds', 'dizzy'], true]]) {
+      const b = box(h, ok);
+      assert(b.keep.includes(li) && !b.more.includes(HYPO), `${lang} ${h}${ok ? ' (врач разрешил)' : ''}: сахар — на виду, с чертой`);
+      assert.equal((b.all.match(/<p class="hb-stop">([^<]*)<\/p>/) || [])[1].replace(/&#39;|&rsquo;/g, '’'), STOP, lang + ': абзац стоп-сигналов прежний');
+    }
+    /* до осмотра врача (обмороки, боль в груди) занятий нет — строка в «Подробнее», ничего не потеряно */
+    const hold = box(['heart', 'meds', 'dizzy']);
+    assert(!hold.keep.includes(HYPO) && hold.more.includes(HYPO), lang + ': до осмотра врача — в «Подробнее»');
     assert(!box(['heart']).all.includes(HYPO), lang + ': без «Лекарств» — нет');
-    assert.equal((meds.all.match(/<p class="hb-stop">([^<]*)<\/p>/) || [])[1].replace(/&#39;|&rsquo;/g, '’'), STOP, lang + ': абзац стоп-сигналов прежний');
     if (lang === 'ru') {
       assert.match(BP_DAY, /выше 160/); assert.match(BP_DAY, /не рекомендуются, пока врач не подберёт лечение/);
-      for (const w of ['Проверьте сахар до занятия', 'Дрожь', 'пот', 'сердцебиение', 'голод', 'путаница в мыслях', 'остановитесь', 'быстрые углеводы']) assert(HYPO.includes(w), w);
-    } else assert.doesNotMatch(plain(meds.all), /[А-Яа-яЁё]/);
+      for (const w of ['Проверьте сахар до занятия', 'Низкий сахар', 'дрожь', 'пот', 'сердцебиение', 'голод', 'спутанность', 'остановитесь', 'быстрые углеводы']) assert(HYPO.includes(w), w);
+    } else for (const h of [['heart', 'meds'], ['heart', 'meds', 'dizzy']]) assert.doesNotMatch(plain(box(h).all), /[А-Яа-яЁё]/);
   }
 });
 

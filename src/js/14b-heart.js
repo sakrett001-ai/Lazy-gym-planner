@@ -58,7 +58,7 @@
      ориентир по самочувствию). Поэтому без предела от врача предупреждение — как раньше, на 100 % расчётного максимума, а
      при отметке «давление или сердце» возраст и предел спрашиваются сразу (первые вопросы, параметры, настройка отдыха).
    · 4.125 (Михаил Аркадьевич Н3): пульс на отдыхе HR_STUCK (5 минут) подряд не опускается ниже порога — «На сегодня
-     закончите…», отдых больше не продлевается. После нагрузки пульс обычно быстро падает: у обследованных Cole C.R. et al.
+     закончите…»; отдых сам не кончается («Можно продолжать» не появляется, пока пульс высокий). После нагрузки пульс обычно быстро падает: у обследованных Cole C.R. et al.
      (Ann Intern Med 2000; пересказ в Am Fam Physician 2000, 62(7):1646 — читал страницу) снижение за 2 минуты на 42 уд/мин и
      меньше уже считалось неблагоприятным признаком; пульс, который 5 минут отдыха держится выше своего же порога, — повод
      закончить занятие (кардиолог предложил 5–10 минут; взята нижняя граница). Что делать при перебоях, боли в груди, одышке —
@@ -310,19 +310,23 @@ function hrMergeDays(a, b) {
 function hrRestStep(st, {mode, thr, now, until, bpm, at, floorAt = 0}) {
   if (mode !== 'hr' && mode !== 'first') return {act:null, until, why:'time'};
   if (!(thr > 0)) return {act:null, until, why:'nothr'};
+  /* пульс уже опускался ниже порога (отдых кончился по пульсу) — дальше ничего не считается */
   if (st.done && st.done !== 'timeup') return {act:null, until, why:st.done};
-  /* 4.125: пульс не ниже порога HR_STUCK подряд (показание ниже порога начинает счёт заново; без показаний счёт не идёт
-     заново) — «на сегодня закончите», отдых больше не продлевается; и после конца отдыха по плану, пока человек отдыхает */
-  if (bpm != null) st.highAt = bpm >= thr ? st.highAt || now : 0;
-  if (bpm != null && st.highAt && now - st.highAt >= HR_STUCK) { st.done = 'stuck'; return {act:null, until, why:'stuck'}; }
-  if (st.done) return {act:null, until, why:st.done};
-  if (until <= now) { st.done = 'timeup'; return {act:null, until, why:'timeup'}; }
-  if (bpm == null) { st.below = 0; return {act:null, until, why:'nohr'}; }
+  /* 4.125: пульс не ниже порога HR_STUCK подряд (показание ниже порога начинает счёт заново; без показаний счёт не сбрасывается) —
+     «на сегодня закончите» (why 'stuck'). Отдых при этом не кончается сам: экран не зовёт «Можно продолжать», пока пульс не снизился, —
+     к концу отдыха он продлевается по 15 с и в «Пульс или время» (как в «По пульсу»); кончился по плану раньше — строка всё равно
+     появится, пока человек отдыхает */
+  if (bpm != null) { st.highAt = bpm >= thr ? st.highAt || now : 0; st.stuck = !!st.highAt && now - st.highAt >= HR_STUCK; }
+  const tag = r => st.stuck && r.act !== 'end' ? {...r, why:'stuck'} : r;
+  if (st.done) return tag({act:null, until, why:st.done});
+  if (st.stuck && bpm != null && until - now <= 1000 && until > now) { st.ext = (st.ext || 0) + 1; return tag({act:'extend', until:until + HR_REST.step * 1000, why:'extended'}); }
+  if (until <= now) { st.done = 'timeup'; return tag({act:null, until, why:'timeup'}); }
+  if (bpm == null) { st.below = 0; return tag({act:null, until, why:'nohr'}); }
   if (at && at !== st.lastAt) { st.lastAt = at; st.below = bpm < thr ? (st.below || 0) + 1 : 0; }
   /* ниже порога, но отдых ещё короче минимума (floorAt) — конец отдыха на минимуме, а не сразу */
   if ((st.below || 0) >= HR_REST.confirm) { st.done = now + 100 < floorAt ? 'floor' : 'below'; return {act:'end', until:Math.min(until, Math.max(now + 100, floorAt)), why:st.done}; }
-  if (mode === 'hr' && bpm >= thr && until - now <= 1000) { st.ext = (st.ext || 0) + 1; return {act:'extend', until:until + HR_REST.step * 1000, why:'extended'}; }
-  return {act:null, until, why:st.ext ? 'extended' : 'waiting'};
+  if (mode === 'hr' && bpm >= thr && until - now <= 1000) { st.ext = (st.ext || 0) + 1; return tag({act:'extend', until:until + HR_REST.step * 1000, why:'extended'}); }
+  return tag({act:null, until, why:st.ext ? 'extended' : 'waiting'});
 }
 
 /* ---------- хранилище пульса ---------- */
@@ -519,7 +523,9 @@ const Heart = (() => {
     /* давление, сердце, боль в груди без возраста — просьба сразу, как только пульсометр подключается (Михаил Аркадьевич 8) */
     show('#wv-hr-ask', on && !(armed && on) && !high && !P.lim && typeof healthAgeAsk === 'function' && healthAgeAsk());
     /* без предупреждения — строка «это ещё не значит, что безопасно» (шапка: формула — средняя, не предел для человека) */
-    show('#wv-hr-safe', view === 'live' && !high && !(armed && on));
+    /* «пульс не снижается» (4.125) — строка «нет предупреждения…» с ним не спорит: её нет */
+    const stuckNow = cur.why === 'stuck' && P.rest !== 'time' && typeof workout !== 'undefined' && !!workout && workout.restFrom > 0;
+    show('#wv-hr-safe', view === 'live' && !high && !(armed && on) && !stuckNow);
     paintRest(now, bpm, on);
   }
   function paintRest(now, bpm, on) {

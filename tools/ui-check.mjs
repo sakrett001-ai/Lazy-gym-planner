@@ -2398,6 +2398,9 @@ await (await import('./ui-check-4124a.mjs')).default({ browser, check, file, err
 /* 4.124, часть Б: мышцы тяг сверху и советы меток в разборе, подписи фаз становой, английский атлас (кардио, поиск «inner thigh»),
    вид фигуры одной кнопкой на низком экране подхода, рамка полей */
 await (await import('./ui-check-4124b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.125, часть А: безопасность — дыхание без задержки на экране тренировки при давлении, заминка на итоге, предел пульса от врача и
+   «пульс не снижается», возраст и предел в первых вопросах, кардио в минутах, ролика нет при беременности */
+await (await import('./ui-check-4125a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

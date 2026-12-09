@@ -84,11 +84,12 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       shown: [...hb.querySelectorAll(':scope > p, li, .hb-more > summary, .hb-more > p')].filter(e => e.checkVisibility()).map(e => e.textContent.replace(/\s+/g, ' ').trim()) }; });
     await p.evaluate(() => { firstRunApply({ place: 'home', equip: [], equipFor: 'home', goal: 'gentle', dur: 'short', level: 'beg', protect: ['knees', 'lumbar'], health: ['heart', 'meds'] }); S.fold = null; ensureFold(S); regen(); });
     const a = await seen();
-    const stop = await p.evaluate(() => HEART_STOP), heat = await p.evaluate(() => MEDS_HEAT), sugar = await p.evaluate(() => MEDS_SUGAR);
+    const stop = await p.evaluate(() => HEART_STOP), heat = await p.evaluate(() => MEDS_HEAT), sugar = await p.evaluate(() => MEDS_SUGAR), hypo = await p.evaluate(() => MEDS_HYPO);
     /* решение координатора по ревью 4.122: строка о сахаре — на виду */
     /* 4.123 (Тимур 5): стоп-сигналы — первым абзацем под заголовком, затем отмеченное и «спросите врача», строка о сахаре */
-    check(a.open && !a.more && a.shown.length === 4 && a.shown[0] === stop && /Спросите врача, какая нагрузка вам подходит\./.test(a.shown[1]) && a.shown[2] === sugar && a.shown[3] === 'Подробнее: дыхание, пульс, лекарства, возраст',
-      `«Здоровье»: на виду — стоп-сигналы, что отмечено и «спросите врача», строка о сахаре, «Подробнее: дыхание, пульс, лекарства, возраст» (${JSON.stringify(a)})`);
+    /* 4.125 (Михаил Аркадьевич Н6, Н7): за строкой о сахаре — признаки низкого сахара (на виду); в «Подробнее» — и «давление» */
+    check(a.open && !a.more && a.shown.length === 5 && a.shown[0] === stop && /Спросите врача, какая нагрузка вам подходит\./.test(a.shown[1]) && a.shown[2] === sugar && a.shown[3] === hypo && a.shown[4] === 'Подробнее: дыхание, пульс, лекарства, давление, возраст',
+      `«Здоровье»: на виду — стоп-сигналы, что отмечено и «спросите врача», строка о сахаре и признаки низкого сахара, «Подробнее: дыхание, пульс, лекарства, давление, возраст» (${JSON.stringify(a)})`);
     await p.click('.health-box .hb-more > summary'); await p.waitForFunction(() => document.querySelector('.hb-more').open);
     await p.evaluate(() => regen());
     const b = await seen();

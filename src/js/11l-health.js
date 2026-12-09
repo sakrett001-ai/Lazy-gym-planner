@@ -229,7 +229,9 @@ const MEDS_BP = 'Лекарства от давления: заканчивай�
    SBP > 160 mmHg), a maximal exercise test should be postponed until the BP is controlled»; таблица рекомендаций раздела 4.3.3
    (класс III, уровень C) — «In individuals with uncontrolled hypertension (SBP>160 mmHg) high-intensity exercise is not
    recommended until blood pressure has been controlled». Поэтому — «тяжёлые и интенсивные нагрузки», а не «любые занятия»:
-   лёгкая нагрузка в такой день источником не запрещена. На виду (healthKeep): это проверка до занятия, как стоп-сигналы */
+   лёгкая нагрузка в такой день источником не запрещена. Строка — в «Подробнее» (тема «давление» на кнопке), рядом со строками о
+   воде и заминке: так её ждал и тестер («плашка „Здоровье“ и „Подробнее“»); на виду она отодвигала первую карточку при шрифте
+   200 % за 7 экранов (tools/ui-check-4122b.mjs) */
 const BP_DAY = 'Если верхнее давление в покое выше 160, тяжёлые и интенсивные нагрузки не рекомендуются, пока врач не подберёт лечение: в такой день — только лёгкая нагрузка.';
 /* 4.125 (Михаил Аркадьевич Н7): при «Лекарствах» — признаки низкого сахара и что делать, и «проверьте сахар до занятия».
    Что прочитано (4.125): ADA, Colberg S.R. et al., «Physical Activity/Exercise and Diabetes», Diabetes Care 2016, 39(11):2065–2079
@@ -239,17 +241,17 @@ const BP_DAY = 'Если верхнее давление в покое выше 
    (medlineplus.gov/ency/patientinstructions/000085.htm): «Shaking», «Sweating», «Hunger», «Trouble thinking clearly», «Fast or
    pounding heartbeat»; «When you exercise, check your blood sugar levels»; NIDDK, «Low Blood Glucose (Hypoglycemia)»: дрожь,
    голод, спутанность, учащённое сердцебиение; «Eat or drink 15 to 20 grams of glucose or carbohydrates right away», «check your
-   blood glucose before, during, and after physical activity». Строка — сразу под строкой о сахаре, на виду, с красной чертой,
-   как стоп-сигналы; абзац стоп-сигналов сердца — прежний слово в слово (tools/clarity-4122.test.js, tools/look-4123a.test.js).
+   blood glucose before, during, and after physical activity». Строка — сразу под строкой о сахаре, на виду (healthDay), с красной
+   чертой, как стоп-сигналы; абзац стоп-сигналов сердца — прежний слово в слово (tools/clarity-4122.test.js, tools/look-4123a.test.js).
    Отдельной отметки «Диабет» нет (решение координатора: вопрос владельцу — в заметках ревью 4.125) */
-const MEDS_HYPO = 'Проверьте сахар до занятия. Дрожь, пот, сильное сердцебиение, внезапный голод, путаница в мыслях — возможно, упал сахар: остановитесь, съешьте или выпейте быстрые углеводы и проверьте сахар.';
+const MEDS_HYPO = 'Проверьте сахар до занятия. Низкий сахар — это дрожь, пот, сердцебиение, внезапный голод, спутанность: остановитесь, съешьте быстрые углеводы и проверьте сахар.';
 /* 4.125 (Михаил Аркадьевич Н5): та же строка о заминке — на экране «Тренировка завершена» при отметках «давление или сердце» и
    «Лекарства»: после силовой нагрузки давление снижается, у тех, кто принимает альфа-блокаторы, блокаторы кальциевых каналов и
    сосудорасширяющие, резкая остановка может уронить его сильно (ACSM, Pescatello et al. 2004 — см. выше); напоминание нужно в
    ту минуту, когда человек заканчивает. Слова — те же, что в плане (MEDS_BP) */
 function finishCoolLine() { return ensureHealth(S).some(id => id === 'heart' || id === 'meds') ? MEDS_BP : ''; }
 const HEALTH_TIPS = {
-  heart:[BP_DAY, MEDS_HEAT, MEDS_BP],
+  heart:[MEDS_HEAT, MEDS_BP, BP_DAY],
   meds:[MEDS_SUGAR, MEDS_HYPO, MEDS_HEAT, MEDS_BP],
   pregnant:[PREG_OUT, PREG_OUT2, 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_DR],
   dizzy:[DIZZY_ACT, DIZZY_OUT],
@@ -280,11 +282,17 @@ let healthMore = false;
 function healthTopic(t) {
   if (t === BREATH_MED || t === PREG_BREATH) return 'дыхание';
   if (t === PULSE_MED) return 'пульс';
-  if (t === MEDS_SUGAR || t === MEDS_HEAT || t === MEDS_BP) return 'лекарства';
+  if (t === MEDS_SUGAR || t === MEDS_HEAT || t === MEDS_BP || t === MEDS_HYPO) return 'лекарства';
+  if (t === BP_DAY) return 'давление';
   return HEALTH_TIPS.pregnant.includes(t) ? 'беременность' : '';
 }
 /* строки, которые видны всегда: стоп-сигналы, «согласуйте с врачом», что делать при дурноте и при падении сахара */
-const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR || t === MEDS_HYPO || t === BP_DAY;
+const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR;
+/* 4.125: признаки низкого сахара (MEDS_HYPO) — на виду, когда заниматься можно; пока над планом «До осмотра врача не тренируйтесь»
+   (medHold: боль в груди, обмороки), занятий нет — строка в «Подробнее»: иначе при шрифте 200 % первая карточка уходила за 7 экранов
+   (давление, лекарства и обмороки — 7,4 вместо 6,9, tools/ui-check-4122b.mjs). После «Врач осмотрел и разрешил» — снова на виду
+   (6,96 экрана при тех же отметках) */
+const healthDay = t => t === MEDS_HYPO;
 /* 4.123 (Тимур 5; решение по плану 4.118): стоп-сигналы — первым абзацем сразу под заголовком плашки, до «Вы отметили…»; затем
    отмеченное и «спросите врача», остальное, что на виду, и «Подробнее». Слова прежние — меняется только порядок. Плашка — на жёлтых
    токенах --warn-bg / --warn-ink, абзац стоп-сигналов — с красной чертой слева (красный — только опасное: 29-gentle.css) */
@@ -298,7 +306,7 @@ function healthHtml() {
   const tips = [preg && !list.includes('heart') ? PREG_BREATH : BREATH_MED].concat(list.some(id => PULSE_MED_MARKS.includes(id)) ? [PULSE_MED] : [], preg && hold ? [PREG_DOC] : [],
     [...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], preg ? PREG_STOP : HEART_STOP);
   /* 4.125 (Михаил Аркадьевич Н2): цель «Сила» или «Масса» при давлении, сердце или беременности — строка о дыхании на виду */
-  const breathOn = ['strength', 'mass'].includes(S.goal) && breathNoHold().length > 0, shown = t => healthKeep(t) || (breathOn && (t === BREATH_MED || t === PREG_BREATH));
+  const breathOn = ['strength', 'mass'].includes(S.goal) && breathNoHold().length > 0, shown = t => healthKeep(t) || (!hold && healthDay(t)) || (breathOn && (t === BREATH_MED || t === PREG_BREATH));
   const stop = tips.find(healthStop), keep = tips.filter(t => shown(t) && !healthStop(t)), more = tips.filter(t => !shown(t)), age = healthAgeAsk();
   const topics = [...new Set(more.map(healthTopic).filter(Boolean).concat(age ? ['возраст'] : []))];
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
