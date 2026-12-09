@@ -804,15 +804,16 @@ function workoutFinish(){
    отметить «Больно» (заменить или убрать из плана) или вернуть упражнение ещё можно. Новых кнопок нет: строка и выбор после
    «Больно» — те же элементы, их переносят на экран итога и обратно (workoutShow → paintExerciseTools → skipLineHome) */
 function skipLineHome(){
-  const line=$('#wv-skip-line'),box=$('#wv-pain-box'),skip=$('#wv-skip'),pick=$('#wv-swap-pick');
+  const line=$('#wv-skip-line'),box=$('#wv-pain-box'),skip=$('#wv-skip'),pick=$('#wv-swap-pick'),same=$('#wv-same-line');
   if(line&&skip&&line.previousElementSibling!==skip)skip.after(line);
+  if(same&&line&&line.nextElementSibling!==same)line.after(same);
   if(box&&pick&&box.nextElementSibling!==pick)pick.before(box);
 }
 function finishSkipLine(){
   const f=workout.finSkip,line=$('#wv-skip-line');
   if(!f||!workout.skipped.includes(f.id)||!line){workout.finSkip=null;skipLineHome();if(line&&$('#wv-active').hidden)line.hidden=true;return;}
   painBoxToggle(false);
-  $('#wv-summary').before(line,$('#wv-pain-box'));
+  $('#wv-summary').before(line,$('#wv-pain-box'));if($('#wv-same-line'))line.after($('#wv-same-line'));
   const marked=ensurePain(S).log.some(x=>x.id===f.id&&x.d===todayKey());
   $('#wv-skip-t').textContent=`${'Пропущено:'} ${f.name}.`;$('#wv-unskip').dataset.id=f.id;$('#wv-pain').dataset.id=f.id;$('#wv-pain').hidden=marked;line.hidden=false;
 }
@@ -915,6 +916,8 @@ function paintExerciseTools(){
   /* «Больно» — у пропущенного, пока оно не отмечено (11g-gentle.js: painMark) */
   const marked=line&&ensurePain(S).log.some(x=>x.id===line.id&&x.d===todayKey());
   if(line){$('#wv-skip-t').textContent=line.text;$('#wv-unskip').dataset.id=line.id;$('#wv-pain').dataset.id=line.id;$('#wv-pain').hidden=!!marked;}
+  /* «Пропущено и … — то же движение» после «Больно» (4.125) — на экране, который открылся сразу после него */
+  const ps=workout.painSkip;workout.painSkip=null;paintSameLine(ps);
   /* название — заголовок #wv-title, выбор упражнения — прозрачный <select> поверх него (4.114: название один раз, Кира 2) */
 }
 /* «Пропустить» дважды подряд по ошибке (двойное касание, отчёт Артёма п. 4): второе нажатие в течение 0,7 с после первого
@@ -936,6 +939,10 @@ function workoutSkip(){
 }
 /* «Пропустить → больно» (отчёт Елены п. 12): выбор «Заменить» или «Убрать из плана»; пометка в журнале дня, упражнение
    само в план не возвращается (S.pain, 11g-gentle.js), вернуть — в параметрах, «Беречь суставы» */
+/* 4.125 (Елена Н4, Галина Ивановна Н2): выбор после «Больно» называет упражнение — он стоит под заголовком следующего, и «это
+   упражнение» читалось как следующее; кнопки — с названием для диктора («Заменить: …», «Убрать из плана: …»: на экране уже есть
+   «Заменить» текущего упражнения), а диктору — что больно и что можно сделать (раньше — тишина) */
+const painName=id=>{const s=workout&&workout.queue.find(x=>x.it.ex.id===id);return s?s.it.name:EXI[id]?exNameHere(EXI[id]):'';};
 function painBoxToggle(open,fromBack){
   const b=$('#wv-pain'),box=$('#wv-pain-box');if(!b||!box)return;
   if(open===undefined)open=b.getAttribute('aria-expanded')!=='true';
@@ -943,21 +950,63 @@ function painBoxToggle(open,fromBack){
   /* «Назад» сворачивает выбор «Заменить / Убрать из плана», как список замен (4.122) */
   if(open&&!was)OverlayBack.open('wv-pain',()=>{painBoxToggle(false,true);$('#wv-pain')?.focus();});
   else if(!open&&was&&fromBack!==true)OverlayBack.closed('wv-pain');
-  if(open){box.dataset.id=b.dataset.id||'';$('#wv-pain-swap').focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});}
+  if(open){
+    const id=b.dataset.id||'',name=painName(id);box.dataset.id=id;
+    $('#wv-pain-h').innerHTML=`<b>${esc('Больно: {name} — не продолжайте это упражнение.'.replace('{name}',name))}</b> ${'Что с ним сделать?'}`;
+    $('#wv-pain-swap').setAttribute('aria-label','Заменить: {name}'.replace('{name}',name));$('#wv-pain-off').setAttribute('aria-label','Убрать из плана: {name}'.replace('{name}',name));
+    $('#wv-pain-swap').focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
+    if(!was)wvSay('Больно: {name} — не продолжайте. Заменить или убрать из плана?'.replace('{name}',name));
+  }
+}
+/* 4.125 (Елена Н4 — «опасно»): «Больно» посреди тренировки — оставшиеся в ней упражнения того же движения и его тяжёлые варианты
+   (painSame, 11g-gentle.js) пропускаются сразу, а не после её закрытия: следующим заданием шёл «Ягодичный мостик» сразу после
+   «Больно» в «Ягодичном мостике с мини-петлёй». Записанные подходы остаются; «Вернуть» возвращает их в эту тренировку */
+function workoutPainSkipSame(id){
+  const same=new Set(typeof painSame==='function'?painSame(id):[]);
+  const ids=[...new Set(workout.queue.filter(s=>same.has(s.it.ex.id)&&!workoutValue(s)&&!workout.skipped.includes(s.it.ex.id)).map(s=>s.it.ex.id))];
+  if(!ids.length)return null;
+  workout.skipped.push(...ids);workoutOptions();saveWorkout();
+  return {id,ids,names:ids.map(painName)};
+}
+const sameLineText=ps=>(ps.ids.length>1?'Пропущены и {names} — то же движение.':'Пропущено и {names} — то же движение.').replace('{names}',ps.names.map(n=>`«${n}»`).join(', '));
+function paintSameLine(ps){
+  const line=$('#wv-same-line');if(!line)return;
+  const live=ps&&ps.ids.some(x=>workout.skipped.includes(x));line.hidden=!live;
+  if(live){$('#wv-same-t').textContent=sameLineText(ps);$('#wv-same-back').dataset.ids=ps.ids.join(' ');}
+}
+/* «Вернуть» у строки «Пропущено и …»: эти упражнения — снова в тренировке, на экране — первое из них */
+function workoutSameBack(t){
+  const ids=String(t.dataset.ids||'').split(' ').filter(Boolean);if(!ids.length)return;
+  workout.skipped=workout.skipped.filter(x=>!ids.slice(1).includes(x));$('#wv-same-line').hidden=true;
+  workoutUnskip(ids[0]);
+}
+/* куда после «Больно»: текущее упражнение пропущено вместе с тем же движением — к следующему несделанному, нечего — итог */
+function workoutPainMove(ps,pained){
+  const id=workout.queue[workout.index].it.ex.id,leave=(ps&&ps.ids.includes(id))||(id===pained&&workout.skipped.includes(id));
+  if($('#wv-active').hidden||!leave){paintSameLine(ps);return;}
+  const next=workoutFirstOpen(workout.queue,workout.index);
+  if(next<0){workout.finSkip={id:pained,name:painName(pained)};workoutFinish();paintSameLine(ps);return;}
+  workout.painSkip=ps;workoutShow(next);
 }
 function workoutPainOff(){
   const id=$('#wv-pain-box').dataset.id;if(!id||!EXI[id])return;
   painMark(id,'removed',todayKey(),null,true);painBoxToggle(false);$('#wv-pain').hidden=true;
   const same=typeof painSameLine==='function'?painSameLine(id):'';
   const msg='Убрано из плана: {name}. Само оно не вернётся; вернуть — в параметрах, «Беречь суставы».'.replace('{name}',exNameHere(EXI[id]))+(same?' '+same:'');
-  wvStatus(msg,true);
+  /* то же движение, оставшееся в этой тренировке, — пропущено (4.125) */
+  const ps=workoutPainSkipSame(id);workoutPainMove(ps,id);
+  wvStatus(msg,false);wvSay(msg+(ps?' '+sameLineText(ps):''));
   /* на экране итога строки под «Подход выполнен» не видно — сказанное остаётся в строке «Пропущено: …» */
-  if(!$('#wv-finish').hidden){$('#wv-skip-t').textContent=msg;$('#wv-finish-close').focus();}else $('#wv-skip').focus();
+  if(!$('#wv-finish').hidden){$('#wv-skip-t').textContent=msg;$('#wv-pain').hidden=true;$('#wv-finish-close').focus();}
+  else (ps&&!$('#wv-same-line').hidden?$('#wv-same-back'):$('#wv-skip')).focus();
 }
 function workoutPainSwap(){
   const id=$('#wv-pain-box').dataset.id;if(!id)return;
   const i=workout.queue.findIndex(x=>x.it.ex.id===id&&!workoutValue(x)),j=i>=0?i:workout.queue.findIndex(x=>x.it.ex.id===id);if(j<0)return;
   painBoxToggle(false);workout.painFrom=id;workout.ended=false;workoutShow(j);workoutSwapToggle(true);
+  /* диктору — к какому упражнению открыта замена (4.125, Галина Ивановна Н2: заголовок менялся молча) */
+  const n=$('#wv-swap-pick').querySelectorAll('[data-wv-swap]').length,name=painName(id);
+  wvSay(n?'Замена для «{name}»: вариантов — {n}. Выберите один.'.replace('{name}',name).replace('{n}',n):'Замены для «{name}» нет: уберите его из плана.'.replace('{name}',name));
 }
 /* 4.120 (Галина Ивановна 4): «Вернуть» — фокус на «Пропустить» вернувшегося упражнения, и диктору — что оно вернулось
    и задание (раньше — тишина) */
@@ -976,9 +1025,12 @@ function workoutSwapToggle(open,fromBack){
   if(open===undefined)open=b.getAttribute('aria-expanded')!=='true';
   b.setAttribute('aria-expanded',String(open));
   if(!open){if(!box.hidden){box.hidden=true;box.replaceChildren();if(fromBack!==true)OverlayBack.closed('wv-swap');}return;}
-  box.innerHTML=swapPickHtml(workout.queue[workout.index].it,{attr:'data-wv-swap',hid:'wv-swap-pick-h'});box.hidden=false;TapGuard.mark('moved');
+  const cur=workout.queue[workout.index].it;
+  box.innerHTML=swapPickHtml(cur,{attr:'data-wv-swap',hid:'wv-swap-pick-h'});box.hidden=false;TapGuard.mark('moved');
+  /* после «Больно» замены нет — «Убрать из плана» прямо здесь (4.125, решение владельца: нет облегчённого или другого — «Убрать») */
+  if(workout.painFrom===cur.ex.id&&!box.querySelector('[data-wv-swap]'))box.insertAdjacentHTML('beforeend',`<button type="button" class="place cp-pick-i" data-wv-pain-rm="${cur.ex.id}">${esc('Убрать из плана: {name}'.replace('{name}',cur.name))}</button>`);
   OverlayBack.open('wv-swap',()=>{workoutSwapToggle(false,true);$('#wv-swap').focus();});
-  const first=box.querySelector('[data-wv-swap]');if(first)first.focus({preventScroll:true});
+  const first=box.querySelector('[data-wv-swap], [data-wv-pain-rm]');if(first)first.focus({preventScroll:true});
   box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
 }
 function workoutSwap(nextId){
@@ -994,12 +1046,16 @@ function workoutSwap(nextId){
   workout.queue=queue;workout.stamp=workoutStamp(queue);workout.last=r.last;workout.gone=wkAddGone(workout.gone,r.gone);
   workout.skipped=workout.skipped.filter(x=>x!==from);workoutOptions();
   const i=queue.findIndex(x=>x.it.ex.id===nextId&&!workoutValue(x)),j=Math.max(0,i>=0?i:queue.findIndex(x=>x.it.ex.id===nextId));
-  workoutShow(j);
-  wvStatus(`${'Заменено:'} ${it.name} → ${queue[j].it.name}.`+(r.gone?` ${'Записанные подходы остаются в журнале.'}`:''),true);
+  /* после «Больно» — и то же движение, оставшееся в тренировке, пропущено (4.125) */
+  const ps=pain?workoutPainSkipSame(from):null;
+  workout.painSkip=ps;workoutShow(j);
+  wvStatus(`${'Заменено:'} ${it.name} → ${queue[j].it.name}.`+(r.gone?` ${'Записанные подходы остаются в журнале.'}`:'')+(ps?' '+sameLineText(ps):''),true);
   $('#wv-swap').focus();
 }
 function setupWorkout(){
   $('#wv-form').addEventListener('submit',commitWorkout);
+  /* строка «Пропущено и … — то же движение. Вернуть» (4.125) — рядом со строкой «Пропущено: …» */
+  $('#wv-skip-line')?.insertAdjacentHTML('afterend',`<p id="wv-same-line" class="sw-done wv-skip-line" hidden><span id="wv-same-t"></span><button type="button" id="wv-same-back" class="sw-undo" aria-describedby="wv-same-t">${'Вернуть'}</button></p>`);
   /* 4.122 (п. 3): «Завершить тренировку» — под «Исправить последнюю запись» на экране подхода и на экране отдыха (paintWorkoutEnd) */
   for(const [at,sel] of [['set','#wv-undo-set'],['rest','#wv-undo']])$(sel)?.insertAdjacentHTML('afterend',`<div class="wv-end" id="wv-end-${at}" hidden><button type="button" class="wv-link wv-end-b" data-wv-end="ask">${'Завершить тренировку'}</button><div class="wv-ask" role="group" aria-labelledby="wv-end-${at}-t" hidden><p class="wv-ask-t" id="wv-end-${at}-t"></p><div class="wv-ask-b"><button type="button" class="wv-ask-yes" data-wv-end="yes">${'Завершить'}</button><button type="button" class="wv-ask-fix" data-wv-end="no">${'Отмена'}</button></div></div></div>`);
   for(const id of ['wv-kg','wv-reps','wv-kg-l','wv-reps-l','wv-kg-r','wv-reps-r'])$('#'+id).addEventListener('input',()=>{
@@ -1051,6 +1107,8 @@ function setupWorkout(){
     if(t.id==='wv-pain'){painBoxToggle();return;}
     if(t.id==='wv-pain-off'){workoutPainOff();return;}
     if(t.id==='wv-pain-swap'){workoutPainSwap();return;}
+    if(t.id==='wv-same-back'){workoutSameBack(t);return;}
+    if(t.dataset.wvPainRm){workoutSwapToggle(false);$('#wv-pain-box').dataset.id=t.dataset.wvPainRm;workout.painFrom=null;workoutPainOff();return;}
     if(t.id==='wv-swap'){workoutSwapToggle();return;}
     if(t.dataset.wvSwap){workoutSwap(t.dataset.wvSwap);return;}
     if(t.id==='wv-rest-pause'){workoutRestPause();return;}

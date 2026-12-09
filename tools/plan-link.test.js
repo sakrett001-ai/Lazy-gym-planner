@@ -158,7 +158,7 @@ test('имя файла — с датой (Дмитрий 23)', () => {
   assert.match(a.planFileName([{ name: 'Верх А', items: [] }]), /^lazy-gym-plan-verh-a-\d{4}-\d\d-\d\d\.json$/);
 });
 
-test('ссылка: план целиком после #plan=, без отметок «Что беречь» и данных о здоровье; открывается тем же планом', async () => {
+test('ссылка: план целиком после #plan=, отметки «Что беречь» — только предложением (4.125), без данных о здоровье; открывается тем же планом', async () => {
   const t = trainer();
   Object.assign(t.S, { health: ['heart'], pain: { off: ['squat'], log: [], pend: [] } });
   t.m.get(`LOG.data = {bbbench: [{d: '2026-11-10', s: [[80, 5]]}]}`);
@@ -171,9 +171,14 @@ test('ссылка: план целиком после #plan=, без отмет
   /* что лежит в самой ссылке: распаковать её код */
   const z = Buffer.from(code.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
   const dense = JSON.parse(require('node:zlib').inflateRawSync(z).toString('utf8')), payload = plain(t.m.get('denseToFile')(dense)), raw = deepKeys(payload);
-  assert(!/knees|heart|Колен|80,5|2026-11-10/.test(JSON.stringify(dense)), 'и в самом плотном коде');
-  for (const k of ['protect', 'health', 'pain', 'log', 'body', 'heart', 'age', 'hr', 'bw', 'units']) assert(!raw.has(k), `в ссылке нет «${k}»`);
-  assert(!/knees|heart|Колен|80,5|2026-11-10/.test(JSON.stringify(payload)), 'ни отметок, ни здоровья, ни журнала');
+  /* 4.125 (решение владельца 09.12.2026): отметки «Что беречь» автора — предложением получателю (offer), отметок у самих планов нет;
+     здоровья, журнала, пульса — нет (tools/safety-4125b.test.js) */
+  assert.deepEqual(payload.offer, {protect:['knees']}); assert.deepEqual(dense[3], ['knees']);
+  const rest = {...payload}; delete rest.offer;
+  assert(!/knees|heart|Колен|80,5|2026-11-10/.test(JSON.stringify(dense.slice(0, 3))), 'и в самом плотном коде');
+  for (const k of ['protect', 'health', 'pain', 'log', 'body', 'heart', 'age', 'hr', 'bw', 'units']) assert(!deepKeys(rest).has(k), `в ссылке нет «${k}»`);
+  assert(!/knees|heart|Колен|80,5|2026-11-10/.test(JSON.stringify(rest)), 'ни отметок у планов, ни здоровья, ни журнала');
+  assert(!/heart|80,5|2026-11-10/.test(JSON.stringify(payload)), 'ни здоровья, ни журнала');
   assert(payload.plans.every(p => p.items.every(it => !('name' in it))), 'названий упражнений в ссылке нет — она короче');
   /* получатель: чистый телефон, без отметок — тот же план, что видел тренер */
   const s = app(), [c] = s.addPlans(r.plans); s.setMode('custom'); s.openCustom(c.id);

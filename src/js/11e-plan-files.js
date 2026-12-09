@@ -65,6 +65,8 @@ function planFileObject(plans, from, opts = {}) {
   if (!opts.link) Object.assign(o, {app:typeof window !== 'undefined' && window.PODHOD_VERSION || '', exported:new Date().toISOString().slice(0, 10)});
   if (from) o.from = from;
   o.plans = plans.map((c, i) => exportPlan(c, {...opts, items:opts.items ? opts.items[i] : undefined}));
+  /* ссылка: отметки «Что беречь» автора — предложением получателю, а не отметками плана (4.125, 11m-plan-link.js: linkOffer) */
+  if (opts.link && Array.isArray(opts.offer) && opts.offer.length) o.offer = {protect:opts.offer.slice()};
   return o;
 }
 /* имя файла латиницей: браузеры подменяют имя с кириллицей на «download» */
@@ -103,7 +105,9 @@ function readPlanFile(text) {
     plans.push(c);
   }
   if (!plans.length) return {error:'В файле нет планов.'};
-  return {plans, from, note:cleanText(o.note, CUSTOM_NOTE, true), unknown:[...new Set(unknown)], newer, cut:raw.length > PLAN_FILE_PLANS};
+  /* отметки «Что беречь» автора из ссылки (4.125) — только известные; само ничего не отмечается */
+  const offer = o.offer && typeof o.offer === 'object' && Array.isArray(o.offer.protect) && typeof protectNorm === 'function' ? protectNorm(o.offer.protect) : [];
+  return {plans, from, note:cleanText(o.note, CUSTOM_NOTE, true), unknown:[...new Set(unknown)], newer, cut:raw.length > PLAN_FILE_PLANS, ...(offer.length ? {offer} : {})};
 }
 /* план больше CUSTOM_MAX упражнений → несколько планов по CUSTOM_MAX: «Тест (1/9)», «Тест (2/9)»… */
 function splitPlan(p) {
@@ -162,7 +166,7 @@ function planOutHtml() {
   return `<form method="dialog" class="gear po">${dlgX()}
     <h2>${'Выгрузить план'}</h2>
     <p class="gear-hint">${'Файл .json откроется в Lazy Gym Planner на любом устройстве: «Свой план» → «Загрузить план». В файле — и место, и отметки «Что беречь»; журнала в нём нет.'}</p>
-    <p class="gear-hint">${'Текст и «Поделиться» — со ссылкой: по ней план откроется сразу, без файла. Отметок «Что беречь» в ссылке нет — упражнения в ней уже с заменами.'}</p>
+    <p class="gear-hint">${'Текст и «Поделиться» — со ссылкой: по ней план откроется сразу, без файла. Упражнения в ней уже с заменами; отметки «Что беречь» получатель увидит предложением, ответов «Здоровье» в ссылке нет.'}</p>
     <fieldset class="po-set"><legend>${'Что выгрузить'}</legend>
       ${radio('one', `Этот план: ${esc(c.name)}`, true)}
       ${group > 1 ? radio('group', `Всю программу (${esc(c.group)}): ${group} ${plural(group, 'план', 'плана', 'планов')}`) : ''}

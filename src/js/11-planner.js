@@ -2275,7 +2275,8 @@ function stressLead(ex) {
   if (!prot.length) return STRESS_LEAD;
   const hits = protectHits(ex), strict = strictHit(ex);
   const head = 'Красная метка на манекене — момент пиковой нагрузки на сустав, связки или сухожилие.';
-  if (hits.length || strict) return head + ' ' + (hits.length ? 'Вы бережёте {what}: это упражнение их нагружает.'.replace('{what}', hitsText(hits)) : upFirst(`${STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}.`)) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.';
+  if (hits.length || strict) return head + ' ' + (hits.length ? 'Вы бережёте {what}: это упражнение их нагружает.'.replace('{what}', hitsText(hits)) : upFirst(`${strictWhy(strict, ex)} — ${PROTECT_BY[strict].name.toLowerCase()}.`)) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.'
+    + (typeof discAltLine === 'function' && discAltLine(ex) ? ' ' + discAltLine(ex) : '');
   return head + ' ' + 'То, что вы бережёте ({what}), здесь пиково не нагружено; метки — на других суставах, держите технику.'.replace('{what}', hitsText(prot));
 }
 /* меток пиковой нагрузки нет, а упражнение человеку не подходит (4.119, Елена 5: «Копенгагенская планка с опорой коленом» после
@@ -2283,7 +2284,7 @@ function stressLead(ex) {
 function stressNoneText(ex) {
   const none = 'В этом упражнении меток нагрузки на суставы нет.';
   const why = typeof fitsBody === 'function' && !fitsBody(ex) && typeof unfitWhy === 'function' ? unfitWhy(ex) : '';
-  return why ? none + ' ' + 'Но вам оно не подходит: {why}.'.replace('{why}', why) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.' : none;
+  return why ? none + ' ' + 'Но вам оно не подходит: {why}.'.replace('{why}', why) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.' + (typeof discAltLine === 'function' && discAltLine(ex) ? ' ' + discAltLine(ex) : '') : none;
 }
 function jointsLine(ex, idx) {
   const zones = typeof stressZones === 'function' ? stressZones(ex) : [];
@@ -2445,11 +2446,26 @@ function warnHtml(p) {
   /* 4.118 (Галина 9: «Без упражнений осталось: приводящие»): группа — с пояснением «где это», как в карточке (MUSCLE_WHERE) */
   const gw = g => GN[g].toLowerCase() + (MUSCLE_WHERE[g] ? ` (${MUSCLE_WHERE[g]})` : '');
   if (byEq.length) warn.push(`Здесь нечем нагрузить: ${byEq.map(gw).join(', ')}. Для этого нужно другое оборудование.`);
-  if (byBody.length) warn.push(`В бережном режиме нечем нагрузить: ${byBody.map(gw).join(', ')}. Каждое подходящее упражнение нагружает то, что вы бережёте.`);
+  /* после операции на колене квадрицепсу нечем — что делать, а не только «нечем» (4.125, Елена Н5: слабость квадрицепса — главная
+     задача реабилитации после пластики ПКС; упражнения и амплитуду назначает реабилитолог) */
+  const quadsRehab = kneeOpQuadsIdle(p), body = byBody.filter(g => !(quadsRehab && g === 'quads'));
+  if (body.length) warn.push(`В бережном режиме нечем нагрузить: ${body.map(gw).join(', ')}. Каждое подходящее упражнение нагружает то, что вы бережёте.`);
+  if (quadsRehab) warn.push(KNEE_OP_QUADS);
   if (S.fmtNote) warn.unshift(GENTLE_STATIC_FIXED);
   const dw = durationWarn(p); if (dw) warn.push(dw);
   if (S.goal === 'strength' && S.level === 'beg' && p.items.some(it => begStrength(schemeOf(it.ex)))) warn.push('Новичку в «Силе» — 6–8 повторов с запасом: к тяжёлым 3–5 переходите, когда техника устоится, — выберите уровень «Уже тренируюсь».');
   return warn.length ? `<div class="warn">${warn.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : '';
+}
+/* 4.125 (Елена Н5): заголовок дня — только мышцы, которые в этот день нагружены: своё упражнение или работа попутно от подхода
+   и больше (как в «нечем нагрузить» выше). Было: «Понедельник — Всё тело А: квадрицепс, …», а на квадрицепс — ни одного
+   упражнения. После операции на колене квадрицепс в заголовке — только при своём упражнении на него (у ягодичного моста
+   квадрицепс работает попутно, но это не тренировка бедра после пластики ПКС) */
+const KNEE_OP_QUADS = 'Квадрицепс после операции — по программе реабилитолога.';
+const groupHit = (p, g) => (p.items || []).some(it => groupsOf(it.ex).has(g));
+function kneeOpQuadsIdle(p) { return !!p && (p.groups || []).includes('quads') && protectOn(S).includes('kneeOp') && !groupHit(p, 'quads'); }
+function dayLoadedGroups(p, all) {
+  if (!p || !p.items) return all;
+  return all.filter(g => g === 'quads' && protectOn(S).includes('kneeOp') ? groupHit(p, g) : groupHit(p, g) || (p.gvol[g] || 0) >= 1);
 }
 function headButtons() {
   /* начатая и не законченная тренировка: «Продолжить тренировку →»; прошлого дня — вопрос над кнопками (14-workout-mode.js).
@@ -2652,7 +2668,7 @@ function renderProgram() {
   ${begDaysHtml()}
   <nav class="days" role="tablist" aria-label="Дни недели">${prog.days.map((d, i) => `<button type="button" role="tab" class="${i === S.day ? 'on' : ''}" data-day="${i}" aria-selected="${i === S.day}"><b>${WD[d.wd]}</b><span>${esc(d.name)}</span><small>${d.plan.items ? `≈${d.plan.minutes} мин` : 'нет упражнений'}</small></button>`).join('')}</nav>
   <div class="day-head"><h2>${WD_FULL[day.wd]} — ${esc(day.name)}</h2>
-    <p>${(plan.groups || DAY_T[day.tid].g).map(g => GN[g].toLowerCase()).join(', ')}${plan.items ? ` · ≈${plan.minutes} мин · ${plan.totalSets} ${plural(plan.totalSets, 'подход', 'подхода', 'подходов')}` : ''}</p></div>`;
+    <p>${dayLoadedGroups(plan, plan.groups || DAY_T[day.tid].g).map(g => GN[g].toLowerCase()).join(', ')}${plan.items ? ` · ≈${plan.minutes} мин · ${plan.totalSets} ${plural(plan.totalSets, 'подход', 'подхода', 'подходов')}` : ''}</p></div>`;
   const bodyDay = !plan.items && emptyBodyGroups(plan.groups || DAY_T[day.tid].g);
   if (!plan.items) html += bodyDay ? `<div class="empty"><h2>Для этого дня нет упражнений</h2><p>${esc('Для этих мышц ({g}) {what} подходящих упражнений с этим оборудованием нет: все дают нагрузку, которую вы бережёте.'.replace('{g}', bodyDay.map(g => GN[g].toLowerCase()).join(', ')).replace('{what}', 'в бережном режиме'))}</p><p>Выберите другой сплит или место; отметки можно поменять в параметрах.</p></div>${gentleHtml()}`
     : `<div class="empty"><h2>Для этого дня нет упражнений</h2><p>С выбранным оборудованием нечем нагрузить эти мышцы. Добавьте оборудование или выберите другой сплит.</p></div>`;
