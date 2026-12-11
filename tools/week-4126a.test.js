@@ -329,6 +329,8 @@ test('first plan: «Это тренировка на один день» with «
   a.S.frSkipped = true; a.S.goal = 'gentle'; assert.equal(a.get('weekOfferHtml()'), '');
   reset(a, { mode: 'single' }); a.get('LOG.data = {squat:[{d:"2026-12-01", s:[[40, 8]]}]}'); assert.equal(a.get('weekOfferHtml()'), '');
   reset(a, { mode: 'program' }); assert.equal(a.get('weekOfferHtml()'), '');
+  /* с отметками «Здоровье» план начинается с плашки «Здоровье» — строки нет (при шрифте 200 % первая карточка ближе 7 экранов) */
+  reset(a, { mode: 'single', health: ['heart'] }); assert.equal(a.get('weekOfferHtml()'), '');
   /* итог: после понедельника — среда; после пятницы — понедельник следующей недели */
   reset(a); openProgram(a, '2026-12-07'); doDay(a, 0, '2026-12-07');
   assert.deepEqual(a.json('(d => [d.wd, d.name, d.next])(weekNext())'), [2, 'Всё тело Б', false]);

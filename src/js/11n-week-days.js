@@ -298,9 +298,11 @@ function weekFinishLine() {
 /* ---------- первый показ плана: путь к программе на неделю (Олег, шаг 2) ----------
    Над планом на день у нового человека (в журнале ещё ничего нет) — строка «Это тренировка на один день» и ссылка «Программа на
    неделю →»: та же смена «Что собрать», что в параметрах (data-set="mode"). Без нового экрана; строка уходит сама с первой записью
-   в журнале или когда выбрана программа. После «Пропустить» над планом своя строка (frSkippedHtml) — эта не добавляется */
+   в журнале или когда выбрана программа. После «Пропустить» над планом своя строка (frSkippedHtml) — эта не добавляется; с
+   отметками «Здоровье» план и так начинается с длинной плашки «Здоровье» (сначала врач), и строка не добавляется тоже: при шрифте
+   200 % она отодвигала первую карточку дальше 7 экранов (проверка 4.122 Б) */
 function weekOfferHtml() {
-  if (S.mode !== 'single' || S.view !== 'plan' || S.logPick || (S.frSkipped && S.goal === 'gentle')) return '';
+  if (S.mode !== 'single' || S.view !== 'plan' || S.logPick || (S.frSkipped && S.goal === 'gentle') || (Array.isArray(S.health) && S.health.length)) return '';
   if (typeof journalDays === 'function' ? journalDays() : Object.values(LOG.data).some(ss => ss.some(s => s.s.some(Boolean)))) return '';
   return `<p class="wk-offer" id="wk-offer">${'Это тренировка на один день.'} <button type="button" class="fr-again" data-set="mode" data-v="program">${'Программа на неделю по дням →'}</button></p>`;
 }
