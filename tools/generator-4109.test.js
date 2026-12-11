@@ -211,14 +211,22 @@ test('cycle: week 2 adds a set (also in «Strength»), deload has about 40% fewe
   assert.match(a.WEEKS[3].note, /на 40% меньше, чем в первую неделю/);
 });
 
-test('the cycle week moves on by itself every Monday; picked by hand — counting starts from it (Ruslan 15)', () => {
-  reset({ mode: 'program', week: 2 });
-  assert.equal(a.weekSync('2026-11-18'), false, 'old settings: the open week is this week');
-  assert.equal(a.S.weekFrom, '2026-11-09');
-  assert.equal(a.weekSync('2026-11-23'), true); assert.equal(a.S.week, 3);
-  a.weekSync('2026-12-07'); assert.equal(a.S.week, 1, 'after the deload — Intro again');
-  a.weekPick(4, '2026-12-09'); assert.equal(a.S.week, 4); assert.equal(a.weekSync('2026-12-13'), false);
-  a.weekSync('2026-12-14'); assert.equal(a.S.week, 1);
+/* 4.126 (Олег, Кира Н5): неделя цикла растёт не каждый понедельник, а по сделанным неделям (половина тренировок программы и больше,
+   подробно — tools/week-4126a.test.js); прежнее правило «по календарю» осталось только для перехода настроек прежних версий */
+test('the cycle week moves on by done weeks, not by the calendar; picked by hand — counting starts from it (Ruslan 15, 4.126)', () => {
+  reset({ mode: 'program', week: 2, cyc: null });
+  assert.equal(a.weekSync('2026-11-18'), true, 'счёт начат с открытой недели');
+  assert.deepEqual(plain(a.S.cyc), { from: '2026-11-16', w: 2, at: 2 });
+  assert.equal(a.weekSync('2026-11-23'), false, 'без сделанных тренировок неделя не меняется'); assert.equal(a.S.week, 2);
+  const tag = (d, day) => { (m.get('LOG.data').squat ||= []).push({ d, pd: 'p:day:' + day, s: [[40, 8]] }); };
+  tag('2026-11-23', '0:fa:1'); tag('2026-11-25', '2:fb:2');
+  assert.equal(a.weekSync('2026-11-30'), true); assert.equal(a.S.week, 3, '2 из 3 — следующая');
+  tag('2026-11-30', '0:fa:1'); tag('2026-12-02', '2:fb:2'); a.weekSync('2026-12-07'); assert.equal(a.S.week, 4);
+  tag('2026-12-07', '0:fa:1'); tag('2026-12-09', '2:fb:2'); a.weekSync('2026-12-14'); assert.equal(a.S.week, 1, 'after the deload — Intro again');
+  a.weekPick(4, '2026-12-16'); assert.equal(a.S.week, 4); assert.equal(a.weekSync('2026-12-20'), false);
+  tag('2026-12-14', '0:fa:1'); tag('2026-12-16', '2:fb:2');
+  assert.equal(a.weekSync('2026-12-21'), true, 'неделя выбора — выбранная, она сделана — дальше «Вход»'); assert.equal(a.S.week, 1);
+  m.get('LOG.data = {}');
 });
 
 test('«Intro» week advice does not ask for more than the logged max allows (Ruslan 11)', () => {

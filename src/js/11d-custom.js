@@ -111,6 +111,11 @@ function cleanPlan(c, id) {
   if (typeof c.place === 'string' && /^[\w-]{1,40}$/.test(c.place)) out.place = c.place;
   const pr = cleanPlanProtect(c.protect); if (pr.length) out.protect = pr;
   if (Number.isInteger(c.week) && c.week >= 1 && c.week <= WEEKS.length) out.week = c.week;
+  /* 4.126: счёт недель цикла у своих планов программы (11n-week-days.js: cpCycSync) — в файл и ссылку не уходит */
+  const cy = c.cyc, day = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v), wk = v => Number.isInteger(v) && v >= 1 && v <= WEEKS.length;
+  if (cy && typeof cy === 'object' && day(cy.from) && wk(cy.w)) out.cyc = {from:cy.from, w:cy.w, ...(wk(cy.at) ? {at:cy.at} : {}), ...(day(cy.brk) ? {brk:cy.brk} : {})};
+  /* неделя, подходы которой записаны в плане (с неё план пришёл или сохранён) */
+  if (wk(c.wb)) out.wb = c.wb;
   return out;
 }
 /* настройки из хранилища или резервной копии: только известные упражнения и разумные значения */
@@ -338,11 +343,16 @@ function sameLoadGear(fromId, to, ids) {
   const w = l => [...new Set(l.filter(i => WEIGHTED.has(i)))], a = w(from.eq.flat()), b = w(Array.isArray(ids) ? ids : to.eq.flat());
   return b.length > 0 && b.every(i => a.includes(i));
 }
-function customRx(rx, o, ex, ids) {
+/* c — свой план (у своих планов программы подходы меняются с неделей цикла, как в программе: 11n-week-days.js, cycSetsDelta) */
+function customRx(rx, o, ex, ids, c = null) {
   if (!o) return rx;
   const r = {...rx};
   if (!rx.static) {
     if (o.sets) r.sets = o.sets;
+    /* 4.126 (Кира Н5): неделя цикла своих планов программы растёт — на неделях нагрузки и пика подход прибавляется, в разгрузку
+       подходов меньше, как в программе; в плане — прежнее число (setsOwn: его показывает и правит редактор) */
+    const wd = o.sets && !rx.circ && c && typeof cycSetsDelta === 'function' ? cycSetsDelta(ex, c) : 0;
+    if (wd) { r.setsOwn = o.sets; r.sets = Math.max(1, Math.min(10, o.sets + wd)); r.wkSets = c.week; }
     /* процент от максимума — по своим повторам плана (Руслан 14; пирамида — от меньшего до большего, loadAt, 11-planner.js) */
     if (o.reps && !ex.kind) { r.reps = o.reps; r.work = midOf(o.reps) * GOALS[S.goal].rep * (ex.uni ? 2 : 1); if (rx.loadAt) r.load = rx.loadAt(o.reps); }
     if (o.rest !== undefined) r.rest = o.rest;
@@ -490,7 +500,9 @@ function cpPickHtml(id, boxId) {
 function customToolsHtml(it) {
   const c = customOf(), slot = it.slot, o = c.items[slot] || {}, r = it.rx, open = cpOpen.has(slot), n = c.items.length;
   /* после перерыва в тренировке подходов вдвое меньше (15-autoreg.js: layoffRx), а редактор показывает и правит подходы плана */
-  const pend = cpRepsPending(slot), sets = r.setsOwn ?? r.sets, lay = r.setsOwn != null && r.setsOwn !== r.sets ? `<p class="f-note cp-lay">${esc('После перерыва в этой тренировке подходов вдвое меньше — {n}. В плане их по-прежнему {m}.'.replace('{n}', r.sets).replace('{m}', r.setsOwn))}</p>` : '';
+  /* 4.126: у своих планов программы подходы недели цикла — свои (customRx: wkSets), в плане — прежнее число */
+  const pend = cpRepsPending(slot), sets = r.setsOwn ?? r.sets, lay = r.setsOwn != null && r.setsOwn !== r.sets ? `<p class="f-note cp-lay">${esc((r.layoff ? 'После перерыва в этой тренировке подходов вдвое меньше — {n}. В плане их по-прежнему {m}.'
+    : 'Неделя цикла {w}: в этой тренировке подходов {n}, в плане — {m}.').replace('{w}', `${r.wkSets} · ${(WEEKS[r.wkSets - 1] || WEEKS[0]).name.toLowerCase()}`).replace('{n}', r.sets).replace('{m}', r.setsOwn))}</p>` : '';
   const restOpts = [0, 15, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
   if (!restOpts.includes(r.rest)) restOpts.push(r.rest), restOpts.sort((a, b) => a - b);
   const edit = r.static ? `<p class="f-note">В статодинамике серии, темп и отдых заданы методом — меняются цель и уровень.</p>`

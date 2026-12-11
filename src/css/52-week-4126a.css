@@ -1,0 +1,23 @@
+/* 4.126, часть А — неделя ведёт по дням (11n-week-days.js) */
+/* строка над кнопкой плана: «Сегодня лучше отдых… Следующая — Ср, Всё тело Б», «Все тренировки недели сделаны», «Следующая — …» */
+.wk-line { margin:14px 0 0; padding:10px 12px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:var(--r-m, 10px); background:var(--surface-2); color:var(--ink); font-size:var(--fs-14); line-height:1.45; }
+.wk-line b { font-weight:600; }
+.wk-line + .p-btns { margin-top:10px; }
+/* отдых: кнопка «Начать» — не главная (не синяя), она не зовёт тренироваться сегодня */
+.p-btns #start-workout.wk-calm { background:var(--surface); color:var(--ink); border:1px solid var(--line); }
+/* вкладки дней: сделанный день — ✓ и «сделано» */
+.days button .wk-ok { font-style:normal; color:var(--good); font-weight:700; }
+.days button.wk-done small { color:var(--good); font-weight:600; }
+.days button.on .wk-ok, .days button.on.wk-done small { color:inherit; }
+/* дни своих планов программы — над планом, как у программы */
+.cp-days { margin:14px 0 4px; }
+/* первый показ плана на день: путь к программе на неделю */
+.wk-offer { margin:0 0 12px; display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; color:var(--muted); font-size:var(--fs-14); line-height:1.35; }
+.wk-offer .fr-again { min-height:44px; }
+/* «Другой вариант» при начатой тренировке — вопрос под кнопками */
+.rr-ask { margin-top:12px; }
+.rr-ask .rr-ask-t { margin:0 0 10px; color:var(--ink); font-weight:600; font-size:var(--fs-15); line-height:1.4; }
+/* экран итога: «Следующая: Ср · Всё тело Б» и «В календарь» */
+.wv-finish-next { margin:10px 0 0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px 10px; font-size:var(--fs-15); line-height:1.4; color:var(--ink); }
+.wv-finish-next[hidden] { display:none; }
+.wv-finish-next .wv-link { min-height:44px; }

@@ -243,6 +243,12 @@ function restTodayGroups(p, data, today) { return restTodayInfo(p, data, today).
 function restTodayHtml(p) {
   if (S.view !== 'plan') return '';
   const info = restTodayInfo(p), tired = info.groups; if (!tired.length) return '';
+  /* 4.126 (Артём Н3): «Сегодня лучше отдых» и почему — строкой над кнопкой «Начать» (11n-week-days.js: weekLine); здесь —
+     только что делать, если хочется позаниматься */
+  if (typeof weekRestShown === 'function' && weekRestShown()) return `<section class="ar lp rest-today" aria-labelledby="rt-h"><h2 id="rt-h">${'Хочется позаниматься сегодня?'}</h2>
+    <p>${'Соберите тренировку на мышцы, которые отдохнули.'}</p>
+    <p><button type="button" class="btn btn-2" data-logpick="rest">${'Собрать тренировку на сегодня →'}</button></p>
+    <p class="p-hint" id="rt-msg" role="status" hidden></p></section>`;
   const list = tired.map(g => GN[g].toLowerCase()).join(', ');
   const why = info.partial ? 'Вчера уже работали: {list} — в этой тренировке они снова. Им нужно 24–48 часов, чтобы восстановиться, — эту тренировку лучше сделать завтра.'
     : 'Вчера уже работали мышцы этой тренировки: {list}. Им нужно 24–48 часов, чтобы восстановиться, — эту тренировку лучше сделать завтра.';
