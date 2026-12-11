@@ -453,18 +453,33 @@ function loadSettings() {
   const raw = Keep.get(STORE);
   settingsBase = raw;
   if (raw == null) return Object.assign({}, DEFAULTS);
-  let o = null, cut = false;
-  try { o = JSON.parse(raw); } catch (e) { const r = repairJson(raw); if (r) { o = r.value; cut = true; } }
+  let o = null, cut = null;
+  try { o = JSON.parse(raw); } catch (e) { const r = repairJson(raw, KEEP_SETTINGS_DEPTH); if (r) { o = r.value; cut = r; } }
   const {s, bad} = cleanSettings(o);
   if (cut || bad.length) {
     /* исходное — в отложенные, до того как на его место запишется исправленное (aside — отложено в хранилище; raw — что
        лежит в памяти браузера: «Понятно» заменит его исправленным, 18a-data-keep.js: keepSettingsFix) */
     const aside = Keep.quarantine(STORE, raw, cut ? 'settings: cut' : 'settings: ' + bad.join(','));
     /* whole — это не настройки вовсе: пусто, не читается, массив или число (4.118, Ксения 8: у массива «[1,2,3]» список полей
-       был пуст — «заменена обычными: .») */
-    Keep.note('settings', {fields:cut && !bad.length ? ['прочие настройки'] : bad.filter(k => k !== '*'), whole:!o || typeof o !== 'object' || Array.isArray(o), empty:!raw.trim(), aside, raw});
+       был пуст — «заменена обычными: .»). lost — что не прочиталось из обрезанных (settingsLost; 4.127, Ксения Н1: было
+       «заменена обычными: прочие настройки», а сброшены «Беречь суставы», «Здоровье» и места) */
+    const whole = !o || typeof o !== 'object' || Array.isArray(o);
+    Keep.note('settings', {fields:bad.filter(k => k !== '*'), lost:cut && !whole ? settingsLost(o, cut.open) : null, whole, empty:!raw.trim(), aside, raw});
   }
   return s;
+}
+/* Обрезанные настройки (4.127, Ксения Н1): что из них не прочиталось. Поля в записи идут всегда в одном порядке — сначала
+   DEFAULTS, потом то, что дописывают ensurePlaces, ensureHealth, ensurePain и замены (S.swaps) при каждом запуске; обрезана
+   запись с конца. Значит, поле, которое пишется всегда, а в уцелевшем его нет, — потеряно с обрезанным концом (missing);
+   обрезка внутри значения последнего уцелевшего поля (open — «{[», repairJson) — оно прочитано не целиком (part: места до
+   обрыва, свои планы до обрыва). Поля, которые пишутся не всегда («Врач разрешил тренировки», «Вы пропустили вопросы»), не
+   называем: были ли они, не узнать. Поле DEFAULTS, которого нет, но оно стоит в DEFAULTS раньше последнего уцелевшего, —
+   не потеряно, а не было в записи вовсе: её сделала прежняя версия, где его ещё не было (cyc, dayPick — с 4.126). */
+const SETTINGS_ALWAYS = () => Object.keys(DEFAULTS).concat('places', 'place', 'placesV', 'health', 'pain', 'swaps');
+function settingsLost(o, open) {
+  const keys = Object.keys(o), last = keys[keys.length - 1], D = Object.keys(DEFAULTS), at = D.indexOf(last);
+  const after = k => !D.includes(k) || (at >= 0 && D.indexOf(k) > at);
+  return {missing:SETTINGS_ALWAYS().filter(k => !Object.prototype.hasOwnProperty.call(o, k) && after(k)), part:typeof open === 'string' && open.length > 1 && last ? last : null};
 }
 /* запись поверх того, что в хранилище сейчас: поля, изменённые здесь, — отсюда, остальные — из хранилища (settingsMerge) */
 function saveSettings() {

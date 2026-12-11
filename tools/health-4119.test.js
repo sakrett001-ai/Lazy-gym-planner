@@ -130,12 +130,13 @@ test('лекарства: сахар — инсулин и таблетки, у�
     const a = loadApp({lang}), t = T[lang];
     const box = h => a.get(`(() => { S.health = ${JSON.stringify(h)}; ensureHealth(S); return healthHtml(); })()`).replace(/&#39;|&rsquo;/g, '’');
     const n = (s, w) => s.split(w).length - 1;
-    /* «Лекарства» — все три строки */
-    const meds = box(['meds']); for (const k of ['sugar', 'heat', 'bp']) assert.equal(n(meds, t[k]), 1, `${lang} meds ${k}`);
+    /* «Лекарства» — вода и заминка; строка о сахаре с 4.127 — только при отметке «Диабет» (решение владельца 11.12.2026) */
+    const meds = box(['meds']); for (const k of ['heat', 'bp']) assert.equal(n(meds, t[k]), 1, `${lang} meds ${k}`); assert.equal(n(meds, t.sugar), 0, `${lang} meds sugar`);
+    const dm = box(['diabetes']); assert.equal(n(dm, t.sugar), 1, `${lang} diabetes sugar`); for (const k of ['heat', 'bp']) assert.equal(n(dm, t[k]), 0, `${lang} diabetes ${k}`);
     /* одно «давление» — вода и заминка, без сахара (решение владельца, вопрос 3) */
     const heart = box(['heart']); assert.equal(n(heart, t.heat), 1); assert.equal(n(heart, t.bp), 1); assert.equal(n(heart, t.sugar), 0, lang);
     /* обе отметки — каждая строка один раз */
-    const both = box(['heart', 'meds']); for (const k of ['sugar', 'heat', 'bp']) assert.equal(n(both, t[k]), 1, `${lang} both ${k}`);
+    const both = box(['heart', 'meds', 'diabetes']); for (const k of ['sugar', 'heat', 'bp']) assert.equal(n(both, t[k]), 1, `${lang} both ${k}`);
     /* без этих отметок — нет */
     for (const h of [['chronic'], ['pregnant', 'surgery'], ['chest'], ['dizzy']]) { const s = box(h); for (const k of ['sugar', 'heat', 'bp']) assert.equal(n(s, t[k]), 0, `${lang} ${h} ${k}`); }
     /* прежние формулировки ушли */

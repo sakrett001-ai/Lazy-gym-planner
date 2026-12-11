@@ -103,7 +103,8 @@ function frPlaceAbout(p) {
 }
 const FR_STEP = {
   place:{title:'Где вы будете тренироваться?', lead:'Несколько коротких вопросов — и план готов. Всё можно поменять потом в параметрах.',
-    body:() => `<div class="fr-opts">${S.places.map(p => frOpt(`data-fr-place="${esc(p.id)}"`, FR.A.place === p.id, p.name, frPlaceAbout(p))).join('')}</div>`},
+    /* 4.127 (Вера Н5, Ксения Н6): «Уже пользовались? Восстановить из копии» и строка после удаления данных — 18e-data-4127a.js */
+    body:() => `${typeof frRestoreHtml === 'function' ? frRestoreHtml('top') : ''}<div class="fr-opts">${S.places.map(p => frOpt(`data-fr-place="${esc(p.id)}"`, FR.A.place === p.id, p.name, frPlaceAbout(p))).join('')}</div>${typeof frRestoreHtml === 'function' ? frRestoreHtml() : ''}`},
   equip:{title:'Что есть под рукой?', lead:'Отметьте всё, что есть. Упражнения с весом тела доступны всегда.', next:'Дальше',
     body:() => {
       const p = placeOf(S, FR.A.place), have = new Set(FR.A.equipFor === p.id ? FR.A.equip : p.equip);

@@ -199,6 +199,32 @@ function keepBadHtml() {
    пустым», настройки-массив — «не читались», а не «заменена обычными: .»), что сохранено и что делать. «Испорченное не
    стёрто…» и «Скачать испорченное» — только когда отложенное есть: пустые значения отложить нечего. */
 const KEEP_NOTE_IDS = ['settings', 'log', 'body', 'workout', 'safe', 'rescued'];
+/* Обрезанные настройки (4.127, Ксения Н1): было одно «заменена обычными: прочие настройки», а сброшены «Беречь суставы»,
+   «Здоровье» и места — человек узнавал об этом только по упражнениям в плане. Теперь — что именно не прочиталось
+   (lost.missing, 11-planner.js: settingsLost) и что прочитано не целиком (lost.part: места или свои планы до места обрыва),
+   важное — первым; мелочи вида (раздел, свёрнутые блоки, мышца в атласе…) — одним словом. Отметки «Здоровье» и «Беречь
+   суставы» — отдельной строкой: были ли они, по обрезанной записи не узнать, поэтому — «если отмечали, отметьте заново».
+   bad — поля с неверным видом (если были и они). Проверка — tools/data-4127a.test.js (обрезка 55, 90 и 98 %). */
+const KEEP_LOST_MAIN = ['health', 'protect', 'pain', 'customs', 'places', 'place', 'goal', 'mode', 'days', 'split', 'cyc', 'week', 'format', 'level',
+  'dur', 'count', 'groups', 'equip', 'fav', 'units', 'lr', 'focus'];
+function settingsLostText(lost, bad = []) {
+  const main = k => KEEP_LOST_MAIN.includes(k), order = list => [...list].sort((a, b) => KEEP_LOST_MAIN.indexOf(a) - KEEP_LOST_MAIN.indexOf(b));
+  /* служебные номера версий (placesV, groupsV) — не настройки человека; «место» — только если сами места прочитаны */
+  const tech = ['placesV', 'groupsV'], part = lost.part && SETTINGS_LABEL[lost.part] && !tech.includes(lost.part) ? lost.part : null;
+  const miss = lost.missing.filter(k => k !== part && SETTINGS_LABEL[k] && !tech.includes(k) && !(k === 'place' && (lost.missing.includes('places') || part === 'places')));
+  const big = order(miss.filter(main)), small = miss.filter(k => !main(k));
+  const out = ['Настройки в памяти браузера были записаны не до конца.'];
+  if (big.length || small.length) out.push(`${'Не прочитались и заменены обычными:'} ${[big.length ? settingsBadText(big) : '', small.length ? (big.length ? 'прочие мелкие настройки' : settingsBadText(small)) : ''].filter(Boolean).join(big.length && small.length ? ' и ' : '')}.`);
+  if (part) out.push(`${'Прочитано не всё:'} ${settingsBadText([part])}.`);
+  if (!big.length && !small.length && !part) out.push('Всё нужное из них прочиталось.');
+  const marks = ['health', 'protect'].filter(k => miss.includes(k) || part === k);
+  if (marks.length) out.push(`${marks.length > 1 ? 'Если вы отмечали «Здоровье» или «Беречь суставы», отметьте их заново в параметрах — пока их нет, план их не учитывает.'
+    : marks[0] === 'health' ? 'Если вы отмечали «Здоровье», отметьте заново в параметрах — пока отметок нет, план их не учитывает.'
+    : 'Если вы отмечали «Беречь суставы», отметьте заново в параметрах — пока отметок нет, план их не учитывает.'}`);
+  const wrong = (bad || []).filter(k => k !== '*');
+  if (wrong.length) out.push(`${'Ещё в настройках было испорчено и заменено обычным:'} ${settingsBadText(wrong)}.`);
+  return out.join(' ');
+}
 function keepNoteHtml() {
   const notes = Keep.notes(), parts = [keepBadHtml()];
   /* открыто без сохранённых данных с экрана спасения (4.119, Ксения 1: после «Открыть без сохранённых данных» не было ни
@@ -208,6 +234,7 @@ function keepNoteHtml() {
     + `<div class="keep-b"><button type="button" class="btn btn-2" data-keep="broken">${'Скачать испорченное'}</button><button type="button" class="btn btn-2" data-keep="ok">${'Понятно'}</button></div></div>`;
   const fixed = [];
   const s = notes.get('settings'); if (s && !KEEP_DISMISSED.has('settings')) fixed.push(s.empty ? 'Сохранённые настройки оказались пустыми — открыты обычные.' : s.whole ? 'Сохранённые настройки не читались — открыты обычные.'
+    : s.lost ? settingsLostText(s.lost, s.fields)
     : s.fields.length ? `Часть сохранённых настроек была испорчена и заменена обычными: ${settingsBadText(s.fields)}.` : 'Часть сохранённых настроек была испорчена и заменена обычными.');
   const l = notes.get('log'); if (l && !KEEP_DISMISSED.has('log')) fixed.push(l.empty ? 'Журнал в памяти браузера оказался пустым.' : l.whole ? 'Журнал в памяти браузера не читался.' : l.cut ? `Журнал в памяти браузера был обрезан — уцелело записей: ${l.kept}.` : `В журнале в памяти браузера были испорченные записи — они не показываются: ${logDropText(l.drops)}.`);
   const b = notes.get('body'); if (b && !KEEP_DISMISSED.has('body')) fixed.push(b.empty ? 'Замеры в памяти браузера оказались пустыми.' : b.whole ? 'Замеры в памяти браузера не читались.'
@@ -292,7 +319,7 @@ function keepDismiss(drop) {
 }
 /* файл отложенного: его принимает «Восстановить из копии» — возвращается то, что в нём читается (4.119, Ксения 2;
    18-measures.js: backupFill) */
-function keepBrokenObject() { return {app:'podhod', broken:true, exported:new Date().toISOString(), items:Keep.broken()}; }
+function keepBrokenObject() { return {app:'podhod', broken:true, exported:new Date().toISOString(), day:todayKey(), items:Keep.broken()}; }
 function keepBrokenFile() {
   return saveFile(`lazy-gym-broken-${todayKey()}.json`, JSON.stringify(keepBrokenObject(), null, 1), 'application/json');
 }

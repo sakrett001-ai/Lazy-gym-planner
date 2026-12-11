@@ -30,7 +30,8 @@ test('шаг 4: «Что беречь» и «Здоровье» — две св�
   assert.match(body, /aria-labelledby="fr-q-joint"[^]*id="fr-q-joint">Что беречь\?</, 'группа названа заголовком, как раньше');
   assert.equal((body.match(/Ничего не отмечено/g) || []).length, 2);
   assert.equal((body.match(/data-fr-protect=/g) || []).length, 10, 'все десять отметок — в свёрнутом блоке, не потеряны');
-  assert.equal((body.match(/data-fr-health=/g) || []).length, 8);
+  /* 4.127: девятая отметка — «Диабет» (решение владельца 11.12.2026) */
+  assert.equal((body.match(/data-fr-health=/g) || []).length, 9);
   /* свернуть — не спрятать */
   assert.equal(a.get(`frMarksSum('joint', {protect:['knees', 'lumbar']})`), 'Отмечено: колени, поясница');
   assert.equal(a.get(`frMarksSum('joint', {protect:['kneeOp', 'knees']})`), 'Отмечено: колени, после операции на колене. План будет бережным.');

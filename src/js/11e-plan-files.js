@@ -88,12 +88,17 @@ function readPlanFile(text) {
   if (o.v && (o.log || o.settings || o.body)) return {error:'Это резервная копия приложения, а не план. Её восстанавливают в разделе «Журнал».'};
   const raw = Array.isArray(o.plans) ? o.plans : Array.isArray(o.items) ? [o] : null;
   if (!raw || (o.format && o.format !== PLAN_FILE)) return {error:'Это не файл плана Lazy Gym Planner.'};
+  /* 4.127 (Ксения Н4): чужой JSON с полем items ({"name":"Hello","items":[1,2]}, package.json, список покупок) принимался
+     пустым планом «Hello · 0 упражнений» с «неизвестны упражнения: ?». Упражнение в файле — объект с кодом-строкой (planItemLike);
+     файл без «format» (один план без обёртки, текст прежних версий) — план, только если в нём есть знакомое упражнение; список
+     неизвестных — только из них, без «?». Пустой план (ни одного знакомого упражнения) не добавляется: empty — его имя */
+  if (!o.format && !raw.some(p => p && typeof p === 'object' && Array.isArray(p.items) && p.items.some(it => planItemLike(it) && EXI[it.id]))) return {error:'Это не файл плана Lazy Gym Planner.'};
   const newer = Number(o.version) > PLAN_FILE_V;
-  const from = cleanText(o.from, CUSTOM_TEXT), plans = [], unknown = [];
+  const from = cleanText(o.from, CUSTOM_TEXT), plans = [], unknown = [], empty = [];
   for (const p of raw.slice(0, PLAN_FILE_PLANS)) {
     if (!p || typeof p !== 'object') continue;
-    const items = Array.isArray(p.items) ? p.items : [];
-    for (const it of items) if (it && !EXI[it.id]) unknown.push(cleanText(it.name, 60) || cleanText(String(it.id || ''), 30) || '?');
+    const items = (Array.isArray(p.items) ? p.items : []).filter(planItemLike);
+    for (const it of items) if (!EXI[it.id]) unknown.push(cleanText(it.name, 60) || cleanText(it.id, 30));
     const prep = items.map(it => it && typeof it === 'object' ? {...it, sets:Number.isInteger(it.sets) ? it.sets : undefined, rest:Number.isInteger(it.rest) ? it.rest : undefined} : it);
     /* место в файле — имя и инвентарь (код места у получателя свой: его подберёт addPlans) */
     const c = cleanPlan({...p, place:undefined, items:prep}, ''), pin = cleanPlaceIn(p.place);
@@ -103,13 +108,21 @@ function readPlanFile(text) {
     const ids = new Set(), all = prep.map(cleanCustomItem).filter(it => it && !ids.has(it.id) && ids.add(it.id));
     if (all.length > CUSTOM_MAX) c.all = all;
     if (from && !c.from) c.from = from;
+    if (!c.items.length) { empty.push(c.name); continue; }
     plans.push(c);
   }
-  if (!plans.length) return {error:'В файле нет планов.'};
+  if (!plans.length) {
+    const names = [...new Set(unknown)].filter(Boolean);
+    return {error:names.length ? `${'В файле нет упражнений, которые знает эта версия приложения:'} ${names.slice(0, 10).join(', ')}${names.length > 10 ? '…' : ''}. ${'Обновите приложение.'}`
+      : empty.length ? 'В файле нет упражнений — добавлять нечего.' : 'В файле нет планов.'};
+  }
   /* отметки «Что беречь» автора из ссылки (4.125) — только известные; само ничего не отмечается */
   const offer = o.offer && typeof o.offer === 'object' && Array.isArray(o.offer.protect) && typeof protectNorm === 'function' ? protectNorm(o.offer.protect) : [];
-  return {plans, from, note:cleanText(o.note, CUSTOM_NOTE, true), unknown:[...new Set(unknown)], newer, cut:raw.length > PLAN_FILE_PLANS, ...(offer.length ? {offer} : {})};
+  return {plans, from, note:cleanText(o.note, CUSTOM_NOTE, true), unknown:[...new Set(unknown)].filter(Boolean), newer, cut:raw.length > PLAN_FILE_PLANS, ...(offer.length ? {offer} : {}), ...(empty.length ? {empty} : {})};
 }
+/* упражнение в файле плана: объект с кодом-строкой (коды каталога — латиница, цифры, «_»; чужие коды из прежних и новых версий
+   тоже — их называет список «неизвестны упражнения»), а не число, строка или объект без кода */
+function planItemLike(it) { return !!it && typeof it === 'object' && !Array.isArray(it) && typeof it.id === 'string' && /^[\w-]{1,60}$/.test(it.id); }
 /* план больше CUSTOM_MAX упражнений → несколько планов по CUSTOM_MAX: «Тест (1/9)», «Тест (2/9)»… */
 function splitPlan(p) {
   if (!p.all) return [p];
@@ -277,6 +290,7 @@ function planInHtml() {
     body = `${r.note ? `<p class="c-note">${esc(r.note)}</p>` : ''}
       ${r.newer ? `<p class="warn">${link || r.fromLink ? 'Ссылка сделана в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.' : 'Файл сделан в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.'}</p>` : ''}
       ${r.unknown.length ? `<p class="warn">Этой версии приложения неизвестны упражнения: ${esc(r.unknown.join(', '))}. Они будут пропущены.</p>` : ''}
+      ${r.empty && r.empty.length ? `<p class="warn">${esc(`${link || r.fromLink ? 'В ссылке есть планы без упражнений — они не добавятся:' : 'В файле есть планы без упражнений — они не добавятся:'} «${r.empty.join('», «')}».`)}</p>` : ''}
       ${r.cut ? `<p class="warn">${link || r.fromLink ? `В ссылке больше ${PLAN_FILE_PLANS} планов — откроются первые ${PLAN_FILE_PLANS}.` : `В файле больше ${PLAN_FILE_PLANS} планов — загрузятся первые ${PLAN_FILE_PLANS}.`}</p>` : ''}
       ${r.plans.filter(p => p.all).map(p => { const i = r.plans.indexOf(p), n = Math.ceil(p.all.length / CUSTOM_MAX); return `<div class="warn pi-over"><p>${`В плане «${esc(p.name)}» — ${p.all.length} ${plural(p.all.length, 'упражнение', 'упражнения', 'упражнений')}, а в один свой план помещается ${CUSTOM_MAX}: войдут первые ${CUSTOM_MAX}, остальные ${p.all.length - CUSTOM_MAX} не войдут.`}</p><label class="pi-split"><input type="checkbox" data-pi-split="${i}"> ${`Разбить на ${n} ${plural(n, 'план', 'плана', 'планов')} — войдут все упражнения`}</label></div>`; }).join('')}
       <fieldset class="po-set"><legend>${link || r.fromLink ? 'Планы по ссылке' : 'Планы в файле'}</legend>${r.plans.map((p, i) => { const have = typeof planHave === 'function' ? planHave(p) : null; return `<div class="pi-row"><label class="po-opt pi-plan"><input type="checkbox" data-pi="${i}"${have ? '' : ' checked'}><span><b>${esc(p.name)}</b><small>${p.items.length} ${plural(p.items.length, 'упражнение', 'упражнения', 'упражнений')}${p.all ? ` ${'из'} ${p.all.length}` : ''}${planInSetup(p) ? ` — ${esc(planInSetup(p))}` : ''}</small>${!common && p.group ? `<small>программа: ${esc(p.group)}</small>` : ''}${planInHaveHtml(have)}</span></label>`
