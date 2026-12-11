@@ -120,6 +120,9 @@ const doneOfText=(n,total)=>`${n} ${'из'} ${total} ${plural(total,'подхо�
    «Сегодня тренировка сделана ✓ · итог и записи →» и «Продолжить тренировку →» — в две строки, стрелка одна на второй */
 function workoutStartHtml(w=workoutPlanState()){
   const t=s=>`<span class="wip-t">${s}</span>`;
+  /* 4.126 (Вера Н1): в программе на неделю кнопка называет день — «Начать: Ср — Всё тело Б» (11n-week-days.js) */
+  const day=w.kind==='start'&&typeof weekStartLabel==='function'?weekStartLabel():null;
+  if(day)return t(`${day}&nbsp;→`);
   return w.kind==='continue'?`${t(`${'Продолжить тренировку'}&nbsp;→`)}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
     :w.kind==='done'&&w.part?`${t(`${'Тренировка завершена'}&nbsp;✓ · ${'итог'}&nbsp;→`)}<small class="wip-n">${doneOfText(w.done,w.total)}</small>`
     :w.kind==='done'?t(`${'Тренировка сделана'}&nbsp;✓ · ${'итог'}&nbsp;→`):t(`${'Начать тренировку'}&nbsp;→`);
@@ -135,8 +138,11 @@ function workoutEndPlanHtml(w=workoutPlanState(),ask=false){
 const workoutEndAsk=(done,total)=>'Сделано {n} из {m}. Завершить тренировку?'.replace('{n}',done).replace('{m}',total);
 /* вопрос в плане: тренировка прошлого дня не закончена — её подходы уже в журнале */
 function workoutAskHtml(w=workoutPlanState()){
-  if(w.kind==='lost')return `<section class="wip-ask" id="wip-ask" aria-labelledby="wip-ask-h"><h2 id="wip-ask-h">${'Начатая тренировка не продолжится'}</h2><p>${w.fmt?'Она шла в формате «Статодинамика», а в бережном режиме его больше нет.':'План с тех пор собран иначе, и её упражнений в нём нет.'} ${doneOfText(w.done,w.total)} ${'— они уже в журнале. «Начать тренировку» начнёт новую по плану ниже.'}</p>`
-    +`<div class="wip-ask-b"><button type="button" class="btn btn-2" data-wip="ok">${'Понятно'}</button></div></section>`;
+  /* 4.126 (Вера Н2): после «Другой вариант» — честно («её упражнений в нём нет» было неправдой, когда часть упражнений осталась)
+     и с «Вернуть»: прежний вариант возвращает и начатую тренировку (12c-swap.js: rerollBack, переживает перезагрузку) */
+  const back=w.kind==='lost'&&!w.fmt&&typeof rerollHist==='function'&&rerollHist().length>0;
+  if(w.kind==='lost')return `<section class="wip-ask" id="wip-ask" aria-labelledby="wip-ask-h"><h2 id="wip-ask-h">${'Начатая тренировка не продолжится'}</h2><p>${w.fmt?'Она шла в формате «Статодинамика», а в бережном режиме его больше нет.':back?'Собран другой вариант — по нему её не продолжить.':'План с тех пор собран иначе — по нему её не продолжить.'} ${doneOfText(w.done,w.total)} ${back?'— они уже в журнале. «Вернуть» вернёт прежний вариант, и её можно будет продолжить.':'— они уже в журнале. «Начать тренировку» начнёт новую по плану ниже.'}</p>`
+    +`<div class="wip-ask-b">${back?`<button type="button" class="btn" data-reroll-undo="1">${'Вернуть'}</button>`:''}<button type="button" class="btn btn-2" data-wip="ok">${'Понятно'}</button></div></section>`;
   if(w.kind!=='ask')return '';
   const y=yesterdayKey()===w.day,when=y?'Вчерашняя тренировка не закончена':`${'Тренировка'} ${fmtDay(w.day,true)} ${'не закончена'}`;
   return `<section class="wip-ask" id="wip-ask" aria-labelledby="wip-ask-h"><h2 id="wip-ask-h">${when}</h2><p>${doneOfText(w.done,w.total)} ${'— они уже в журнале.'}${w.can?'':` ${'В нынешнем плане этих упражнений нет — продолжить её здесь нельзя.'}`}</p>`
@@ -151,6 +157,17 @@ function paintStartButtons(){
   /* «Завершить тренировку» под кнопкой — пока тренировка идёт; открытый переспрос остаётся открытым (числа — новые) */
   const end=$('#wip-end'),endWant=workoutEndPlanHtml(w,!!end?.querySelector('.wv-ask'));
   if(end&&!endWant)end.remove();else if(end&&end.outerHTML!==endWant)end.outerHTML=endWant;else if(!end&&endWant)b.closest('.p-btns')?.insertAdjacentHTML('afterend',endWant);
+  /* 4.126: строка над кнопкой и вид кнопки — по новому состоянию (тренировка закончена — «Следующая — …») */
+  if(typeof weekLine==='function'&&!(typeof medHold==='function'&&medHold())){
+    const L=weekLine(w),line=$('#wk-line'),calm=!!(L&&L.calm&&w.kind==='start');
+    if(line&&!L)line.remove();else if(line&&line.outerHTML!==L.html)line.outerHTML=L.html;else if(!line&&L)b.closest('.p-btns')?.insertAdjacentHTML('beforebegin',L.html);
+    b.classList.toggle('wk-calm',calm);
+    const d=(b.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!=='wk-line').concat(calm?['wk-line']:[]).join(' ');
+    if(d)b.setAttribute('aria-describedby',d);else b.removeAttribute('aria-describedby');
+  }
+  if(typeof rerollAskPaint==='function')rerollAskPaint(w);
+  /* первая запись в журнале — строка «Это тренировка на один день» над планом больше не нужна (11n-week-days.js: weekOfferHtml) */
+  if($('#wk-offer')&&typeof weekOfferHtml==='function'&&!weekOfferHtml())$('#wk-offer').remove();
 }
 /* «Закончить её»: тренировка прошлого дня закрыта, её подходы остаются в журнале */
 function workoutEndSaved(){
@@ -796,6 +813,8 @@ function workoutFinish(){
      «2 из 4», как в итоге на экране; заменённое и пропущенное — без «из» */
   shareSummarySet({day:wd,title,n,worked,total,min:workoutMinutes(),of:part?cnt.total:0,rows:rows.map((r,i)=>({name:r.name,ex:r.ex,n:r.n,of:part&&!r.swapped&&!r.skip?planned(r.ex.id):0,ton:tons[i],skip:!r.n&&!!r.skip,best:r.n?cardBest(r.ex,workoutSetsOf(r.ex.id,{ex:r.ex})):null}))});
   /* диктор (Галина 2): фокус — на «Тренировка завершена», итог — вслух */
+  /* 4.126 (Олег, Вера Н1): в программе на неделю — «Следующая: Ср · Всё тело Б» и «В календарь» (11n-week-days.js) */
+  if(typeof weekFinishLine==='function')weekFinishLine();
   $('#workout-view').scrollTop=0;$('#wv-finish-heading').focus({preventScroll:true});wvSay(`${'Тренировка завершена.'} ${$('#wv-finish-text').textContent}`);
   finishSkipLine();
 }

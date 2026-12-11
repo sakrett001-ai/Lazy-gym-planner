@@ -300,15 +300,8 @@ const WEEKS = [
    (todayKey, 13-log.js), без часовых поясов */
 function mondayKey(key) { const [y, m, d] = key.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d)); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); return t.toISOString().slice(0, 10); }
 function shiftKey(key, days) { const [y, m, d] = key.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10); }
-/* вернёт true, если неделя сменилась */
-function weekSync(today = todayKey()) {
-  const mon = mondayKey(today);
-  if (!S.weekFrom) { S.weekFrom = shiftKey(mon, -(S.week - 1) * 7); return false; }
-  const n = Math.floor(Math.round((Date.parse(mon) - Date.parse(S.weekFrom)) / 864e5) / 7), w = ((n % WEEKS.length) + WEEKS.length) % WEEKS.length + 1;
-  if (w === S.week) return false;
-  S.week = w; return true;
-}
-function weekPick(w, today = todayKey()) { S.week = w; S.weekFrom = shiftKey(mondayKey(today), -(w - 1) * 7); }
+/* 4.126 (Олег, Кира Н5): неделя цикла растёт не по календарю, а по сделанным неделям — weekSync и weekPick в 11n-week-days.js
+   (S.cyc); weekFrom — у настроек прежних версий, по нему неделя считается один раз при переходе */
 
 const DEFAULTS = {goal:'mass', format:'classic', level:'mid', count:6, groups:['chest', 'back', 'shoulders'], equip:EQUIP.map(e => e.id), seed:7,
   mode:'single', days:3, split:'full', week:1, day:0, view:'plan', atlasM:'chest', focus:null, fav:[], customs:[], custom:null, gen:null, author:'', fold:null, protect:[],
@@ -316,7 +309,9 @@ const DEFAULTS = {goal:'mass', format:'classic', level:'mid', count:6, groups:['
   lr:{} /* «Л/П отдельно» по упражнениям: {exId:true} (13a-sets.js) */,
   units:null /* единицы веса: 'kg' | 'lb'; null — по языку и региону браузера (13-log.js: wu) */,
   dur:null /* время на тренировку: 'short' | 'mid' | 'long' (11j-duration.js); null — число упражнений из «Упражнений» (count) */,
-  weekFrom:null /* понедельник первой недели цикла 'YYYY-MM-DD' (weekSync): неделя цикла переключается сама */,
+  weekFrom:null /* понедельник первой недели цикла 'YYYY-MM-DD' — до 4.126 неделя цикла шла по календарю (теперь S.cyc) */,
+  cyc:null /* 4.126: счёт недель цикла по сделанным неделям {from, w, at, brk} (11n-week-days.js: weekSync) */,
+  dayPick:null /* 4.126: день программы выбран сегодня {d, p} — сам по журналу или руками (11n-week-days.js: weekLead) */,
   groupsV:1 /* версия списка групп: 1 — с 4.109, есть группа «Приводящие» (cleanSettings) */};
 const STORE = 'podhod.settings.v1';
 /* Самый первый запуск: в этом браузере ещё нет ни настроек, ни журнала, ни начатой тренировки, ни отметки «план показан»
@@ -336,7 +331,7 @@ const SETTINGS_LABEL = {goal:'цель', format:'формат', level:'уров�
   seed:'вариант подбора', mode:'что собрать', days:'тренировок в неделю', split:'сплит', week:'неделя цикла', day:'день недели',
   view:'раздел', atlasM:'мышца в атласе', focus:'акцент', fav:'избранное', customs:'свои планы', custom:'открытый свой план',
   gen:'параметры обычных планов', author:'имя автора планов', fold:'свёрнутые блоки', protect:'«Беречь суставы»', cpLast:'последний свой план',
-  lr:'«Левая и правая отдельно»', units:'единицы веса', dur:'время на тренировку', weekFrom:'начало цикла', groupsV:'мышцы', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
+  lr:'«Левая и правая отдельно»', units:'единицы веса', dur:'время на тренировку', weekFrom:'начало цикла', cyc:'начало цикла', dayPick:'день недели', groupsV:'мышцы', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
   swaps:'замены упражнений', logPick:'тренировка по журналу', health:'«Здоровье»', pain:'упражнения с пометкой «больно»', medOk:'«Врач разрешил тренировки»'};
 /* «Бережно» — без статодинамики (решение владельца 18.11.2026 по вопросу 3 ревью 4.109), а с 4.113 — и при отметке
    «Повышенное давление или болезни сердца» или «Боль в груди» при любой цели (Михаил Аркадьевич 2: с целью «Сила» человеку
@@ -415,6 +410,9 @@ function cleanSettings(raw) {
   if ('frSkipped' in s && s.frSkipped !== true) delete s.frSkipped;
   fix('cpLast', strOrNull(40)); fix('lr', obj); fix('units', v => v === null || v === 'kg' || v === 'lb'); fix('dur', strOrNull(12));
   fix('weekFrom', v => v === null || (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)));
+  /* 4.126: счёт недель цикла и выбранный сегодня день программы (11n-week-days.js) */
+  fix('cyc', v => v === null || (obj(v) && /^\d{4}-\d\d-\d\d$/.test(v.from) && Number.isInteger(v.w) && v.w >= 1 && v.w <= WEEKS.length));
+  fix('dayPick', v => v === null || (obj(v) && /^\d{4}-\d\d-\d\d$/.test(v.d) && typeof v.p === 'string' && v.p.length <= 80 && (v.k === undefined || Number.isInteger(v.k) || (typeof v.k === 'string' && v.k.length <= 40))));
   /* «Бережно» со статодинамикой из прежних версий — «Классика», с пометкой для сообщения (gentleNoStatic); то же в
      параметрах обычных планов (gen) */
   if ('fmtNote' in s && s.fmtNote !== true) delete s.fmtNote;
@@ -1503,7 +1501,7 @@ function buildPlanAt(ctx = {}) {
     const rx = base ? dosed : custom ? applyLight(dosed, ex) : layoffRx(applyLight(dosed, ex), layNow);
     if (lp && lp.light.has(ex.g) && !base) easeRx(rx);
     const eqIds = chosenEquip(ex, E);
-    return {ex, slot, rx:custom ? layoffRx(customRx(rx, custom.items[slot], ex, eqIds), layNow) : rx, name:exName(ex, E), eqLine:equipLine(ex, E), eqIds, has:propHas(ex, E), sub:subs.get(ex) || null};
+    return {ex, slot, rx:custom ? layoffRx(customRx(rx, custom.items[slot], ex, eqIds, custom), layNow) : rx, name:exName(ex, E), eqLine:equipLine(ex, E), eqIds, has:propHas(ex, E), sub:subs.get(ex) || null};
   });
   const bySlot = new Map(items.map(it => [it.ex, it]));
   let blocks = [], minutes = 0, totalSets = 0, trimmed = false;
@@ -2477,14 +2475,19 @@ function headButtons() {
   const w = workoutPlanState();
   /* боль в груди, обмороки — сверху «До осмотра врача не тренируйтесь», тренировка — после подтверждения (11l-health.js) */
   const hold = typeof medHold === 'function' && medHold();
-  return `${hold ? medHoldHtml() : ''}${workoutAskHtml(w)}<div class="p-btns">
-        <button type="button" class="btn" id="start-workout" aria-haspopup="dialog" aria-controls="workout-view"${hold ? ' aria-describedby="med-hold-h"' : ''}>${workoutStartHtml(w)}</button>
+  /* 4.126 (Артём Н3, Вера Н1): строка над кнопкой — «Сегодня лучше отдых… Следующая — Ср, Всё тело Б», «Все тренировки недели
+     сделаны», «Следующая — …»; при отдыхе кнопка не синяя (calm) и описана строкой (11n-week-days.js: weekLine) */
+  const line = weekLine(hold ? null : w), calm = !!(line && line.calm && w.kind === 'start');
+  const desc = [hold ? 'med-hold-h' : '', calm ? 'wk-line' : ''].filter(Boolean).join(' ');
+  return `${hold ? medHoldHtml() : ''}${workoutAskHtml(w)}${line ? line.html : ''}<div class="p-btns">
+        <button type="button" class="btn${calm ? ' wk-calm' : ''}" id="start-workout" aria-haspopup="dialog" aria-controls="workout-view"${desc ? ` aria-describedby="${desc}"` : ''}>${workoutStartHtml(w)}</button>
         ${S.mode === 'custom' ? '' : `<button type="button" class="btn btn-2" id="reroll">${ICON.dice}<span>Другой вариант</span></button>`}
         <button type="button" class="btn btn-2" id="plan-share">${ICON.share}<span>${'Поделиться планом'}</span></button>
       </div>${typeof workoutEndPlanHtml === 'function' ? workoutEndPlanHtml(w) : ''}
       <p class="p-hint" id="copy-msg" role="status"></p>
       <div class="plan-qr" id="plan-qr" hidden></div>
       ${w.own ? `<p class="p-hint wk-own">${'Тренировка идёт по списку, с которого её начали.'}</p>` : ''}
+      ${typeof rerollAskHtml === 'function' ? rerollAskHtml() : ''}
       ${typeof rerollHtml === 'function' ? rerollHtml() : ''}`;
 }
 /* что сделать с планом целиком — под карточками (в своём плане — сразу под ними, выше «Добавить упражнение»: Руслан 8, Кира 5) */
@@ -2542,6 +2545,8 @@ function renderPlanView() {
   if (S.view === 'atlas') { prog = null; plan = null; return renderAtlas(); }
   if (S.mode === 'program') return renderProgram();
   prog = null;
+  /* 4.126 (Кира Н5): свои планы программы — день и неделя цикла по журналу (11n-week-days.js) */
+  weekLeadCustom();
   plan = buildPlan({swaps:swaps.s || {}, order:swaps.__order?.s});
   const root = $('#plan');
   if (plan.empty === 'groups') {
@@ -2561,7 +2566,7 @@ function renderPlanView() {
   const G = GOALS[S.goal];
   const setsWord = S.format === 'circuit' ? plural(plan.totalSets, 'подход', 'подхода', 'подходов') + ' за круги' : plural(plan.totalSets, 'подход', 'подхода', 'подходов');
   const lf = ensureFold(S).load, loadRows = Object.entries(plan.gvol).filter(([g, v]) => g !== 'cardio' && v > 0).sort((a, b) => b[1] - a[1]).map(([g, v]) => [GN[g], Math.round(v * 2) / 2]);
-  let html = (typeof frSkippedHtml === 'function' ? frSkippedHtml() : '') + `<header class="p-head${lf ? ' load-folded' : ''}">
+  let html = (typeof frSkippedHtml === 'function' ? frSkippedHtml() : '') + weekOfferHtml() + `<header class="p-head${lf ? ' load-folded' : ''}">
     <div class="p-sum">
       <p class="eyebrow">${plan.custom ? 'Свой план · ' : plan.byLog ? 'По журналу · ' : ''}${G.name} · ${FORMATS[S.format].name} · ${LEVELS[S.level].name.toLowerCase()}</p>
       <h1 class="p-title">${esc(titleFor())}</h1>
@@ -2584,7 +2589,7 @@ function renderPlanView() {
   </header>`;
   if (plan.custom) {
     const hints = customHints(plan), lost = lostMessages(plan.lost, plan.E);
-    html += restTodayHtml(plan) + autoregHtml() + healthHtml() + gentleHtml() + (lost.length ? `<div class="warn">${lost.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : '')
+    html += cpDaysHtml() + restTodayHtml(plan) + autoregHtml() + healthHtml() + gentleHtml() + (lost.length ? `<div class="warn">${lost.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : '')
       + (hints.length ? `<div class="cp-hints">${hints.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : '') + blocksHtml(plan) + tailButtons() + customAddHtml() + LEGEND;
   } else html += logPickHtml(plan) + restTodayHtml(plan) + autoregHtml() + healthHtml() + gentleHtml() + warnHtml(plan) + blocksHtml(plan) + tailButtons() + LEGEND;
   root.innerHTML = html;
@@ -2630,6 +2635,8 @@ function renderProgram() {
   if (weekSync()) saveSettings();
   prog = buildProgram();
   if (S.day >= prog.days.length) S.day = 0;
+  /* 4.126 (Вера Н1): день — по журналу, один раз за день (11n-week-days.js) */
+  weekLead();
   const day = prog.days[S.day];
   plan = day.plan;
   const G = GOALS[S.goal], wk = prog.week;
@@ -2662,11 +2669,11 @@ function renderProgram() {
     <h2>Цикл из 4 недель</h2>
     <div class="wk" role="group" aria-label="Неделя цикла">${WEEKS.map((w, i) => `<button type="button" class="${i + 1 === S.week ? 'on' : ''}" data-week="${i + 1}" aria-pressed="${i + 1 === S.week}"><b>${i + 1}</b><small>${w.name}</small></button>`).join('')}</div>
     <p class="wk-note"><b>${wk.name}.</b> ${esc(wk.note)}</p>
-    <p class="wk-auto">${'Неделя цикла переключается сама каждый понедельник. Выберите другую — счёт пойдёт от неё.'}</p>
+    <p class="wk-auto">${weekAutoText()}</p>
     <details class="rule"><summary>Как добавлять вес</summary><p>Работайте в диапазоне повторов из карточки. Когда во всех подходах сделали верхнюю границу, в следующий раз добавьте вес — ${unitRange([1, 2.5], [2.5, 5])} для верха тела, ${unitRange([2.5, 5], [5, 10])} для ног — и начните с нижней границы. Если записывать подходы в карточках, планировщик сам подскажет, когда прибавлять. После разгрузки повторите цикл с новыми весами.</p></details>
   </section>
   ${begDaysHtml()}
-  <nav class="days" role="tablist" aria-label="Дни недели">${prog.days.map((d, i) => `<button type="button" role="tab" class="${i === S.day ? 'on' : ''}" data-day="${i}" aria-selected="${i === S.day}"><b>${WD[d.wd]}</b><span>${esc(d.name)}</span><small>${d.plan.items ? `≈${d.plan.minutes} мин` : 'нет упражнений'}</small></button>`).join('')}</nav>
+  ${weekTabsHtml(prog)}
   <div class="day-head"><h2>${WD_FULL[day.wd]} — ${esc(day.name)}</h2>
     <p>${dayLoadedGroups(plan, plan.groups || DAY_T[day.tid].g).map(g => GN[g].toLowerCase()).join(', ')}${plan.items ? ` · ≈${plan.minutes} мин · ${plan.totalSets} ${plural(plan.totalSets, 'подход', 'подхода', 'подходов')}` : ''}</p></div>`;
   const bodyDay = !plan.items && emptyBodyGroups(plan.groups || DAY_T[day.tid].g);

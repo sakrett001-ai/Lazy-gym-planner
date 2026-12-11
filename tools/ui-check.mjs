@@ -1467,7 +1467,8 @@ await page.close();
   const week = await w.evaluate(() => prog.days.flatMap(d => (d.plan.items || []).map(it => it.ex.id)));
   check(s.open && s.ids.length > 0 && !s.ids.some(id => week.includes(id)), `программа: в заменах нет упражнений других дней недели (${JSON.stringify(s.ids)})`);
   await w.click(`${s1.box} [data-swap-to="${s.ids[0]}"]`);
-  check(await w.evaluate(([sl, id]) => S.swaps.d0[sl] === id && document.querySelector(`.card[data-slot="${sl}"]`).dataset.ex === id && !!document.querySelector('[data-swap-undo]'), [ps, s.ids[0]]), 'программа: замена в дне и «Вернуть»');
+  /* 4.126: программа открывается на дне по журналу (11n-week-days.js: weekLead), а не всегда на первом — замена в открытом дне */
+  check(await w.evaluate(([sl, id]) => S.swaps['d' + S.day][sl] === id && document.querySelector(`.card[data-slot="${sl}"]`).dataset.ex === id && !!document.querySelector('[data-swap-undo]'), [ps, s.ids[0]]), 'программа: замена в дне и «Вернуть»');
   /* свой план: «Убрать» сразу, «Убрано: … Вернуть» на месте карточки, страница не прыгает */
   await w.evaluate(() => { S.customs = [{ id: 'sw', name: 'Верх', items: [{ id: 'bbbench', sets: 5 }, { id: 'latpull', kg: [40] }, { id: 'ohp' }] }]; ensureCustoms(S); openCustom('sw'); regen(); });
   await w.evaluate(() => document.querySelector('.card[data-slot="1"] [data-cp-rm]').scrollIntoView({ block: 'center' }));
@@ -2405,6 +2406,10 @@ await (await import('./ui-check-4125a.mjs')).default({ browser, open, check, fak
 /* 4.125, часть Б: «Больно» — плашка с названием и диктор, то же движение в тренировке пропущено с «Вернуть», «Убрать из плана» там,
    где нечем заменить, список «Убраны…» в параметрах сразу; план по ссылке — отметки автора предложением, «Нет» — нагрузка «Бережно» */
 await (await import('./ui-check-4125b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.126, часть А: неделя ведёт по дням — день программы по журналу, ✓ сделанных дней, «Начать: Ср — Всё тело Б», «Сегодня лучше
+   отдых» над кнопкой, «Следующая» и «В календарь» на итоге, вопрос «Другой вариант» при начатой тренировке и «Вернуть» после
+   перезагрузки, дни своих планов программы, двойное касание «Показать план», путь к программе на неделю */
+await (await import('./ui-check-4126a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

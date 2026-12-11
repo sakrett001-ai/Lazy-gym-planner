@@ -46,7 +46,8 @@ const LAYOFF_SETS_FROM = 28;
    по плану, их показывает и правит редактор (11d-custom.js) */
 function layoffRx(rx, lay) {
   if (!lay || rx.circ) return rx;
-  if (lay.gap >= LAYOFF_SETS_FROM && !rx.static) { const n = Math.max(1, Math.round(rx.sets / 2)); if (n !== rx.sets) rx.setsOwn = rx.sets; rx.sets = n; }
+  /* подходы в плане (setsOwn) — те, что в плане; у своих планов программы их уже отделила неделя цикла (4.126, customRx) */
+  if (lay.gap >= LAYOFF_SETS_FROM && !rx.static) { const n = Math.max(1, Math.round(rx.sets / 2)); if (n !== rx.sets) rx.setsOwn = rx.setsOwn ?? rx.sets; rx.sets = n; }
   if (rx.pctN) { rx.load = String(rx.load).replace(/\s*\(≈[^()]*\)\s*$/, ''); rx.pctN = null; rx.loadAt = null; }
   rx.layoff = true;
   return rx;
