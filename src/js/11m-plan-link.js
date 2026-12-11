@@ -346,8 +346,10 @@ function planInOfferAnswer(yes) {
 function planInGoalNames(r = planIn) { return r && r.plans ? [...new Set(r.plans.map(p => p.goal).filter(g => g && g !== 'gentle' && GOALS[g]))].map(g => `«${GOALS[g].name}»`).join(', ') : ''; }
 /* тот же план: упражнения с дозировкой, весом, темпом и заметками, цель, формат, уровень, неделя, программа, мышцы — имя и
    место не в счёт (имя у второго получило бы «(2)», место подбирается то же) */
+/* 4.126: у своих планов программы неделя цикла растёт (11n-week-days.js: cpCycSync) — в счёт идёт неделя, с которой план пришёл
+   (c.cyc.w), иначе та же ссылка, открытая снова через неделю, добавила бы программу второй раз */
 function planKey(c) {
-  return JSON.stringify([(c.items || []).map(cleanCustomItem).filter(Boolean), ...PLAN_KEYS.map(k => c[k] || ''), c.week || 0, c.group || '', (c.groups || []).slice().sort().join()]);
+  return JSON.stringify([(c.items || []).map(cleanCustomItem).filter(Boolean), ...PLAN_KEYS.map(k => c[k] || ''), (c.cyc && c.cyc.w) || c.week || 0, c.group || '', (c.groups || []).slice().sort().join()]);
 }
 function planHave(p) { if (!p || p.all) return null; const k = planKey(p); return S.customs.find(c => c.items.length && planKey(c) === k) || null; }
 function planInHaveHtml(have) { return have ? `<small class="pi-have">${esc('Такой план у вас уже есть: «{name}»'.replace('{name}', have.name))}</small>` : ''; }

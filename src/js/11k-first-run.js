@@ -261,6 +261,8 @@ function frFinish(skip) {
   if (FR.done) return;
   /* «Пройти вопросы заново» → «Отмена» (и Esc с первого вопроса): ничего не меняется */
   if (FR.again && skip) return frCancel();
+  /* 4.126 (Артём Н4): место кнопки, которой закрыли вопросы, — под защитой от второго касания (frShowGuard) */
+  frShowGuard($(skip ? '#fr-skip' : '#fr-next'));
   FR.done = true; frDraftClear();
   firstRunApply(FR.A);
   /* «Пропустить» (решение владельца 29.11.2026, вопрос 8; Руслан 9, Mike 4, Кира 4, Елена 13, Михаил Аркадьевич 10): план
@@ -282,6 +284,28 @@ function frFinish(skip) {
   /* план по ссылке, открытой в первый запуск, — после вопросов */
   if (typeof planLinkShow === 'function') planLinkShow();
 }
+/* 4.126 (Артём Н4): двойное касание «Показать план» — второе касание попадало в «Другой вариант» (план, которого человек ещё не
+   видел, менялся) или в «Поделиться планом». Общая защита (00b-tap-guard.js, 0,5 с) не успевала: план с фигурами на медленном
+   телефоне рисуется 1–2 с, второе касание ждёт в очереди и обрабатывается, когда защита уже кончилась (замер на сборке 4.125.0 с
+   замедлением процессора ×4: касания через 150 мс, второе обработано через 1,7 с после первого). Как у «Подход выполнен»
+   (WV_QUICK_GUARD), защита считается от показа — 2 с после того, как план нарисован, а время касания берётся из самого события
+   (timeStamp — когда палец коснулся, а не когда до него дошла очередь): касание в месте кнопки, которой закрыли вопросы (с
+   запасом TAP_R), до конца защиты не срабатывает ни на чём. Клавиатура и диктор (click без касания, detail 0) — как раньше */
+const FR_SHOW_GUARD = 2000;
+let frShow = null;
+function frShowGuard(btn) {
+  const r = btn && btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
+  if (!r || !r.width) { frShow = null; return; }
+  const g = frShow = {l:r.left - TAP_R, t:r.top - TAP_R, r:r.right + TAP_R, b:r.bottom + TAP_R, until:Infinity};
+  afterPaint(() => { if (frShow === g) g.until = performance.now() + FR_SHOW_GUARD; });
+}
+/* чистая часть (проверяется без браузера): касание {x, y, t} — в зоне и до конца защиты */
+function frShowBlocked(g, at) { return !!g && !!at && at.t <= g.until && at.x >= g.l && at.x <= g.r && at.y >= g.t && at.y <= g.b; }
+if (typeof addEventListener === 'function') addEventListener('click', e => {
+  if (!frShow || !e.isTrusted || e.detail === 0) return;
+  if (!(e.timeStamp <= frShow.until)) { frShow = null; return; }
+  if (frShowBlocked(frShow, {x:e.clientX, y:e.clientY, t:e.timeStamp})) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 /* Первый запуск по ссылке на план (4.116, Кира 6: подписчик сначала попадал в анкету): окно плана — сразу (99-boot.js), вопросы
    не нужны, когда план добавлен: место, цель и упражнения — у плана. Отметки «Что беречь» и «Здоровье» из окна плана — в
    параметры (firstRunApply: «Здоровье» и строгие отметки — «Бережно»); остальное — как после «Пропустить» (FIRST_DEFAULTS,

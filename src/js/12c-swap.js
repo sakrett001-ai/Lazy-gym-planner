@@ -270,6 +270,25 @@ document.addEventListener('keydown', e => {
    подбирается под него, 11j-duration.js) */
 let rerollMsg = null;
 const REROLL_TRIES = 8, REROLL_KEEP = 10;
+/* 4.126 (Вера Н2): «Вернуть» переживает перезагрузку — строка и прежние варианты хранятся до конца дня (REROLL_STORE), пока
+   открыт тот же подбор (зерно и режим, rerollHist). Любая другая пересборка плана (regen) их снимает */
+const REROLL_STORE = 'podhod.reroll.v1';
+let rerollSaved = null;
+/* день по часам телефона (dayKey из 13-log.js при загрузке этого модуля ещё недоступен) */
+const rerollDay = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+function rerollKeep() {
+  const text = rerollMsg ? JSON.stringify({d:rerollDay(), m:rerollMsg}) : null;
+  if (text === rerollSaved) return;
+  rerollSaved = text;
+  if (text) Keep.set(REROLL_STORE, text); else Keep.remove(REROLL_STORE);
+}
+(function rerollRestore() {
+  let o = null; try { o = JSON.parse(Keep.get(REROLL_STORE) || 'null'); } catch (e) {}
+  const m = o && o.m;
+  if (o && o.d === rerollDay() && m && typeof m === 'object' && m.now === S.seed && m.mode === S.mode && Array.isArray(m.hist)
+    && m.hist.every(h => h && Number.isInteger(h.seed) && h.swaps && typeof h.swaps === 'object')) { rerollMsg = m; rerollSaved = JSON.stringify(o); }
+  else if (o) Keep.remove(REROLL_STORE);
+})();
 /* составы дней (в отдельной тренировке — один) и то, что объясняет число упражнений открытого дня */
 function rerollIds() {
   const day = S.mode === 'program' ? S.day : 0, meta = p => ({n:(p.items || []).length, fit:!!p.fit, capped:!!(p.capped || (p.fit && p.fit.why === 'cap'))});
@@ -295,7 +314,7 @@ function rerollPlan() {
   if (!diff) { S.seed = seed0; swaps = S.swaps = sw0; }
   rerollMsg = diff ? {diff, after:after.ids, n0:b0.cur && b0.cur.n, cur:after.cur, now:S.seed, mode:S.mode, hist:hist.concat([{seed:seed0, swaps:sw0}]).slice(-REROLL_KEEP)}
     : {none:true, now:S.seed, mode:S.mode, hist};
-  done = {}; planUndo = null; saveSettings(); renderSetup();
+  done = {}; planUndo = null; rerollAsk = false; saveSettings(); rerollKeep(); renderSetup();
   planNote = rerollText(); renderPlan();
   return !!diff;
 }
@@ -305,7 +324,7 @@ function rerollBack() {
   const prev = hist[hist.length - 1], left = hist.slice(0, -1);
   S.seed = prev.seed; swaps = S.swaps = prev.swaps;
   rerollMsg = left.length ? {back:true, now:S.seed, mode:S.mode, hist:left} : null;
-  done = {}; planUndo = null; saveSettings(); renderSetup();
+  done = {}; planUndo = null; saveSettings(); rerollKeep(); renderSetup();
   planNote = left.length ? rerollText() : 'Вернули прежний вариант.'; renderPlan();
   return true;
 }
@@ -341,4 +360,51 @@ function rerollHtml() {
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || t.dataset.rerollUndo === undefined) return;
   if (rerollBack()) { const b = document.getElementById('reroll'); if (b) b.focus({preventScroll:true}); }
+});
+
+/* ---------- «Другой вариант» при начатой тренировке (4.126: Артём Н2, Вера Н2) ----------
+   Было: одно касание (в том числе промах мимо «Продолжить тренировку» прямо над ней) пересобирало план, и начатая тренировка
+   не продолжалась. Теперь сначала вопрос под кнопками: «Тренировка начата (2 из 17). Собрать другой вариант? Начатая не
+   продолжится» — главная кнопка «Нет» (на ней фокус), «Собрать другой» — второй. Выбран вопрос, а не выключенная кнопка: «Другой
+   вариант» остаётся тем, чем был, и объясняет, почему не сразу; выключенная кнопка молчала бы о причине. Второе касание
+   двойного нажатия попадает в ту же кнопку «Другой вариант» — вопрос остаётся открытым. Тренировка прошлого дня, которую можно
+   продолжить (вопрос «Вчерашняя тренировка не закончена»), — тоже начатая */
+let rerollAsk = false;
+const rerollAskOn = (w = workoutPlanState()) => w.kind === 'continue' || (w.kind === 'ask' && w.can);
+function rerollAskHtml(w = workoutPlanState()) {
+  if (!rerollAsk || !rerollAskOn(w)) return '';
+  const t = 'Тренировка начата ({n} из {m}). Собрать другой вариант? Начатая не продолжится.'.replace('{n}', w.done).replace('{m}', w.total);
+  return `<section class="wip-ask rr-ask" id="rr-ask" role="group" aria-labelledby="rr-ask-t"><p class="rr-ask-t" id="rr-ask-t">${esc(t)}</p>`
+    + `<div class="wip-ask-b"><button type="button" class="btn" data-rr="no" aria-describedby="rr-ask-t">${'Нет'}</button><button type="button" class="btn btn-2" data-rr="yes">${'Собрать другой'}</button></div></section>`;
+}
+/* после закрытия тренировки (paintStartButtons): тренировка закончилась — вопрос не нужен; числа — новые */
+function rerollAskPaint(w) {
+  const box = $('#rr-ask'); if (!box) return;
+  const want = rerollAskHtml(w);
+  if (!want) { rerollAsk = false; box.remove(); } else if (box.outerHTML !== want) box.outerHTML = want;
+}
+/* «Другой вариант»: true — вопрос показан, подбор не меняется (12-motion-player.js) */
+function rerollAskFirst() {
+  if (!rerollAskOn()) { rerollAsk = false; return false; }
+  if (!rerollAsk) {
+    rerollAsk = true;
+    const head = $('#rr-ask'), html = rerollAskHtml(), anchor = $('#reroll')?.closest('.p-btns');
+    /* сразу под кнопками (выше «Завершить тренировку») — у пальца, которым нажали */
+    if (head) head.outerHTML = html; else if (anchor) anchor.insertAdjacentHTML('afterend', html);
+    if (typeof TapGuard !== 'undefined') TapGuard.mark('moved');
+  }
+  const box = $('#rr-ask'), no = $('#rr-ask [data-rr="no"]');
+  /* вопрос под кнопками мог оказаться ниже края экрана — показать его целиком */
+  if (box && box.scrollIntoView) box.scrollIntoView({block:'nearest', behavior:typeof reduceMotion !== 'undefined' && !reduceMotion ? 'smooth' : 'auto'});
+  if (no) no.focus({preventScroll:true});
+  if (typeof keepSay === 'function') keepSay($('#rr-ask-t') ? $('#rr-ask-t').textContent : '');
+  return true;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-rr]'); if (!t) return;
+  const box = $('#rr-ask');
+  if (t.dataset.rr === 'no') { rerollAsk = false; if (box) box.remove(); $('#reroll')?.focus({preventScroll:true}); return; }
+  rerollAsk = false; if (box) box.remove();
+  rerollPlan(); $('#plan').scrollIntoView({block:'start'});
+  const f = document.querySelector('#wip-ask [data-reroll-undo]') || document.querySelector('[data-reroll-undo]') || document.getElementById('reroll'); if (f) f.focus({preventScroll:true});
 });

@@ -387,6 +387,8 @@ function todaySession(id, create) {
     s = {d, s:[], at:Date.now()};
     /* неделя цикла: программы или своего плана, сохранённого из недели (planWeekNo, 11d-custom.js) */
     const wk = typeof planWeekNo === 'function' ? planWeekNo() : S.mode === 'program' ? S.week : null; if (wk) s.wk = wk;
+    /* 4.126: день программы — по нему отмечаются сделанные дни и считаются недели цикла (11n-week-days.js: weekDayTag) */
+    const pd = typeof weekDayTag === 'function' ? weekDayTag() : null; if (pd) s.pd = pd;
     ss.push(s); ss.sort((a, b) => a.d < b.d ? -1 : 1);
   }
   return s;

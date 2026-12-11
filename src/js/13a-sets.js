@@ -160,6 +160,8 @@ function checkSession(x, ex, {strict = false, maxDay = null} = {}, r = logDrops(
   if (!strict) return {...x, s};
   const o = {d:x.d};
   if (Number.isInteger(+x.wk) && +x.wk >= 1 && +x.wk <= 4) o.wk = +x.wk;
+  /* 4.126: день программы, в который записан подход (11n-week-days.js: weekDayTag) */
+  if (typeof x.pd === 'string' && /^[pc]:[\w:#-]{1,60}$/.test(x.pd)) o.pd = x.pd;
   if (x.fmt === 'static') o.fmt = 'static';
   if (Number.isSafeInteger(+x.target) && +x.target > 0 && +x.target <= 50) o.target = +x.target;
   if (cleanImpl(ex, x.eq)) o.eq = x.eq;
