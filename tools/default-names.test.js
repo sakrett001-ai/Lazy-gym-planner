@@ -78,10 +78,10 @@ test('plan file: the key travels next to the name both ways; earlier versions re
   /* «My plan» с упражнением есть — имя занято, второй получает номер */
   const busy = JSON.parse(loadApp({lang:'en'}).get(`(()=>{customOf().items.push({id:'bbrow'});const r=readPlanFile(${JSON.stringify(JSON.stringify(file))});return JSON.stringify(addPlans(r.plans).map(c=>c.name));})()`));
   assert.equal(busy[0], 'My plan (2)', 'the taken name gets a number');
-  /* файл прежней версии — только имена */
-  const old = {format:'lazy-gym-planner/plans', version:1, plans:[{name:'План 3', items:[{id:'squat'}]}, {name:'Пн · Верх', group:'Жим / тяга / ноги · неделя 2', items:[]}, {name:'Leg day', items:[]}]};
+  /* файл прежней версии — только имена (с упражнениями: пустой план с 4.127 не добавляется — Ксения Н4) */
+  const old = {format:'lazy-gym-planner/plans', version:1, plans:[{name:'План 3', items:[{id:'squat'}]}, {name:'Пн · Верх', group:'Жим / тяга / ноги · неделя 2', items:[{id:'bbbench'}]}, {name:'Leg day', items:[{id:'lunge'}]}]};
   assert.deepEqual(read(JSON.stringify(old)), [['Plan 3', ''], ['Mon · Upper', 'Push / pull / legs · week 2'], ['Leg day', '']]);
   /* прежняя версия читает только известные поля: ключ ей не мешает, имя — как у отправителя */
-  const bad = {format:'lazy-gym-planner/plans', version:1, plans:[{name:'Coach plan', auto:'no-such-key', gauto:'split:nope:1', group:'Block', items:[]}]};
+  const bad = {format:'lazy-gym-planner/plans', version:1, plans:[{name:'Coach plan', auto:'no-such-key', gauto:'split:nope:1', group:'Block', items:[{id:'squat'}]}]};
   assert.deepEqual(read(JSON.stringify(bad)), [['Coach plan', 'Block']], 'an unknown key is ignored');
 });

@@ -138,9 +138,11 @@ test('«Здоровье»: всегда видны «посоветуйтесь
   const HEART_STOP = a.get('HEART_STOP'), PREG_STOP = a.get('PREG_STOP'), SUGAR = a.get('MEDS_SUGAR');
   const cases = [
     [['heart'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, []],
-    /* решение координатора по ревью 4.122: строка о сахаре — на виду (острый риск, как головокружение) */
-    [['heart', 'meds'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, [SUGAR]],
-    [['meds'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, [SUGAR]],
+    /* решение координатора по ревью 4.122: строка о сахаре — на виду (острый риск, как головокружение); с 4.127 (решение владельца
+       11.12.2026) — при отметке «Диабет», а не при «Лекарствах» */
+    [['heart', 'diabetes'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, [SUGAR]],
+    [['diabetes'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, [SUGAR]],
+    [['meds'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, []],
     [['chronic'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, []],
     [['surgery'], 'Спросите врача, какая нагрузка вам подходит.', HEART_STOP, ['После операции или травмы нагрузку и сроки согласуйте с врачом или реабилитологом; в «Что беречь?» отметьте, что восстанавливается.']],
     [['dizzy'], 'До осмотра врача не тренируйтесь.', HEART_STOP, [a.get('DIZZY_ACT')]],
@@ -155,7 +157,7 @@ test('«Здоровье»: всегда видны «посоветуйтесь
     assert(keep.indexOf('class="hb-stop"') < keep.indexOf('<p><b>'), h + ': стоп-сигналы — до «Вы отметили»');
     assert.equal(html.split(stop).length, 2, h + ': стоп-сигналы — один раз');
     for (const t of keepAlso) assert(lis(keep).includes(t), h + ': на виду — ' + t);
-    if (!h.includes('meds')) assert(!html.includes(SUGAR), h + ': строки о сахаре нет');
+    if (!h.includes('diabetes')) assert(!html.includes(SUGAR), h + ': строки о сахаре нет');
     /* второстепенное — в «Подробнее» и не на виду */
     for (const t of lis(more)) assert(!keep.includes(t), h + ': не повторено');
     assert(more.includes('Ответы хранятся только на этом устройстве'), h);
@@ -169,7 +171,8 @@ test('«Здоровье»: ничего не потеряно — все пре
   const a = loadApp();
   const get = n => a.get(n);
   const all = {heart:[get('BREATH_MED'), get('PULSE_MED'), get('MEDS_HEAT'), get('MEDS_BP'), get('HEART_STOP')],
-    meds:[get('BREATH_MED'), get('PULSE_MED'), get('MEDS_SUGAR'), get('MEDS_HEAT'), get('MEDS_BP'), get('HEART_STOP')],
+    meds:[get('BREATH_MED'), get('PULSE_MED'), get('MEDS_HEAT'), get('MEDS_BP'), get('HEART_STOP')],
+    diabetes:[get('BREATH_MED'), get('PULSE_MED'), get('MEDS_SUGAR'), get('HEART_STOP')],
     pregnant:[get('PREG_BREATH'), get('PREG_OUT'), 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', get('PREG_DR'), get('PREG_STOP')]};
   for (const [h, want] of Object.entries(all)) {
     const html = healthBox(a, [h]), got = lis(html).concat(stopP(html) || []);
@@ -178,10 +181,13 @@ test('«Здоровье»: ничего не потеряно — все пре
   const {more} = split(healthBox(a, ['heart']));
   /* 4.125 (Михаил Аркадьевич Н6): при «давлении» в «Подробнее» — и строка о том, в какой день без тяжёлых нагрузок (тема «давление») */
   assert.match(more, /<summary>Подробнее: дыхание, пульс, лекарства, давление, возраст<\/summary>/);
-  /* при «Лекарствах» сахар — на виду, в «Подробнее» — вода и заминка, тема «лекарства» на кнопке остаётся */
+  /* при «Лекарствах» в «Подробнее» — вода и заминка, тема «лекарства» на кнопке остаётся; строк о сахаре нет (4.127) */
   const m = split(healthBox(a, ['meds']));
-  assert(!m.more.includes(get('MEDS_SUGAR')) && m.more.includes(get('MEDS_HEAT')) && m.more.includes(get('MEDS_BP')));
+  assert(!(m.keep + m.more).includes(get('MEDS_SUGAR')) && !(m.keep + m.more).includes(get('MEDS_HYPO')) && m.more.includes(get('MEDS_HEAT')) && m.more.includes(get('MEDS_BP')));
   assert.match(m.more, /<summary>Подробнее: дыхание, пульс, лекарства<\/summary>/);
+  /* при «Диабете» строки о сахаре — на виду, вода и заминка — не его (4.127) */
+  const dm = split(healthBox(a, ['diabetes']));
+  assert(dm.keep.includes(get('MEDS_SUGAR')) && dm.keep.includes(get('MEDS_HYPO')) && !(dm.keep + dm.more).includes(get('MEDS_HEAT')) && !(dm.keep + dm.more).includes(get('MEDS_BP')));
   assert(more.includes(get('AGE_ASK_LINE')), 'просьба указать возраст — в «Подробнее»');
   assert.match(split(healthBox(a, ['pregnant'])).more, /<summary>Подробнее: дыхание, беременность<\/summary>/);
   /* «Подробнее» помнится до перезагрузки страницы */

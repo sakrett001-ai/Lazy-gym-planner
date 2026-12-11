@@ -18,6 +18,11 @@ const HEALTH = [
   {id:'dizzy', name:'Головокружения или обмороки за последний год'},
   {id:'chronic', name:'Другая хроническая болезнь'},
   {id:'meds', name:'Лекарства от хронической болезни'},
+  /* 4.127 (решение владельца 11.12.2026 по вопросу 3 ревью 4.125 А): отдельная отметка — строки о низком сахаре (MEDS_SUGAR,
+     MEDS_HYPO) только при ней, а не у всех, кто принимает лекарства от хронической болезни (от давления, щитовидной железы…).
+     short — в строке «Вы отметили» плашки: самая длинная плашка (давление, лекарства, диабет, обмороки) при шрифте 200 % иначе
+     уводила первую карточку за 7 экранов (tools/ui-check-4122b.mjs) */
+  {id:'diabetes', name:'Диабет (инсулин или таблетки, снижающие сахар)', short:'Диабет'},
   {id:'pregnant', name:'Беременность'},
   {id:'surgery', name:'Недавняя операция или травма'},
   {id:'doctor', name:'Врач ограничил нагрузку'}
@@ -119,6 +124,15 @@ const HEALTH_NO_HEAD_DOWN = ['heart', 'chest', 'dizzy', 'pregnant'];
      работой прямой и косых мышц живота (Escamilla R.F. et al., Phys Ther 2006, 86(5):656–671 — аннотация: «rectus abdominis,
      internal oblique… EMG activity were highest for the Power Wheel (pike, knee-up, and roll-out), hanging knee-up with
      straps…»). Подтягивания и вис на перекладине не трогаем (вопрос владельцу — в заметках ревью 4.125);
+   · 4.127 (решение владельца 11.12.2026 по вопросам 1 и 2 ревью 4.125 А): при беременности и при головокружениях и обмороках —
+     весь вис на перекладине (stressHang): подтягивания любым хватом, вис, подъём ног и коленей в висе. Австралийские
+     подтягивания — не вис (ноги на полу, stressHang их не ловит), они остаются; спину дают тяга верхнего блока, тяги гантелей и
+     эспандера (tools/data-4127a.test.js: спина в неделе — зал, дом, улица). Что прочитано (4.127): Канадское руководство 2019
+     (Mottola et al., BJSM 2018, текст на bjsm.bmj.com) — избегать занятий «that involve physical contact or danger of falling»:
+     они могут повысить риск травмы плода, в примерах — гимнастика и тяжелоатлетические упражнения; ESC 2018, практические
+     указания к руководству по обморокам (Brignole M. et al., Eur Heart J 2018, 39(21):e43–e80, PDF flore.unifi.it), памятка
+     пациенту: «When you feel symptoms of syncope coming on, the best response is to lie down. If this is not possible, then sit
+     down and do counter manoeuvres» — на перекладине ни лечь, ни сесть нельзя, а обморок в висе — падение с её высоты;
    · при беременности — снаряд на животе (stressBellyLoad): ягодичный мост со штангой. Основание: ACOG Committee Opinion 804
      (2020) среди того, чего избегать при беременности, называет занятия с риском падения и с риском травмы живота — по таблице 4
      систематического обзора Rudin L.R. et al., «Professional Exercise Recommendations for Healthy Women Who Are Pregnant»,
@@ -136,12 +150,13 @@ function healthWhy(ex) {
     if (stressBalanceLoaded(ex)) return 'беременность: равновесие с весом';
     if (stressBallistic(ex)) return 'беременность: гиря разгоняется у живота';
     if (stressFallCatch(ex) || stressRollFall(ex)) return 'беременность: можно упасть вперёд';
-    if (stressHang(ex) && ex.g === 'abs') return 'беременность: вис с подъёмом ног';
+    if (stressHang(ex)) return 'беременность: вис на перекладине';
     if (stressBellyLoad(ex)) return 'беременность: снаряд лежит на животе';
   }
   if (h.includes('dizzy')) {
     if (stressBalanceLoaded(ex)) return 'головокружения: равновесие с весом';
     if (stressFallCatch(ex) || stressRollFall(ex)) return 'головокружения: можно упасть вперёд';
+    if (stressHang(ex)) return 'головокружения: вис на перекладине';
   }
   return '';
 }
@@ -164,12 +179,14 @@ function goalOverLine() {
 const PREG_OUT = 'Не подбираются упражнения лёжа на животе, прыжки, упражнения на равновесие с весом, махи, взятие и рывок гири и упражнения, в которых можно упасть вперёд.';
 /* 4.125 (Михаил Аркадьевич Н1; основание — у healthWhy): ролик для пресса — уже в «можно упасть вперёд»; вис с подъёмом ног и
    снаряд на животе — отдельной строкой рядом (в «Подробнее», как PREG_OUT) */
-const PREG_OUT2 = 'Подъём ног или коленей в висе и ягодичный мост со штангой тоже не подбираются: с перекладины можно сорваться, а гриф лежит на животе.';
+/* 4.127: вис — весь (подтягивания, вис, подъём ног и коленей в висе), а не только подъём ног */
+const PREG_OUT2 = 'Вис на перекладине (подтягивания, подъём ног и коленей в висе) и ягодичный мост со штангой тоже не подбираются: с перекладины можно сорваться, а гриф лежит на животе.';
 /* головокружения и обмороки (4.119; основание — у healthWhy): что не подбирается и что делать при дурноте — ESC 2018, раздел 5.2.1 */
 /* 4.122: две строки — что делать при дурноте (на виду, healthKeep) и что не подбирается (в «Подробнее»): строка о сахаре на виду
    (решение координатора) отодвинула при шрифте 200 % первую карточку за 7 экранов (7,5) — слова те же, ничего не убрано */
 const DIZZY_ACT = 'Если закружилась голова или потемнело в глазах — сразу положите снаряд и сядьте или лягте.';
-const DIZZY_OUT = 'Упражнения вниз головой, на равновесие с весом и упражнения, в которых можно упасть вперёд, не подбираются.';
+/* 4.127: и вис на перекладине — при дурноте с неё не сесть и не лечь (ESC 2018, см. healthWhy) */
+const DIZZY_OUT = 'Упражнения вниз головой, на равновесие с весом, вис на перекладине (подтягивания, подъём ног и коленей в висе) и упражнения, в которых можно упасть вперёд, не подбираются.';
 /* 4.120 (решение владельца по 4.119): расхождение прямых мышц живота — 2019 Canadian Guideline for Physical Activity throughout
    Pregnancy (Mottola M.F. et al., Br J Sports Med 2018, 52(21):1339–1346; читал текст статьи на bjsm.bmj.com, раздел
    «Safety precautions»): «During pregnancy, some women will experience a visible separation of their abdominal muscles, called
@@ -219,8 +236,19 @@ const PREG_STOP = 'Сразу прекратите занятие и обрат�
      оборвать сразу, — заминку удлинить (4.118, решение владельца по вопросу 3 ревью части Б).
    Строки — при отметке «Лекарства от хронической болезни»; строки о воде и о заминке — и при отметке «давление или болезни
    сердца» (решение владельца 03.12.2026, вопрос 3: многие с давлением отметят только её — таблетки от давления для них
-   сами собой разумеются); строка о сахаре — только при «Лекарствах». Дозы и еду — с врачом */
-const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.';
+   сами собой разумеются); строки о сахаре (MEDS_SUGAR и MEDS_HYPO) с 4.127 — только при отметке «Диабет» (решение владельца
+   11.12.2026): раньше их видел каждый, кто отметил «Лекарства», — и с таблетками от давления. Перечитано в 4.127: Colberg S.R.
+   et al., Diabetes Care 2016, 39(11):2065–2079 (текст на PMC): «Exercise-induced hypoglycemia is common in people with type 1
+   diabetes and, to a lesser extent, people with type 2 diabetes using insulin or insulin secretagogues»; таблица 4 — метформин
+   «Generally safe; no dose adjustment for exercise», агонисты ГПП-1 и ингибиторы SGLT2 — «May increase risk of hypoglycemia when
+   used with insulin or sulfonylureas but not when used alone»; «Hypoglycemic events occur typically within 6−15 h postexercise,
+   although risk can extend out to 48 h». Поэтому в отметке — «инсулин или таблетки, снижающие сахар» (её узнает каждый с
+   диабетом на лечении), а в строке — круг из источника (инсулин и таблетки, усиливающие выделение инсулина; «спросите врача,
+   относятся ли ваши таблетки к таким»). Дозы и еду — с врачом */
+/* 4.127 (вопрос 3 ревью, решение координатора): «в ближайшие часы после него» → «в следующие часы, даже ночью» — Colberg 2016:
+   «Hypoglycemic events occur typically within 6−15 h postexercise, although risk can extend out to 48 h», «Exercise-induced
+   nocturnal hypoglycemia is a major concern» */
+const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в следующие часы, даже ночью: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.';
 const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду до, во время и после занятия; если питьё ограничено — спросите врача, сколько пить в дни тренировок и в жару.';
 const MEDS_BP = 'Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага.';
 /* 4.125 (Михаил Аркадьевич Н6): при отметке «давление или сердце» — в какой день без тяжёлых нагрузок. 2020 ESC Guidelines on
@@ -243,7 +271,10 @@ const BP_DAY = 'Если верхнее давление в покое выше 
    голод, спутанность, учащённое сердцебиение; «Eat or drink 15 to 20 grams of glucose or carbohydrates right away», «check your
    blood glucose before, during, and after physical activity». Строка — сразу под строкой о сахаре, на виду (healthDay), с красной
    чертой, как стоп-сигналы; абзац стоп-сигналов сердца — прежний слово в слово (tools/clarity-4122.test.js, tools/look-4123a.test.js).
-   Отдельной отметки «Диабет» нет (решение координатора: вопрос владельцу — в заметках ревью 4.125) */
+   С 4.127 — при отметке «Диабет» (решение владельца 11.12.2026), а не при «Лекарствах». Проверено в 4.127 по тем же источникам:
+   «проверьте сахар до занятия» — у Colberg 2016 так прямо о диабете 1 типа («should always be checked prior to exercise»), у NIDDK —
+   всем с диабетом («check your blood glucose before, during, and after physical activity»); признаки и «съешьте быстрые
+   углеводы» — MedlinePlus и NIDDK (см. выше) */
 const MEDS_HYPO = 'Проверьте сахар до занятия. Низкий сахар — это дрожь, пот, сердцебиение, внезапный голод, спутанность: остановитесь, съешьте быстрые углеводы и проверьте сахар.';
 /* 4.125 (Михаил Аркадьевич Н5): та же строка о заминке — на экране «Тренировка завершена» при отметках «давление или сердце» и
    «Лекарства»: после силовой нагрузки давление снижается, у тех, кто принимает альфа-блокаторы, блокаторы кальциевых каналов и
@@ -252,7 +283,8 @@ const MEDS_HYPO = 'Проверьте сахар до занятия. Низки
 function finishCoolLine() { return ensureHealth(S).some(id => id === 'heart' || id === 'meds') ? MEDS_BP : ''; }
 const HEALTH_TIPS = {
   heart:[MEDS_HEAT, MEDS_BP, BP_DAY],
-  meds:[MEDS_SUGAR, MEDS_HYPO, MEDS_HEAT, MEDS_BP],
+  meds:[MEDS_HEAT, MEDS_BP],
+  diabetes:[MEDS_SUGAR, MEDS_HYPO],
   pregnant:[PREG_OUT, PREG_OUT2, 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_DR],
   dizzy:[DIZZY_ACT, DIZZY_OUT],
   surgery:'После операции или травмы нагрузку и сроки согласуйте с врачом или реабилитологом; в «Что беречь?» отметьте, что восстанавливается.'
@@ -264,7 +296,7 @@ const HEALTH_TIPS = {
    любой отметке, кроме одной беременности (беременная с повышенным давлением, которой назначили бета-блокатор, отмечает
    и «давление» — строка вернётся; при остальных отметках — как раньше). Стоп-сигналы — одним абзацем (PREG_STOP). */
 const PULSE_MED = 'Если вы принимаете лекарства, которые снижают пульс (например, бета-блокаторы), пульс с часов не показывает нагрузку — ориентируйтесь на дыхание и самочувствие.';
-const PULSE_MED_MARKS = ['heart', 'chest', 'dizzy', 'chronic', 'meds', 'doctor', 'surgery'];
+const PULSE_MED_MARKS = ['heart', 'chest', 'dizzy', 'chronic', 'meds', 'diabetes', 'doctor', 'surgery'];
 const PREG_BREATH = 'При беременности не задерживайте дыхание: выдыхайте на усилии.';
 const PREG_DOC = 'Нагрузку согласуйте с врачом, который ведёт беременность.';
 /* 4.122 (Вера 4, Михаил Аркадьевич 10; решение владельца по вопросу 5 плана 4.118): плашка короче. Всегда видны «посоветуйтесь
@@ -282,12 +314,26 @@ let healthMore = false;
 function healthTopic(t) {
   if (t === BREATH_MED || t === PREG_BREATH) return 'дыхание';
   if (t === PULSE_MED) return 'пульс';
+  /* 4.127: строки о низком сахаре — при отметке «Диабет»; тема та же — «лекарства» (они об инсулине и таблетках; отдельное слово
+     удлиняло кнопку на строку при шрифте 200 %) */
   if (t === MEDS_SUGAR || t === MEDS_HEAT || t === MEDS_BP || t === MEDS_HYPO) return 'лекарства';
   if (t === BP_DAY) return 'давление';
   return HEALTH_TIPS.pregnant.includes(t) ? 'беременность' : '';
 }
 /* строки, которые видны всегда: стоп-сигналы, «согласуйте с врачом», что делать при дурноте и при падении сахара */
-const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR;
+const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR || t === DM_ASK;
+/* 4.127 (решение координатора перед слиянием): тем, у кого «Лекарства» отмечены ещё до 4.127 и нет «Диабета» (настройки прежней
+   версии — 11-planner.js: cleanSettings, dmAsk), — на виду строка о новой отметке: раньше строки о сахаре они видели при
+   «Лекарствах», теперь — только при «Диабете», и человек на инсулине потерял бы их молча. Строка держится, пока отметки те же,
+   что были при чтении настроек (подпись healthSig): изменил их — в параметрах, вопросах, восстановлением копии — строки нет
+   (и подсказка забывается). Новой кнопки нет: отметка — в параметрах, в «Здоровье» */
+const DM_ASK = 'Появилась отметка «Диабет»: если вы принимаете инсулин или таблетки, снижающие сахар, отметьте её в параметрах, в «Здоровье», — здесь появятся советы о низком сахаре на занятиях.';
+function dmAskOn(s = S) {
+  if (typeof s.dmAsk !== 'string') return false;
+  const h = ensureHealth(s);
+  if (s.dmAsk === healthSig(h) && h.includes('meds') && !h.includes('diabetes')) return true;
+  delete s.dmAsk; return false;
+}
 /* 4.125: признаки низкого сахара (MEDS_HYPO) — на виду, когда заниматься можно; пока над планом «До осмотра врача не тренируйтесь»
    (medHold: боль в груди, обмороки), занятий нет — строка в «Подробнее»: иначе при шрифте 200 % первая карточка уходила за 7 экранов
    (давление, лекарства и обмороки — 7,4 вместо 6,9, tools/ui-check-4122b.mjs). После «Врач осмотрел и разрешил» — снова на виду
@@ -304,14 +350,14 @@ function healthHtml() {
   const preg = list.includes('pregnant'), hold = medHold();
   /* стоп-сигналы (последний элемент tips) — первым абзацем плашки (4.123); при беременности — общий абзац с её признаками (PREG_STOP) */
   const tips = [preg && !list.includes('heart') ? PREG_BREATH : BREATH_MED].concat(list.some(id => PULSE_MED_MARKS.includes(id)) ? [PULSE_MED] : [], preg && hold ? [PREG_DOC] : [],
-    [...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], preg ? PREG_STOP : HEART_STOP);
+    dmAskOn() ? [DM_ASK] : [], [...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], preg ? PREG_STOP : HEART_STOP);
   /* 4.125 (Михаил Аркадьевич Н2): цель «Сила» или «Масса» при давлении, сердце или беременности — строка о дыхании на виду */
   const breathOn = ['strength', 'mass'].includes(S.goal) && breathNoHold().length > 0, shown = t => healthKeep(t) || (!hold && healthDay(t)) || (breathOn && (t === BREATH_MED || t === PREG_BREATH));
   const stop = tips.find(healthStop), keep = tips.filter(t => shown(t) && !healthStop(t)), more = tips.filter(t => !shown(t)), age = healthAgeAsk();
   const topics = [...new Set(more.map(healthTopic).filter(Boolean).concat(age ? ['возраст'] : []))];
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
     <p class="hb-stop">${esc(stop)}</p>
-    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
+    <p><b>Вы отметили:</b> ${esc(list.map(id => (HEALTH_BY[id].short || HEALTH_BY[id].name).toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
     ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
     ${keep.length ? `<ul class="hb-keep">${keep.map(t => `<li${t === MEDS_HYPO ? ' class="hb-stop-li"' : ''}>${esc(t)}</li>`).join('')}</ul>` : ''}
     <details class="hb-more"${healthMore ? ' open' : ''}><summary>${topics.length ? 'Подробнее: {what}'.replace('{what}', topics.join(', ')) : 'Подробнее'}</summary>

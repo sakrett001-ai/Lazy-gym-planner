@@ -82,7 +82,8 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     const p = await open(390, 844);
     const seen = () => p.evaluate(() => { const hb = document.querySelector('.health-box'); return { h: Math.round(hb.getBoundingClientRect().height), open: hb.open, more: hb.querySelector('.hb-more').open,
       shown: [...hb.querySelectorAll(':scope > p, li, .hb-more > summary, .hb-more > p')].filter(e => e.checkVisibility()).map(e => e.textContent.replace(/\s+/g, ' ').trim()) }; });
-    await p.evaluate(() => { firstRunApply({ place: 'home', equip: [], equipFor: 'home', goal: 'gentle', dur: 'short', level: 'beg', protect: ['knees', 'lumbar'], health: ['heart', 'meds'] }); S.fold = null; ensureFold(S); regen(); });
+    /* 4.127 (решение владельца 11.12.2026): строки о сахаре — при отметке «Диабет», поэтому она добавлена к «Лекарствам» */
+    await p.evaluate(() => { firstRunApply({ place: 'home', equip: [], equipFor: 'home', goal: 'gentle', dur: 'short', level: 'beg', protect: ['knees', 'lumbar'], health: ['heart', 'meds', 'diabetes'] }); S.fold = null; ensureFold(S); regen(); });
     const a = await seen();
     const stop = await p.evaluate(() => HEART_STOP), heat = await p.evaluate(() => MEDS_HEAT), sugar = await p.evaluate(() => MEDS_SUGAR), hypo = await p.evaluate(() => MEDS_HYPO);
     /* решение координатора по ревью 4.122: строка о сахаре — на виду */
@@ -101,7 +102,8 @@ export default async function run({ browser, open, check, fakeFigures, file, err
   {
     const p = await open(412, 839);
     await p.addStyleTag({ content: 'html{font-size:200%}' });
-    const r = await p.evaluate(() => { firstRunApply({ place: 'home', equip: [], equipFor: 'home', goal: 'gentle', dur: 'short', level: 'beg', protect: ['knees', 'lumbar'], health: ['heart', 'meds', 'dizzy'] });
+    /* 4.127: самая длинная плашка — и с отметкой «Диабет» (строки о сахаре — при ней) */
+    const r = await p.evaluate(() => { firstRunApply({ place: 'home', equip: [], equipFor: 'home', goal: 'gentle', dur: 'short', level: 'beg', protect: ['knees', 'lumbar'], health: ['heart', 'meds', 'diabetes', 'dizzy'] });
       S.fold = null; ensureFold(S).setup = true; S.fold.load = true; regen(); scrollTo(0, 0);
       return { screens: +((document.querySelector('#plan .card').getBoundingClientRect().top + scrollY) / innerHeight).toFixed(2), open: document.querySelector('.health-box').open }; });
     check(r.open && r.screens < 7, `шрифт 200 %: давление, лекарства и головокружения — «Здоровье» раскрыто, первая карточка ближе 7 экранов (было 9,3) (${JSON.stringify(r)})`);

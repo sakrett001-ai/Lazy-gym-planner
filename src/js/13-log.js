@@ -1392,9 +1392,9 @@ function renderJournal() {
   const tools = `<div class="j-tools">
       ${LOG.canExport ? `<button type="button" class="btn btn-2" id="exp-json">Полная копия</button><button type="button" class="btn btn-2" id="exp-csv">Журнал для Excel</button><button type="button" class="btn btn-2" id="exp-body">Замеры для Excel</button>` : ''}
       <button type="button" class="btn btn-2" data-file-pick="imp-file">Восстановить из копии</button><input type="file" id="imp-file" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true">
-      ${broken ? `<button type="button" class="btn btn-2" data-keep="broken">${'Испорченные данные'} (${broken})</button>` : ''}
-    </div>${restorePanelHtml()}<p class="p-hint" id="j-msg" role="status" tabindex="-1">${esc(LOG.msg || '')}</p>
-    <p class="p-hint">Полная копия — настройки, инвентарь, журнал и замеры одним файлом: перенесёт всё на другой телефон или вернёт после очистки браузера.</p>${privacyHtml()}${versionHtml()}`;
+      ${broken ? `<button type="button" class="btn btn-2" data-keep="broken">${'Испорченные данные'} (${broken})</button>` : ''}${typeof wipeButtonHtml === 'function' ? wipeButtonHtml() : ''}
+    </div>${restorePanelHtml()}${typeof wipePanelHtml === 'function' ? wipePanelHtml() : ''}<p class="p-hint" id="j-msg" role="status" tabindex="-1">${esc(LOG.msg || '')}</p>
+    <p class="p-hint">Полная копия — настройки, инвентарь, журнал и замеры одним файлом: перенесёт всё на другой телефон или вернёт после очистки браузера.</p>${privacyHtml()}${typeof legalHtml === 'function' ? legalHtml() : ''}${versionHtml()}`;
   LOG.msg = '';
   let html = `<header class="p-head j-head">
     <div class="p-sum">
@@ -1572,9 +1572,19 @@ function renderJournalKeep(focusSel) {
   const y = window.scrollY; renderJournal(); window.scrollTo(0, y);
   const f = focusSel && $(focusSel); if (f) f.focus();
 }
+/* День копии для карточки восстановления (4.127, Ксения Н3): по местному времени, как в имени файла. С 4.127 копия несёт его сама
+   (day — по часам устройства, где её сделали: в Нью-Йорке копия из Москвы — тоже «от 10 дек», как в имени файла); у копий
+   прежних версий — день момента exported по часам этого устройства (было — первые 10 знаков exported, то есть день по
+   Гринвичу: копия в 02:59 по Москве была «от 9 дек»). */
+function backupDay(obj) {
+  if (!obj || typeof obj !== 'object') return '';
+  if (typeof obj.day === 'string' && realDay(obj.day)) return obj.day;
+  const t = typeof obj.exported === 'string' ? Date.parse(obj.exported) : NaN;
+  return Number.isFinite(t) ? dayKey(new Date(t)) : '';
+}
 function restorePanelHtml() {
   const p = restorePending; if (!p) return '';
-  const L = p.log, made = typeof p.obj.exported === 'string' && realDay(p.obj.exported.slice(0, 10)) ? fmtDay(p.obj.exported.slice(0, 10), true) : '';
+  const L = p.log, made = backupDay(p.obj) ? fmtDay(backupDay(p.obj), true) : '';
   /* «планы и настройки» — когда из настроек копии есть что взять (4.119, Ксения 3: копия с одной незнакомой целью) */
   const inCopy = [L.added + L.joined + L.same ? `записей журнала — ${L.added + L.joined + L.same}` : '', p.body.added ? `замеров — ${p.body.added}` : '', p.heart ? `дней с пульсом — ${p.heart}` : '', p.settings && p.settings.present.length ? 'планы и настройки' : '',
     p.settings && Array.isArray(p.settings.s.health) && p.settings.s.health.length ? 'ответы «Здоровье»' : ''].filter(Boolean).join(', ');

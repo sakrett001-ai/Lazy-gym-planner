@@ -188,7 +188,10 @@ test('ссылка: план целиком после #plan=, отметки «
 });
 
 test('ссылка: битая, обрезанная, чужая, резервная копия, без сжатия, слишком длинная — понятное сообщение, без падения', async () => {
-  const a = trainer(), url = await a.planLinkUrl(a.currentLinkObject()), code = url.split('#plan=')[1];
+  /* план собран (a.view), как в приложении перед «Поделиться»: без него в ссылке план без упражнений, а пустой план с 4.127 не
+     добавляется (Ксения Н4) */
+  const a = trainer(); a.view();
+  const url = await a.planLinkUrl(a.currentLinkObject()), code = url.split('#plan=')[1];
   for (const bad of [code.slice(0, code.length / 2 | 0), 'z!!!', 'z', '', 'zAAAA']) assert.match((await a.readPlanLink(bad)).error, /повреждена|обрезали/, bad.slice(0, 12));
   assert.match((await a.readPlanLink('q' + code.slice(1))).error, /не план|новой версии/);
   /* чужой JSON в плотной ссылке не выразить (её пишет только приложение) — чужие и испорченные коды проверяются в прежнем «z»,
