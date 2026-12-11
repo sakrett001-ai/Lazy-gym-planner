@@ -28,7 +28,10 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     check(d1.length === 2 && d1[1][0] === 40 && d1[1][1] === 8 && d1[0][2] >= 1 && /^Записан следующий подход: 40 кг × 8\. Отдых /.test(t1),
       `быстрая запись: второй подход 40 × 8, отдых после первого — в журнале (${JSON.stringify(d1)}; «${t1}»)`);
     await w.evaluate(() => $('#wv-continue').click()); await w.waitForTimeout(120);
-    check(await w.evaluate(() => $('#wv-kg').value === '40' && $('#wv-reps').value === '8'), 'в полях третьего подхода — вес и повторы прошлого подхода');
+    /* 4.126 (Артём Н7, Вера Н3): повторы прошлого подхода — не в поле, а в вопросе о пустом поле и на кнопке отдыха */
+    check(await w.evaluate(() => $('#wv-kg').value === '40' && $('#wv-reps').value === ''), 'в полях третьего подхода — вес прошлого подхода, повторы не подставлены');
+    await w.evaluate(() => $('#wv-done').click());
+    check(await w.evaluate(() => !$('#wv-kg-ask').hidden && $('#wv-kg-ask-t').textContent === 'Повторы не вписаны. Записать 8 повторов, как в прошлом подходе?'), 'пустые повторы — вопрос с числом прошлого подхода');
     /* сделал меньше: кнопка — по сделанному, а не по цели */
     await w.evaluate(() => { $('#wv-reps').value = '6'; $('#wv-done').click(); }); await w.waitForTimeout(80);
     check(await w.evaluate(() => $('#wv-quick').textContent === 'Записать следующий подход: 40 кг × 6'), 'сделал 6 вместо 8 — на кнопке 40 кг × 6');
@@ -39,7 +42,8 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     const w = await open(390, 844);
     await w.evaluate(() => { S.customs = [{ id: 'p', name: 'Пирамида', items: [{ id: 'bbbench', sets: 4, reps: '8/5/3/1', kg: [60, 100, 140, 160] }, { id: 'squat', sets: 3 }] }]; S.custom = 'p'; ensureCustoms(S); openCustom('p'); regen(); });
     await w.click('#start-workout'); await w.waitForTimeout(200);
-    await w.evaluate(() => $('#wv-done').click()); await w.waitForTimeout(80);
+    /* 4.126: повторы ступени плана — в вопросе о пустом поле, «Записать» записывает их */
+    await w.evaluate(() => { $('#wv-done').click(); $('#wv-kg-yes').click(); }); await w.waitForTimeout(80);
     const t = await w.evaluate(() => $('#wv-quick').textContent);
     check(t === 'Записать следующий подход: 100 кг × 5', `пирамида 60 / 100 / 140 / 160: на кнопке следующая ступень плана (${t})`);
     await w.close();
@@ -105,7 +109,8 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       `телефон 390×844: фигура над названием, «Вес», «Повторы» и «Подход выполнен» на первом экране, название один раз (${JSON.stringify(L)})`);
     /* шрифт 200 %: после «Перейти к подходу» экран — у названия; на отдыхе полоса с таймером невысокая, быстрая кнопка видна */
     await t.addStyleTag({ content: 'html{font-size:200%}' }); await t.waitForTimeout(100);
-    await t.evaluate(() => $('#wv-done').click()); await t.waitForTimeout(200);
+    /* 4.126: повторы в поле не подставляются — вписываем */
+    await t.evaluate(() => { if (!$('#wv-reps').value) $('#wv-reps').value = '8'; $('#wv-done').click(); }); await t.waitForTimeout(200);
     const R = await t.evaluate(() => { const top = $('.wv-rest-top').getBoundingClientRect(), q = $('#wv-quick').getBoundingClientRect(), c = $('#wv-continue').getBoundingClientRect(); return { strip: Math.round(top.height), stuck: getComputedStyle($('.wv-rest-top')).position, q: [Math.round(q.top), Math.round(q.bottom)], c: Math.round(c.top), h: innerHeight }; });
     check(R.strip <= 110 && R.q[1] <= R.h + 1 && R.c >= R.strip, `шрифт 200 %: на отдыхе полоса «Отдых 2:00» ${R.strip} px (было 241), «Перейти к подходу» и «Записать следующий подход» на экране (${JSON.stringify(R)})`);
     await t.evaluate(() => $('#wv-continue').click()); await t.waitForTimeout(200);
@@ -232,14 +237,16 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await t.evaluate(() => $('#start-workout').click()); await t.waitForTimeout(400);
     await t.evaluate(() => { $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; });
     /* «Подход выполнен» дважды: второе касание не ставит отдых на паузу и не сдвигает его */
+    /* 4.126 (Артём Н1): после записи подхода касание в то же место не считается 1,5 с от перерисовки — новое касание туда же —
+       после паузы больше защиты */
     for (const [ms, sel] of [[80, '#wv-done'], [450, '#wv-done']]) {
-      await t.evaluate(() => { const s = (LOG.data[workout.queue[0].it.ex.id] || []).find(x => x.d === todayKey()); if (s) s.s = []; workoutShow(0); $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; }); await tick(700);
+      await t.evaluate(() => { const s = (LOG.data[workout.queue[0].it.ex.id] || []).find(x => x.d === todayKey()); if (s) s.s = []; workoutShow(0); $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; }); await tick(1800);
       const c = await tap(t, sel); await tick(ms); await t.touchscreen.tap(...c); await tick(400);
       const r = await t.evaluate(() => ({ rest: !$('#wv-rest').hidden, paused: !!workout.restPaused, left: Math.round((workout.restUntil - Date.now()) / 1000), total: workout.restTotal, sound: $('#wv-sound').getAttribute('aria-pressed') }));
       check(r.rest && !r.paused && r.total - r.left <= 3 && r.sound === 'true', `«Подход выполнен» дважды (${ms} мс, процессор ×4): отдых идёт, не на паузе, не сдвинут, звук не выключен (${JSON.stringify(r)})`);
     }
     /* клавиатура не задета: сразу после смены экрана Enter на «паузе» работает */
-    await t.evaluate(() => { const s = (LOG.data[workout.queue[0].it.ex.id] || []).find(x => x.d === todayKey()); if (s) s.s = []; workoutShow(0); $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; }); await tick(700);
+    await t.evaluate(() => { const s = (LOG.data[workout.queue[0].it.ex.id] || []).find(x => x.d === todayKey()); if (s) s.s = []; workoutShow(0); $('#wv-kg').value = '40'; $('#wv-reps').value = '8'; }); await tick(1800);
     await tap(t, '#wv-done'); await tick(150);
     await t.evaluate(() => $('#wv-rest-pause').focus()); await t.keyboard.press('Enter'); await tick(200);
     check(await t.evaluate(() => !!workout.restPaused), 'клавиатура: Enter на «паузе» сразу после смены экрана — работает');

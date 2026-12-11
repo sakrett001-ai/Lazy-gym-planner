@@ -53,8 +53,8 @@ const TapGuard = (() => {
     if (!e.isTrusted || e.detail === 0 || !tap) return; /* клавиатура, программные нажатия */
     if (tap.blocked) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (zone && zone.tap === tap) return; /* второй click того же касания (подпись → поле) */
-    const z = zone = {x:tap.at.x, y:tap.at.y, el:tap.at.el, until:Infinity, strict:false, moved:false, tap};
-    afterPaint(() => { if (zone === z && z.until === Infinity) z.until = now() + TAP_GUARD; });
+    const z = zone = {x:tap.at.x, y:tap.at.y, el:tap.at.el, until:Infinity, strict:false, moved:false, hold:0, tap};
+    afterPaint(() => { if (zone === z && z.until === Infinity) z.until = now() + Math.max(TAP_GUARD, z.hold || 0); });
   }, true);
   /* клавиша — человек уже не касается экрана в двойном нажатии: зона снимается (Esc, Tab, ввод в поле) */
   addEventListener('keydown', () => { zone = null; }, true);
@@ -62,9 +62,14 @@ const TapGuard = (() => {
      (список замен плавной прокруткой): не считается другая кнопка, а та же («Заменить» ещё раз — свернуть) — считается */
   /* Только пока касание ещё обрабатывается (до его перерисовки): смена экрана позже — от таймера, замера скорости, другой
      вкладки — к касанию не относится и зону не держит («Остановить» замера на месте «Замерить» работает) */
-  function mark(how) {
+  /* hold — дольше обычного (мс после перерисовки): 4.126 (Артём Н1, Н5) — после записи последнего подхода упражнения на месте
+     «Подход выполнен» встают «Перейти к подходу», «Исправить последнюю запись», «Завершить тренировку», а после «Пропустить» —
+     «Пропустить» следующего упражнения; второе касание двойного нажатия на медленном телефоне приходит через 0,5–1 с. Там — та
+     же защита, что у «Записать следующий подход» (14-workout-mode.js: WV_QUICK_GUARD) */
+  function mark(how, hold) {
     const z = zone; if (!z || z.until !== Infinity) return;
     if (how === 'moved') z.moved = true; else z.strict = true;
+    if (hold > 0) z.hold = Math.max(z.hold || 0, hold);
   }
   /* окна (<dialog>) открылись или закрылись — смена экрана: под пальцем теперь другое */
   /* окно сменилось не от этого касания (закрыто программой, таймером) — прежняя зона к новому экрану не относится */

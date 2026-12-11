@@ -23,7 +23,9 @@ export default async function run({ browser, open, check, file, errors }) {
     await own(p, ITEMS.map((x, i) => i === 0 ? { ...x, kg: [80], ku: 'kg' } : x));
     await p.click('#start-workout'); await waitOpen(p);
     let s = await wv(p);
-    check(s.id === 'bbbench' && s.kg === '80' && s.reps === '8', `свой план с весом 80 — в поле экрана тренировки 80 (${JSON.stringify(s)})`);
+    /* 4.126 (Артём Н7, Вера Н3): повторы плана — подсказкой «цель 8», не значением */
+    const ph = await p.evaluate(() => $('#wv-reps').placeholder);
+    check(s.id === 'bbbench' && s.kg === '80' && s.reps === '' && ph === 'цель 8', `свой план с весом 80 — в поле экрана тренировки 80, повторы — подсказкой (${JSON.stringify({ ...s, ph })})`);
     await p.click('#wv-close');
     /* открыли и закрыли экран, потом поправили вес в своём плане — на экране новый вес (было: оставался прежний) */
     await p.evaluate(() => { const c = customOf(); c.items[0].kg = [90]; saveSettings(); regen(); });
@@ -89,7 +91,8 @@ export default async function run({ browser, open, check, file, errors }) {
     check(await p.evaluate(() => $('#wv-end-rest .wv-ask').hidden && !$('#wv-rest').hidden), '«Отмена» — тренировка идёт');
     /* записали ещё один подход — и «Завершить» (касание по новому экрану — после защиты от двойного касания, 0,5 с: TapGuard) */
     const settle = () => p.waitForTimeout(700);
-    await settle(); await p.click('#wv-continue'); await settle(); await p.click('#wv-done');
+    /* 4.126: повторы в поле не подставляются (Артём Н7, Вера Н3) — вписываем */
+    await settle(); await p.click('#wv-continue'); await settle(); await p.fill('#wv-reps', '8'); await p.click('#wv-done');
     await p.waitForFunction(() => !$('#wv-rest').hidden, null, { timeout: 5000 }).catch(() => {});
     await settle(); await p.click('#wv-end-rest [data-wv-end="ask"]'); await settle(); await p.click('#wv-end-rest [data-wv-end="yes"]');
     s = await wv(p);
