@@ -19,8 +19,10 @@ const HEALTH = [
   {id:'chronic', name:'Другая хроническая болезнь'},
   {id:'meds', name:'Лекарства от хронической болезни'},
   /* 4.127 (решение владельца 11.12.2026 по вопросу 3 ревью 4.125 А): отдельная отметка — строки о низком сахаре (MEDS_SUGAR,
-     MEDS_HYPO) только при ней, а не у всех, кто принимает лекарства от хронической болезни (от давления, щитовидной железы…) */
-  {id:'diabetes', name:'Диабет (инсулин или таблетки, снижающие сахар)'},
+     MEDS_HYPO) только при ней, а не у всех, кто принимает лекарства от хронической болезни (от давления, щитовидной железы…).
+     short — в строке «Вы отметили» плашки: самая длинная плашка (давление, лекарства, диабет, обмороки) при шрифте 200 % иначе
+     уводила первую карточку за 7 экранов (tools/ui-check-4122b.mjs) */
+  {id:'diabetes', name:'Диабет (инсулин или таблетки, снижающие сахар)', short:'Диабет'},
   {id:'pregnant', name:'Беременность'},
   {id:'surgery', name:'Недавняя операция или травма'},
   {id:'doctor', name:'Врач ограничил нагрузку'}
@@ -309,9 +311,9 @@ let healthMore = false;
 function healthTopic(t) {
   if (t === BREATH_MED || t === PREG_BREATH) return 'дыхание';
   if (t === PULSE_MED) return 'пульс';
-  if (t === MEDS_HEAT || t === MEDS_BP) return 'лекарства';
-  /* 4.127: строки о низком сахаре — при отметке «Диабет», тема — «сахар» */
-  if (t === MEDS_SUGAR || t === MEDS_HYPO) return 'сахар';
+  /* 4.127: строки о низком сахаре — при отметке «Диабет»; тема та же — «лекарства» (они об инсулине и таблетках; отдельное слово
+     удлиняло кнопку на строку при шрифте 200 %) */
+  if (t === MEDS_SUGAR || t === MEDS_HEAT || t === MEDS_BP || t === MEDS_HYPO) return 'лекарства';
   if (t === BP_DAY) return 'давление';
   return HEALTH_TIPS.pregnant.includes(t) ? 'беременность' : '';
 }
@@ -340,7 +342,7 @@ function healthHtml() {
   const topics = [...new Set(more.map(healthTopic).filter(Boolean).concat(age ? ['возраст'] : []))];
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
     <p class="hb-stop">${esc(stop)}</p>
-    <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
+    <p><b>Вы отметили:</b> ${esc(list.map(id => (HEALTH_BY[id].short || HEALTH_BY[id].name).toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
     ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
     ${keep.length ? `<ul class="hb-keep">${keep.map(t => `<li${t === MEDS_HYPO ? ' class="hb-stop-li"' : ''}>${esc(t)}</li>`).join('')}</ul>` : ''}
     <details class="hb-more"${healthMore ? ' open' : ''}><summary>${topics.length ? 'Подробнее: {what}'.replace('{what}', topics.join(', ')) : 'Подробнее'}</summary>

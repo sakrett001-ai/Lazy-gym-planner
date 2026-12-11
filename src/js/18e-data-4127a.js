@@ -50,10 +50,11 @@ async function wipeCaches(offline) {
   return gone;
 }
 /* адрес после удаления: та же страница; у страниц сайта — с языком страницы (src/lang.js иначе мог бы увести корень на
-   язык браузера: выбор языка удалён вместе со всем) */
+   язык браузера: выбор языка удалён вместе со всем). Страница сайта — та, где выбор языка есть (PodhodLang, src/lang.js); в
+   офлайн-файле и на Floot его нет — просто перезагрузка */
 function wipeUrl(loc = location) {
-  const langs = typeof window !== 'undefined' && window.PODHOD_LANGS, lang = typeof window !== 'undefined' && window.PODHOD_LANG;
-  if (!langs || !lang || !/^https?:$/.test(loc.protocol)) return null;
+  const picker = typeof window !== 'undefined' && window.PodhodLang, lang = typeof window !== 'undefined' && window.PODHOD_LANG;
+  if (!picker || !lang || !/^https?:$/.test(loc.protocol)) return null;
   return loc.pathname + '?lang=' + encodeURIComponent(lang);
 }
 async function keepWipeAll() {

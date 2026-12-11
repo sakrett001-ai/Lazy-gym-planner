@@ -162,9 +162,12 @@ test('«Удалить все данные с этого устройства»:
     assert.equal(went, 'reload', 'перезагрузка (офлайн-файл и проверки — без выбора языка)');
   }
   /* страница сайта: язык страницы сохраняется (?lang=) */
-  const b = app({}, 'en'); Object.assign(b.context, {PODHOD_LANGS:{langs:{ru:'', en:'en/'}}});
+  const b = app({}, 'en'); Object.assign(b.context, {PodhodLang:{KEY:'podhod.lang'}});
   assert.equal(b.get(`wipeUrl({protocol:'https:', pathname:'/Lazy-gym-planner/en/'})`), '/Lazy-gym-planner/en/?lang=en');
   assert.equal(b.get(`wipeUrl({protocol:'file:', pathname:'/x.html'})`), null);
+  /* офлайн-файл и Floot — без выбора языка: в их коде нет и имени PODHOD_LANGS (проверка ui-check.mjs «офлайн-файлы без переадресации языка») */
+  assert.equal(app({}, 'en').get(`wipeUrl({protocol:'https:', pathname:'/x/'})`), null);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'src/js/18e-data-4127a.js'), 'utf8'), /PODHOD_LANGS/);
   /* подтверждение: «Отмена» — первой (главной), удаление — второй; совет сначала сохранить копию и кнопка копии — тут же */
   const c = app({'podhod.settings.v1':profile()}); c.get('wipeOpen = true');
   const html = c.get('wipePanelHtml()'), btns = [...html.matchAll(/<button[^>]*id="(jw-[a-z]+)"[^>]*class|<button[^>]*class="([^"]+)"[^>]*id="(jw-[a-z]+)"/g)].map(m => m[3] || m[1]);
