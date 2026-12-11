@@ -2891,3 +2891,14 @@ select:not([hidden]), textarea:not([hidden]) { border-color:var(--field-line); }
 /* замеры: поле «Вес» и дата — свои рамки --line (49-ui-4123b.css, 10-base.css; селекторы сильнее общего) */
 .b-form .b-main .lt-in:not(:focus, .need, [aria-invalid="true"]), .b-form input[type=date]:not([aria-invalid="true"]) { border-color:var(--field-line); }
 .lt-lrb:not([aria-pressed="true"])::before, .wv-lr:not([aria-pressed="true"])::before { border-color:var(--field-line); }
+
+/* 4.125, часть А — безопасность: медицина */
+/* возраст и предел пульса от врача — под отметками «Здоровье» при давлении, сердце, боли в груди (11k-first-run.js: frHrHtml) */
+.fr-hr { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
+.fr-hr[hidden] { display:none; }
+.fr-hr .h-age { margin:0; }
+/* заминка на экране итога при лекарствах от давления (14-workout-mode.js: workoutFinish, 11l-health.js: finishCoolLine) */
+.wv-finish-cool { margin:10px 0 0; padding:10px 12px; border-radius:var(--r-m, 10px); background:var(--warn-bg); color:var(--warn-ink); font-size:var(--fs-15); line-height:1.4; text-align:left; }
+.wv-finish-cool[hidden] { display:none; }
+/* признаки низкого сахара при «Лекарствах» — на виду, как стоп-сигналы (11l-health.js: MEDS_HYPO) */
+.health-box .hb-keep li.hb-stop-li { padding:1px 0 1px 10px; border-left:3px solid var(--hot); font-weight:600; color:var(--ink); }

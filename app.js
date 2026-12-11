@@ -1,4 +1,4 @@
-window.PODHOD_VERSION='4.124.0';window.PODHOD_BUILD='4.124.0-80a3cebf2e52';window.PODHOD_RENDER={"skin":"1303678806","skeleton":"c49fc1fbe3","anatomy":"6e879df9e1"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Push-up"],"diamond":["Close-grip push-up"],"dip":["Dip"],"bbbench":["Barbell bench press"],"dbbench":["Dumbbell bench press"],"dbincline":["Incline dumbbell press"],"smithincline":["Smith machine incline press"],"dbfly":["Dumbbell fly"],"cablefly":["Cable crossover"],"pecdeck":["Pec deck fly"],"pullup":["Pull-up"],"bbrow":["Barbell bent-over row"],"dbrow":["One-arm dumbbell row"],"dbrowst":["One-arm dumbbell row, staggered stance"],"latpull":["Lat pulldown"],"latpullv":["V-handle lat pulldown"],"latpulluh":["Underhand lat pulldown"],"cablerow":["Seated cable row"],"cablerowwide":["Wide-grip seated cable row"],"deadlift":["Deadlift"],"hyper":["Back extension"],"shrug":["Dumbbell shrug"],"bandrow":["Seated band row"],"dbpress":["Seated dumbbell press"],"ohp":["Barbell overhead press"],"latraise":["Dumbbell lateral raise"],"bandlatraise":["Band lateral raise"],"frontraise":["Dumbbell front raise"],"facepull":["Cable face pull"],"pikepush":["Pike push-up"],"bbcurl":["Barbell curl"],"dbcurl":["Dumbbell curl"],"hammer":["Hammer curl"],"cablecurl":["Cable curl"],"ropecurl":["Rope cable curl"],"bandcurl":["Band curl"],"chinup":["Chin-up"],"skull":["Lying triceps extension"],"pushdown":["Triceps pushdown"],"ropepushdown":["Rope triceps pushdown"],"bandpushdown":["Band pushdown"],"benchdip":["Bench dip"],"ohext":["Overhead dumbbell triceps extension"],"wristcurl":["Barbell wrist curl"],"farmer":["Farmer’s carry","Kettlebell farmer’s carry"],"hang":["Dead hang"],"crunch":["Crunch"],"plank":["Forearm plank"],"sideplank":["Side plank"],"legraise":["Hanging leg raise"],"lyinglegraise":["Lying leg raise"],"cablecrunch":["Kneeling cable crunch"],"hipthrust":["Barbell hip thrust"],"bridge":["Glute bridge"],"kbswing":["Kettlebell swing"],"kbdeadlift":["Kettlebell deadlift"],"kbswing1":["One-arm kettlebell swing"],"kbclean":["Kettlebell clean"],"kbpress":["One-arm kettlebell press"],"kbfrontsquat":["Kettlebell front squat"],"kbrow":["One-arm bent-over kettlebell row"],"kbfloorpress":["Kettlebell floor press"],"kbsnatch":["Kettlebell snatch"],"kbsllift":["Single-leg kettlebell Romanian deadlift"],"kbwindmill":["Kettlebell windmill"],"kbhalo":["Kettlebell halo"],"kbtgu":["Kettlebell Turkish get-up"],"bulgarian":["Bulgarian split squat"],"stepup":["Step-up"],"rdl":["Romanian deadlift","Barbell Romanian deadlift","Dumbbell Romanian deadlift"],"squat":["Barbell squat"],"goblet":["Goblet squat","Kettlebell goblet squat"],"airsquat":["Bodyweight squat"],"lunge":["Split squat"],"legpress":["Leg press"],"legpresshigh":["Leg press, feet high"],"legpresslow":["Leg press, feet low"],"legext":["Leg extension"],"smithsquat":["Smith machine squat"],"legcurl":["Lying leg curl"],"calfraise":["Standing calf raise"],"lpcalf":["Leg press calf raise"],"inclinebb":["Incline barbell bench press"],"declinebb":["Decline barbell bench press"],"closegrip":["Close-grip bench press"],"pullover":["Dumbbell pullover"],"declinepush":["Decline push-up"],"invrow":["Inverted row"],"straightpull":["Straight-arm cable pullover"],"goodmorning":["Barbell good morning"],"arnold":["Arnold press"],"cablelat":["Cable lateral raise"],"reversefly":["Reverse pec deck fly"],"bandfacepull":["Band face pull"],"cableextrot":["Cable external rotation"],"bandextrot":["Band external rotation"],"preacher":["Preacher curl"],"inclinecurl":["Incline bench curl"],"concentration":["Concentration curl"],"kickback":["Dumbbell triceps kickback"],"declinecrunch":["Decline crunch"],"captainraise":["Captain’s chair knee raise"],"hangknee":["Hanging knee raise"],"rollout":["Ab wheel rollout"],"sidebend":["Dumbbell side bend"],"glutekick":["Cable glute kickback"],"bandlatpull":["Band lat pulldown"],"bandlegext":["Seated band leg extension"],"bandadduct":["Band hip adduction"],"bandabduct":["Standing mini-band hip abduction"],"bandbridge":["Mini-band glute bridge"],"bandfloorpress":["Band floor press"],"bandfly":["Band chest fly"],"sissysquat":["Assisted sissy squat"],"jumpingjack":["Jumping jack"],"burpee":["Burpee"],"mountain":["Mountain climber"],"jumpsquat":["Jump squat"],"thruster":["Dumbbell thruster"],"wallpush":["Wall push-up"],"inclinepush":["Incline push-up"],"kneepush":["Knee push-up"],"widepush":["Wide push-up"],"archer":["Archer push-up"],"declinepike":["Feet-elevated pike push-up"],"superman":["Superman hold"],"ytw":["Prone Y-T-W raise"],"towelrow":["Door towel row"],"tablerow":["Under-table row"],"reversesnow":["Reverse snow angel"],"wallsit":["Wall sit"],"revlunge":["Reverse lunge"],"sidelunge":["Lateral lunge"],"copenhagen":["Copenhagen plank"],"copenhagenknee":["Short-lever Copenhagen plank"],"pistolbox":["Single-leg box squat"],"sllift":["Single-leg Romanian deadlift"],"glutebridge1":["Single-leg glute bridge"],"nordic":["Nordic curl"],"calf1":["Single-leg calf raise"],"deadbug":["Dead bug"],"birddog":["Bird dog"],"hollow":["Hollow hold"],"bicycle":["Bicycle crunch"],"plankup":["Plank up-down"],"chairdip":["Chair dip"],"towelcurl":["Towel curl"],"chestpressm":["Machine chest press"],"smithbench":["Smith machine bench press"],"cablelowfly":["Low-to-high cable crossover"],"leverrowm":["Chest-supported machine row"],"tbarrow":["T-bar row"],"assistpull":["Assisted pull-up"],"chestrowdb":["Chest-supported incline dumbbell row"],"shoulderpressm":["Machine shoulder press"],"smithohp":["Smith machine shoulder press"],"assistdip":["Assisted dip"],"cableohext":["Overhead rope triceps extension"],"cablewood":["Cable woodchopper"],"pullthrough":["Cable pull-through"],"cablekickback":["Straight-leg cable glute kickback"],"abduction":["Hip abduction machine"],"adduction":["Hip adduction machine"],"cableadduct":["Standing cable hip adduction"],"hacksquat":["Hack squat"],"seatedcalf":["Seated calf raise"],"standcalf":["Standing machine calf raise"],"treadmill":["Treadmill"],"bike":["Stationary bike"],"rower":["Rowing machine"],"elliptical":["Elliptical"],"stairs":["Stair climber"]},"groups":{"chest":["Chest"],"back":["Back"],"shoulders":["Shoulders"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs"],"glutes":["Glutes"],"quads":["Quads"],"adductors":["Adductors"],"hams":["Hamstrings"],"calves":["Calves"],"cardio":["Cardio"]},"muscles":{"chest":["Chest"],"delt_f":["Front delt"],"delt_s":["Side delt"],"delt_r":["Rear delt"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs (rectus abdominis)"],"obliques":["Obliques"],"traps":["Traps"],"midback":["Rhomboids & mid-back"],"lats":["Lats"],"lowback":["Spinal erectors"],"glutes":["Glutes"],"quads":["Quads"],"hams":["Hamstrings"],"calves":["Calves"],"adductors":["Adductors"],"hipflex":["Hip flexors"],"serratus":["Serratus anterior"],"cuff":["Rotator cuff"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"inclinecurl":["сгибание рук с гантелями на наклонной скамье","incline dumbbell curl"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"],"adductors":["внутренняя поверхность бедра","внутренняя часть бедра","inner thigh","inner thighs","groin"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='ru';window.PODHOD_LOCALE={"dec":",","plural":"ru","dates":"ru","units":"kg"};
+window.PODHOD_VERSION='4.125.0';window.PODHOD_BUILD='4.125.0-fb7913633194';window.PODHOD_RENDER={"skin":"1303678806","skeleton":"c49fc1fbe3","anatomy":"6e879df9e1"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Push-up"],"diamond":["Close-grip push-up"],"dip":["Dip"],"bbbench":["Barbell bench press"],"dbbench":["Dumbbell bench press"],"dbincline":["Incline dumbbell press"],"smithincline":["Smith machine incline press"],"dbfly":["Dumbbell fly"],"cablefly":["Cable crossover"],"pecdeck":["Pec deck fly"],"pullup":["Pull-up"],"bbrow":["Barbell bent-over row"],"dbrow":["One-arm dumbbell row"],"dbrowst":["One-arm dumbbell row, staggered stance"],"latpull":["Lat pulldown"],"latpullv":["V-handle lat pulldown"],"latpulluh":["Underhand lat pulldown"],"cablerow":["Seated cable row"],"cablerowwide":["Wide-grip seated cable row"],"deadlift":["Deadlift"],"hyper":["Back extension"],"shrug":["Dumbbell shrug"],"bandrow":["Seated band row"],"dbpress":["Seated dumbbell press"],"ohp":["Barbell overhead press"],"latraise":["Dumbbell lateral raise"],"bandlatraise":["Band lateral raise"],"frontraise":["Dumbbell front raise"],"facepull":["Cable face pull"],"pikepush":["Pike push-up"],"bbcurl":["Barbell curl"],"dbcurl":["Dumbbell curl"],"hammer":["Hammer curl"],"cablecurl":["Cable curl"],"ropecurl":["Rope cable curl"],"bandcurl":["Band curl"],"chinup":["Chin-up"],"skull":["Lying triceps extension"],"pushdown":["Triceps pushdown"],"ropepushdown":["Rope triceps pushdown"],"bandpushdown":["Band pushdown"],"benchdip":["Bench dip"],"ohext":["Overhead dumbbell triceps extension"],"wristcurl":["Barbell wrist curl"],"farmer":["Farmer’s carry","Kettlebell farmer’s carry"],"hang":["Dead hang"],"crunch":["Crunch"],"plank":["Forearm plank"],"sideplank":["Side plank"],"legraise":["Hanging leg raise"],"lyinglegraise":["Lying leg raise"],"cablecrunch":["Kneeling cable crunch"],"hipthrust":["Barbell hip thrust"],"bridge":["Glute bridge"],"kbswing":["Kettlebell swing"],"kbdeadlift":["Kettlebell deadlift"],"kbswing1":["One-arm kettlebell swing"],"kbclean":["Kettlebell clean"],"kbpress":["One-arm kettlebell press"],"kbfrontsquat":["Kettlebell front squat"],"kbrow":["One-arm bent-over kettlebell row"],"kbfloorpress":["Kettlebell floor press"],"kbsnatch":["Kettlebell snatch"],"kbsllift":["Single-leg kettlebell Romanian deadlift"],"kbwindmill":["Kettlebell windmill"],"kbhalo":["Kettlebell halo"],"kbtgu":["Kettlebell Turkish get-up"],"bulgarian":["Bulgarian split squat"],"stepup":["Step-up"],"rdl":["Romanian deadlift","Barbell Romanian deadlift","Dumbbell Romanian deadlift"],"squat":["Barbell squat"],"goblet":["Goblet squat","Kettlebell goblet squat"],"airsquat":["Bodyweight squat"],"lunge":["Split squat"],"legpress":["Leg press"],"legpresshigh":["Leg press, feet high"],"legpresslow":["Leg press, feet low"],"legext":["Leg extension"],"smithsquat":["Smith machine squat"],"legcurl":["Lying leg curl"],"calfraise":["Standing calf raise"],"lpcalf":["Leg press calf raise"],"inclinebb":["Incline barbell bench press"],"declinebb":["Decline barbell bench press"],"closegrip":["Close-grip bench press"],"pullover":["Dumbbell pullover"],"declinepush":["Decline push-up"],"invrow":["Inverted row"],"straightpull":["Straight-arm cable pullover"],"goodmorning":["Barbell good morning"],"arnold":["Arnold press"],"cablelat":["Cable lateral raise"],"reversefly":["Reverse pec deck fly"],"bandfacepull":["Band face pull"],"cableextrot":["Cable external rotation"],"bandextrot":["Band external rotation"],"preacher":["Preacher curl"],"inclinecurl":["Incline bench curl"],"concentration":["Concentration curl"],"kickback":["Dumbbell triceps kickback"],"declinecrunch":["Decline crunch"],"captainraise":["Captain’s chair knee raise"],"hangknee":["Hanging knee raise"],"rollout":["Ab wheel rollout"],"sidebend":["Dumbbell side bend"],"glutekick":["Cable glute kickback"],"bandlatpull":["Band lat pulldown"],"bandlegext":["Seated band leg extension"],"bandadduct":["Band hip adduction"],"bandabduct":["Standing mini-band hip abduction"],"bandbridge":["Mini-band glute bridge"],"bandfloorpress":["Band floor press"],"bandfly":["Band chest fly"],"sissysquat":["Assisted sissy squat"],"jumpingjack":["Jumping jack"],"burpee":["Burpee"],"mountain":["Mountain climber"],"jumpsquat":["Jump squat"],"thruster":["Dumbbell thruster"],"wallpush":["Wall push-up"],"inclinepush":["Incline push-up"],"kneepush":["Knee push-up"],"widepush":["Wide push-up"],"archer":["Archer push-up"],"declinepike":["Feet-elevated pike push-up"],"superman":["Superman hold"],"ytw":["Prone Y-T-W raise"],"towelrow":["Door towel row"],"tablerow":["Under-table row"],"reversesnow":["Reverse snow angel"],"wallsit":["Wall sit"],"revlunge":["Reverse lunge"],"sidelunge":["Lateral lunge"],"copenhagen":["Copenhagen plank"],"copenhagenknee":["Short-lever Copenhagen plank"],"pistolbox":["Single-leg box squat"],"sllift":["Single-leg Romanian deadlift"],"glutebridge1":["Single-leg glute bridge"],"nordic":["Nordic curl"],"calf1":["Single-leg calf raise"],"deadbug":["Dead bug"],"birddog":["Bird dog"],"hollow":["Hollow hold"],"bicycle":["Bicycle crunch"],"plankup":["Plank up-down"],"chairdip":["Chair dip"],"towelcurl":["Towel curl"],"chestpressm":["Machine chest press"],"smithbench":["Smith machine bench press"],"cablelowfly":["Low-to-high cable crossover"],"leverrowm":["Chest-supported machine row"],"tbarrow":["T-bar row"],"assistpull":["Assisted pull-up"],"chestrowdb":["Chest-supported incline dumbbell row"],"shoulderpressm":["Machine shoulder press"],"smithohp":["Smith machine shoulder press"],"assistdip":["Assisted dip"],"cableohext":["Overhead rope triceps extension"],"cablewood":["Cable woodchopper"],"pullthrough":["Cable pull-through"],"cablekickback":["Straight-leg cable glute kickback"],"abduction":["Hip abduction machine"],"adduction":["Hip adduction machine"],"cableadduct":["Standing cable hip adduction"],"hacksquat":["Hack squat"],"seatedcalf":["Seated calf raise"],"standcalf":["Standing machine calf raise"],"treadmill":["Treadmill"],"bike":["Stationary bike"],"rower":["Rowing machine"],"elliptical":["Elliptical"],"stairs":["Stair climber"]},"groups":{"chest":["Chest"],"back":["Back"],"shoulders":["Shoulders"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs"],"glutes":["Glutes"],"quads":["Quads"],"adductors":["Adductors"],"hams":["Hamstrings"],"calves":["Calves"],"cardio":["Cardio"]},"muscles":{"chest":["Chest"],"delt_f":["Front delt"],"delt_s":["Side delt"],"delt_r":["Rear delt"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs (rectus abdominis)"],"obliques":["Obliques"],"traps":["Traps"],"midback":["Rhomboids & mid-back"],"lats":["Lats"],"lowback":["Spinal erectors"],"glutes":["Glutes"],"quads":["Quads"],"hams":["Hamstrings"],"calves":["Calves"],"adductors":["Adductors"],"hipflex":["Hip flexors"],"serratus":["Serratus anterior"],"cuff":["Rotator cuff"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"inclinecurl":["сгибание рук с гантелями на наклонной скамье","incline dumbbell curl"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"],"adductors":["внутренняя поверхность бедра","внутренняя часть бедра","inner thigh","inner thighs","groin"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='ru';window.PODHOD_LOCALE={"dec":",","plural":"ru","dates":"ru","units":"kg"};
 /* ===================== SVG-ФИГУРА: общие помощники ===================== */
 const D2R = Math.PI / 180;
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -12455,7 +12455,10 @@ const STRESS_RULES = [
   {id:'neck', parts:['шея'], zone:'Шея', what:'Когда не хватает сил, к перекладине тянутся шеей — это перегружает шейный отдел.', tip:'Подбородок нейтрально, взгляд вперёд: лучше недотянуть, чем дотягиваться шеей.'},
   {id:'elbow', parts:['локти'], zone:'Локти', what:'Глубокий сгиб локтя с весом над головой — нагрузка на локтевой отросток и сухожилие трицепса.', tip:'Опускайте медленно, локти не разводите.'},
   {id:'wrist', parts:['запястья'], zone:'Запястья', what:'Кисть разогнута под весом тела.', tip:'Опора на всю ладонь; при боли — упоры для отжиманий.'},
-  {id:'achilles', parts:['ахилловы сухожилия'], zone:'Ахилловы сухожилия', what:'Пятка ниже опоры с весом — пик натяжения сухожилия.', tip:'Опускайтесь плавно, без пружинящих рывков.'},
+  /* 4.125 (Михаил Аркадьевич Н8): совет при вставочной тендинопатии ахилла (Jonsson и др., 2008 — см. шапку и standcalf) был только
+     у подъёма на носки в тренажёре, а дома делают на ступеньке с гантелью и на одной ноге. Метка горит, только когда пятка ниже
+     нейтрали, — значит, совет нужен у всех упражнений с ней. Меняется только текст совета; правило и порог — прежние */
+  {id:'achilles', parts:['ахилловы сухожилия'], zone:'Ахилловы сухожилия', what:'Пятка ниже опоры с весом — пик натяжения сухожилия.', tip:'Опускайтесь плавно, без пружинящих рывков. Если болит ахиллово сухожилие у пятки — опускайте пятки только до уровня носков, не ниже.'},
   {id:'landing', parts:['колени', 'ахилловы сухожилия'], zone:'Колени и ахилловы сухожилия', what:'Приземление — ударная нагрузка в несколько раз больше веса тела.', tip:'Мягко на передний отдел стопы, колени по линии стоп.'},
   {id:'hams', parts:['задняя поверхность бедра'], zone:'Задняя поверхность бедра', what:'Мышцы задней поверхности бедра растянуты под весом.', tip:'Опускайтесь до ощутимого натяжения, без рывка из нижней точки.'}
 ];
@@ -12836,6 +12839,16 @@ function stressFlight(ex) {
    · Взрывное движение снарядом (stressBallistic; 4.119, Михаил Аркадьевич 1): в каталоге схема «взрывно, от бёдер» (dose
      'ballistic', 11-planner.js: schemeOf) и в руках снаряд — махи гирей двумя руками и одной, взятие гири на грудь, рывок
      гири: гиря разгоняется от бёдер вверх и проходит вплотную перед животом.
+   · Ролик под руками (stressRollFall; 4.125, Михаил Аркадьевич Н1): кисти держат снаряд, который катится (ролик для пресса), и
+     корпус в это время наклонён к полу (нормаль груди вниз не меньше 0,5, как у stressProne); руки ни на что неподвижное не
+     опираются. Ролик уехал или не удержали — падение лицом и животом вперёд. Срабатывает: выкатывание ролика с колен (нормаль
+     груди 0,9–0,99 весь повтор); молчит всё остальное — других катящихся снарядов в каталоге нет. stressFallCatch его не ловит:
+     там руки по ходу повторения принимают вес на пол, а здесь весь подход на ролике.
+   · Вис (stressHang; 4.125, Михаил Аркадьевич Н1): тело весь подход держится только кистями за неподвижную перекладину, и кисти
+     выше плеч в каждом положении повтора (ось y — вниз) — подтягивания, вис, подъём ног и коленей в висе; молчат брусья и
+     гравитрон (кисти ниже плеч), «капитанский стул» (спина и предплечья на опоре).
+   · Снаряд на животе (stressBellyLoad; 4.125, Михаил Аркадьевич Н1): живот касается снаряда, который нагружает упражнение
+     (гриф, подушка грифа, диск, гантель, гиря), — ягодичный мост со штангой: гриф лежит на тазу у нижней части живота.
    Основание для беременности: «избегать занятий с контактом или опасностью падения» — 2019 Canadian Guideline for Physical
    Activity throughout Pregnancy (Mottola M.F. et al., J Obstet Gynaecol Can 2018, 40(11):1549–1559; копия — Br J Sports Med
    2018, 52(21):1339; читал текст на bjsm.bmj.com, 4.112 и снова 4.119): там же — что такие занятия могут привести к травме
@@ -12848,15 +12861,25 @@ function stressFlight(ex) {
 const STRESS_HELD = /^(bar|barPad|tbar|plate|db[LR]?|kb[LR]?|kb:horn[LR]|cab[LR]?|band:handle[LR])$/, STRESS_FRONT = /^(belly|chest|front|th[LR])$/;
 const STRESS_PRONE_N = 0.5, STRESS_BALANCE_MIN = 5, STRESS_FEATS = new Map();
 const STRESS_HANDS = /^(grip|palm|hand|fa)[LR]?$/;
+/* катящийся снаряд под руками (stressRollFall): ролик для пресса — опора «wheel» в спецификациях */
+const STRESS_ROLLING = /^wheel/;
 function stressFeats(ex) {
   if (STRESS_FEATS.has(ex.id)) return STRESS_FEATS.get(ex.id);
   const P = typeof CATALOG_POSES !== 'undefined' && CATALOG_POSES[ex.id], K = P && P.contacts || [], rig = ex.anim && ex.anim.catalogRig;
-  let prone = false, lean = false, caught = false; const single = {L:0, R:0};
+  let prone = false, lean = false, caught = false, roll = false; const single = {L:0, R:0};
   const front = K.filter(c => STRESS_FRONT.test(c.body) && !STRESS_HELD.test(c.prop));
   const held = K.some(c => /^(grip|palm|hand)[LR]?$/.test(c.body) && STRESS_HELD.test(c.prop));
+  /* вис: весь подход только кисти на неподвижной перекладине (без окон времени); кисти выше плеч проверяются по кадрам ниже */
+  const grips = K.filter(c => /^grip[LR]$/.test(c.body));
+  let hang = grips.length >= 2 && grips.length === K.length && K.every(c => !c.when && !STRESS_HELD.test(c.prop) && !STRESS_ROLLING.test(c.prop));
+  const belly = K.some(c => c.body === 'belly' && STRESS_HELD.test(c.prop));
   if (P && rig) for (let i = 0; i <= STRESS_FRAMES; i++) {
     const t = i / STRESS_FRAMES, act = K.filter(c => stressIn(c, t));
     if (!prone && front.some(c => stressIn(c, t))) { const R = rig(t); if (R.chestN && R.chestN[1] >= STRESS_PRONE_N) prone = true; }
+    /* ролик: кисти на катящемся снаряде, ни на что неподвижное не опираются, грудь смотрит в пол */
+    const hands = act.filter(c => STRESS_HANDS.test(c.body));
+    if (!roll && hands.length && hands.every(c => STRESS_ROLLING.test(c.prop))) { const R = rig(t); if (R.chestN && R.chestN[1] >= STRESS_PRONE_N) roll = true; }
+    if (hang) { const R = rig(t); if (!R.wrL || !R.wrR || !R.shL || !R.shR || R.wrL[1] >= R.shL[1] || R.wrR[1] >= R.shR[1]) hang = false; }
     const feet = new Set(act.filter(c => /^(sole|foot)[LR]?$/.test(c.body)).map(c => c.body.slice(-1)));
     if (feet.size === 1 && !act.some(c => !/^(sole|foot)[LR]?$/.test(c.body) && !STRESS_HELD.test(c.prop))) single[[...feet][0]]++;
     /* падение вперёд на руки: наклон к полу без опоры рук — и ладони на полу в другой части повторения */
@@ -12866,9 +12889,13 @@ function stressFeats(ex) {
   const floor = c => /^(floor|mat)$/.test(c.prop) && !c.when;
   const rear = K.some(c => /^foot[LR]$/.test(c.body) && /^(bench|step|chair|sofa)/.test(c.prop) && !c.when) && K.some(c => /^sole[LR]$/.test(c.body) && floor(c));
   const knee = K.some(c => /^knee[LR]?$/.test(c.body) && /^(mat|floor|bench:pad|pad)$/.test(c.prop));
-  const v = {prone, rear, knee, held, fall:lean && caught, balance:held && (rear || (single.L >= STRESS_BALANCE_MIN) !== (single.R >= STRESS_BALANCE_MIN))};
+  const v = {prone, rear, knee, held, fall:lean && caught, balance:held && (rear || (single.L >= STRESS_BALANCE_MIN) !== (single.R >= STRESS_BALANCE_MIN)),
+    roll, hang:hang && !!(P && rig), belly};
   STRESS_FEATS.set(ex.id, v); return v;
 }
+function stressRollFall(ex) { return stressFeats(ex).roll; }
+function stressHang(ex) { return stressFeats(ex).hang; }
+function stressBellyLoad(ex) { return stressFeats(ex).belly; }
 function stressProne(ex) { return stressFeats(ex).prone; }
 function stressJump(ex) { return jointStress(ex).rules.some(r => r.id === 'landing'); }
 function stressBalanceLoaded(ex) { return stressFeats(ex).balance; }
@@ -13677,6 +13704,17 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
   };
   /* бережно: при прочих равных — упражнения без пиковой нагрузки на суставы */
   const strain = S.goal === 'gentle' ? new Map(pool.map(ex => [ex, stressIdsOf(ex).length])) : null;
+  /* 4.125 (Игорь Н6: «Бережно», новичок, «Дома с эспандером», неделя на 2 дня — во второй день отжимания от стула с пиковой
+     нагрузкой на плечи, хотя разгибание рук с эспандером без метки здесь есть): упражнение с меткой уступает (GENTLE_MARK_YIELD),
+     если в этом месте есть вариант без меток той же целевой группы и того же вида движения (cleanKey: группа и famOf) — сильнее,
+     чем «при прочих равных» (strain), и сильнее минуса за повтор того же упражнения в другой день недели (avoid, −1,1): лучше
+     то же разгибание с эспандером второй раз, чем отжимания от стула. Вариант без метки не считается, если это облегчённый
+     вариант без веса там, где есть с весом (lightAlt: гоблет-присед не уступает приседу без веса — иначе дома при «Бережно»
+     задняя поверхность бедра уходила в «мало», tools/generator.test.js). Если такого варианта здесь нет — как раньше. Вид
+     движения, которого дню не хватает (+10), важнее: тягу сверху метку «упор на колени» не отменяет. Пороги и правила меток не
+     меняются (09f-joint-stress.js). Проверка — tools/safety-4125a.test.js */
+  const cleanKey = ex => ex.g + '|' + (PATTERN[ex.id] ? famOf(PATTERN[ex.id]) : 'solo:' + ex.id);
+  const cleanG = strain ? new Set(pool.filter(ex => !strain.get(ex) && !lightAlt(ex)).map(cleanKey)) : null;
   const GW = opt && opt.weights || GROUP_W, rest = opt && opt.rest && opt.rest.size ? opt.rest : null;
   const totalW = groups.reduce((a, g) => a + GW[g], 0) || 1;
   /* короткая тренировка (20–30 мин, 11j-duration.js) — базовым упражнениям чуть больше веса: в малое время они нагружают
@@ -13812,7 +13850,7 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
          базы с нагрузкой на позвоночник — ногам */
       if (spineN && HEAVY_SPINE.has(ex.id) && PATTERN[ex.id] === 'hrow') sc -= 0.6;
       if (ex.eq.length) sc += 0.25;
-      if (strain) sc -= 0.5 * strain.get(ex);
+      if (strain) sc -= 0.5 * strain.get(ex) + (strain.get(ex) && cleanG.has(cleanKey(ex)) ? GENTLE_MARK_YIELD : 0);
       if (S.goal === 'strength' && ex.eq.some(g => g.includes('bb'))) sc += 0.3;
       for (const m of ex.pri) if (!G.has(MUSCLE_GROUP[m])) sc -= 0.3;
       if (rest) for (const g of new Set(ex.pri.map(m => MUSCLE_GROUP[m]))) if (rest.has(g)) sc -= 0.8;
@@ -13903,6 +13941,9 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
    Было: статодинамика «грудь + трицепс» — 54 подхода, грудные 45; новичку «ноги» — 22 подхода, ягодичные 16; суперсеты
    «Тяга» опытному — широчайшие 22,5 (Игорь 4, 6, 14). Своего плана потолок не касается. */
 function sessionCap(level = S.level, goal = S.goal) { return level === 'beg' || goal === 'gentle' ? 6 : 11; }
+/* «Бережно»: насколько упражнение с меткой пиковой нагрузки уступает варианту без метки той же группы и того же вида движения
+   (cleanG в подборе) — больше минуса за повтор упражнения в неделе (1,1), меньше плюса за недостающий вид движения (6–10) */
+const GENTLE_MARK_YIELD = 2;
 /* тренажёр или блок: всё обязательное — тренажёры (EQUIP.cat 'mach') или блок */
 const machineLike = ex => ex.eq.length > 0 && ex.eq.every(g => g.every(id => MACH_EQ.has(id) || id === 'cable'));
 /* новичку тяжело: второй уровень, гиря, наклон на одной ноге с весом */
@@ -15296,7 +15337,8 @@ function stressLead(ex) {
   if (!prot.length) return STRESS_LEAD;
   const hits = protectHits(ex), strict = strictHit(ex);
   const head = 'Красная метка на манекене — момент пиковой нагрузки на сустав, связки или сухожилие.';
-  if (hits.length || strict) return head + ' ' + (hits.length ? 'Вы бережёте {what}: это упражнение их нагружает.'.replace('{what}', hitsText(hits)) : upFirst(`${STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}.`)) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.';
+  if (hits.length || strict) return head + ' ' + (hits.length ? 'Вы бережёте {what}: это упражнение их нагружает.'.replace('{what}', hitsText(hits)) : upFirst(`${strictWhy(strict, ex)} — ${PROTECT_BY[strict].name.toLowerCase()}.`)) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.'
+    + (typeof discAltLine === 'function' && discAltLine(ex) ? ' ' + discAltLine(ex) : '');
   return head + ' ' + 'То, что вы бережёте ({what}), здесь пиково не нагружено; метки — на других суставах, держите технику.'.replace('{what}', hitsText(prot));
 }
 /* меток пиковой нагрузки нет, а упражнение человеку не подходит (4.119, Елена 5: «Копенгагенская планка с опорой коленом» после
@@ -15304,7 +15346,7 @@ function stressLead(ex) {
 function stressNoneText(ex) {
   const none = 'В этом упражнении меток нагрузки на суставы нет.';
   const why = typeof fitsBody === 'function' && !fitsBody(ex) && typeof unfitWhy === 'function' ? unfitWhy(ex) : '';
-  return why ? none + ' ' + 'Но вам оно не подходит: {why}.'.replace('{why}', why) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.' : none;
+  return why ? none + ' ' + 'Но вам оно не подходит: {why}.'.replace('{why}', why) + ' ' + 'В план оно не подбирается, в своём плане его заменит похожее.' + (typeof discAltLine === 'function' && discAltLine(ex) ? ' ' + discAltLine(ex) : '') : none;
 }
 function jointsLine(ex, idx) {
   const zones = typeof stressZones === 'function' ? stressZones(ex) : [];
@@ -15466,11 +15508,26 @@ function warnHtml(p) {
   /* 4.118 (Галина 9: «Без упражнений осталось: приводящие»): группа — с пояснением «где это», как в карточке (MUSCLE_WHERE) */
   const gw = g => GN[g].toLowerCase() + (MUSCLE_WHERE[g] ? ` (${MUSCLE_WHERE[g]})` : '');
   if (byEq.length) warn.push(`Здесь нечем нагрузить: ${byEq.map(gw).join(', ')}. Для этого нужно другое оборудование.`);
-  if (byBody.length) warn.push(`В бережном режиме нечем нагрузить: ${byBody.map(gw).join(', ')}. Каждое подходящее упражнение нагружает то, что вы бережёте.`);
+  /* после операции на колене квадрицепсу нечем — что делать, а не только «нечем» (4.125, Елена Н5: слабость квадрицепса — главная
+     задача реабилитации после пластики ПКС; упражнения и амплитуду назначает реабилитолог) */
+  const quadsRehab = kneeOpQuadsIdle(p), body = byBody.filter(g => !(quadsRehab && g === 'quads'));
+  if (body.length) warn.push(`В бережном режиме нечем нагрузить: ${body.map(gw).join(', ')}. Каждое подходящее упражнение нагружает то, что вы бережёте.`);
+  if (quadsRehab) warn.push(KNEE_OP_QUADS);
   if (S.fmtNote) warn.unshift(GENTLE_STATIC_FIXED);
   const dw = durationWarn(p); if (dw) warn.push(dw);
   if (S.goal === 'strength' && S.level === 'beg' && p.items.some(it => begStrength(schemeOf(it.ex)))) warn.push('Новичку в «Силе» — 6–8 повторов с запасом: к тяжёлым 3–5 переходите, когда техника устоится, — выберите уровень «Уже тренируюсь».');
   return warn.length ? `<div class="warn">${warn.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : '';
+}
+/* 4.125 (Елена Н5): заголовок дня — только мышцы, которые в этот день нагружены: своё упражнение или работа попутно от подхода
+   и больше (как в «нечем нагрузить» выше). Было: «Понедельник — Всё тело А: квадрицепс, …», а на квадрицепс — ни одного
+   упражнения. После операции на колене квадрицепс в заголовке — только при своём упражнении на него (у ягодичного моста
+   квадрицепс работает попутно, но это не тренировка бедра после пластики ПКС) */
+const KNEE_OP_QUADS = 'Квадрицепс после операции — по программе реабилитолога.';
+const groupHit = (p, g) => (p.items || []).some(it => groupsOf(it.ex).has(g));
+function kneeOpQuadsIdle(p) { return !!p && (p.groups || []).includes('quads') && protectOn(S).includes('kneeOp') && !groupHit(p, 'quads'); }
+function dayLoadedGroups(p, all) {
+  if (!p || !p.items) return all;
+  return all.filter(g => g === 'quads' && protectOn(S).includes('kneeOp') ? groupHit(p, g) : groupHit(p, g) || (p.gvol[g] || 0) >= 1);
 }
 function headButtons() {
   /* начатая и не законченная тренировка: «Продолжить тренировку →»; прошлого дня — вопрос над кнопками (14-workout-mode.js).
@@ -15673,7 +15730,7 @@ function renderProgram() {
   ${begDaysHtml()}
   <nav class="days" role="tablist" aria-label="Дни недели">${prog.days.map((d, i) => `<button type="button" role="tab" class="${i === S.day ? 'on' : ''}" data-day="${i}" aria-selected="${i === S.day}"><b>${WD[d.wd]}</b><span>${esc(d.name)}</span><small>${d.plan.items ? `≈${d.plan.minutes} мин` : 'нет упражнений'}</small></button>`).join('')}</nav>
   <div class="day-head"><h2>${WD_FULL[day.wd]} — ${esc(day.name)}</h2>
-    <p>${(plan.groups || DAY_T[day.tid].g).map(g => GN[g].toLowerCase()).join(', ')}${plan.items ? ` · ≈${plan.minutes} мин · ${plan.totalSets} ${plural(plan.totalSets, 'подход', 'подхода', 'подходов')}` : ''}</p></div>`;
+    <p>${dayLoadedGroups(plan, plan.groups || DAY_T[day.tid].g).map(g => GN[g].toLowerCase()).join(', ')}${plan.items ? ` · ≈${plan.minutes} мин · ${plan.totalSets} ${plural(plan.totalSets, 'подход', 'подхода', 'подходов')}` : ''}</p></div>`;
   const bodyDay = !plan.items && emptyBodyGroups(plan.groups || DAY_T[day.tid].g);
   if (!plan.items) html += bodyDay ? `<div class="empty"><h2>Для этого дня нет упражнений</h2><p>${esc('Для этих мышц ({g}) {what} подходящих упражнений с этим оборудованием нет: все дают нагрузку, которую вы бережёте.'.replace('{g}', bodyDay.map(g => GN[g].toLowerCase()).join(', ')).replace('{what}', 'в бережном режиме'))}</p><p>Выберите другой сплит или место; отметки можно поменять в параметрах.</p></div>${gentleHtml()}`
     : `<div class="empty"><h2>Для этого дня нет упражнений</h2><p>С выбранным оборудованием нечем нагрузить эти мышцы. Добавьте оборудование или выберите другой сплит.</p></div>`;
@@ -16394,7 +16451,10 @@ function customSetupHtml() {
 }
 function customRowHtml(ex, E) {
   const here = available(ex, E), inPlan = customHas(ex.id), full = customOf().items.length >= CUSTOM_MAX, name = exName(ex, here ? E : effEquip(EQUIP.map(e => e.id)));
-  const add = inPlan ? `<button type="button" class="cp-addb in" disabled>✓ В плане</button>`
+  /* 4.125 (Елена Н8): в своём плане, но в план не вошло («Бережный режим: нечем заменить») — не галочка, а как есть */
+  const lost = inPlan && typeof plan !== 'undefined' && plan && plan.custom && (plan.lost || []).some(x => x.id === ex.id);
+  const add = lost ? `<button type="button" class="cp-addb in lost" disabled>${available(ex, plan.E) ? 'Не вошло: нечем заменить' : 'Не вошло: нет инвентаря'}</button>`
+    : inPlan ? `<button type="button" class="cp-addb in" disabled>✓ В плане</button>`
     : full ? `<button type="button" class="cp-addb" disabled>Не больше ${CUSTOM_MAX}</button>`
     : `<button type="button" class="cp-addb" data-cp-add="${ex.id}" aria-label="Добавить в план: ${esc(name)}">+ В план</button>`;
   return `<li class="cp-row${here ? '' : ' away'}">${favButton(ex.id)}<button type="button" class="cp-open" data-cp-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Разобрать движение: ${esc(name)}"><b>${esc(name)}</b><small>${esc([here ? equipLine(ex, E) : 'здесь нет инвентаря — в плане будет замена', ex.pri.slice(0, 2).map(m => MUSCLE_NAMES[m].toLowerCase()).join(', ')].filter(Boolean).join(' · '))}${ex.lvl >= 3 ? ' · сложное' : ''}${unfitHtml(ex, true)}</small></button>${add}</li>`;
@@ -16828,6 +16888,8 @@ function planFileObject(plans, from, opts = {}) {
   if (!opts.link) Object.assign(o, {app:typeof window !== 'undefined' && window.PODHOD_VERSION || '', exported:new Date().toISOString().slice(0, 10)});
   if (from) o.from = from;
   o.plans = plans.map((c, i) => exportPlan(c, {...opts, items:opts.items ? opts.items[i] : undefined}));
+  /* ссылка: отметки «Что беречь» автора — предложением получателю, а не отметками плана (4.125, 11m-plan-link.js: linkOffer) */
+  if (opts.link && Array.isArray(opts.offer) && opts.offer.length) o.offer = {protect:opts.offer.slice()};
   return o;
 }
 /* имя файла латиницей: браузеры подменяют имя с кириллицей на «download» */
@@ -16866,7 +16928,9 @@ function readPlanFile(text) {
     plans.push(c);
   }
   if (!plans.length) return {error:'В файле нет планов.'};
-  return {plans, from, note:cleanText(o.note, CUSTOM_NOTE, true), unknown:[...new Set(unknown)], newer, cut:raw.length > PLAN_FILE_PLANS};
+  /* отметки «Что беречь» автора из ссылки (4.125) — только известные; само ничего не отмечается */
+  const offer = o.offer && typeof o.offer === 'object' && Array.isArray(o.offer.protect) && typeof protectNorm === 'function' ? protectNorm(o.offer.protect) : [];
+  return {plans, from, note:cleanText(o.note, CUSTOM_NOTE, true), unknown:[...new Set(unknown)], newer, cut:raw.length > PLAN_FILE_PLANS, ...(offer.length ? {offer} : {})};
 }
 /* план больше CUSTOM_MAX упражнений → несколько планов по CUSTOM_MAX: «Тест (1/9)», «Тест (2/9)»… */
 function splitPlan(p) {
@@ -16925,7 +16989,7 @@ function planOutHtml() {
   return `<form method="dialog" class="gear po">${dlgX()}
     <h2>${'Выгрузить план'}</h2>
     <p class="gear-hint">${'Файл .json откроется в Lazy Gym Planner на любом устройстве: «Свой план» → «Загрузить план». В файле — и место, и отметки «Что беречь»; журнала в нём нет.'}</p>
-    <p class="gear-hint">${'Текст и «Поделиться» — со ссылкой: по ней план откроется сразу, без файла. Отметок «Что беречь» в ссылке нет — упражнения в ней уже с заменами.'}</p>
+    <p class="gear-hint">${'Текст и «Поделиться» — со ссылкой: по ней план откроется сразу, без файла. Упражнения в ней уже с заменами; отметки «Что беречь» получатель увидит предложением, ответов «Здоровье» в ссылке нет.'}</p>
     <fieldset class="po-set"><legend>${'Что выгрузить'}</legend>
       ${radio('one', `Этот план: ${esc(c.name)}`, true)}
       ${group > 1 ? radio('group', `Всю программу (${esc(c.group)}): ${group} ${plural(group, 'план', 'плана', 'планов')}`) : ''}
@@ -17345,11 +17409,24 @@ const GENTLE_SKIP_PATTERNS = new Set(['jump', 'burpee', 'climb']), GENTLE_SKIP =
    · disc — без ударной нагрузки (метка «приземление»: прыжки): давление в диске L4–5 при беге трусцой — до 0,95 МПа против
      0,5 стоя (Wilke et al. 1999, Spine 24(8):755–762). Сгибание, скручивание, разгибание корпуса на весу, длинный рычаг
      и осевая нагрузка стоя — уже в «Пояснице». На беговой дорожке при обеих отметках — шаг без бега (treadmillWalk). */
+/* 4.125 (Елена Н7): «Тяга эспандера к поясу сидя» — совет при грыже «сядьте на возвышение или согните колени» (DISC_TIPS ниже),
+   а фигура и «Как начать» — сидя на полу с прямыми ногами («Сядьте на пол, ноги прямые»); позу не меняем, поэтому при отметке
+   «Грыжа диска» её не подбираем: замена на те же мышцы — «Тяга полотенца у двери» стоя. Основание: давление в диске L4–5 сидя
+   с наклоном вперёд — 0,83 МПа против 0,46 сидя спокойно и 0,5 стоя (Wilke et al. 1999, Spine 24(8):755–762; читал текст:
+   «sitting with maximum flexion» 0,83, «relaxed sitting without backrest» 0,46, «relaxed standing» 0,5); сидя на полу
+   с прямыми ногами задняя поверхность бедра тянет таз назад и поясница сгибается — замечание врача ЛФК (Елена Н7), прямого
+   исследования этого положения не нашёл. Показать безопасный вариант можно только новой позой — её здесь не делали */
+const DISC_SKIP = {bandrow:'сидя на полу с прямыми ногами'}, DISC_ALT = {bandrow:'towelrow'};
+/* похожее упражнение, которое при грыже подходит, — для разбора в атласе (stressLead, stressNoneText в 11-planner.js) */
+function discAltLine(ex) {
+  const alt = DISC_ALT[ex.id] && EXI[DISC_ALT[ex.id]];
+  return alt && strictHit(ex) === 'disc' && fitsBody(alt) ? 'Похожее упражнение стоя — «{name}».'.replace('{name}', exNameHere(alt)) : '';
+}
 const STRICT = {
   /* 4.113 (Елена 5): и без опоры коленом о коврик или скамью — хирург запрещает упор на колено (stressKneeSupport) */
   kneeOp:{why:ex => typeof stressKneeSupport === 'function' && stressKneeSupport(ex) ? 'опора коленом' : 'поворот корпуса на опорной ноге',
     test:ex => (typeof stressPivot === 'function' && stressPivot(ex) >= STRESS_PIVOT) || (typeof stressKneeSupport === 'function' && stressKneeSupport(ex))},
-  disc:{why:'ударная нагрузка на позвоночник', test:ex => stressIdsOf(ex).includes('landing')}
+  disc:{why:ex => DISC_SKIP[ex.id] || 'ударная нагрузка на позвоночник', test:ex => !!DISC_SKIP[ex.id] || stressIdsOf(ex).includes('landing')}
 };
 
 /* известные отметки в порядке списка; строгая отметка включает обычную */
@@ -17391,11 +17468,45 @@ function ensurePain(s) {
    там же и в tools/health-4119.test.js). */
 const PAIN_TWINS = [['cablekickback', 'glutekick']];
 const painTwins = id => PAIN_TWINS.filter(p => p.includes(id)).flat().filter(x => x !== id);
-/* то же движение, что id: двойники и варианты (без него самого) */
-function painSame(id) {
+/* то же движение с другим снарядом, хватом или постановкой: двойники и варианты по позе манекена (без него самого) */
+function painLike(id) {
   const ex = EXI[id], same = ex && typeof stressSameMove === 'function' ? stressSameMove(ex) : [];
   return [...new Set(painTwins(id).concat(same))].filter(x => x !== id && EXI[x]);
 }
+/* 4.125 (Елена Н1, Галина Ивановна Н1 — «опасно»; решение владельца 09.12.2026): после «Больно» в «Ягодичном мостике с
+   мини-петлёй» единственной заменой и первым упражнением нового плана был «Ягодичный мостик на одной ноге», после «Отжиманий
+   от стены» — отжимания от пола. Теперь вместе с упражнением не подбираются и не предлагаются варианты того же вида движения
+   той же целевой группы, если они тяжелее: «тяжелее» — по данным каталога, без новых порогов:
+   · дальше по лестнице сложности того же движения (PROGRESSIONS, 10-progressions.js: от лёгкого к тяжёлому — отжимания от
+     стены → с руками на возвышении → с колен → от пола; мостик → на одной ноге → со штангой; основание лестниц — ACSM, Ratamess
+     et al. 2009, и NSCA, 2016, см. там же): больше плечо рычага или вес;
+   · выше уровень сложности каталога (lvl);
+   · на одной ноге или руке без снаряда вместо упражнения двумя (вес тела не уменьшить — нагрузка на одну сторону вдвое). Для
+     мостика на одной ноге — Lehecka B.J. et al., Int J Sports Phys Ther 2017, 12(4):543–549 (читал текст, PMC5534144):
+     в обычном мостике на одной ноге (колено 90°) двуглавая мышца бедра — 75 % максимального произвольного сокращения,
+     большая ягодичная — 51 %. С гирей или гантелью в одной руке вес выбирают сами — это не «тяжелее».
+   Вид движения — swapKind (12c-swap.js: рисунок движения, уточнённый для мостов, махов, наклонов), или та же лестница сложности.
+   Легче (раньше по лестнице, ниже уровнем) и другое движение на те же мышцы — можно. Это меняет решение 4.119: мостик на
+   одной ноге и ягодичный мост со штангой после «Больно» в мостике больше не «другое движение». */
+const PAIN_HEAVY = new Map();
+function painHeavier(a, b) {
+  if (!a || !b || a === b) return false;
+  /* та же лестница — то же движение, даже если целевая группа другая (узкие отжимания — трицепс) */
+  const chains = PROGRESSIONS.filter(c => c.includes(a.id) && c.includes(b.id));
+  if (chains.some(c => c.indexOf(b.id) > c.indexOf(a.id))) return true;
+  const ka = typeof swapKind === 'function' ? swapKind(a) : PATTERN[a.id], kb = typeof swapKind === 'function' ? swapKind(b) : PATTERN[b.id];
+  if (a.g !== b.g || !(chains.length || (ka && ka === kb))) return false;
+  return (b.lvl || 1) > (a.lvl || 1) || (!!b.uni && !a.uni && !(b.eq || []).length);
+}
+/* тяжёлые варианты того же движения, что id (и его вариантов с другим снарядом) */
+function painHeavy(id) {
+  if (PAIN_HEAVY.has(id)) return PAIN_HEAVY.get(id);
+  const like = painLike(id), from = [id].concat(like).map(x => EXI[x]).filter(Boolean);
+  const out = EX.filter(b => b.id !== id && !like.includes(b.id) && from.some(a => painHeavier(a, b))).map(b => b.id);
+  PAIN_HEAVY.set(id, out); return out;
+}
+/* то же движение, что id: с другим снарядом, хватом или постановкой — и его тяжёлые варианты (без него самого) */
+function painSame(id) { return [...new Set(painLike(id).concat(EXI[id] ? painHeavy(id) : []))]; }
 /* какое из отмеченных «больно» убирает ex: оно само или упражнение того же движения; null — не убрано */
 function painBy(ex) { const off = ensurePain(S).off; return off.includes(ex.id) ? ex.id : off.find(id => painSame(id).includes(ex.id)) || null; }
 function painOff(ex) { return !!painBy(ex); }
@@ -17407,6 +17518,8 @@ function painMark(id, how, d, to, pending = false) {
   else if (!p.off.includes(id)) p.off.push(id);
   p.log = p.log.filter(x => !(x.d === d && x.id === id)).concat({d, id, how, ...(to && EXI[to] ? {to} : {})}).slice(-PAIN_LOG_MAX);
   saveSettings();
+  /* 4.125 (Елена Н6): список «Убраны, потому что было больно» в параметрах — сразу, а не после перезагрузки страницы */
+  if (typeof document !== 'undefined' && typeof $ === 'function' && $('#j-pain')) renderProtect();
 }
 function painReturn(id) { const p = ensurePain(S); p.off = p.off.filter(x => x !== id); p.pend = p.pend.filter(x => x !== id); saveSettings(); }
 function painFlush() { const p = ensurePain(S); if (!p.pend.length) return false; p.off = [...new Set(p.off.concat(p.pend))]; p.pend = []; saveSettings(); return true; }
@@ -17468,6 +17581,8 @@ function protectHits(ex) {
 }
 /* строгая отметка, правило которой нарушает упражнение (первая) */
 function strictHit(ex) { for (const id of protectOn(S)) if (STRICT[id] && STRICT[id].test(ex)) return id; return null; }
+/* почему строгая отметка id не пускает ex — словами (у «После операции на колене» и «Грыжи диска» причина зависит от упражнения) */
+const strictWhy = (id, ex) => typeof STRICT[id].why === 'function' ? STRICT[id].why(ex) : STRICT[id].why;
 function jointOk(ex) { return !protectHits(ex).length && !strictHit(ex); }
 /* в «Бережно» — и без болгарских выпадов: задняя нога на скамье, равновесие на передней ноге и пик на её колено (Игорь 18;
    в шапке плашки — «сложные упражнения не подбираются») */
@@ -17493,10 +17608,11 @@ function unfitWhy(ex) {
   const hits = protectHits(ex);
   if (hits.length) return `нагружает ${hitsText(hits)}`;
   const strict = strictHit(ex);
-  if (strict) return `${typeof STRICT[strict].why === 'function' ? STRICT[strict].why(ex) : STRICT[strict].why} — ${PROTECT_BY[strict].name.toLowerCase()}`;
+  if (strict) return `${strictWhy(strict, ex)} — ${PROTECT_BY[strict].name.toLowerCase()}`;
   if (kneeDeepBlocked(ex)) return 'глубокий сгиб колена';
   const pain = painBy(ex);
-  if (pain) return pain === ex.id ? 'вы отметили «больно»' : 'то же движение, что «{name}»: вы отметили «больно»'.replace('{name}', exNameHere(EXI[pain]));
+  if (pain) return pain === ex.id ? 'вы отметили «больно»' : painLike(pain).includes(ex.id) ? 'то же движение, что «{name}»: вы отметили «больно»'.replace('{name}', exNameHere(EXI[pain]))
+    : 'то же движение, что «{name}», но тяжелее: вы отметили «больно»'.replace('{name}', exNameHere(EXI[pain]));
   if (typeof healthWhy === 'function' && healthWhy(ex)) return healthWhy(ex);
   if (!gentleOk(ex)) return ex.lvl > 2 ? 'сложный вариант' : HEAVY_SPINE.has(ex.id) ? 'тяжёлая штанга на спину и поясницу' : gentleRear(ex) ? 'равновесие: задняя нога на скамье' : 'ударная или рывковая нагрузка';
   return '';
@@ -17550,21 +17666,24 @@ function protectHeldSay(el, id, holder) { if (!el) return; el.textContent = prot
 /* что добавляют строгие отметки — простыми словами */
 const STRICT_NOTE = {
   kneeOp:'После операции на колене — ещё и без поворотов корпуса на опорной ноге; на дорожке — шагом, без бега. Нагрузку и сроки согласуйте с врачом или реабилитологом.',
-  disc:'При грыже диска — ещё и без прыжков; на дорожке — шагом, без бега. Нагрузку согласуйте с врачом.'
+  disc:'При грыже диска — ещё и без прыжков и без тяги сидя на полу с прямыми ногами; на дорожке — шагом, без бега. Нагрузку согласуйте с врачом.'
 };
 /* убранные «Пропустить → больно»: вернуть в подбор */
 function painListHtml() {
   const off = [...ensurePain(S).off, ...S.pain.pend].filter(id => EXI[id]);
   if (!off.length) return '';
-  /* вместе с ними не подбирается то же движение с другим снарядом (4.119) — сказано, что именно */
-  const same = [...new Set(off.flatMap(painSame))].filter(id => !off.includes(id)).map(id => exNameHere(EXI[id]));
+  /* вместе с ними не подбирается то же движение с другим снарядом (4.119) и его тяжёлые варианты (4.125) — сказано, что именно */
+  const like = [...new Set(off.flatMap(painLike))].filter(id => !off.includes(id)), heavy = [...new Set(off.flatMap(painHeavy))].filter(id => !off.includes(id) && !like.includes(id));
+  const names = list => list.map(id => exNameHere(EXI[id])).join(', ');
   return `<p class="f-note">${'Убраны, потому что было больно:'}</p><div class="chips">${off.map(id => `<button type="button" class="chip on" data-pain-back="${id}" aria-label="${esc('Вернуть в подбор: ' + exNameHere(EXI[id]))}">${esc(exNameHere(EXI[id]))} <span aria-hidden="true">×</span></button>`).join('')}</div>`
-    + (same.length ? `<p class="f-note">${esc('Вместе с ними не подбирается то же движение с другим снарядом или хватом: {names}.'.replace('{names}', same.join(', ')))}</p>` : '');
+    + (like.length ? `<p class="f-note">${esc('Вместе с ними не подбирается то же движение с другим снарядом или хватом: {names}.'.replace('{names}', names(like)))}</p>` : '')
+    + (heavy.length ? `<p class="f-note">${esc('И не подбираются более тяжёлые варианты того же движения: {names}.'.replace('{names}', names(heavy)))}</p>` : '');
 }
 /* строка после «Больно → Убрать из плана»: что ещё не будет подбираться (14-workout-mode.js) */
 function painSameLine(id) {
-  const same = painSame(id).map(x => exNameHere(EXI[x]));
-  return same.length ? 'То же движение тоже не подбирается: {names}.'.replace('{names}', same.join(', ')) : '';
+  const like = painLike(id), heavy = painHeavy(id).filter(x => !like.includes(x)), names = list => list.map(x => exNameHere(EXI[x])).join(', ');
+  return [like.length ? 'То же движение тоже не подбирается: {names}.'.replace('{names}', names(like)) : '',
+    heavy.length ? 'Более тяжёлые варианты этого движения — тоже: {names}.'.replace('{names}', names(heavy)) : ''].filter(Boolean).join(' ');
 }
 
 /* ---------- плашка в плане: дозировка, правило боли, стоп-сигналы, когда к врачу ---------- */
@@ -17623,7 +17742,12 @@ function treadmillWalk(ex) { const on = protectOn(S); return (on.includes('knees
    те же советы с началом «Бережём поясницу»; при «Грыже диска» (она включает «Поясницу») — один совет, вариант грыжи */
 const DISC_TIPS = {
   bandrow:{disc:'При грыже диска: сядьте на возвышение или согните колени, поясница ровная.', lumbar:'Бережём поясницу: сядьте на возвышение или согните колени, поясница ровная.'},
-  legpresshigh:{disc:'При грыже диска: опускайте платформу, пока таз не отрывается от спинки.', lumbar:'Бережём поясницу: опускайте платформу, пока таз не отрывается от спинки.'}
+  legpresshigh:{disc:'При грыже диска: опускайте платформу, пока таз не отрывается от спинки.', lumbar:'Бережём поясницу: опускайте платформу, пока таз не отрывается от спинки.'},
+  /* 4.125 (Елена Н9): «Подъём на носки стоя — гантели по желанию»: у шрагов и прогулки фермера гантели в опущенных руках —
+     метка «осевая нагрузка», а здесь гантели не в позе манекена (по желанию), метки нет. Совет в карточке, а не новая метка:
+     порогов меток не меняем. Основание: давление в диске L4–5 стоя — 0,5 МПа, с 20 кг в руках у тела — 1,1 МПа (Wilke et al. 1999,
+     Spine 24(8):755–762; читал текст: «relaxed standing» 0,5, «holding 20 kg close to the body» 1,1) */
+  calfraise:{disc:'При грыже диска: без гантелей или сидя — вес в руках давит на позвоночник сверху.', lumbar:'Бережём поясницу: без гантелей или сидя — вес в руках давит на позвоночник сверху.'}
 };
 function discTip(ex) {
   const t = ex && DISC_TIPS[ex.id]; if (!t) return '';
@@ -18205,6 +18329,9 @@ function firstRunApply(A = {}, s = S) {
   ensureProtect(s); ensureDur(s); ensureHealth(s);
   /* ответы о здоровье заново — «Врач разрешил тренировки» снимается, если они изменились (11l-health.js: medHold) */
   if (s.medOk !== undefined && s.medOk !== s.health.join(',')) delete s.medOk;
+  /* 4.125: возраст и предел пульса от врача из первых вопросов (frHrHtml) — в настройки пульса (одно значение с параметрами) */
+  if (typeof Heart !== 'undefined' && (A.age !== undefined || A.lim !== undefined))
+    Heart.setPrefs({...(A.age !== undefined ? {age:A.age} : {}), ...(A.lim !== undefined ? {lim:A.lim} : {})});
   return s;
 }
 
@@ -18237,6 +18364,8 @@ function frDraftLoad() {
   if (LEVELS[a.level]) A.level = a.level;
   if (list(a.protect)) A.protect = list(a.protect).filter(id => PROTECT_BY[id]);
   if (list(a.health)) A.health = list(a.health).filter(id => HEALTH_BY[id]);
+  /* возраст и предел пульса (4.125) — числа в своих пределах или null (поле очищено) */
+  for (const [k, R] of [['age', HR_AGE], ['lim', HR_LIM]]) if (a[k] === null || (Number.isInteger(a[k]) && a[k] >= R.min && a[k] <= R.max)) A[k] = a[k];
   FR.A = A;
   /* шаг — не дальше первого вопроса без ответа */
   const steps = frSteps(), want = steps.indexOf(o.step), open = !A.place ? 0 : !A.goal ? steps.indexOf('goal') : steps.length - 1;
@@ -18272,7 +18401,7 @@ const FR_STEP = {
           `<div class="fr-seg">${Object.entries(DURATIONS).map(([k, d]) => `<button type="button" data-fr-dur="${k}"${frPressed(dur === k)}><b>${d.name}</b><small>${d.hint}</small></button>`).join('')}</div>`,
           'Без разминки и заминки — на них ещё 10–15 минут.')
         + frQ('fr-q-lvl', 'Ваш опыт', `<div class="fr-opts">${Object.entries(LEVELS).map(([k, l]) => frOpt(`data-fr-level="${k}"`, level === k, l.ask, l.about)).join('')}</div>`)
-        + frMarksHtml(FR.A, FR.fold);
+        + frMarksHtml(FR.A, FR.fold, '', true);
     }}
 };
 /* вопрос последнего шага: заголовок, варианты, пояснение под ними */
@@ -18296,7 +18425,27 @@ function frMarksSum(kind, A, over = '') {
   const gentle = kind === 'health' || ids.some(id => PROTECT_BY[id].base);
   return `${'Отмечено:'} ${names}${gentle ? '. ' + (over ? frGoalAskLine(over) : 'План будет бережным.') : ''}`;
 }
-function frMarksHtml(A = {}, open = {}, over = '') {
+/* 4.125 (Михаил Аркадьевич Н3; решение владельца 09.12.2026): при отметке «давление или сердце» или «боль в груди» (HEALTH_AGE_ASK)
+   в первых вопросах — сразу возраст и предел пульса от врача: без возраста при пульсе 185 предупреждения не было (порог для
+   любого взрослого — 195), а поле возраста было только в развёрнутых параметрах. Оба поля по желанию, те же значения, что в
+   параметрах и в настройке отдыха (firstRunApply → Heart.setPrefs). Только в окне первых вопросов (hr), не в окне плана по ссылке */
+const frHrOn = A => (A.health || []).some(id => typeof HEALTH_AGE_ASK !== 'undefined' && HEALTH_AGE_ASK.includes(id));
+function frHrHtml(A) {
+  const v = k => A[k] !== undefined ? A[k] : typeof Heart !== 'undefined' ? (k === 'age' ? Heart.age() : Heart.lim()) : null;
+  const field = (id, label, unit, val, note) => `<label class="h-age" for="${id}"><span>${label}</span><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="${note}" value="${val ? String(val) : ''}"><span>${unit}</span></label>`;
+  return `<div class="fr-hr" id="fr-hr"${frHrOn(A) ? '' : ' hidden'}>${field('fr-age', 'Возраст', 'лет', v('age'), 'fr-hr-note')}${field('fr-lim', 'Предел пульса от врача', 'уд/мин', v('lim'), 'fr-hr-note')}`
+    + `<p class="fr-note" id="fr-hr-note">${'Вы отметили давление, болезни сердца или боль в груди. Возраст — тогда предупреждение о слишком высоком пульсе будет по вашему возрасту. Если врач назвал верхний предел пульса, впишите и его: предупреждение будет по нему. Оба поля — по желанию.'}</p></div>`;
+}
+/* ввод в поля возраста и предела: число в пределах — в ответы, пусто — null (снять), иначе — пометка ошибки, ответ прежний */
+function frHrInput(inp, A) {
+  const k = inp.id === 'fr-age' ? 'age' : inp.id === 'fr-lim' ? 'lim' : null; if (!k) return false;
+  const R = k === 'age' ? HR_AGE : HR_LIM, s = inp.value.trim(), n = Number(s);
+  if (!s) { A[k] = null; inp.removeAttribute('aria-invalid'); }
+  else if (Number.isInteger(n) && n >= R.min && n <= R.max) { A[k] = n; inp.removeAttribute('aria-invalid'); }
+  else inp.setAttribute('aria-invalid', 'true');
+  return true;
+}
+function frMarksHtml(A = {}, open = {}, over = '', hr = false) {
   const on = new Set(A.protect || []), hl = new Set(A.health || []);
   const fold = (kind, inner, note) => { const m = FR_MARKS[kind], o = !!open[kind];
     return `<section class="fr-q fr-fq" role="group" aria-labelledby="${m.q}"><h3 class="fr-fh"><button type="button" class="fr-fold" data-fr-fold="${kind}" aria-expanded="${o}" aria-controls="fr-fp-${kind}"><span class="fr-fold-t"><span id="${m.q}">${m.title}</span> <em>${'Необязательно'}</em></span><small class="fr-fold-s" id="fr-fs-${kind}">${esc(frMarksSum(kind, A, over))}</small>${chev}</button></h3>`
@@ -18304,7 +18453,7 @@ function frMarksHtml(A = {}, open = {}, over = '') {
   return `<div class="fr-marks">` + fold('joint', `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
       (over ? 'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска перед добавлением спросим, разрешил ли врач нагрузку этого плана.'
         : 'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.') + '<span class="fr-held" id="fr-held" role="status"></span>')
-    + fold('health', `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${hl.has(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${hl.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>`,
+    + fold('health', `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${hl.has(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${hl.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>${hr ? frHrHtml(A) : ''}`,
       over ? 'Если что-то из этого про вас — сначала посоветуйтесь с врачом. Перед добавлением спросим, разрешил ли врач нагрузку этого плана; над планом — что важно. Ответы остаются только на этом устройстве.'
         : 'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.') + `</div>`;
 }
@@ -18332,6 +18481,8 @@ function frMarksTap(t, A, open, root) {
     const id = t.dataset.frHealth, list = A.health || [], on = !list.includes(id);
     A.health = on ? list.concat(id) : list.filter(x => x !== id);
     t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on));
+    /* возраст и предел пульса — при давлении, сердце, боли в груди (только в первых вопросах: там есть #fr-hr) */
+    const hr = root.querySelector('#fr-hr'); if (hr) hr.hidden = !frHrOn(A);
   } else return false;
   const over = root && root.id === 'plan-in' && typeof planInGoalNames === 'function' ? planInGoalNames() : '';
   for (const k of Object.keys(FR_MARKS)) { const s = root.querySelector('#fr-fs-' + k); if (s) s.textContent = frMarksSum(k, A, over); }
@@ -18517,6 +18668,8 @@ function setupFirstRun() {
     /* «Что беречь» и «Здоровье»: раскрыть, отметить (frMarksTap) */
     if (frMarksTap(t, A, FR.fold, d)) frDraftSave();
   });
+  /* возраст и предел пульса (4.125, frHrHtml) — по мере ввода */
+  d.addEventListener('input', e => { if (e.target && frHrInput(e.target, FR.A)) frDraftSave(); });
   /* «Пройти вопросы заново» — внизу параметров */
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#fr-again, [data-fr-answer]'); if (!t) return; FR.from = t; firstRunAgain(); });
   /* Esc и системная «Назад» там, где она закрывает окно (Chrome на Android), — на предыдущий шаг; с первого — пропустить */
@@ -18592,6 +18745,32 @@ function breathCaveat(ex) {
   if (!hold && !heavy && !over && !down) return '';
   return down ? BREATH_MED + ' ' + HEAD_DOWN_MED : BREATH_MED;
 }
+/* ---------- дыхание на экране тренировки при давлении, сердце, беременности ----------
+   4.125 (Михаил Аркадьевич Н2, «опасно»): на экране тренировки («Как начать и что контролировать») к приседу и жиму штанги
+   стояло «Вдох и задержка на опускании…», а оговорка плана (breathCaveat) туда не попадала — человек с давлением под штангой
+   видел только совет задержать дыхание. Теперь при отметках «давление или сердце» и «беременность» (глаукомы среди отметок
+   нет) у тех же упражнений, где в плане есть оговорка, вместо своей строки о дыхании — дыхание без задержки, а под названием
+   упражнения — короткая строка на виду (BREATH_SAFE). Что прочитано:
+   · Williams M.A. et al., «Resistance Exercise in Individuals With and Without Cardiovascular Disease: 2007 Update», Circulation
+     2007, 116:572–584 (читал текст на ahajournals.org, 4.125): таблица 4 — «avoiding breathholding and straining (Valsalva
+     maneuver) by exhaling during the contraction or exertion phase of the lift and inhaling during the relaxation phase»;
+     раздел о безопасности — «correct breathing technique and avoidance of the Valsalva manuever»;
+   · MacDougall J.D. et al., J Appl Physiol 1985, 58(3):785–790 (аннотация, experts.mcmaster.ca, 4.125): жим ногами двумя
+     ногами — в среднем 320/250 мм рт. ст., у одного — выше 480/350; давление во рту 30–50 мм рт. ст. при максимальном подъёме —
+     часть подъёма давления дала проба Вальсальвы;
+   · беременность — Mottola et al. 2019 (см. шапку оговорки): при дурноте от натуживания — не задерживать дыхание.
+   В плане при этих отметках и цели «Сила» или «Масса» строка о дыхании — на виду в плашке «Здоровье», а не под «Подробнее»
+   (healthHtml). Проверки — tools/safety-4125a.test.js, tools/ui-check-4125a.mjs */
+const HEALTH_NO_HOLD = ['heart', 'pregnant'];
+const BREATH_SAFE = 'Выдох на усилии, без задержки дыхания.';
+const breathNoHold = () => ensureHealth(S).filter(id => HEALTH_NO_HOLD.includes(id));
+/* {cue — строка «Дыхание» на экране тренировки, tip — строка на виду под названием (пусто — не нужна)} */
+function breathHere(ex) {
+  const marks = breathNoHold();
+  if (!marks.length || !breathCaveat(ex)) return {cue:ex.breath || '', tip:''};
+  const what = marks.map(id => HEALTH_BY[id].name.toLowerCase()).join('; ');
+  return {cue:'Выдох на усилии, вдох на обратном движении. Не задерживайте дыхание и не натуживайтесь — вы отметили: {marks}.'.replace('{marks}', what), tip:BREATH_SAFE};
+}
 
 /* При отмеченных давлении или сердце, боли в груди, головокружениях и беременности упражнения вниз головой не подбираются
    (давление в глазу в положении вниз головой — с 17 до 28–29 мм рт. ст., Jasien et al. 2015; при головокружении — риск
@@ -18610,7 +18789,24 @@ const HEALTH_NO_HEAD_DOWN = ['heart', 'chest', 'dizzy', 'pregnant'];
    и когда он случается при занятии с высоким риском (вождение, работа с машинами, полёт, спортивные соревнования); при
    предвестниках — сразу сесть или лечь и напрячь мышцы ног (раздел 5.2.1). Прямо о силовых упражнениях на одной ноге там
    ничего нет: правило по аналогии с уже убранными упражнениями вниз головой (чтобы не упасть, вставая): с весом в руках
-   на одной ноге быстро сесть нельзя, а падение со снарядом — травма. Почему не подходит — словами, для замен и списков. */
+   на одной ноге быстро сесть нельзя, а падение со снарядом — травма. Почему не подходит — словами, для замен и списков.
+   4.125 (Михаил Аркадьевич Н1: беременной и при обмороках после «Врач разрешил» в «Силе», «Массе», «Рельефе» подбиралось
+   выкатывание ролика с колен, хотя плашка обещает «упражнения, в которых можно упасть вперёд, не подбираются»). Правила здесь
+   не смотрят на цель: они действуют при любой цели и после «Врач разрешил» (fitsBody — подбор, «Другой вариант», замены,
+   свой план); в «Бережно» ролик и раньше не попадал только потому, что он третьего уровня. Теперь:
+   · ролик под руками (stressRollFall, 09f-joint-stress.js) — при беременности и при головокружениях: «можно упасть вперёд»;
+   · при беременности — и подъём ног или коленей в висе (вис, stressHang, и целевая группа — пресс): тело раскачивается на
+     турнике, хват слабеет, соскок — падение с высоты перекладины; ролик и подъём коленей в висе — упражнения с самой сильной
+     работой прямой и косых мышц живота (Escamilla R.F. et al., Phys Ther 2006, 86(5):656–671 — аннотация: «rectus abdominis,
+     internal oblique… EMG activity were highest for the Power Wheel (pike, knee-up, and roll-out), hanging knee-up with
+     straps…»). Подтягивания и вис на перекладине не трогаем (вопрос владельцу — в заметках ревью 4.125);
+   · при беременности — снаряд на животе (stressBellyLoad): ягодичный мост со штангой. Основание: ACOG Committee Opinion 804
+     (2020) среди того, чего избегать при беременности, называет занятия с риском падения и с риском травмы живота — по таблице 4
+     систематического обзора Rudin L.R. et al., «Professional Exercise Recommendations for Healthy Women Who Are Pregnant»,
+     Women's Health Reports 2021, 2(1):400–412 (читал текст на PMC; сам текст ACOG снова не открылся — acog.org и
+     journals.lww.com без доступа); Канадское руководство 2019 (Mottola et al., BJSM 2018; читал текст, 4.125): «Women are
+     recommended to avoid activities which involve physical contact or danger of falling» — они «may increase the risk of fetal
+     trauma». Замены остаются: ягодичный мостик, мостик с мини-петлёй, подъём ног лёжа, «мёртвый жук». */
 function healthWhy(ex) {
   const h = ensureHealth(S);
   if ((S.goal === 'gentle' || h.some(id => HEALTH_NO_HEAD_DOWN.includes(id))) && headDown(ex)) return 'положение вниз головой';
@@ -18620,11 +18816,13 @@ function healthWhy(ex) {
     if (stressJump(ex)) return 'беременность: прыжки';
     if (stressBalanceLoaded(ex)) return 'беременность: равновесие с весом';
     if (stressBallistic(ex)) return 'беременность: гиря разгоняется у живота';
-    if (stressFallCatch(ex)) return 'беременность: можно упасть вперёд';
+    if (stressFallCatch(ex) || stressRollFall(ex)) return 'беременность: можно упасть вперёд';
+    if (stressHang(ex) && ex.g === 'abs') return 'беременность: вис с подъёмом ног';
+    if (stressBellyLoad(ex)) return 'беременность: снаряд лежит на животе';
   }
   if (h.includes('dizzy')) {
     if (stressBalanceLoaded(ex)) return 'головокружения: равновесие с весом';
-    if (stressFallCatch(ex)) return 'головокружения: можно упасть вперёд';
+    if (stressFallCatch(ex) || stressRollFall(ex)) return 'головокружения: можно упасть вперёд';
   }
   return '';
 }
@@ -18645,6 +18843,9 @@ function goalOverLine() {
    спрашиваем (решение владельца). */
 /* что не подбирается — одной строкой (4.119: добавлены гиря у живота и падение вперёд) */
 const PREG_OUT = 'Не подбираются упражнения лёжа на животе, прыжки, упражнения на равновесие с весом, махи, взятие и рывок гири и упражнения, в которых можно упасть вперёд.';
+/* 4.125 (Михаил Аркадьевич Н1; основание — у healthWhy): ролик для пресса — уже в «можно упасть вперёд»; вис с подъёмом ног и
+   снаряд на животе — отдельной строкой рядом (в «Подробнее», как PREG_OUT) */
+const PREG_OUT2 = 'Подъём ног или коленей в висе и ягодичный мост со штангой тоже не подбираются: с перекладины можно сорваться, а гриф лежит на животе.';
 /* головокружения и обмороки (4.119; основание — у healthWhy): что не подбирается и что делать при дурноте — ESC 2018, раздел 5.2.1 */
 /* 4.122: две строки — что делать при дурноте (на виду, healthKeep) и что не подбирается (в «Подробнее»): строка о сахаре на виду
    (решение координатора) отодвинула при шрифте 200 % первую карточку за 7 экранов (7,5) — слова те же, ничего не убрано */
@@ -18703,10 +18904,37 @@ const PREG_STOP = 'Сразу прекратите занятие и обрат�
 const MEDS_SUGAR = 'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.';
 const MEDS_HEAT = 'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду до, во время и после занятия; если питьё ограничено — спросите врача, сколько пить в дни тренировок и в жару.';
 const MEDS_BP = 'Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага.';
+/* 4.125 (Михаил Аркадьевич Н6): при отметке «давление или сердце» — в какой день без тяжёлых нагрузок. 2020 ESC Guidelines on
+   sports cardiology and exercise in patients with cardiovascular disease (Pelliccia A. et al., Eur Heart J 2021, 42(1):17–96;
+   читал текст, PDF documentserver.uhasselt.be, 4.125): раздел 4.2.3 — «If arterial hypertension is poorly controlled (resting
+   SBP > 160 mmHg), a maximal exercise test should be postponed until the BP is controlled»; таблица рекомендаций раздела 4.3.3
+   (класс III, уровень C) — «In individuals with uncontrolled hypertension (SBP>160 mmHg) high-intensity exercise is not
+   recommended until blood pressure has been controlled». Поэтому — «тяжёлые и интенсивные нагрузки», а не «любые занятия»:
+   лёгкая нагрузка в такой день источником не запрещена. Строка — в «Подробнее» (тема «давление» на кнопке), рядом со строками о
+   воде и заминке: так её ждал и тестер («плашка „Здоровье“ и „Подробнее“»); на виду она отодвигала первую карточку при шрифте
+   200 % за 7 экранов (tools/ui-check-4122b.mjs) */
+const BP_DAY = 'Если верхнее давление в покое выше 160, тяжёлые и интенсивные нагрузки не рекомендуются, пока врач не подберёт лечение: в такой день — только лёгкая нагрузка.';
+/* 4.125 (Михаил Аркадьевич Н7): при «Лекарствах» — признаки низкого сахара и что делать, и «проверьте сахар до занятия».
+   Что прочитано (4.125): ADA, Colberg S.R. et al., «Physical Activity/Exercise and Diabetes», Diabetes Care 2016, 39(11):2065–2079
+   (текст на PMC) — гипогликемия от занятий бывает у получающих инсулин или стимуляторы его выделения; «blood glucose
+   concentrations should always be checked prior to exercise» (о диабете 1 типа), таблица 4 — «Check blood glucose before and
+   after exercise; treat hypoglycemia with glucose» (о бета-блокаторах); признаки — MedlinePlus, «Low blood sugar — self-care»
+   (medlineplus.gov/ency/patientinstructions/000085.htm): «Shaking», «Sweating», «Hunger», «Trouble thinking clearly», «Fast or
+   pounding heartbeat»; «When you exercise, check your blood sugar levels»; NIDDK, «Low Blood Glucose (Hypoglycemia)»: дрожь,
+   голод, спутанность, учащённое сердцебиение; «Eat or drink 15 to 20 grams of glucose or carbohydrates right away», «check your
+   blood glucose before, during, and after physical activity». Строка — сразу под строкой о сахаре, на виду (healthDay), с красной
+   чертой, как стоп-сигналы; абзац стоп-сигналов сердца — прежний слово в слово (tools/clarity-4122.test.js, tools/look-4123a.test.js).
+   Отдельной отметки «Диабет» нет (решение координатора: вопрос владельцу — в заметках ревью 4.125) */
+const MEDS_HYPO = 'Проверьте сахар до занятия. Низкий сахар — это дрожь, пот, сердцебиение, внезапный голод, спутанность: остановитесь, съешьте быстрые углеводы и проверьте сахар.';
+/* 4.125 (Михаил Аркадьевич Н5): та же строка о заминке — на экране «Тренировка завершена» при отметках «давление или сердце» и
+   «Лекарства»: после силовой нагрузки давление снижается, у тех, кто принимает альфа-блокаторы, блокаторы кальциевых каналов и
+   сосудорасширяющие, резкая остановка может уронить его сильно (ACSM, Pescatello et al. 2004 — см. выше); напоминание нужно в
+   ту минуту, когда человек заканчивает. Слова — те же, что в плане (MEDS_BP) */
+function finishCoolLine() { return ensureHealth(S).some(id => id === 'heart' || id === 'meds') ? MEDS_BP : ''; }
 const HEALTH_TIPS = {
-  heart:[MEDS_HEAT, MEDS_BP],
-  meds:[MEDS_SUGAR, MEDS_HEAT, MEDS_BP],
-  pregnant:[PREG_OUT, 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_DR],
+  heart:[MEDS_HEAT, MEDS_BP, BP_DAY],
+  meds:[MEDS_SUGAR, MEDS_HYPO, MEDS_HEAT, MEDS_BP],
+  pregnant:[PREG_OUT, PREG_OUT2, 'Если лёжа на спине становится нехорошо, выполняйте упражнение сидя или на боку.', PREG_DR],
   dizzy:[DIZZY_ACT, DIZZY_OUT],
   surgery:'После операции или травмы нагрузку и сроки согласуйте с врачом или реабилитологом; в «Что беречь?» отметьте, что восстанавливается.'
 };
@@ -18735,11 +18963,17 @@ let healthMore = false;
 function healthTopic(t) {
   if (t === BREATH_MED || t === PREG_BREATH) return 'дыхание';
   if (t === PULSE_MED) return 'пульс';
-  if (t === MEDS_SUGAR || t === MEDS_HEAT || t === MEDS_BP) return 'лекарства';
+  if (t === MEDS_SUGAR || t === MEDS_HEAT || t === MEDS_BP || t === MEDS_HYPO) return 'лекарства';
+  if (t === BP_DAY) return 'давление';
   return HEALTH_TIPS.pregnant.includes(t) ? 'беременность' : '';
 }
 /* строки, которые видны всегда: стоп-сигналы, «согласуйте с врачом», что делать при дурноте и при падении сахара */
 const healthKeep = t => t === HEART_STOP || t === PREG_STOP || t === PREG_DOC || t === HEALTH_TIPS.surgery || t === DIZZY_ACT || t === MEDS_SUGAR;
+/* 4.125: признаки низкого сахара (MEDS_HYPO) — на виду, когда заниматься можно; пока над планом «До осмотра врача не тренируйтесь»
+   (medHold: боль в груди, обмороки), занятий нет — строка в «Подробнее»: иначе при шрифте 200 % первая карточка уходила за 7 экранов
+   (давление, лекарства и обмороки — 7,4 вместо 6,9, tools/ui-check-4122b.mjs). После «Врач осмотрел и разрешил» — снова на виду
+   (6,96 экрана при тех же отметках) */
+const healthDay = t => t === MEDS_HYPO;
 /* 4.123 (Тимур 5; решение по плану 4.118): стоп-сигналы — первым абзацем сразу под заголовком плашки, до «Вы отметили…»; затем
    отмеченное и «спросите врача», остальное, что на виду, и «Подробнее». Слова прежние — меняется только порядок. Плашка — на жёлтых
    токенах --warn-bg / --warn-ink, абзац стоп-сигналов — с красной чертой слева (красный — только опасное: 29-gentle.css) */
@@ -18752,13 +18986,15 @@ function healthHtml() {
   /* стоп-сигналы (последний элемент tips) — первым абзацем плашки (4.123); при беременности — общий абзац с её признаками (PREG_STOP) */
   const tips = [preg && !list.includes('heart') ? PREG_BREATH : BREATH_MED].concat(list.some(id => PULSE_MED_MARKS.includes(id)) ? [PULSE_MED] : [], preg && hold ? [PREG_DOC] : [],
     [...new Set(list.filter(id => HEALTH_TIPS[id]).flatMap(id => HEALTH_TIPS[id]))], preg ? PREG_STOP : HEART_STOP);
-  const stop = tips.find(healthStop), keep = tips.filter(t => healthKeep(t) && !healthStop(t)), more = tips.filter(t => !healthKeep(t)), age = healthAgeAsk();
+  /* 4.125 (Михаил Аркадьевич Н2): цель «Сила» или «Масса» при давлении, сердце или беременности — строка о дыхании на виду */
+  const breathOn = ['strength', 'mass'].includes(S.goal) && breathNoHold().length > 0, shown = t => healthKeep(t) || (!hold && healthDay(t)) || (breathOn && (t === BREATH_MED || t === PREG_BREATH));
+  const stop = tips.find(healthStop), keep = tips.filter(t => shown(t) && !healthStop(t)), more = tips.filter(t => !shown(t)), age = healthAgeAsk();
   const topics = [...new Set(more.map(healthTopic).filter(Boolean).concat(age ? ['возраст'] : []))];
   return `<details class="health-box"${ensureFold(S).health ? '' : ' open'}><summary>Здоровье: сначала посоветуйтесь с врачом</summary>
     <p class="hb-stop">${esc(stop)}</p>
     <p><b>Вы отметили:</b> ${esc(list.map(id => HEALTH_BY[id].name.toLowerCase()).join('; '))}. ${hold ? 'До осмотра врача не тренируйтесь.' : preg ? PREG_DOC : 'Спросите врача, какая нагрузка вам подходит.'}${S.goal === 'gentle' ? '' : ' ' + goalOverLine()}</p>
     ${medHoldIds().length && !medHold() ? `<p>${esc(MED_OK_LINE)}</p>` : ''}
-    ${keep.length ? `<ul class="hb-keep">${keep.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    ${keep.length ? `<ul class="hb-keep">${keep.map(t => `<li${t === MEDS_HYPO ? ' class="hb-stop-li"' : ''}>${esc(t)}</li>`).join('')}</ul>` : ''}
     <details class="hb-more"${healthMore ? ' open' : ''}><summary>${topics.length ? 'Подробнее: {what}'.replace('{what}', topics.join(', ')) : 'Подробнее'}</summary>
     ${S.goal === 'gentle' ? `<p>${'Пока выбрана цель «Бережно» — лёгкий вес, медленно.'}</p>` : ''}${age ? `<p class="health-age">${esc(AGE_ASK_LINE)}</p>` : ''}${more.length ? `<ul>${more.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
     <p class="gentle-warn">Ответы хранятся только на этом устройстве. Изменить их можно в параметрах, в разделе «Здоровье».</p></details></details>`;
@@ -18769,8 +19005,8 @@ function healthHtml() {
    снимало «Бережно» у человека с давлением или после операции на колене — и сразу 4 × 3–5 при 81–88 %. Не запрещать:
    один переспрос «Врач разрешил такую нагрузку?» на каждую смену цели кнопкой в параметрах (с «Бережно» или между
    другими целями) и строка в плашке «Здоровье» (healthHtml) или «Бережный режим» (gentleHtml), пока цель не «Бережно».
-   Переспрос — в параметрах под кнопками цели: фокус на «Да, врач разрешил», вопрос — его описание (aria-describedby),
-   Esc и «Отмена» — цель прежняя, фокус на её кнопке. Цель, пришедшая со своим планом, копией или ссылкой, переспроса
+   Переспрос — в параметрах под кнопками цели: фокус на «Нет — оставить …» (4.125: она главная, «Да, врач разрешил» — рамкой),
+   вопрос — описание обеих кнопок (aria-describedby), Esc и «Нет» — цель прежняя, фокус на её кнопке. Цель, пришедшая со своим планом, копией или ссылкой, переспроса
    не вызывает — о ней говорит строка в плашке. */
 let goalAsk = null; /* {to: цель, которую выбрали} */
 /* что отмечено — для переспроса: «давление или болезни сердца; после операции на колене». add — отметки, которых ещё нет
@@ -18788,17 +19024,21 @@ function goalAskText(goals, marks) {
   const head = G.length === 1 ? 'Цель «{goal}» — {about}'.replace('{goal}', G[0].name).replace('{about}', lowFirst(G[0].about)) : 'Цели планов: {goals}.'.replace('{goals}', G.map(g => `«${g.name}»`).join(', '));
   return head + ' ' + 'Вы отметили: {marks}.'.replace('{marks}', marks.join('; '));
 }
+/* 4.125 (Михаил Аркадьевич Н4, вопрос 4.123 Б; решение владельца 09.12.2026): главная кнопка — безопасный ответ «Нет — оставить
+   «Бережно»» (или ту цель, что выбрана сейчас), на ней фокус; «Да, врач разрешил — «…»» — рамкой. Было: крупная синяя «Да» и
+   маленькая «Отмена» — «нажми и иди дальше», а пожилые нажимают главную кнопку не читая */
+const askNoLabel = goal => 'Нет — оставить «{goal}»'.replace('{goal}', GOALS[goal] ? GOALS[goal].name : GOALS.gentle.name);
 function goalAskHtml() {
   if (!goalAsk || !GOALS[goalAsk.to]) return '';
   const G = GOALS[goalAsk.to];
   return `<p id="goal-ask-q"><b>${'Врач разрешил такую нагрузку?'}</b> ${esc(goalAskText([goalAsk.to], goalAskMarks()))}</p>
-    <div class="goal-ask-b"><button type="button" class="btn" data-goal-ok="${goalAsk.to}" aria-describedby="goal-ask-q">${esc('Да, врач разрешил — «{goal}»'.replace('{goal}', G.name))}</button><button type="button" class="btn btn-2" data-goal-no="1">${'Отмена'}</button></div>`;
+    <div class="goal-ask-b"><button type="button" class="btn" data-goal-no="1" aria-describedby="goal-ask-q">${esc(askNoLabel(S.goal))}</button><button type="button" class="btn btn-2" data-goal-ok="${goalAsk.to}" aria-describedby="goal-ask-q">${esc('Да, врач разрешил — «{goal}»'.replace('{goal}', G.name))}</button></div>`;
 }
 function renderGoalAsk() {
   const box = $('#goal-ask'); if (!box) return;
   box.innerHTML = goalAskHtml(); box.hidden = !goalAsk;
 }
-function goalAskOpen(to) { goalAsk = {to}; renderGoalAsk(); const b = $('#goal-ask [data-goal-ok]'); if (b) b.focus(); }
+function goalAskOpen(to) { goalAsk = {to}; renderGoalAsk(); const b = $('#goal-ask [data-goal-no]'); if (b) b.focus(); }
 function goalAskClose(focusGoal = true) {
   goalAsk = null; renderGoalAsk();
   if (focusGoal) { const b = $(`#f-goal [data-v="${S.goal}"]`); if (b) b.focus(); }
@@ -18822,13 +19062,15 @@ if (typeof document !== 'undefined' && document.addEventListener) {
    «Грыжа диска») и при отметках «Здоровье» — здешних, из окна плана или из копии — сначала тот же вопрос: «Да, врач
    разрешил» — цель как в плане или копии, «Отмена» — цель «Бережно» (план добавится, планы и настройки возьмутся из копии).
    Окно ссылки — без «План будет бережным», пока это не так (11k-first-run.js: frMarksSum, frMarksHtml). */
-const ASK_GENTLE_PLAN = 'Если нет — «Отмена»: план добавится, а цель будет «Бережно».';
-const ASK_GENTLE_COPY = 'Если нет — «Отмена»: планы и настройки возьмутся из копии, а цель будет «Бережно».';
-function askBlockHtml(id, goals, marks, note, okAttr, noAttr) {
+/* 4.125 (п. 5): слова — под новые кнопки; «Нет» по ссылке — план с нагрузкой «Бережно» (planInGoalApply), а не только надпись */
+const ASK_GENTLE_PLAN = 'Если врач не разрешал или вы не уверены — «Нет»: план добавится с нагрузкой «Бережно» (лёгкий вес, 12–15 повторов) и вашим уровнем.';
+const ASK_GENTLE_COPY = 'Если врач не разрешал или вы не уверены — «Нет»: планы и настройки возьмутся из копии, а цель будет «Бережно».';
+const ASK_NO_PLAN = 'Нет — добавить как «Бережно»', ASK_NO_COPY = 'Нет — восстановить с «Бережно»';
+function askBlockHtml(id, goals, marks, note, okAttr, noAttr, noLabel) {
   const G = goals.map(g => GOALS[g]).filter(Boolean);
   const ok = G.length === 1 ? 'Да, врач разрешил — «{goal}»'.replace('{goal}', G[0].name) : 'Да, врач разрешил';
   return `<div class="goal-ask" id="${id}" role="group" aria-labelledby="${id}-h"><p id="${id}-q"><b id="${id}-h">${'Врач разрешил такую нагрузку?'}</b> ${esc(goalAskText(goals, marks))} ${esc(note)}</p>
-    <div class="goal-ask-b"><button type="button" class="btn" ${okAttr} aria-describedby="${id}-q">${esc(ok)}</button><button type="button" class="btn btn-2" ${noAttr}>${'Отмена'}</button></div></div>`;
+    <div class="goal-ask-b"><button type="button" class="btn" ${noAttr} aria-describedby="${id}-q">${esc(noLabel)}</button><button type="button" class="btn btn-2" ${okAttr} aria-describedby="${id}-q">${esc(ok)}</button></div></div>`;
 }
 /* план по ссылке или из файла: цели выбранных планов, которые не «Бережно» (план без цели берёт цель параметров — её
    человек уже выбрал сам) и отметки — здешние и отмеченные в окне при первом запуске */
@@ -18838,8 +19080,28 @@ function planInGoalNeed(pick, marksAdd = planInFirstMarks()) {
   const marks = goals.length ? goalAskMarks(marksAdd) : [];
   return goals.length && marks.length ? {goals, marks} : null;
 }
-/* ответ: 'gentle' — у этих планов цель «Бережно»; 'ok' — как в плане */
-function planInGoalApply(pick, answer) { if (answer === 'gentle') for (const p of pick) if (p.goal && p.goal !== 'gentle') p.goal = 'gentle'; return pick; }
+/* ответ: 'gentle' — у этих планов цель «Бережно»; 'ok' — как в плане.
+   4.125 (Елена Н2 — «опасно»): «Отмена» меняла только цель — в карточках оставались «4 × 3–5, отдых 3 мин» и «3 × 6–8, темп 1/2 с»
+   под «БЕРЕЖНО» и уровень автора («ОПЫТНЫЙ»): подходы, повторы, отдых и темп в ссылке записаны явно (exportItem, 11e-plan-files.js),
+   а свой план берёт их поверх цели (customRx). Теперь «Нет» пересобирает нагрузку под «Бережно», как «Взять из копии» с «Нет»
+   (там план собирается заново по цели): у упражнений снимаются подходы, повторы, отдых, темп и вес по плану (вес автора — для его
+   повторов), уровень — получателя, неделя цикла — его же. Упражнения, заметки и пары суперсета — как у автора */
+const PLAN_DOSE = ['sets', 'reps', 'rest', 'tempo', 'kg', 'ku'];
+function planInGoalApply(pick, answer, level = planInLevel()) {
+  if (answer !== 'gentle') return pick;
+  for (const p of pick) {
+    if (!p.goal || p.goal === 'gentle') continue;
+    p.goal = 'gentle'; p.level = level; delete p.week;
+    for (const list of [p.items, p.all]) if (Array.isArray(list)) for (const it of list) for (const k of PLAN_DOSE) delete it[k];
+  }
+  return pick;
+}
+/* уровень получателя: свой, в обычном плане (пока открыт свой план — тот, что для обычных планов, S.gen); первый запуск по ссылке —
+   уровень, с которым его примут первые вопросы (firstRunApply: «Новичок») */
+function planInLevel() {
+  if (typeof planInFirst === 'function' && planInFirst()) return LEVELS[FR.A.level] ? FR.A.level : FIRST_DEFAULTS.level;
+  const v = S.mode === 'custom' && S.gen && LEVELS[S.gen.level] ? S.gen.level : S.level; return LEVELS[v] ? v : 'beg';
+}
 /* «Добавить в свои планы» (11e-plan-files.js): нужен вопрос — он появляется вместо кнопок окна, и добавления пока нет (true).
    Ответили — то же нажатие ещё раз, с ответом */
 function planInGoalAsk(pick) {
@@ -18849,8 +19111,8 @@ function planInGoalAsk(pick) {
   const btns = document.querySelector('#plan-in .gear-btns'); if (!btns) return false;
   const old = document.querySelector('#pi-goal-ask'); if (old) old.remove();
   btns.hidden = true;
-  btns.insertAdjacentHTML('beforebegin', askBlockHtml('pi-goal-ask', need.goals, need.marks, ASK_GENTLE_PLAN, 'data-pi-goal="ok"', 'data-pi-goal="gentle"'));
-  const b = document.querySelector('#pi-goal-ask [data-pi-goal="ok"]'); if (b) b.focus();
+  btns.insertAdjacentHTML('beforebegin', askBlockHtml('pi-goal-ask', need.goals, need.marks, ASK_GENTLE_PLAN, 'data-pi-goal="ok"', 'data-pi-goal="gentle"', ASK_NO_PLAN));
+  const b = document.querySelector('#pi-goal-ask [data-pi-goal="gentle"]'); if (b) b.focus();
   return true;
 }
 /* «Взять из копии» (13-log.js: restoreApply): цель копии — не «Бережно» и не здешняя, а отметки (здешние и из копии) — те,
@@ -18867,8 +19129,8 @@ function restoreGoalAsk(p, choice) {
   const btns = document.querySelector('.j-restore-b'); if (!btns) return false;
   const old = document.querySelector('#jr-goal-ask'); if (old) old.remove();
   p.choice = choice; btns.hidden = true;
-  btns.insertAdjacentHTML('beforebegin', askBlockHtml('jr-goal-ask', need.goals, need.marks, ASK_GENTLE_COPY, 'data-jr-goal="ok"', 'data-jr-goal="gentle"'));
-  const b = document.querySelector('#jr-goal-ask [data-jr-goal="ok"]'); if (b) b.focus();
+  btns.insertAdjacentHTML('beforebegin', askBlockHtml('jr-goal-ask', need.goals, need.marks, ASK_GENTLE_COPY, 'data-jr-goal="ok"', 'data-jr-goal="gentle"', ASK_NO_COPY));
+  const b = document.querySelector('#jr-goal-ask [data-jr-goal="gentle"]'); if (b) b.focus();
   return true;
 }
 /* «Отмена» при восстановлении: цель — «Бережно» и у открытого, и у обычной тренировки с неделей (S.gen) */
@@ -18938,6 +19200,10 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
 });
 
 /* ---------- возраст: в разделе «Здоровье» параметров и в настройке отдыха — одно значение (Heart.prefs().age) ----------
+   4.125 (Михаил Аркадьевич Н3; решение владельца 09.12.2026): при отметке «давление или сердце» (и «боль в груди») возраст —
+   и в первых вопросах (11k-first-run.js: frHrHtml), рядом — «Предел пульса от врача» (Heart.lim(), 14b-heart.js: hrOverLim):
+   в параметрах он виден при этих отметках или когда уже задан. Почему без предела от врача порог не раньше 100 % расчётного
+   максимума — в шапке 14b-heart.js. Ниже — прежнее (4.113; «в первых вопросах возраст не спрашиваем» — до 4.125):
    4.113 (Михаил Аркадьевич 7, 8): поле было только в настройке «Конец отдыха», а она видна лишь с работающим пульсометром —
    на iPhone и в Firefox возраст не задать, и ступень снижения веса после перерыва с 65 лет (Bosquet et al. 2013, 15-autoreg.js)
    не включалась. При отметке о давлении, сердце или боли в груди без возраста — просьба указать его сразу: в плашке
@@ -18946,6 +19212,14 @@ const HEALTH_AGE_ASK = ['heart', 'chest'];
 const healthAge = () => typeof Heart !== 'undefined' && Heart.age ? Heart.age() : null;
 function healthAgeAsk() { return !healthAge() && ensureHealth(S).some(id => HEALTH_AGE_ASK.includes(id)); }
 const AGE_ASK_LINE = 'Укажите возраст в параметрах, в разделе «Здоровье»: тогда предупреждение о слишком высоком пульсе будет по вашему возрасту.';
+/* предел пульса от врача в параметрах: то же значение, что в настройке отдыха и в первых вопросах */
+const healthLim = () => typeof Heart !== 'undefined' && Heart.lim ? Heart.lim() : null;
+function healthLimInput(inp) {
+  const s = inp.value.trim(), n = Number(s);
+  if (!s) { Heart.setPrefs({lim:null}); inp.removeAttribute('aria-invalid'); }
+  else if (Number.isInteger(n) && n >= HR_LIM.min && n <= HR_LIM.max) { Heart.setPrefs({lim:n}); inp.removeAttribute('aria-invalid'); }
+  else inp.setAttribute('aria-invalid', 'true');
+}
 function healthAgeInput(inp) {
   const s = inp.value.trim(), n = Number(s);
   if (!s) { Heart.setPrefs({age:null}); inp.removeAttribute('aria-invalid'); }
@@ -18960,7 +19234,7 @@ function healthAgeNote() {
     + 'От возраста зависят предупреждение о слишком высоком пульсе (расчётный максимум 208 − 0,7 × возраст) и снижение веса после перерыва — с 65 лет сильнее. То же поле — в настройке отдыха на тренировке.';
 }
 if (typeof document !== 'undefined' && document.addEventListener) {
-  document.addEventListener('input', e => { if (e.target && e.target.id === 'h-age' && typeof Heart !== 'undefined') healthAgeInput(e.target); });
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'h-age' && typeof Heart !== 'undefined') healthAgeInput(e.target); if (e.target && e.target.id === 'h-lim' && typeof Heart !== 'undefined') healthLimInput(e.target); });
   /* поле покинули — план с новым возрастом (строка о возрасте в плашке, снижение после перерыва) */
   document.addEventListener('change', e => { if (e.target && e.target.id === 'h-age' && typeof renderPlan === 'function') renderPlan(); });
 }
@@ -18970,6 +19244,11 @@ function renderHealth() {
   const box = $('#h-chips'); if (!box) return;
   const age = $('#h-age'); if (age && document.activeElement !== age) { const v = healthAge(); age.value = v ? String(v) : ''; age.removeAttribute('aria-invalid'); }
   const an = $('#h-age-note'); if (an) an.textContent = healthAgeNote();
+  /* предел пульса от врача — при давлении, сердце, боли в груди или когда уже задан */
+  const lb = $('#h-lim-box'), lim = $('#h-lim');
+  if (lb) lb.hidden = !healthLim() && !ensureHealth(S).some(id => HEALTH_AGE_ASK.includes(id));
+  if (lim && document.activeElement !== lim) { const v = healthLim(); lim.value = v ? String(v) : ''; lim.removeAttribute('aria-invalid'); }
+  const ln = $('#h-lim-note'); if (ln && typeof HR_LIM_NOTE === 'string') ln.textContent = HR_LIM_NOTE;
   const on = new Set(ensureHealth(S));
   box.innerHTML = HEALTH.map(h => `<button type="button" class="chip${on.has(h.id) ? ' on' : ''}" data-health="${h.id}" aria-pressed="${on.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('');
   $('#h-note').textContent = on.size ? 'Сначала посоветуйтесь с врачом. Над планом — что важно при отмеченном. Ответы хранятся только на этом устройстве.'
@@ -19001,9 +19280,11 @@ document.addEventListener('toggle', e => {
    ссылки, после «#plan=». Эта часть адреса остаётся в браузере и не уходит на сервер (ни GitHub Pages, ни Floot её не
    получают), поэтому сервер не нужен и ничего не хранит.
    · В ссылке — только план: упражнения с подходами, повторами, отдыхом, темпом, весом по плану и заметками, имя, цель,
-     формат, уровень, мышцы, место с инвентарём и неделя цикла, «для кого» и «от кого», если их вписали. Отметок «Что
-     беречь», ответов о здоровье, пульса, возраста, журнала и веса тела в ней нет: упражнения в ссылке — те, что видит
-     отправитель, уже с заменами под его отметки (exportPlan, 11e-plan-files.js). Файл .json, наоборот, несёт и отметки.
+     формат, уровень, мышцы, место с инвентарём и неделя цикла, «для кого» и «от кого», если их вписали. Ответов о здоровье,
+     пульса, возраста, журнала и веса тела в ней нет: упражнения в ссылке — те, что видит отправитель, уже с заменами под его
+     отметки (exportPlan, 11e-plan-files.js). Файл .json, наоборот, несёт и отметки. С 4.125 (Елена Н3; решение владельца
+     09.12.2026) ссылка несёт отметки «Что беречь» автора — предложением: в окне «Автор плана отметил: … Отметить и у вас?»,
+     само ничего не отмечается (linkOffer); «Здоровье» в ссылку не попадает (приватность) — окно напоминает его отметить.
    · Формат: «z» и base64url (буквы, цифры, «-» и «_» — без экранирования в мессенджерах) сжатого deflate-raw JSON файла плана
      без названий упражнений; где браузер не умеет сжимать (CompressionStream: Chrome 103+, Safari 16.4+, Firefox 113+),
      «j» и тот же JSON без сжатия. Читается тем же readPlanFile, что и файл, — те же проверки и пределы; распакованный
@@ -19073,7 +19354,10 @@ async function inflateBytes(bytes, max) {
    Читается в обычный файл плана (denseToFile) и дальше — тем же readPlanFile: те же проверки и пределы. Личных данных в нём
    нет, как и в «z»: отметок «Что беречь», здоровья, журнала — нет и в самом плане ссылки (exportPlan, opts.link).
    Старые ссылки «z» и «j» читаются как раньше. */
-const DENSE_V = 1;
+/* 4.125: версия 2 — в конце массива отметки «Что беречь» автора (предложение получателю); ссылка без них пишется версией 1, как
+   раньше: её прежние версии приложения читают без предупреждения, а версию 2 — с предупреждением «то, что эта версия не знает,
+   будет пропущено» (отметки) */
+const DENSE_V = 2;
 const DENSE_GOALS = ['strength', 'mass', 'cut', 'gentle'], DENSE_FORMATS = ['classic', 'superset', 'circuit', 'static'], DENSE_LEVELS = ['beg', 'mid', 'adv'];
 const DENSE_GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'glutes', 'quads', 'adductors', 'hams', 'calves', 'cardio'];
 const DENSE_EQUIP = ['db', 'bb', 'kb', 'band', 'abwheel', 'bench', 'incline', 'decline', 'abbench', 'preacher', 'pullup', 'dipbars', 'captain', 'cable', 'smith',
@@ -19098,8 +19382,9 @@ function denseUnmask(v, list) {
 function denseFromFile(o) {
   const place = p => p ? denseTrim([p.auto ? null : p.name, p.auto || null, denseMask(p.equip, DENSE_EQUIP), p.dw || null]) : null;
   const item = it => denseTrim([it.id, it.sets ?? null, it.rest ?? null, it.reps ?? null, it.tempo || null, it.kg ?? null, it.note || null, it.ss === false ? 0 : null]);
-  return denseTrim([DENSE_V, (o.plans || []).map(p => denseTrim([(p.items || []).map(item), p.auto ? null : p.name, p.auto || null, denseCode(DENSE_GOALS, p.goal), denseCode(DENSE_FORMATS, p.format),
-    denseCode(DENSE_LEVELS, p.level), p.groups ? denseMask(p.groups, DENSE_GROUPS) : null, place(p.place), p.week || null, p.group || null, p.gauto || null, p.for || null, p.note || null])), o.from || null]);
+  const offer = o.offer && Array.isArray(o.offer.protect) && o.offer.protect.length ? o.offer.protect.slice() : null;
+  return denseTrim([offer ? 2 : 1, (o.plans || []).map(p => denseTrim([(p.items || []).map(item), p.auto ? null : p.name, p.auto || null, denseCode(DENSE_GOALS, p.goal), denseCode(DENSE_FORMATS, p.format),
+    denseCode(DENSE_LEVELS, p.level), p.groups ? denseMask(p.groups, DENSE_GROUPS) : null, place(p.place), p.week || null, p.group || null, p.gauto || null, p.for || null, p.note || null])), o.from || null, offer]);
 }
 /* плотный массив → файл плана (как его пишет planFileObject); не массив — null */
 function denseToFile(a) {
@@ -19123,6 +19408,7 @@ function denseToFile(a) {
   const o = {format:PLAN_FILE, version:a[0] > DENSE_V ? PLAN_FILE_V + 1 : PLAN_FILE_V};
   if (typeof a[2] === 'string') o.from = a[2];
   o.plans = plans;
+  if (Array.isArray(a[3])) { const pr = a[3].filter(x => typeof x === 'string'); if (pr.length) o.offer = {protect:pr}; }
   return o;
 }
 
@@ -19201,14 +19487,16 @@ function viewItems(c, p) {
 /* свои планы → читаемый текст, ссылка и текст со ссылкой */
 async function plansShareText(plans, from) {
   const views = plans.map(c => withPlanView(c, p => ({lines:customPlanText(c, p), items:viewItems(c, p)})));
-  const url = await planLinkUrl(planFileObject(plans, from, {link:true, items:views.map(v => v.items)}));
+  const url = await planLinkUrl(planFileObject(plans, from, {link:true, items:views.map(v => v.items), offer:protectNorm(plans.flatMap(planProtect))}));
   const body = views.map(v => v.lines.join('\n')).join('\n\n');
   return {body, url, text:body + '\n\n' + linkLine(url)};
 }
 /* то, что открыто: свой план — он сам; тренировка и неделя — как при «Сохранить как свой план» (frozenPlans) */
+/* отметки «Что беречь», под которые собран план, — предложением получателю (4.125) */
 function currentLinkObject() {
-  if (S.mode === 'custom') { const c = customOf(); return planFileObject([c], c.from || S.author || '', {link:true, items:[viewItems(c, plan)]}); }
-  return planFileObject(frozenPlans([]), S.author || '', {link:true});
+  const offer = protectOn(S);
+  if (S.mode === 'custom') { const c = customOf(); return planFileObject([c], c.from || S.author || '', {link:true, items:[viewItems(c, plan)], offer}); }
+  return planFileObject(frozenPlans([]), S.author || '', {link:true, offer});
 }
 
 /* ---------- копирование ---------- */
@@ -19294,7 +19582,43 @@ function planInHint(r, link) {
 }
 /* отметки «Что беречь» из окна первого запуска — для пометки «нужна замена» (planInSwap) */
 function planInMarks() { return planInFirst() ? (FR.A.protect || []) : []; }
-function planInMarksHtml(r) { return planInFirst() && r && r.plans ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD, planInGoalNames(r))}</div>` : ''; }
+/* 4.125 (Елена Н3 — «опасно»): врач собирает безопасный план, а у пациента по ссылке «Что беречь — Ничего не отмечено», и первая же
+   «Заменить» или «Другой вариант» выходит за ограничения. Ссылка несёт отметки автора (r.offer); в окне — «Автор плана отметил: …
+   Отметить и у вас?» с двумя кнопками, само не отмечается (решение владельца 09.12.2026). Предлагается то, чего у получателя ещё нет.
+   «Здоровье» не передаётся — окно напоминает его отметить */
+const offerHave = () => protectNorm(planInFirst() ? (FR.A.protect || []) : ensureProtect(S));
+function linkOffer(r = planIn) { if (!r || !r.offer || !r.offer.length) return []; const have = new Set(offerHave()); return protectNorm(r.offer).filter(id => !have.has(id)); }
+const offerNames = list => protectShown(list).map(p => lowFirst(p.name)).join(', ');
+function planInOfferHtml(r) {
+  const miss = linkOffer(r), done = r.offerDone || '';
+  if (!miss.length && !done) return '';
+  const q = miss.length && !done ? `<p id="pi-offer-q">${esc('Автор плана отметил в «Что беречь»: {list}. Отметить и у вас?'.replace('{list}', offerNames(miss)))}</p>
+    <div class="goal-ask-b"><button type="button" class="btn btn-2" data-pi-offer="yes" aria-describedby="pi-offer-q">${'Да, отметить у меня'}</button><button type="button" class="btn btn-2" data-pi-offer="no" aria-describedby="pi-offer-q">${'Нет'}</button></div>` : '';
+  return `<div class="goal-ask pi-offer" id="pi-offer">${q}<p class="p-hint" id="pi-offer-msg" role="status">${esc(done)}</p></div>`;
+}
+function planInHealthNote(r) {
+  if (!r || !(r.link || r.fromLink) || (planInFirst() ? (FR.A.health || []).length : ensureHealth(S).length)) return '';
+  return `<p class="gear-hint pi-health">${planInFirst() ? 'Если есть ограничения по здоровью — отметьте «Здоровье» ниже.' : 'Если есть ограничения по здоровью — отметьте «Здоровье» в параметрах.'}</p>`;
+}
+function planInMarksHtml(r) {
+  if (!r || !r.plans) return '';
+  return planInOfferHtml(r) + planInHealthNote(r) + (planInFirst() ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD, planInGoalNames(r))}</div>` : '');
+}
+/* ответ на предложение: «Да» — отметки у получателя (первый запуск — в ответах вопросов, иначе — в параметрах), «Нет» — ничего */
+function planInOfferAnswer(yes) {
+  const r = planIn, miss = linkOffer(r), d = document.querySelector('#plan-in'); if (!r || !d) return;
+  const first = planInFirst();
+  if (yes && miss.length) {
+    if (first) FR.A.protect = protectNorm((FR.A.protect || []).concat(miss));
+    else { S.protect = protectNorm(ensureProtect(S).concat(miss)); saveSettings(); if (typeof regen === 'function') regen(); }
+    r.offerDone = (first ? 'Отмечено: {list} — ниже, в «Что беречь?».' : 'Отмечено у вас: {list}. Снять можно в параметрах, «Беречь суставы».').replace('{list}', offerNames(miss));
+  } else r.offerDone = first ? 'Не отмечено — отметить можно ниже, в «Что беречь?».' : 'Не отмечено — отметить можно в параметрах, «Беречь суставы».';
+  /* блок предложения — строкой ответа; отметки первого запуска и пометки «нужна замена» — заново */
+  const box = d.querySelector('#pi-offer'); if (box) { box.querySelector('#pi-offer-q')?.remove(); box.querySelector('.goal-ask-b')?.remove(); box.querySelector('#pi-offer-msg').textContent = r.offerDone; }
+  const marks = d.querySelector('.pi-marks'); if (marks && first) marks.innerHTML = frMarksHtml(FR.A, PI_FOLD, planInGoalNames(r));
+  d.querySelectorAll('.pi-row').forEach(row => { const b = row.querySelector('[data-pi]'), ol = row.querySelector('.pi-items ol'); if (b && ol) ol.innerHTML = planInItems(r.plans[+b.dataset.pi]); });
+  const add = d.querySelector('#pi-add'); if (add) add.focus();
+}
 /* цели присланных планов, которые не «Бережно», — «Масса», «Сила» (4.119: строка под отметками говорит правду) */
 function planInGoalNames(r = planIn) { return r && r.plans ? [...new Set(r.plans.map(p => p.goal).filter(g => g && g !== 'gentle' && GOALS[g]))].map(g => `«${GOALS[g].name}»`).join(', ') : ''; }
 /* тот же план: упражнения с дозировкой, весом, темпом и заметками, цель, формат, уровень, неделя, программа, мышцы — имя и
@@ -19326,6 +19650,10 @@ function planInClosed() {
 }
 /* в окне: «Что беречь» и «Здоровье» первого запуска — пометки «нужна замена» пересчитываются; флажки планов — подпись кнопки */
 if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (t && t.dataset.piOffer && t.closest('#plan-in') && planIn) planInOfferAnswer(t.dataset.piOffer === 'yes');
+  });
   document.addEventListener('click', e => {
     const t = e.target && e.target.closest ? e.target.closest('button') : null, d = t && t.closest('#plan-in');
     if (!d || !planIn || !planIn.plans || !planInFirst() || !frMarksTap(t, FR.A, PI_FOLD, d) || !t.dataset.frProtect) return;
@@ -20716,7 +21044,7 @@ function swapNote(a, b, E) {
 function swapOptions(cur, p) {
   const pat = PATTERN[cur.id], close = [], far = [];
   /* замена после «Больно» на тренировке (14-workout-mode.js: workoutPainSwap): то же движение с другим снарядом не предлагается
-     (4.119, Елена 3: вместо мостика — мостик с мини-петлёй) */
+     (4.119, Елена 3: вместо мостика — мостик с мини-петлёй), и его тяжёлые варианты — тоже (4.125: painSame, 11g-gentle.js) */
   const painNo = typeof workout !== 'undefined' && workout && workout.painFrom === cur.id && typeof painSame === 'function' ? new Set(painSame(cur.id)) : null;
   for (const r of swapPool(cur, p)) {
     if (painNo && painNo.has(r.ex.id)) continue;
@@ -20744,7 +21072,11 @@ function swapPickHtml(it, {attr = 'data-swap-to', hid = `sw-pick-${it.slot}-h`} 
   const {close, far} = swapOptions(it.ex, plan), list = close.length ? close : far;
   const row = r => `<button type="button" class="place cp-pick-i" ${attr}="${r.ex.id}"><span class="cp-pick-n"><b>${esc(exName(r.ex, plan.E))}</b><small>${esc(r.note)}</small>${swapJoints(r.ex)}</span></button>`;
   const gentle = S.goal === 'gentle' || ensureProtect(S).length > 0;
+  /* 4.125 (решение владельца 09.12.2026): после «Больно» — только облегчённый вариант или другое движение на те же мышцы; нет
+     их — так и сказано, и на экране тренировки под строкой — «Убрать из плана» (workoutSwapToggle, 14-workout-mode.js) */
+  const pain = typeof workout !== 'undefined' && workout && workout.painFrom === it.ex.id;
   const none = close.length ? '' : `<p class="sw-none">${far.length ? 'Близких замен нет. На те же мышцы — другое движение:'
+    : pain ? 'После «Больно» замены нет: другие варианты этого движения тяжелее, уже в плане или здесь недоступны. Уберите упражнение из плана.'
     : gentle ? 'Близких замен нет: другие упражнения на эти мышцы уже в плане, здесь недоступны или не подходят бережному режиму.'
     : 'Близких замен нет: другие упражнения на эти мышцы уже в плане или здесь недоступны.'}</p>`;
   const head = 'Чем заменить';
@@ -24596,6 +24928,15 @@ const ScreenAwake=(()=>{
 })();
 /* удержания с таймером — упражнения на время, кроме кардио (беговая дорожка, прыжки — не удержание) */
 const isHold=ex=>ex.kind==='time'&&ex.g!=='cardio';
+/* 4.125 (Михаил Аркадьевич Н9): кардио одним отрезком на время, которое карточка плана пишет в минутах («1 × 10 мин»,
+   repsShown), — и на экране тренировки в минутах: задание, подход, «Прошлый раз», поле «Минуты» (можно «12,5» и «12:30»),
+   «Далее» на отдыхе. В журнал — секунды, как раньше (13-log.js: readSetInput). Интервалы «30–45 с» — в секундах */
+const cardioMin=(it,k=0)=>it.ex.kind==='time'&&it.ex.g==='cardio'&&repsShown(planReps(it.rx,k))!==planReps(it.rx,k);
+/* задание подхода словами: «10 мин» у кардио в минутах, иначе — как раньше (дистанция при фунтах — с ярдами) */
+const stepDose=(it,k)=>cardioMin(it,k)?repsShown(planReps(it.rx,k)):distDose(planReps(it.rx,k));
+/* секунды → «10» или «10:30» (поле и «Прошлый раз»); «10», «12,5», «12:30» → секунды, неверное — null */
+function minText(sec){const v=Math.round(Number(sec));if(!(v>0))return '';const m=Math.floor(v/60),r=v%60;return r?`${m}:${String(r).padStart(2,'0')}`:String(m);}
+function minSec(t){const v=String(t).trim().replace(',','.');let m=/^(\d+):([0-5]\d)$/.exec(v);if(m)return +m[1]*60+ +m[2];return /^\d+(\.\d+)?$/.test(v)?Math.round(parseFloat(v)*60):null;}
 /* Подпись подхода. «Классика» перед номером ничего не говорит (4.118, Галина 9: «Классика · подход 1 из 2»): у обычных подходов —
    «Подход 1 из 2»; у суперсета, круговой и статодинамики — их слова, как раньше. Слово формата хранится и в начатой тренировке
    (на языке, где её начали), поэтому — регулярным выражением на обоих языках */
@@ -24933,25 +25274,28 @@ function workoutShow(index){
   $('#wv-set-label').textContent=setLabel(s);
   $('#wv-equipment').textContent=it.eqLine;$('#wv-equipment').hidden=!it.eqLine;
   /* совет при грыже и «Пояснице» — там, где делают упражнение, под названием (4.119, Елена 6; 11g-gentle.js: discTip) */
-  const tip=typeof discTip==='function'?discTip(ex):'';$('#wv-tip').textContent=tip;$('#wv-tip').hidden=!tip;
+  /* 4.125 (Михаил Аркадьевич Н2): при давлении, сердце, беременности — дыхание без задержки там же, на виду (11l-health.js: breathHere) */
+  const br=typeof breathHere==='function'?breathHere(ex):{cue:ex.breath,tip:''};
+  const tip=[typeof discTip==='function'?discTip(ex):'',br.tip].filter(Boolean).join(' ');$('#wv-tip').textContent=tip;$('#wv-tip').hidden=!tip;
   /* цель подхода: у пирамиды повторов своего плана — число этого подхода */
   /* дистанция при фунтах — «20 м (22 ярда)» (4.118, 13-log.js: distDose) */
-  $('#wv-target').textContent=distDose(planReps(it.rx,s.k))+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
+  $('#wv-target').textContent=stepDose(it,s.k)+(ex.kind?'':' '+repsWord(planReps(it.rx,s.k)));
   /* на телефоне задание — в строке над названием (как «Далее» на экране отдыха), блок «Задание» скрыт (43-stage-first.css) */
   $('#wv-set-aim').textContent=' · '+$('#wv-target').textContent;
-  const unit=ex.kind==='time'?'с':ex.kind==='dist'?distUnit(prev?.[1]):'повт.',psd=prev&&setSides(prev,ex);
+  const cmin=cardioMin(it,s.k),unit=cmin?'мин':ex.kind==='time'?'с':ex.kind==='dist'?distUnit(prev?.[1]):'повт.',psd=prev&&setSides(prev,ex);
   /* прошлых тренировок нет: «Первая запись», пока в тренировке ничего не записано, потом — «—» */
   const todayN=workoutSetsOf(ex.id).filter(Boolean).length;
-  $('#wv-previous').textContent=psd?`${setText(prev,ex)} ${unit}`:prev?`${prev[0]!=null?fmtW(prev[0])+' × ':''}${isDist(ex)?fmtU(prev[1]):prev[1]} ${unit}`:todayN?'—':'Первая запись';
+  $('#wv-previous').textContent=psd?`${setText(prev,ex)} ${unit}`:prev?`${prev[0]!=null?fmtW(prev[0])+' × ':''}${isDist(ex)?fmtU(prev[1]):cmin?minText(prev[1]):prev[1]} ${unit}`:todayN?'—':'Первая запись';
   $('#wv-previous-date').textContent=sg.prev?fmtDay(sg.prev.d,true):'';
   /* «Прошлый раз —» с прочерком места не занимает (4.120, Артём 2: экран подхода — на первом экране; 47-fit-4120.css) */
   $('.wv-target').classList.toggle('wv-no-prev',$('#wv-previous').textContent==='—');
   $('#wv-set-chips').innerHTML=workout.queue.map((x,i)=>x.it.ex.id===ex.id?`<button type="button" data-wv-index="${i}" class="${workoutValue(x)?'is-done ':''}${i===workout.index?'is-current':''}" aria-label="Подход ${x.k+1}${workoutValue(x)?', выполнен':''}" aria-current="${i===workout.index?'step':'false'}">${workoutValue(x)?'✓ ':''}${x.k+1}</button>`:'').join('');
   workoutFill(s,sg,prev);
   $('#wv-done').textContent=stored?'Сохранить изменения':'Подход выполнен';$('#wv-save-status').textContent=stored?'Этот подход уже записан.':'Запись появится в общем журнале.';
-  $('#wv-suggestion').textContent=sg.text;
+  /* кардио в минутах: первая запись — «сколько минут» (в карточке плана таблица в секундах — там «секунд», 13-log.js: suggest) */
+  $('#wv-suggestion').textContent=cmin&&!sg.prev?'Первая запись. Отметьте, сколько минут получилось.':sg.text;
   holdSetup(s,sg);
-  const cue=MOTION_FOCUS[ex.id];$('#wv-setup').textContent=cue?.setup||ex.tech[0];$('#wv-control').textContent=cue?.control||ex.tech[1];$('#wv-breath').textContent=ex.breath;
+  const cue=MOTION_FOCUS[ex.id];$('#wv-setup').textContent=cue?.setup||ex.tech[0];$('#wv-control').textContent=cue?.control||ex.tech[1];$('#wv-breath').textContent=br.cue;
   disposeMotion(workout.motion);workout.motion={it,f:null,clock:0,paused:reduceMotion,durations:motionDurations(it)};$('#wv-angle').textContent=CAMERA3[motionCamera(ex)].label;
   wvToolPaint($('#wv-motion'),reduceMotion?'Воспроизвести':'Пауза',reduceMotion?'play':'pause');mountWorkoutCameras();
   $('#wv-prev').disabled=workout.index===0;$('#wv-next').disabled=workout.index===workout.queue.length-1;
@@ -24964,9 +25308,10 @@ function workoutFill(s,sg,prev){
   $('#wv-unilateral').hidden=!side;$('#wv-unilateral').textContent=hold?'Обе стороны — в одном подходе: левая, пауза 10 с, правая. Записываются обе стороны, прогресс — по времени слабой стороны.'
     :lr?'Запишите результат каждой стороны. Прогресс и подсказки — по слабой стороне.':sidesOf(ex)==='alt'?'Чередуйте стороны. Запишите количество повторов для одной стороны.':'Выполните обе стороны. Запишите количество повторов для одной стороны.';
   $('#wv-lr-bar').hidden=!side;$('#wv-lr').setAttribute('aria-pressed',String(lr));$('#wv-one').hidden=lr;$('#wv-lr-fields').hidden=!lr;
-  $('#wv-weight-label').hidden=lt==='none';$('#wv-weight-caption').textContent=wl?wl.full:`Вес, ${wUnit()}`;$('#wv-rep-caption').textContent=side&&!ex.kind?'Повторы на каждую сторону':repLabel(ex);
+  const cmin=cardioMin(it,s.k);
+  $('#wv-weight-label').hidden=lt==='none';$('#wv-weight-caption').textContent=wl?wl.full:`Вес, ${wUnit()}`;$('#wv-rep-caption').textContent=side&&!ex.kind?'Повторы на каждую сторону':cmin?'Минуты':repLabel(ex);
   $('#wv-lr-fields').classList.toggle('wv-lr-nokg',lt==='none');$('#wv-lr-kg-cap').textContent=wl?wl.full:`Вес, ${wUnit()}`;$('#wv-lr-rep-cap').textContent=repLabel(ex);
-  for(const id of ['wv-reps','wv-reps-l','wv-reps-r'])$('#'+id).setAttribute('inputmode',ex.kind==='dist'?'decimal':'numeric');
+  for(const id of ['wv-reps','wv-reps-l','wv-reps-r'])$('#'+id).setAttribute('inputmode',ex.kind==='dist'||cmin?'decimal':'numeric');
   /* что стоит в полях — workoutDefaults (те же числа — у «Подход выполнен» на экране отдыха) */
   const D=workoutDefaults(s,sg,prev),from=D.from;
   $('#wv-kg').value=D.kg;$('#wv-reps').value=D.reps;$('#wv-reps').placeholder=D.goal;
@@ -24974,7 +25319,7 @@ function workoutFill(s,sg,prev){
   workout.rFollow=$('#wv-kg-r').value===$('#wv-kg-l').value;
   workoutPairTotal();
   $('#wv-input-hint').textContent=hold?(lt==='extra'?'Дополнительный вес можно оставить пустым. ':'')+'«Стоп» запишет секунды и начнёт отдых. Секунды можно ввести и вручную.'
-    :lt==='extra'?(wl.impl==='db'?'Без гантелей оставьте вес пустым. Введите фактический результат.':'Дополнительный вес можно оставить пустым. Введите фактический результат.'):lt==='none'?'Укажите фактический результат подхода.':workoutKgHint(from,it,sg,prev,s.k);
+    :lt==='extra'?(wl.impl==='db'?'Без гантелей оставьте вес пустым. Введите фактический результат.':'Дополнительный вес можно оставить пустым. Введите фактический результат.'):cmin?'Впишите, сколько минут получилось, например 10 или 12,5.':lt==='none'?'Укажите фактический результат подхода.':workoutKgHint(from,it,sg,prev,s.k);
   workoutWarmup(s,from==='stored'||from==='draft'&&stored?null:workoutWarmKg(s));
   $('#wv-error').textContent='';for(const id of ['wv-kg','wv-reps','wv-kg-l','wv-reps-l','wv-kg-r','wv-reps-r'])$('#'+id).removeAttribute('aria-invalid');
 }
@@ -24999,8 +25344,10 @@ function workoutDefaults(s,sg,prev){
      диапазон без истории — поле пустое: впишите, сколько сделали. Удержание — секунды пишет таймер */
   /* 4.114 (решение владельца): со второго подхода — повторы последнего записанного сегодня подхода, если ступень плана та
      же (carriedReps, 13-log.js); у пирамиды плана — число подхода, как раньше */
-  const goal='цель '+distDose(planReps(it.rx,s.k),true),aim=workoutRepsAim(it,sg,s.k),cr=isHold(ex)?null:carriedReps(it,today,s.k,null,own);
-  const out={from,goal,aim,kg,reps:has('reps')?d0.reps:here?String(here[1]):cr!=null?String(cr):aim,repsFrom:has('reps')||here?'':cr!=null?'carried':'aim'};
+  /* кардио в минутах (cardioMin): цель и записанное — в минутах; черновик — как вписан */
+  const cmin=cardioMin(it,s.k),rs=v=>cmin?minText(v):String(v);
+  const goal='цель '+(cmin?repsShown(planReps(it.rx,s.k)):distDose(planReps(it.rx,s.k),true)),aim=workoutRepsAim(it,sg,s.k),cr=isHold(ex)?null:carriedReps(it,today,s.k,null,own);
+  const out={from,goal,aim,kg,reps:has('reps')?d0.reps:here?rs(here[1]):cr!=null?rs(cr):aim,repsFrom:has('reps')||here?'':cr!=null?'carried':'aim'};
   /* Л/П: записанные стороны, иначе — общий вес; вес стороны по умолчанию — из подхода выше по своей стороне, из прошлых
      сторон, если они были; правая сторона идёт за левой, пока её не правили (workout.rFollow — Руслан 2: одна гантель
      записалась как Л 52,5 / П 50) */
@@ -25097,7 +25444,11 @@ function commitWorkout(e,sure){
   const step=workout.queue[workout.index],ex=step.it.ex,lt=loadType(ex),lr=lrOn(ex);
   /* одна пара «вес × повторы» или две — левая и правая */
   /* те же правила, что у таблицы в карточке (readSetInput, 13-log.js): вписано в выбранных единицах, хранится в килограммах */
-  const read=(kgEl,repsEl)=>{const r=readSetInput(lt==='none'?'':kgEl.value,repsEl.value,ex);return r.bad?{bad:r.bad==='kg'?kgEl:repsEl,msg:r.msg}:r;};
+  /* кардио в минутах (cardioMin): вписанные минуты — в секунды журнала */
+  const cmin=cardioMin(step.it,step.k);
+  const read=(kgEl,repsEl)=>{
+    if(cmin&&String(repsEl.value).trim()){const sec=minSec(repsEl.value);if(sec==null||!(sec>0))return{bad:repsEl,msg:'Впишите минуты числом, например 10, 12,5 или 12:30.'};const r=readSetInput('',String(sec),ex);return r.bad?{bad:repsEl,msg:r.msg}:r;}
+    const r=readSetInput(lt==='none'?'':kgEl.value,repsEl.value,ex);return r.bad?{bad:r.bad==='kg'?kgEl:repsEl,msg:r.msg}:r;};
   const got=lr?[read($('#wv-kg-l'),$('#wv-reps-l')),read($('#wv-kg-r'),$('#wv-reps-r'))]:[read($('#wv-kg'),$('#wv-reps'))],bad=got.find(g=>g.bad),pair=workout.holdPair;
   workout.holdPair=null;
   if(bad){$('#wv-error').textContent=bad.msg;bad.bad.setAttribute('aria-invalid','true');bad.bad.focus();return;}
@@ -25183,7 +25534,7 @@ function workoutRestTaken(){
 function workoutShowRest(o={}){
   holdStop();TapGuard.mark();$('#wv-active').hidden=true;$('#wv-rest').hidden=false;$('#wv-finish').hidden=true;wvName('wv-rest-heading');RestAlarm.paintButton($('#wv-sound'));RestAlarm.paintPrefs();
   const next=workout.queue[workout.next];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${distDose(planReps(next.it.rx,next.k))}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${stepDose(next.it,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=workout.sideNote||restNote();workout.sideNote='';workout.restOver=null;paintRestPause();workoutTick();
   const w=workout;w.restAt=Infinity;afterPaint(()=>{if(workout===w&&w.restAt===Infinity)w.restAt=Date.now();}); /* WV_SOUND_GUARD */
   /* экран отдыха — с начала, фокус на «Перейти к подходу»; при крупном масштабе кнопка докручивается в окно, а таймер
@@ -25219,7 +25570,7 @@ function workoutQuickSet(){
   if(!workout||!(workout.next>=0))return null;
   const s=workout.queue[workout.next];if(!s||workoutValue(s))return null;
   const it=s.it,ex=it.ex;
-  if(isHold(ex)||lrOn(ex)||!workoutSetsOf(ex.id).filter(Boolean).length)return null;
+  if(isHold(ex)||cardioMin(it,s.k)||lrOn(ex)||!workoutSetsOf(ex.id).filter(Boolean).length)return null;
   const sg=suggest(it),prev=sg.prev?.s[s.k]||sg.prev?.s.filter(Boolean).slice(-1)[0],D=workoutDefaults(s,sg,prev);
   if(!String(D.reps).trim())return null;
   const r=readSetInput(loadType(ex)==='none'?'':D.kg,D.reps,ex);
@@ -25269,7 +25620,7 @@ function workoutRestOther(){
   const n=workoutNextOpen();if(n===workout.next)return;
   if(n<0){workoutFinish();return;}
   const was=workout.queue[workout.next];workout.next=n;const next=workout.queue[n];
-  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${distDose(planReps(next.it.rx,next.k))}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
+  $('#wv-next-name').textContent=next.it.name;$('#wv-next-detail').textContent=`${setLabel(next)} · ${stepDose(next.it,next.k)}${next.it.ex.kind?'':' '+repsWord(planReps(next.it.rx,next.k))}`;
   $('#wv-rest-note').textContent=`${'Подход'} ${was.k+1} ${'записан в другой вкладке.'} ${'Далее:'} ${stepSay(next)}.`;
   paintQuick();saveWorkout();
 }
@@ -25343,6 +25694,8 @@ function workoutFinish(){
   /* закончили раньше («Завершить тренировку», 4.122) — итог честно: «Выполнено 7 из 10 подходов…», у упражнения — «2 из 4» */
   const cnt=workoutCount(),part=cnt.done<cnt.total,planned=id=>workout.queue.filter(s=>s.it.ex.id===id).length;
   $('#wv-finish-text').textContent=(part?`Выполнено ${doneOfText(n,cnt.total)} в ${worked} ${plural(worked,'упражнении','упражнениях','упражнениях')}.`:`Выполнено ${n} ${plural(n,'подход','подхода','подходов')} в ${worked} ${plural(worked,'упражнении','упражнениях','упражнениях')}.`)+(total>0?` Объём — ${withW(fmtTon(total))}.`:'');
+  /* 4.125 (Михаил Аркадьевич Н5): при лекарствах от давления — строка о заминке здесь, когда человек заканчивает (11l-health.js) */
+  {const c=typeof finishCoolLine==='function'?finishCoolLine():'';$('#wv-finish-cool').textContent=c;$('#wv-finish-cool').hidden=!c;}
   Heart.finish();
   $('#wv-summary').innerHTML=rows.map((r,i)=>`<p><span>${esc(r.name)}${r.swapped?` <small>${'заменено'}</small>`:''}</span><strong>${tons[i]>0?`<small>${withW(fmtTon(tons[i]))}</small>`:''}${!r.n&&r.skip?`<small>${'пропущено'}</small>`:part&&!r.swapped&&!r.skip&&r.n<planned(r.ex.id)?`<small>${r.n} ${'из'} ${planned(r.ex.id)}</small>`:r.n+' ✓'}</strong></p>`).join('');saveWorkout();workoutTick();
   /* картинка итога для «Поделиться» (14c-share-card.js): дата, название, упражнения, подходы, объём — без пульса и веса тела */
@@ -25360,15 +25713,16 @@ function workoutFinish(){
    отметить «Больно» (заменить или убрать из плана) или вернуть упражнение ещё можно. Новых кнопок нет: строка и выбор после
    «Больно» — те же элементы, их переносят на экран итога и обратно (workoutShow → paintExerciseTools → skipLineHome) */
 function skipLineHome(){
-  const line=$('#wv-skip-line'),box=$('#wv-pain-box'),skip=$('#wv-skip'),pick=$('#wv-swap-pick');
+  const line=$('#wv-skip-line'),box=$('#wv-pain-box'),skip=$('#wv-skip'),pick=$('#wv-swap-pick'),same=$('#wv-same-line');
   if(line&&skip&&line.previousElementSibling!==skip)skip.after(line);
+  if(same&&line&&line.nextElementSibling!==same)line.after(same);
   if(box&&pick&&box.nextElementSibling!==pick)pick.before(box);
 }
 function finishSkipLine(){
   const f=workout.finSkip,line=$('#wv-skip-line');
   if(!f||!workout.skipped.includes(f.id)||!line){workout.finSkip=null;skipLineHome();if(line&&$('#wv-active').hidden)line.hidden=true;return;}
   painBoxToggle(false);
-  $('#wv-summary').before(line,$('#wv-pain-box'));
+  $('#wv-summary').before(line,$('#wv-pain-box'));if($('#wv-same-line'))line.after($('#wv-same-line'));
   const marked=ensurePain(S).log.some(x=>x.id===f.id&&x.d===todayKey());
   $('#wv-skip-t').textContent=`${'Пропущено:'} ${f.name}.`;$('#wv-unskip').dataset.id=f.id;$('#wv-pain').dataset.id=f.id;$('#wv-pain').hidden=marked;line.hidden=false;
 }
@@ -25471,6 +25825,8 @@ function paintExerciseTools(){
   /* «Больно» — у пропущенного, пока оно не отмечено (11g-gentle.js: painMark) */
   const marked=line&&ensurePain(S).log.some(x=>x.id===line.id&&x.d===todayKey());
   if(line){$('#wv-skip-t').textContent=line.text;$('#wv-unskip').dataset.id=line.id;$('#wv-pain').dataset.id=line.id;$('#wv-pain').hidden=!!marked;}
+  /* «Пропущено и … — то же движение» после «Больно» (4.125) — на экране, который открылся сразу после него */
+  const ps=workout.painSkip;workout.painSkip=null;paintSameLine(ps);
   /* название — заголовок #wv-title, выбор упражнения — прозрачный <select> поверх него (4.114: название один раз, Кира 2) */
 }
 /* «Пропустить» дважды подряд по ошибке (двойное касание, отчёт Артёма п. 4): второе нажатие в течение 0,7 с после первого
@@ -25492,6 +25848,10 @@ function workoutSkip(){
 }
 /* «Пропустить → больно» (отчёт Елены п. 12): выбор «Заменить» или «Убрать из плана»; пометка в журнале дня, упражнение
    само в план не возвращается (S.pain, 11g-gentle.js), вернуть — в параметрах, «Беречь суставы» */
+/* 4.125 (Елена Н4, Галина Ивановна Н2): выбор после «Больно» называет упражнение — он стоит под заголовком следующего, и «это
+   упражнение» читалось как следующее; кнопки — с названием для диктора («Заменить: …», «Убрать из плана: …»: на экране уже есть
+   «Заменить» текущего упражнения), а диктору — что больно и что можно сделать (раньше — тишина) */
+const painName=id=>{const s=workout&&workout.queue.find(x=>x.it.ex.id===id);return s?s.it.name:EXI[id]?exNameHere(EXI[id]):'';};
 function painBoxToggle(open,fromBack){
   const b=$('#wv-pain'),box=$('#wv-pain-box');if(!b||!box)return;
   if(open===undefined)open=b.getAttribute('aria-expanded')!=='true';
@@ -25499,21 +25859,63 @@ function painBoxToggle(open,fromBack){
   /* «Назад» сворачивает выбор «Заменить / Убрать из плана», как список замен (4.122) */
   if(open&&!was)OverlayBack.open('wv-pain',()=>{painBoxToggle(false,true);$('#wv-pain')?.focus();});
   else if(!open&&was&&fromBack!==true)OverlayBack.closed('wv-pain');
-  if(open){box.dataset.id=b.dataset.id||'';$('#wv-pain-swap').focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});}
+  if(open){
+    const id=b.dataset.id||'',name=painName(id);box.dataset.id=id;
+    $('#wv-pain-h').innerHTML=`<b>${esc('Больно: {name} — не продолжайте это упражнение.'.replace('{name}',name))}</b> ${'Что с ним сделать?'}`;
+    $('#wv-pain-swap').setAttribute('aria-label','Заменить: {name}'.replace('{name}',name));$('#wv-pain-off').setAttribute('aria-label','Убрать из плана: {name}'.replace('{name}',name));
+    $('#wv-pain-swap').focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
+    if(!was)wvSay('Больно: {name} — не продолжайте. Заменить или убрать из плана?'.replace('{name}',name));
+  }
+}
+/* 4.125 (Елена Н4 — «опасно»): «Больно» посреди тренировки — оставшиеся в ней упражнения того же движения и его тяжёлые варианты
+   (painSame, 11g-gentle.js) пропускаются сразу, а не после её закрытия: следующим заданием шёл «Ягодичный мостик» сразу после
+   «Больно» в «Ягодичном мостике с мини-петлёй». Записанные подходы остаются; «Вернуть» возвращает их в эту тренировку */
+function workoutPainSkipSame(id){
+  const same=new Set(typeof painSame==='function'?painSame(id):[]);
+  const ids=[...new Set(workout.queue.filter(s=>same.has(s.it.ex.id)&&!workoutValue(s)&&!workout.skipped.includes(s.it.ex.id)).map(s=>s.it.ex.id))];
+  if(!ids.length)return null;
+  workout.skipped.push(...ids);workoutOptions();saveWorkout();
+  return {id,ids,names:ids.map(painName)};
+}
+const sameLineText=ps=>(ps.ids.length>1?'Пропущены и {names} — то же движение.':'Пропущено и {names} — то же движение.').replace('{names}',ps.names.map(n=>`«${n}»`).join(', '));
+function paintSameLine(ps){
+  const line=$('#wv-same-line');if(!line)return;
+  const live=ps&&ps.ids.some(x=>workout.skipped.includes(x));line.hidden=!live;
+  if(live){$('#wv-same-t').textContent=sameLineText(ps);$('#wv-same-back').dataset.ids=ps.ids.join(' ');}
+}
+/* «Вернуть» у строки «Пропущено и …»: эти упражнения — снова в тренировке, на экране — первое из них */
+function workoutSameBack(t){
+  const ids=String(t.dataset.ids||'').split(' ').filter(Boolean);if(!ids.length)return;
+  workout.skipped=workout.skipped.filter(x=>!ids.slice(1).includes(x));$('#wv-same-line').hidden=true;
+  workoutUnskip(ids[0]);
+}
+/* куда после «Больно»: текущее упражнение пропущено вместе с тем же движением — к следующему несделанному, нечего — итог */
+function workoutPainMove(ps,pained){
+  const id=workout.queue[workout.index].it.ex.id,leave=(ps&&ps.ids.includes(id))||(id===pained&&workout.skipped.includes(id));
+  if($('#wv-active').hidden||!leave){paintSameLine(ps);return;}
+  const next=workoutFirstOpen(workout.queue,workout.index);
+  if(next<0){workout.finSkip={id:pained,name:painName(pained)};workoutFinish();paintSameLine(ps);return;}
+  workout.painSkip=ps;workoutShow(next);
 }
 function workoutPainOff(){
   const id=$('#wv-pain-box').dataset.id;if(!id||!EXI[id])return;
   painMark(id,'removed',todayKey(),null,true);painBoxToggle(false);$('#wv-pain').hidden=true;
   const same=typeof painSameLine==='function'?painSameLine(id):'';
   const msg='Убрано из плана: {name}. Само оно не вернётся; вернуть — в параметрах, «Беречь суставы».'.replace('{name}',exNameHere(EXI[id]))+(same?' '+same:'');
-  wvStatus(msg,true);
+  /* то же движение, оставшееся в этой тренировке, — пропущено (4.125) */
+  const ps=workoutPainSkipSame(id);workoutPainMove(ps,id);
+  wvStatus(msg,false);wvSay(msg+(ps?' '+sameLineText(ps):''));
   /* на экране итога строки под «Подход выполнен» не видно — сказанное остаётся в строке «Пропущено: …» */
-  if(!$('#wv-finish').hidden){$('#wv-skip-t').textContent=msg;$('#wv-finish-close').focus();}else $('#wv-skip').focus();
+  if(!$('#wv-finish').hidden){$('#wv-skip-t').textContent=msg;$('#wv-pain').hidden=true;$('#wv-finish-close').focus();}
+  else (ps&&!$('#wv-same-line').hidden?$('#wv-same-back'):$('#wv-skip')).focus();
 }
 function workoutPainSwap(){
   const id=$('#wv-pain-box').dataset.id;if(!id)return;
   const i=workout.queue.findIndex(x=>x.it.ex.id===id&&!workoutValue(x)),j=i>=0?i:workout.queue.findIndex(x=>x.it.ex.id===id);if(j<0)return;
   painBoxToggle(false);workout.painFrom=id;workout.ended=false;workoutShow(j);workoutSwapToggle(true);
+  /* диктору — к какому упражнению открыта замена (4.125, Галина Ивановна Н2: заголовок менялся молча) */
+  const n=$('#wv-swap-pick').querySelectorAll('[data-wv-swap]').length,name=painName(id);
+  wvSay(n?'Замена для «{name}»: вариантов — {n}. Выберите один.'.replace('{name}',name).replace('{n}',n):'Замены для «{name}» нет: уберите его из плана.'.replace('{name}',name));
 }
 /* 4.120 (Галина Ивановна 4): «Вернуть» — фокус на «Пропустить» вернувшегося упражнения, и диктору — что оно вернулось
    и задание (раньше — тишина) */
@@ -25532,9 +25934,12 @@ function workoutSwapToggle(open,fromBack){
   if(open===undefined)open=b.getAttribute('aria-expanded')!=='true';
   b.setAttribute('aria-expanded',String(open));
   if(!open){if(!box.hidden){box.hidden=true;box.replaceChildren();if(fromBack!==true)OverlayBack.closed('wv-swap');}return;}
-  box.innerHTML=swapPickHtml(workout.queue[workout.index].it,{attr:'data-wv-swap',hid:'wv-swap-pick-h'});box.hidden=false;TapGuard.mark('moved');
+  const cur=workout.queue[workout.index].it;
+  box.innerHTML=swapPickHtml(cur,{attr:'data-wv-swap',hid:'wv-swap-pick-h'});box.hidden=false;TapGuard.mark('moved');
+  /* после «Больно» замены нет — «Убрать из плана» прямо здесь (4.125, решение владельца: нет облегчённого или другого — «Убрать») */
+  if(workout.painFrom===cur.ex.id&&!box.querySelector('[data-wv-swap]'))box.insertAdjacentHTML('beforeend',`<button type="button" class="place cp-pick-i" data-wv-pain-rm="${cur.ex.id}">${esc('Убрать из плана: {name}'.replace('{name}',cur.name))}</button>`);
   OverlayBack.open('wv-swap',()=>{workoutSwapToggle(false,true);$('#wv-swap').focus();});
-  const first=box.querySelector('[data-wv-swap]');if(first)first.focus({preventScroll:true});
+  const first=box.querySelector('[data-wv-swap], [data-wv-pain-rm]');if(first)first.focus({preventScroll:true});
   box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
 }
 function workoutSwap(nextId){
@@ -25550,12 +25955,16 @@ function workoutSwap(nextId){
   workout.queue=queue;workout.stamp=workoutStamp(queue);workout.last=r.last;workout.gone=wkAddGone(workout.gone,r.gone);
   workout.skipped=workout.skipped.filter(x=>x!==from);workoutOptions();
   const i=queue.findIndex(x=>x.it.ex.id===nextId&&!workoutValue(x)),j=Math.max(0,i>=0?i:queue.findIndex(x=>x.it.ex.id===nextId));
-  workoutShow(j);
-  wvStatus(`${'Заменено:'} ${it.name} → ${queue[j].it.name}.`+(r.gone?` ${'Записанные подходы остаются в журнале.'}`:''),true);
+  /* после «Больно» — и то же движение, оставшееся в тренировке, пропущено (4.125) */
+  const ps=pain?workoutPainSkipSame(from):null;
+  workout.painSkip=ps;workoutShow(j);
+  wvStatus(`${'Заменено:'} ${it.name} → ${queue[j].it.name}.`+(r.gone?` ${'Записанные подходы остаются в журнале.'}`:'')+(ps?' '+sameLineText(ps):''),true);
   $('#wv-swap').focus();
 }
 function setupWorkout(){
   $('#wv-form').addEventListener('submit',commitWorkout);
+  /* строка «Пропущено и … — то же движение. Вернуть» (4.125) — рядом со строкой «Пропущено: …» */
+  $('#wv-skip-line')?.insertAdjacentHTML('afterend',`<p id="wv-same-line" class="sw-done wv-skip-line" hidden><span id="wv-same-t"></span><button type="button" id="wv-same-back" class="sw-undo" aria-describedby="wv-same-t">${'Вернуть'}</button></p>`);
   /* 4.122 (п. 3): «Завершить тренировку» — под «Исправить последнюю запись» на экране подхода и на экране отдыха (paintWorkoutEnd) */
   for(const [at,sel] of [['set','#wv-undo-set'],['rest','#wv-undo']])$(sel)?.insertAdjacentHTML('afterend',`<div class="wv-end" id="wv-end-${at}" hidden><button type="button" class="wv-link wv-end-b" data-wv-end="ask">${'Завершить тренировку'}</button><div class="wv-ask" role="group" aria-labelledby="wv-end-${at}-t" hidden><p class="wv-ask-t" id="wv-end-${at}-t"></p><div class="wv-ask-b"><button type="button" class="wv-ask-yes" data-wv-end="yes">${'Завершить'}</button><button type="button" class="wv-ask-fix" data-wv-end="no">${'Отмена'}</button></div></div></div>`);
   for(const id of ['wv-kg','wv-reps','wv-kg-l','wv-reps-l','wv-kg-r','wv-reps-r'])$('#'+id).addEventListener('input',()=>{
@@ -25607,6 +26016,8 @@ function setupWorkout(){
     if(t.id==='wv-pain'){painBoxToggle();return;}
     if(t.id==='wv-pain-off'){workoutPainOff();return;}
     if(t.id==='wv-pain-swap'){workoutPainSwap();return;}
+    if(t.id==='wv-same-back'){workoutSameBack(t);return;}
+    if(t.dataset.wvPainRm){workoutSwapToggle(false);$('#wv-pain-box').dataset.id=t.dataset.wvPainRm;workout.painFrom=null;workoutPainOff();return;}
     if(t.id==='wv-swap'){workoutSwapToggle();return;}
     if(t.dataset.wvSwap){workoutSwap(t.dataset.wvSwap);return;}
     if(t.id==='wv-rest-pause'){workoutRestPause();return;}
@@ -25939,7 +26350,25 @@ function wkAddGone(gone, g) {
      пульсе (heart.org, Target Heart Rates): цифры — средние, общий ориентир (пересказ, дословно не сверено). Поэтому рядом
      с живым пульсом, пока предупреждения нет, — строка об этом и стоп-сигналы; в настройке отдыха — стоп-сигналы целиком
      (HEART_STOP, 11g-gentle.js: памятка ACSM, Riebe et al. 2015).
-   · Порог — до 190 (было до 250): порог выше расчётного максимума молодого взрослого значит «почти без отдыха». */
+   · Порог — до 190 (было до 250): порог выше расчётного максимума молодого взрослого значит «почти без отдыха».
+   · 4.125 (Михаил Аркадьевич Н3; решение владельца 09.12.2026): предел пульса от врача (P.lim, по желанию) — если задан,
+     предупреждение по нему (раньше расчётного максимума, если он ниже). В кардиореабилитации верхний предел пульса задаёт
+     врач по нагрузочной пробе; без пробы — консервативно, от пульса покоя (первые занятия — не выше пульса покоя + 20 после
+     инфаркта и + 30 после операции на сердце; учебник Grand Valley State University по кардиореабилитации, pressbooks.gvsu.edu/
+     cardiacrehab, гл. 13 «Outpatient Cardiac Rehab: Phase II», таблица 1 — по AACVPR Cardiac Rehabilitation Resource Manual; Mytinger M., Nelson R.K., Zuhl M.,
+     J Cardiovasc Dev Dis 2020, 7(2):15 — «target 20–30 bpm above resting heart rate», RPE 11–14; Fletcher G.F. et al., AHA
+     «Exercise Standards for Testing and Training», Circulation 2001, 104:1694–1740 — «If a test is not performed, the exercise
+     prescription must be more conservative»; читал тексты, 4.125). Порога «раньше расчётного максимума» в процентах от него
+     (например, 85 %) для сердечных больных без пробы ни в одном из этих источников нет: 85 % от расчётного максимума — цель
+     нагрузочной пробы (Fletcher 2001), а не предел для занятий; при бета-блокаторах формула по возрасту неприменима (там же —
+     ориентир по самочувствию). Поэтому без предела от врача предупреждение — как раньше, на 100 % расчётного максимума, а
+     при отметке «давление или сердце» возраст и предел спрашиваются сразу (первые вопросы, параметры, настройка отдыха).
+   · 4.125 (Михаил Аркадьевич Н3): пульс на отдыхе HR_STUCK (5 минут) подряд не опускается ниже порога — «На сегодня
+     закончите…»; отдых сам не кончается («Можно продолжать» не появляется, пока пульс высокий). После нагрузки пульс обычно быстро падает: у обследованных Cole C.R. et al.
+     (Ann Intern Med 2000; пересказ в Am Fam Physician 2000, 62(7):1646 — читал страницу) снижение за 2 минуты на 42 уд/мин и
+     меньше уже считалось неблагоприятным признаком; пульс, который 5 минут отдыха держится выше своего же порога, — повод
+     закончить занятие (кардиолог предложил 5–10 минут; взята нижняя граница). Что делать при перебоях, боли в груди, одышке —
+     та же памятка ACSM (HEART_STOP, 11g-gentle.js). */
 
 /* Технические, а не физиологические числа: попытки переподключения (мс), пульс старше 5 с — уже не «живой», шаг продления
    отдыха по пульсу — как у кнопок «±15 сек.», ниже порога — два показания подряд (не одно случайное). */
@@ -25948,10 +26377,16 @@ const HR_LIVE = {stale:5000, gap:5};
 const HR_REST = {step:15, confirm:2};
 /* поле порога: снизу — от опечаток, сверху — 190 (см. шапку: выше — почти без отдыха); возраст — 10…100 лет */
 const HR_THR = {min:30, max:190}, HR_AGE = {min:10, max:100};
+/* предел пульса от врача: поле — от опечаток (ниже 60 и выше 220 предела для занятий не бывает); 5 минут — пульс не снижается */
+const HR_LIM = {min:60, max:220}, HR_STUCK = 5 * 60 * 1000;
+const HR_LIM_NOTE = 'Если врач назвал верхний предел пульса, впишите его: предупреждение будет по нему. Сами предел не подбирайте — его назначает врач, обычно по нагрузочной пробе.';
+const HR_STUCK_TEXT = 'Пульс не снижается — на сегодня закончите. При перебоях в сердце, боли в груди, необычной одышке — к врачу.';
 /* расчётный максимум пульса для возраста (Tanaka et al. 2001); без возраста — порог предупреждения для любого взрослого */
 const HR_HIGH_ANY = 195;
 function hrMaxFor(age) { return Number.isInteger(age) && age >= HR_AGE.min && age <= HR_AGE.max ? Math.round(208 - 0.7 * age) : null; }
 function hrTooHigh(bpm, age) { if (!(bpm > 0)) return false; const m = hrMaxFor(age); return bpm > (m || HR_HIGH_ANY); }
+/* выше предела от врача (lim — число или null) */
+function hrOverLim(bpm, lim) { return bpm > 0 && Number.isInteger(lim) && lim >= HR_LIM.min && lim <= HR_LIM.max && bpm > lim; }
 const HEART_KEY = 'podhod.heart.v1', HEART_PREFS_KEY = 'podhod.heart.prefs.v1';
 
 /* ---------- разбор Heart Rate Measurement (0x2A37) ----------
@@ -26181,14 +26616,23 @@ function hrMergeDays(a, b) {
 function hrRestStep(st, {mode, thr, now, until, bpm, at, floorAt = 0}) {
   if (mode !== 'hr' && mode !== 'first') return {act:null, until, why:'time'};
   if (!(thr > 0)) return {act:null, until, why:'nothr'};
-  if (st.done) return {act:null, until, why:st.done};
-  if (until <= now) { st.done = 'timeup'; return {act:null, until, why:'timeup'}; }
-  if (bpm == null) { st.below = 0; return {act:null, until, why:'nohr'}; }
+  /* пульс уже опускался ниже порога (отдых кончился по пульсу) — дальше ничего не считается */
+  if (st.done && st.done !== 'timeup') return {act:null, until, why:st.done};
+  /* 4.125: пульс не ниже порога HR_STUCK подряд (показание ниже порога начинает счёт заново; без показаний счёт не сбрасывается) —
+     «на сегодня закончите» (why 'stuck'). Отдых при этом не кончается сам: экран не зовёт «Можно продолжать», пока пульс не снизился, —
+     к концу отдыха он продлевается по 15 с и в «Пульс или время» (как в «По пульсу»); кончился по плану раньше — строка всё равно
+     появится, пока человек отдыхает */
+  if (bpm != null) { st.highAt = bpm >= thr ? st.highAt || now : 0; st.stuck = !!st.highAt && now - st.highAt >= HR_STUCK; }
+  const tag = r => st.stuck && r.act !== 'end' ? {...r, why:'stuck'} : r;
+  if (st.done) return tag({act:null, until, why:st.done});
+  if (st.stuck && bpm != null && until - now <= 1000 && until > now) { st.ext = (st.ext || 0) + 1; return tag({act:'extend', until:until + HR_REST.step * 1000, why:'extended'}); }
+  if (until <= now) { st.done = 'timeup'; return tag({act:null, until, why:'timeup'}); }
+  if (bpm == null) { st.below = 0; return tag({act:null, until, why:'nohr'}); }
   if (at && at !== st.lastAt) { st.lastAt = at; st.below = bpm < thr ? (st.below || 0) + 1 : 0; }
   /* ниже порога, но отдых ещё короче минимума (floorAt) — конец отдыха на минимуме, а не сразу */
   if ((st.below || 0) >= HR_REST.confirm) { st.done = now + 100 < floorAt ? 'floor' : 'below'; return {act:'end', until:Math.min(until, Math.max(now + 100, floorAt)), why:st.done}; }
-  if (mode === 'hr' && bpm >= thr && until - now <= 1000) { st.ext = (st.ext || 0) + 1; return {act:'extend', until:until + HR_REST.step * 1000, why:'extended'}; }
-  return {act:null, until, why:st.ext ? 'extended' : 'waiting'};
+  if (mode === 'hr' && bpm >= thr && until - now <= 1000) { st.ext = (st.ext || 0) + 1; return tag({act:'extend', until:until + HR_REST.step * 1000, why:'extended'}); }
+  return tag({act:null, until, why:st.ext ? 'extended' : 'waiting'});
 }
 
 /* ---------- хранилище пульса ---------- */
@@ -26255,8 +26699,11 @@ const Heart = (() => {
   function cleanPrefs(s) {
     const thr = Number(s.thr);
     const age = Number(s.age);
+    /* предел от врача (4.125) — ключ только когда задан: у прежних настроек вид прежний */
+    const lim = s.lim == null ? NaN : Number(s.lim);
     return {rest:['time', 'hr', 'first'].includes(s.rest) ? s.rest : 'time', thr:Number.isInteger(thr) && thr >= HR_THR.min && thr <= HR_THR.max ? thr : null,
-      age:Number.isInteger(age) && age >= HR_AGE.min && age <= HR_AGE.max ? age : null};
+      age:Number.isInteger(age) && age >= HR_AGE.min && age <= HR_AGE.max ? age : null,
+      ...(Number.isInteger(lim) && lim >= HR_LIM.min && lim <= HR_LIM.max ? {lim} : {})};
   }
   function savePrefs() { Keep.set(HEART_PREFS_KEY, JSON.stringify(P)); }
   let client = null, simBt = null, simOn = null, mounted = false, opened = false, armed = 0, ticker = 0;
@@ -26305,6 +26752,7 @@ const Heart = (() => {
       `<button type="button" id="wv-hr-btn" class="wv-hr-btn" aria-describedby="wv-hr-note wv-hr-meta"><span class="wv-hr-heart" aria-hidden="true">♥</span><span id="wv-hr-val" class="wv-hr-val">${'Пульс'}</span><small id="wv-hr-unit" class="wv-hr-unit" hidden>${'уд/мин'}</small></button>`
       + `<div class="wv-hr-text"><p id="wv-hr-note" class="wv-hr-note" role="status"></p><p id="wv-hr-meta" class="wv-hr-meta"></p></div>`
       + `<p id="wv-hr-warn" class="wv-hr-warn" role="alert" hidden></p>`
+      + `<p id="wv-hr-stuck" class="wv-hr-warn" role="alert" hidden></p>`
       + `<p id="wv-hr-ask" class="wv-hr-safe" hidden>${'Вы отметили давление, болезни сердца или боль в груди: укажите возраст в настройке отдыха или в параметрах, в разделе «Здоровье», — тогда предупреждение о пульсе будет по вашему возрасту.'}</p>`
       + `<p id="wv-hr-safe" class="wv-hr-safe" hidden>${'Нет предупреждения — это ещё не значит, что нагрузка безопасна. При боли в груди, головокружении, необычной одышке — остановитесь.'}</p>`
       + `<p id="wv-hr-help" class="wv-hr-help" hidden>${'Часов нет в списке? Включите на них трансляцию пульса: на Galaxy Watch — приложение, которое транслирует пульс как датчик.'} <button type="button" id="wv-hr-all" class="wv-hr-all">${'Показать все устройства'}</button></p>`);
@@ -26321,6 +26769,8 @@ const Heart = (() => {
       + `<p class="wv-signal-note wv-hr-med">${'Пульс с часов и датчиков — ориентир, а не медицинское измерение.'}</p>`
       + `<label class="wv-hr-age" for="wv-hr-age"><span>${'Возраст'}</span><input id="wv-hr-age" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="wv-hr-age-note"><span>${'лет'}</span></label>`
       + `<p id="wv-hr-age-note" class="wv-signal-note">${'По желанию: тогда предупреждение о слишком высоком пульсе — по вашему возрасту (расчётный максимум 208 − 0,7 × возраст, у разных людей ±10 уд/мин). Это средняя оценка, а не безопасный предел для вас.'}</p>`
+      + `<label class="wv-hr-age" for="wv-hr-lim"><span>${'Предел пульса от врача'}</span><input id="wv-hr-lim" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="wv-hr-lim-note"><span>${'уд/мин'}</span></label>`
+      + `<p id="wv-hr-lim-note" class="wv-signal-note">${HR_LIM_NOTE}</p>`
       + `<p class="wv-signal-note wv-hr-med">${'Если вы принимаете лекарства, которые снижают пульс (например, бета-блокаторы), пульс не показывает нагрузку — ориентируйтесь на дыхание и самочувствие.'}</p>`
       + (typeof HEART_STOP === 'string' ? `<p class="wv-signal-note wv-hr-med">${HEART_STOP}</p>` : '')));
     /* Пульсометр недоступен (нет Web Bluetooth — все iPhone, Firefox; не https; встроенное окно): строка об этом — только
@@ -26370,21 +26820,27 @@ const Heart = (() => {
     btn.setAttribute('aria-label', armed && on ? 'Отключить пульсометр' : view === 'live' ? `${'Пульс'} ${bpm} ${'уд/мин. Нажмите, чтобы отключить пульсометр'}` : on ? 'Пульсометр подключается. Нажмите, чтобы отключить' : 'Пульс: подключить пульсометр');
     const wv = q('#workout-view'); if (wv && view === 'live') wv.style.setProperty('--hr-beat', (60 / bpm).toFixed(2) + 's');
     show('#wv-hr-help', !!(c && c.help) && !on);
-    /* очень высокий пульс — заметная строка (hrTooHigh) */
-    const high = view === 'live' && hrTooHigh(bpm, P.age), mx = hrMaxFor(P.age);
-    text('#wv-hr-warn', !high ? '' : mx ? 'Пульс выше расчётного максимума для вашего возраста (≈ {n}). Снизьте темп и отдохните; если стало плохо — остановитесь.'.replace('{n}', mx)
+    /* очень высокий пульс — заметная строка (hrTooHigh); выше предела от врача — по нему (4.125, hrOverLim) */
+    const over = view === 'live' && hrOverLim(bpm, P.lim), high = over || (view === 'live' && hrTooHigh(bpm, P.age)), mx = hrMaxFor(P.age);
+    text('#wv-hr-warn', !high ? '' : over ? 'Пульс выше предела, который назвал врач ({n}). Снизьте темп и отдохните; если стало плохо — остановитесь.'.replace('{n}', P.lim)
+      : mx ? 'Пульс выше расчётного максимума для вашего возраста (≈ {n}). Снизьте темп и отдохните; если стало плохо — остановитесь.'.replace('{n}', mx)
       : 'Очень высокий пульс. Снизьте темп и отдохните; если стало плохо — остановитесь. Укажите возраст в настройке отдыха или в параметрах, в разделе «Здоровье», — предупреждение будет точнее.');
     show('#wv-hr-warn', high);
     /* давление, сердце, боль в груди без возраста — просьба сразу, как только пульсометр подключается (Михаил Аркадьевич 8) */
-    show('#wv-hr-ask', on && !(armed && on) && !high && typeof healthAgeAsk === 'function' && healthAgeAsk());
+    show('#wv-hr-ask', on && !(armed && on) && !high && !P.lim && typeof healthAgeAsk === 'function' && healthAgeAsk());
     /* без предупреждения — строка «это ещё не значит, что безопасно» (шапка: формула — средняя, не предел для человека) */
-    show('#wv-hr-safe', view === 'live' && !high && !(armed && on));
+    /* «пульс не снижается» (4.125) — строка «нет предупреждения…» с ним не спорит: её нет */
+    const stuckNow = cur.why === 'stuck' && P.rest !== 'time' && typeof workout !== 'undefined' && !!workout && workout.restFrom > 0;
+    show('#wv-hr-safe', view === 'live' && !high && !(armed && on) && !stuckNow);
     paintRest(now, bpm, on);
   }
   function paintRest(now, bpm, on) {
     const box = q('#wv-hr-rest'); if (!box) return;
     const resting = typeof workout !== 'undefined' && workout && workout.restFrom > 0;
     show('#wv-hr-rest', on && resting);
+    /* пульс не снижается (4.125) — заметная строка, пока идёт этот отдых */
+    const stuck = on && resting && P.rest !== 'time' && cur.why === 'stuck';
+    text('#wv-hr-stuck', stuck ? HR_STUCK_TEXT : ''); show('#wv-hr-stuck', stuck);
     if (!on || !resting) return;
     text('#wv-hr-rest-val', bpm != null ? String(bpm) : '—');
     /* пульс упал раньше минимума отдыха: до минимума — «отдохните ещё немного», после — «можно к подходу» */
@@ -26398,6 +26854,7 @@ const Heart = (() => {
       else if (why === 'timeup') lead = 'Отдых по плану закончился';
       else if (why === 'nohr') lead = 'Пульса нет — отдых по времени';
       else if (why === 'extended') lead = `${'Пульс выше'} ${thr} ${'— отдых продлён на 15 с'}`;
+      else if (why === 'stuck') lead = 'Пульс 5 минут не опускается ниже {n}'.replace('{n}', thr);
       else lead = `${'Отдых до пульса ниже'} ${thr}`;
     }
     text('#wv-hr-rest-note', lead ? lead + (start ? ' · ' + start : '') : from ? `${'В начале отдыха'} ${from}` : '');
@@ -26410,6 +26867,8 @@ const Heart = (() => {
     if (inp && document.activeElement !== inp) inp.value = P.thr ? String(P.thr) : '';
     const ag = q('#wv-hr-age');
     if (ag && document.activeElement !== ag) ag.value = P.age ? String(P.age) : '';
+    const lm = q('#wv-hr-lim');
+    if (lm && document.activeElement !== lm) { lm.value = P.lim ? String(P.lim) : ''; lm.removeAttribute('aria-invalid'); }
     /* «Бережно»: отдых не короче плана (restFloor) — пояснение без «раньше плана — сразу» (Михаил Аркадьевич 11) */
     const gentle = typeof S !== 'undefined' && S.goal === 'gentle';
     text('#wv-hr-mode-note', P.rest === 'hr' ? (gentle ? 'Отдых кончается, когда пульс опустится ниже порога, но не раньше плана: в бережном режиме отдых не короче; позже — продлевается по 15 с.' : 'Отдых кончается, когда пульс опустится ниже порога: раньше плана — сразу, позже — продлевается по 15 с.')
@@ -26447,6 +26906,14 @@ const Heart = (() => {
     else { inp.setAttribute('aria-invalid', 'true'); return; }
     savePrefs(); paint();
   }
+  /* предел пульса от врача (4.125): то же поле — в настройке отдыха, в параметрах («Здоровье») и в первых вопросах */
+  function limInput(inp) {
+    const s = inp.value.trim(), n = Number(s);
+    if (!s) { delete P.lim; inp.removeAttribute('aria-invalid'); }
+    else if (Number.isInteger(n) && n >= HR_LIM.min && n <= HR_LIM.max) { P.lim = n; inp.removeAttribute('aria-invalid'); }
+    else { inp.setAttribute('aria-invalid', 'true'); return; }
+    savePrefs(); paint();
+  }
   /* шаг таймера отдыха (workoutTick): отдых «до пульса» двигает конец отдыха (workout.restUntil) и сигнал */
   function restTick(now = Date.now()) {
     if (typeof workout === 'undefined' || !workout || !(workout.restFrom > 0)) return;
@@ -26464,12 +26931,14 @@ const Heart = (() => {
       else if (t.id === 'wv-hr-all') press(true);
       else if (t.dataset && t.dataset.hrRest) setRest(t.dataset.hrRest);
     });
-    document.addEventListener('input', e => { if (e.target && e.target.id === 'wv-hr-thr') thrInput(e.target); if (e.target && e.target.id === 'wv-hr-age') ageInput(e.target); });
-    document.addEventListener('focusout', e => { if (e.target && (e.target.id === 'wv-hr-thr' || e.target.id === 'wv-hr-age')) paintPrefs(); });
+    document.addEventListener('input', e => { if (e.target && e.target.id === 'wv-hr-thr') thrInput(e.target); if (e.target && e.target.id === 'wv-hr-age') ageInput(e.target); if (e.target && e.target.id === 'wv-hr-lim') limInput(e.target); });
+    document.addEventListener('focusout', e => { if (e.target && (e.target.id === 'wv-hr-thr' || e.target.id === 'wv-hr-age' || e.target.id === 'wv-hr-lim')) paintPrefs(); });
   }
   return {
     /* возраст из настройки отдыха (по желанию) — и для шкалы после перерыва (15-autoreg.js: layoffInfo) */
     age() { return P.age; },
+    /* предел пульса от врача или null (4.125) */
+    lim() { return P.lim || null; },
     /* тренировка открыта / закрыта: подключение остаётся (вернулись к плану и обратно), пульс пишется только в тренировке */
     open() { if (!mount()) return; opened = true; cur.feedAt = 0; clearInterval(ticker); ticker = setInterval(() => paint(), 1000); paintPrefs(); paint(); },
     close() { opened = false; clearInterval(ticker); ticker = 0; cur.set = null; cur.feedAt = 0; if (HEART.days[todayKey()]) heartTouch(); },
