@@ -96,9 +96,12 @@ test('one validation for the card table and the workout screen: −20, 0 on a ba
   assert.deepEqual(r('142,5', '3'), {kg:142.5, reps:3});
   assert.deepEqual(r('', '8', 'pullup'), {kg:null, reps:8}, 'extra weight may be empty');
   assert.deepEqual(r('', '45,5', 'plank'), {kg:null, reps:45.5}, 'seconds may be fractional');
-  /* таблица карточки: подсказка в поле — только если в ней число («—» у доп. веса — пусто) */
-  assert.deepEqual(a.json(`(r=>r.bad?{bad:true,msg:r.msg}:r)(readFields({kgIn:{value:'',placeholder:'—'},rIn:{value:'',placeholder:'8'}},EXI.pullup))`), {kg:null, reps:8});
-  assert.deepEqual(a.json(`(r=>r.bad?{bad:true,msg:r.msg}:r)(readFields({kgIn:{value:'',placeholder:'200'},rIn:{value:'',placeholder:'8–12'}},EXI.squat))`), {kg:200, reps:8}, 'a range hint — its lower end, as before');
+  /* таблица карточки: подсказка веса в поле — только если в ней число («—» у доп. веса — пусто) */
+  assert.deepEqual(a.json(`(r=>r.bad?{bad:true,msg:r.msg}:r)(readFields({kgIn:{value:'',placeholder:'—'},rIn:{value:'8',placeholder:'8'}},EXI.pullup))`), {kg:null, reps:8});
+  assert.deepEqual(a.json(`(r=>r.bad?{bad:true,msg:r.msg}:r)(readFields({kgIn:{value:'',placeholder:'200'},rIn:{value:'8',placeholder:'8–12'}},EXI.squat))`), {kg:200, reps:8}, 'the weight hint is still read');
+  /* 4.127 (решение владельца по вопросу 2 страницы 4.126 Б): пустые повторы подсказкой не читаются (было: «8», у «8–12» — 8) — ✓ в
+     карточке спрашивает «Записать цель подхода — …?» (13-log.js: aimAskRow, tools/links-4127b.test.js) */
+  for (const ph of ['8', '8–12']) assert.deepEqual(a.json(`(r=>r.bad?{bad:true,msg:r.msg}:r)(readFields({kgIn:{value:'',placeholder:'200'},rIn:{value:'',placeholder:'${ph}'}},EXI.squat))`), {bad:true, msg:'Укажите целое количество выполненных повторов.'}, `empty reps with the hint ${ph} — not logged silently`);
   assert.deepEqual(a.json(`(r=>r.bad?{bad:true,msg:r.msg}:r)(readFields({kgIn:{value:'',placeholder:'200'},rIn:{value:'2,5',placeholder:'8'}},EXI.squat))`), {bad:true, msg:'Укажите целое количество выполненных повторов.'}, 'typed reps are checked');
 });
 test('ask before logging: 300 instead of 200 (last time 202.5), 1000 reps, 100 reps with a weight; ordinary steps pass', () => {

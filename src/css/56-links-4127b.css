@@ -1,0 +1,14 @@
+/* 4.127, часть Б: ссылка на план и окно «План по ссылке» (11m-plan-link.js).
+   Кира Н10: заголовок, на который фокус ставит само приложение (название плана после «Добавить в свои планы», заголовок окна
+   ссылки), без рамки фокуса после касания или мыши; при работе с клавиатуры (html[data-keys]) — рамка, как у кнопок */
+#plan .p-title:focus, #plan .empty h2:focus, #plan-in h2:focus { outline:none; }
+html[data-keys] #plan .p-title:focus, html[data-keys] #plan .empty h2:focus, html[data-keys] #plan-in h2:focus { outline:2px solid var(--accent); outline-offset:3px; border-radius:var(--r-s); }
+/* Кира Н7: окно ссылки закрыли, не добавив, — строка над планом «Вам прислали план… Посмотреть · Не нужно» (вид — как строка
+   «Вы пропустили вопросы») */
+.pl-later { margin:10px 0 0; padding:6px 12px; border:1px solid var(--line); border-radius:var(--r-m); background:var(--surface-2); font-size:var(--fs-14); line-height:1.4; display:flex; flex-wrap:wrap; align-items:center; gap:0 14px; }
+.pl-later span { flex:1 1 100%; padding-top:4px; }
+.pl-later .fr-again { min-height:44px; }
+.pl-later + #copy-msg:empty { display:none; }
+/* Кира Н9: заметка автора в окне — над списком; у планов с разными заметками — в строке плана */
+.pi .pi-note { margin:0 0 10px; }
+.gear .po-opt small.pi-row-note { color:var(--ink); white-space:pre-line; }
