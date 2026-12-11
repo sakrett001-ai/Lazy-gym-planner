@@ -141,11 +141,12 @@ check(await page.evaluate(() => S.protect.includes('knees') && S.protect.include
   && /остаётся, пока отмечено «После операции на колене»/.test($('#j-held').textContent) && !$('#j-held').hidden && $('#j-held').getAttribute('role') === 'status'), 'строгая отметка держит обычную: «Колени» не снимаются, сказано, как снять');
 await page.click('[data-protect="kneeOp"]'); await page.click('[data-protect="knees"]');
 check(await page.evaluate(() => !S.protect.length && $('#j-held').hidden), 'строгая снимается своим касанием, потом — обычная');
-/* 4.113, Михаил 3: смена цели при отметке о здоровье — переспрос с клавиатуры: фокус на «Да», Esc — цель прежняя, фокус на ней */
+/* 4.113, Михаил 3: смена цели при отметке о здоровье — переспрос с клавиатуры; Esc — цель прежняя, фокус на ней.
+   4.125 (Михаил Аркадьевич Н4, решение владельца 09.12.2026): фокус — на главной «Нет — оставить «Бережно»», «Да» — рамкой */
 await page.evaluate(() => { S.health = ['heart']; S.goal = 'gentle'; regen(); });
 await page.focus('#f-goal [data-v="strength"]'); await page.keyboard.press('Enter');
-check(await page.evaluate(() => S.goal === 'gentle' && !$('#goal-ask').hidden && document.activeElement && document.activeElement.dataset.goalOk === 'strength'
-  && /Врач разрешил такую нагрузку\?/.test($('#' + document.activeElement.getAttribute('aria-describedby')).textContent)), 'смена цели при отметке «Здоровье»: переспрос, фокус на «Да», вопрос — описание кнопки');
+check(await page.evaluate(() => S.goal === 'gentle' && !$('#goal-ask').hidden && document.activeElement && document.activeElement.dataset.goalNo === '1' && document.activeElement.textContent === 'Нет — оставить «Бережно»'
+  && $('#goal-ask [data-goal-ok]').classList.contains('btn-2') && /Врач разрешил такую нагрузку\?/.test($('#' + document.activeElement.getAttribute('aria-describedby')).textContent)), 'смена цели при отметке «Здоровье»: переспрос, фокус на «Нет — оставить «Бережно»», вопрос — описание кнопки');
 await page.keyboard.press('Escape');
 check(await page.evaluate(() => S.goal === 'gentle' && $('#goal-ask').hidden && document.activeElement.dataset.v === 'gentle'), 'Esc — цель прежняя, фокус на её кнопке');
 await page.click('#f-goal [data-v="strength"]'); await page.click('#goal-ask [data-goal-ok]');
@@ -2398,6 +2399,12 @@ await (await import('./ui-check-4124a.mjs')).default({ browser, check, file, err
 /* 4.124, часть Б: мышцы тяг сверху и советы меток в разборе, подписи фаз становой, английский атлас (кардио, поиск «inner thigh»),
    вид фигуры одной кнопкой на низком экране подхода, рамка полей */
 await (await import('./ui-check-4124b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.125, часть А: безопасность — дыхание без задержки на экране тренировки при давлении, заминка на итоге, предел пульса от врача и
+   «пульс не снижается», возраст и предел в первых вопросах, кардио в минутах, ролика нет при беременности */
+await (await import('./ui-check-4125a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.125, часть Б: «Больно» — плашка с названием и диктор, то же движение в тренировке пропущено с «Вернуть», «Убрать из плана» там,
+   где нечем заменить, список «Убраны…» в параметрах сразу; план по ссылке — отметки автора предложением, «Нет» — нагрузка «Бережно» */
+await (await import('./ui-check-4125b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

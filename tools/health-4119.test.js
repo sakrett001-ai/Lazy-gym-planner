@@ -173,11 +173,13 @@ test('«больно» на мостике: мостик с мини-петлё�
   home(true, 7);
   assert.equal(m.get('unfitWhy(EXI.bridge)'), 'вы отметили «больно»');
   assert.equal(m.get('unfitWhy(EXI.bandbridge)'), 'то же движение, что «Ягодичный мостик»: вы отметили «больно»');
-  /* лишнего не убирает: мостик на одной ноге и другие упражнения на ягодицы остаются */
-  for (const id of ['glutebridge1', 'bandabduct', 'cablekickback'].filter(id => m.get(`!!EXI.${id}`))) assert.equal(m.get(`painOff(EXI.${id})`), false, id);
+  /* лишнего не убирает: другие упражнения на ягодицы остаются. Мостик на одной ноге — с 4.125 тоже убран: тот же мостик тяжелее
+     (решение владельца 09.12.2026, Елена Н1; tools/safety-4125b.test.js) */
+  for (const id of ['bandabduct', 'cablekickback'].filter(id => m.get(`!!EXI.${id}`))) assert.equal(m.get(`painOff(EXI.${id})`), false, id);
+  assert.equal(m.get('painOff(EXI.glutebridge1)'), true, '4.125: мостик на одной ноге — тяжёлый вариант того же движения');
   /* в параметрах — что ещё не подбирается; на тренировке после «Убрать из плана» — то же */
   assert.match(m.get('painListHtml()'), /Вместе с ними не подбирается то же движение с другим снарядом или хватом: Ягодичный мостик с мини-петлёй\./);
-  assert.equal(m.get(`painSameLine('bridge')`), 'То же движение тоже не подбирается: Ягодичный мостик с мини-петлёй.');
+  assert.equal(m.get(`painSameLine('bridge')`), 'То же движение тоже не подбирается: Ягодичный мостик с мини-петлёй. Более тяжёлые варианты этого движения — тоже: Ягодичный мост со штангой, Ягодичный мостик на одной ноге.', '4.125: и тяжёлые варианты');
   /* замена на тренировке после «Больно»: мостик с мини-петлёй не предлагается; обычная «Заменить» — как раньше */
   setup(m, {place:'home', goal:'gentle', level:'beg', mode:'custom', extra:`S.customs = [{id:'c1', name:'План', items:[{id:'bridge'}]}]; S.custom = 'c1'; ensureCustoms(S); openCustom('c1');`});
   const opts = painFrom => m.json(`(() => { workout = ${painFrom ? `{painFrom:'bridge'}` : 'null'}; const p = buildPlan(), o = swapOptions(EXI.bridge, p); workout = null; return o.close.concat(o.far).map(r => r.ex.id); })()`);

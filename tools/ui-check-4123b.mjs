@@ -152,7 +152,10 @@ export default async function run({ browser, open, check, fakeFigures, file, err
         `окно «${name}»: «Закрыть ×» вверху справа, в строке заголовка, вид — как у разбора; закрывает окно; нижняя кнопка на месте${primary ? ', главная — синяя' : ''} (${JSON.stringify({ ...r, closed, look: [bx.bc, bx.r, bx.bg], mv: [mclose.bc, mclose.r, mclose.bg], primary: pr?.bg })})`);
     };
     await dlg('Гриф и блины', () => openGear(), 'gear-view', 'gear-cancel', '#gear-save');
-    check(await p.evaluate(() => !OverlayBack.has || !OverlayBack.has('gear')), '«Закрыть ×» в «Гриф и блины» снимает запись окна в истории (системная «Назад» не закрывает уже закрытое)');
+    /* запись снимает событие close окна (17-warmup.js), а браузер шлёт его отдельной задачей — через 10 мс после касания, не сразу:
+       в повторе этих шагов на сборке 4.124.0 сразу после касания запись ещё стояла в 9 случаях из 15, через 50 мс — ни в одном (09.12.2026).
+       Проверка падала в полном прогоне то и дело. Ждём событие, не дольше 3 с */
+    check(await p.waitForFunction(() => !OverlayBack.has || !OverlayBack.has('gear'), null, { timeout: 3000 }).then(() => true, () => false), '«Закрыть ×» в «Гриф и блины» снимает запись окна в истории (системная «Назад» не закрывает уже закрытое)');
     await p.evaluate(() => { S.mode = 'program'; regen(); });
     await dlg('В календарь', () => openIcs(), 'ics-view', 'ics-cancel', '#ics-save');
     await p.evaluate(() => { S.customs = [{ id: 'v1', name: 'Мой', items: [{ id: 'pullup' }, { id: 'dbcurl' }] }]; S.custom = 'v1'; ensureCustoms(S); openCustom('v1'); S.mode = 'custom'; regen(); });

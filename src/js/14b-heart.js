@@ -44,7 +44,25 @@
      пульсе (heart.org, Target Heart Rates): цифры — средние, общий ориентир (пересказ, дословно не сверено). Поэтому рядом
      с живым пульсом, пока предупреждения нет, — строка об этом и стоп-сигналы; в настройке отдыха — стоп-сигналы целиком
      (HEART_STOP, 11g-gentle.js: памятка ACSM, Riebe et al. 2015).
-   · Порог — до 190 (было до 250): порог выше расчётного максимума молодого взрослого значит «почти без отдыха». */
+   · Порог — до 190 (было до 250): порог выше расчётного максимума молодого взрослого значит «почти без отдыха».
+   · 4.125 (Михаил Аркадьевич Н3; решение владельца 09.12.2026): предел пульса от врача (P.lim, по желанию) — если задан,
+     предупреждение по нему (раньше расчётного максимума, если он ниже). В кардиореабилитации верхний предел пульса задаёт
+     врач по нагрузочной пробе; без пробы — консервативно, от пульса покоя (первые занятия — не выше пульса покоя + 20 после
+     инфаркта и + 30 после операции на сердце; учебник Grand Valley State University по кардиореабилитации, pressbooks.gvsu.edu/
+     cardiacrehab, гл. 13 «Outpatient Cardiac Rehab: Phase II», таблица 1 — по AACVPR Cardiac Rehabilitation Resource Manual; Mytinger M., Nelson R.K., Zuhl M.,
+     J Cardiovasc Dev Dis 2020, 7(2):15 — «target 20–30 bpm above resting heart rate», RPE 11–14; Fletcher G.F. et al., AHA
+     «Exercise Standards for Testing and Training», Circulation 2001, 104:1694–1740 — «If a test is not performed, the exercise
+     prescription must be more conservative»; читал тексты, 4.125). Порога «раньше расчётного максимума» в процентах от него
+     (например, 85 %) для сердечных больных без пробы ни в одном из этих источников нет: 85 % от расчётного максимума — цель
+     нагрузочной пробы (Fletcher 2001), а не предел для занятий; при бета-блокаторах формула по возрасту неприменима (там же —
+     ориентир по самочувствию). Поэтому без предела от врача предупреждение — как раньше, на 100 % расчётного максимума, а
+     при отметке «давление или сердце» возраст и предел спрашиваются сразу (первые вопросы, параметры, настройка отдыха).
+   · 4.125 (Михаил Аркадьевич Н3): пульс на отдыхе HR_STUCK (5 минут) подряд не опускается ниже порога — «На сегодня
+     закончите…»; отдых сам не кончается («Можно продолжать» не появляется, пока пульс высокий). После нагрузки пульс обычно быстро падает: у обследованных Cole C.R. et al.
+     (Ann Intern Med 2000; пересказ в Am Fam Physician 2000, 62(7):1646 — читал страницу) снижение за 2 минуты на 42 уд/мин и
+     меньше уже считалось неблагоприятным признаком; пульс, который 5 минут отдыха держится выше своего же порога, — повод
+     закончить занятие (кардиолог предложил 5–10 минут; взята нижняя граница). Что делать при перебоях, боли в груди, одышке —
+     та же памятка ACSM (HEART_STOP, 11g-gentle.js). */
 
 /* Технические, а не физиологические числа: попытки переподключения (мс), пульс старше 5 с — уже не «живой», шаг продления
    отдыха по пульсу — как у кнопок «±15 сек.», ниже порога — два показания подряд (не одно случайное). */
@@ -53,10 +71,16 @@ const HR_LIVE = {stale:5000, gap:5};
 const HR_REST = {step:15, confirm:2};
 /* поле порога: снизу — от опечаток, сверху — 190 (см. шапку: выше — почти без отдыха); возраст — 10…100 лет */
 const HR_THR = {min:30, max:190}, HR_AGE = {min:10, max:100};
+/* предел пульса от врача: поле — от опечаток (ниже 60 и выше 220 предела для занятий не бывает); 5 минут — пульс не снижается */
+const HR_LIM = {min:60, max:220}, HR_STUCK = 5 * 60 * 1000;
+const HR_LIM_NOTE = 'Если врач назвал верхний предел пульса, впишите его: предупреждение будет по нему. Сами предел не подбирайте — его назначает врач, обычно по нагрузочной пробе.';
+const HR_STUCK_TEXT = 'Пульс не снижается — на сегодня закончите. При перебоях в сердце, боли в груди, необычной одышке — к врачу.';
 /* расчётный максимум пульса для возраста (Tanaka et al. 2001); без возраста — порог предупреждения для любого взрослого */
 const HR_HIGH_ANY = 195;
 function hrMaxFor(age) { return Number.isInteger(age) && age >= HR_AGE.min && age <= HR_AGE.max ? Math.round(208 - 0.7 * age) : null; }
 function hrTooHigh(bpm, age) { if (!(bpm > 0)) return false; const m = hrMaxFor(age); return bpm > (m || HR_HIGH_ANY); }
+/* выше предела от врача (lim — число или null) */
+function hrOverLim(bpm, lim) { return bpm > 0 && Number.isInteger(lim) && lim >= HR_LIM.min && lim <= HR_LIM.max && bpm > lim; }
 const HEART_KEY = 'podhod.heart.v1', HEART_PREFS_KEY = 'podhod.heart.prefs.v1';
 
 /* ---------- разбор Heart Rate Measurement (0x2A37) ----------
@@ -286,14 +310,23 @@ function hrMergeDays(a, b) {
 function hrRestStep(st, {mode, thr, now, until, bpm, at, floorAt = 0}) {
   if (mode !== 'hr' && mode !== 'first') return {act:null, until, why:'time'};
   if (!(thr > 0)) return {act:null, until, why:'nothr'};
-  if (st.done) return {act:null, until, why:st.done};
-  if (until <= now) { st.done = 'timeup'; return {act:null, until, why:'timeup'}; }
-  if (bpm == null) { st.below = 0; return {act:null, until, why:'nohr'}; }
+  /* пульс уже опускался ниже порога (отдых кончился по пульсу) — дальше ничего не считается */
+  if (st.done && st.done !== 'timeup') return {act:null, until, why:st.done};
+  /* 4.125: пульс не ниже порога HR_STUCK подряд (показание ниже порога начинает счёт заново; без показаний счёт не сбрасывается) —
+     «на сегодня закончите» (why 'stuck'). Отдых при этом не кончается сам: экран не зовёт «Можно продолжать», пока пульс не снизился, —
+     к концу отдыха он продлевается по 15 с и в «Пульс или время» (как в «По пульсу»); кончился по плану раньше — строка всё равно
+     появится, пока человек отдыхает */
+  if (bpm != null) { st.highAt = bpm >= thr ? st.highAt || now : 0; st.stuck = !!st.highAt && now - st.highAt >= HR_STUCK; }
+  const tag = r => st.stuck && r.act !== 'end' ? {...r, why:'stuck'} : r;
+  if (st.done) return tag({act:null, until, why:st.done});
+  if (st.stuck && bpm != null && until - now <= 1000 && until > now) { st.ext = (st.ext || 0) + 1; return tag({act:'extend', until:until + HR_REST.step * 1000, why:'extended'}); }
+  if (until <= now) { st.done = 'timeup'; return tag({act:null, until, why:'timeup'}); }
+  if (bpm == null) { st.below = 0; return tag({act:null, until, why:'nohr'}); }
   if (at && at !== st.lastAt) { st.lastAt = at; st.below = bpm < thr ? (st.below || 0) + 1 : 0; }
   /* ниже порога, но отдых ещё короче минимума (floorAt) — конец отдыха на минимуме, а не сразу */
   if ((st.below || 0) >= HR_REST.confirm) { st.done = now + 100 < floorAt ? 'floor' : 'below'; return {act:'end', until:Math.min(until, Math.max(now + 100, floorAt)), why:st.done}; }
-  if (mode === 'hr' && bpm >= thr && until - now <= 1000) { st.ext = (st.ext || 0) + 1; return {act:'extend', until:until + HR_REST.step * 1000, why:'extended'}; }
-  return {act:null, until, why:st.ext ? 'extended' : 'waiting'};
+  if (mode === 'hr' && bpm >= thr && until - now <= 1000) { st.ext = (st.ext || 0) + 1; return tag({act:'extend', until:until + HR_REST.step * 1000, why:'extended'}); }
+  return tag({act:null, until, why:st.ext ? 'extended' : 'waiting'});
 }
 
 /* ---------- хранилище пульса ---------- */
@@ -360,8 +393,11 @@ const Heart = (() => {
   function cleanPrefs(s) {
     const thr = Number(s.thr);
     const age = Number(s.age);
+    /* предел от врача (4.125) — ключ только когда задан: у прежних настроек вид прежний */
+    const lim = s.lim == null ? NaN : Number(s.lim);
     return {rest:['time', 'hr', 'first'].includes(s.rest) ? s.rest : 'time', thr:Number.isInteger(thr) && thr >= HR_THR.min && thr <= HR_THR.max ? thr : null,
-      age:Number.isInteger(age) && age >= HR_AGE.min && age <= HR_AGE.max ? age : null};
+      age:Number.isInteger(age) && age >= HR_AGE.min && age <= HR_AGE.max ? age : null,
+      ...(Number.isInteger(lim) && lim >= HR_LIM.min && lim <= HR_LIM.max ? {lim} : {})};
   }
   function savePrefs() { Keep.set(HEART_PREFS_KEY, JSON.stringify(P)); }
   let client = null, simBt = null, simOn = null, mounted = false, opened = false, armed = 0, ticker = 0;
@@ -410,6 +446,7 @@ const Heart = (() => {
       `<button type="button" id="wv-hr-btn" class="wv-hr-btn" aria-describedby="wv-hr-note wv-hr-meta"><span class="wv-hr-heart" aria-hidden="true">♥</span><span id="wv-hr-val" class="wv-hr-val">${'Пульс'}</span><small id="wv-hr-unit" class="wv-hr-unit" hidden>${'уд/мин'}</small></button>`
       + `<div class="wv-hr-text"><p id="wv-hr-note" class="wv-hr-note" role="status"></p><p id="wv-hr-meta" class="wv-hr-meta"></p></div>`
       + `<p id="wv-hr-warn" class="wv-hr-warn" role="alert" hidden></p>`
+      + `<p id="wv-hr-stuck" class="wv-hr-warn" role="alert" hidden></p>`
       + `<p id="wv-hr-ask" class="wv-hr-safe" hidden>${'Вы отметили давление, болезни сердца или боль в груди: укажите возраст в настройке отдыха или в параметрах, в разделе «Здоровье», — тогда предупреждение о пульсе будет по вашему возрасту.'}</p>`
       + `<p id="wv-hr-safe" class="wv-hr-safe" hidden>${'Нет предупреждения — это ещё не значит, что нагрузка безопасна. При боли в груди, головокружении, необычной одышке — остановитесь.'}</p>`
       + `<p id="wv-hr-help" class="wv-hr-help" hidden>${'Часов нет в списке? Включите на них трансляцию пульса: на Galaxy Watch — приложение, которое транслирует пульс как датчик.'} <button type="button" id="wv-hr-all" class="wv-hr-all">${'Показать все устройства'}</button></p>`);
@@ -426,6 +463,8 @@ const Heart = (() => {
       + `<p class="wv-signal-note wv-hr-med">${'Пульс с часов и датчиков — ориентир, а не медицинское измерение.'}</p>`
       + `<label class="wv-hr-age" for="wv-hr-age"><span>${'Возраст'}</span><input id="wv-hr-age" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="wv-hr-age-note"><span>${'лет'}</span></label>`
       + `<p id="wv-hr-age-note" class="wv-signal-note">${'По желанию: тогда предупреждение о слишком высоком пульсе — по вашему возрасту (расчётный максимум 208 − 0,7 × возраст, у разных людей ±10 уд/мин). Это средняя оценка, а не безопасный предел для вас.'}</p>`
+      + `<label class="wv-hr-age" for="wv-hr-lim"><span>${'Предел пульса от врача'}</span><input id="wv-hr-lim" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="wv-hr-lim-note"><span>${'уд/мин'}</span></label>`
+      + `<p id="wv-hr-lim-note" class="wv-signal-note">${HR_LIM_NOTE}</p>`
       + `<p class="wv-signal-note wv-hr-med">${'Если вы принимаете лекарства, которые снижают пульс (например, бета-блокаторы), пульс не показывает нагрузку — ориентируйтесь на дыхание и самочувствие.'}</p>`
       + (typeof HEART_STOP === 'string' ? `<p class="wv-signal-note wv-hr-med">${HEART_STOP}</p>` : '')));
     /* Пульсометр недоступен (нет Web Bluetooth — все iPhone, Firefox; не https; встроенное окно): строка об этом — только
@@ -475,21 +514,27 @@ const Heart = (() => {
     btn.setAttribute('aria-label', armed && on ? 'Отключить пульсометр' : view === 'live' ? `${'Пульс'} ${bpm} ${'уд/мин. Нажмите, чтобы отключить пульсометр'}` : on ? 'Пульсометр подключается. Нажмите, чтобы отключить' : 'Пульс: подключить пульсометр');
     const wv = q('#workout-view'); if (wv && view === 'live') wv.style.setProperty('--hr-beat', (60 / bpm).toFixed(2) + 's');
     show('#wv-hr-help', !!(c && c.help) && !on);
-    /* очень высокий пульс — заметная строка (hrTooHigh) */
-    const high = view === 'live' && hrTooHigh(bpm, P.age), mx = hrMaxFor(P.age);
-    text('#wv-hr-warn', !high ? '' : mx ? 'Пульс выше расчётного максимума для вашего возраста (≈ {n}). Снизьте темп и отдохните; если стало плохо — остановитесь.'.replace('{n}', mx)
+    /* очень высокий пульс — заметная строка (hrTooHigh); выше предела от врача — по нему (4.125, hrOverLim) */
+    const over = view === 'live' && hrOverLim(bpm, P.lim), high = over || (view === 'live' && hrTooHigh(bpm, P.age)), mx = hrMaxFor(P.age);
+    text('#wv-hr-warn', !high ? '' : over ? 'Пульс выше предела, который назвал врач ({n}). Снизьте темп и отдохните; если стало плохо — остановитесь.'.replace('{n}', P.lim)
+      : mx ? 'Пульс выше расчётного максимума для вашего возраста (≈ {n}). Снизьте темп и отдохните; если стало плохо — остановитесь.'.replace('{n}', mx)
       : 'Очень высокий пульс. Снизьте темп и отдохните; если стало плохо — остановитесь. Укажите возраст в настройке отдыха или в параметрах, в разделе «Здоровье», — предупреждение будет точнее.');
     show('#wv-hr-warn', high);
     /* давление, сердце, боль в груди без возраста — просьба сразу, как только пульсометр подключается (Михаил Аркадьевич 8) */
-    show('#wv-hr-ask', on && !(armed && on) && !high && typeof healthAgeAsk === 'function' && healthAgeAsk());
+    show('#wv-hr-ask', on && !(armed && on) && !high && !P.lim && typeof healthAgeAsk === 'function' && healthAgeAsk());
     /* без предупреждения — строка «это ещё не значит, что безопасно» (шапка: формула — средняя, не предел для человека) */
-    show('#wv-hr-safe', view === 'live' && !high && !(armed && on));
+    /* «пульс не снижается» (4.125) — строка «нет предупреждения…» с ним не спорит: её нет */
+    const stuckNow = cur.why === 'stuck' && P.rest !== 'time' && typeof workout !== 'undefined' && !!workout && workout.restFrom > 0;
+    show('#wv-hr-safe', view === 'live' && !high && !(armed && on) && !stuckNow);
     paintRest(now, bpm, on);
   }
   function paintRest(now, bpm, on) {
     const box = q('#wv-hr-rest'); if (!box) return;
     const resting = typeof workout !== 'undefined' && workout && workout.restFrom > 0;
     show('#wv-hr-rest', on && resting);
+    /* пульс не снижается (4.125) — заметная строка, пока идёт этот отдых */
+    const stuck = on && resting && P.rest !== 'time' && cur.why === 'stuck';
+    text('#wv-hr-stuck', stuck ? HR_STUCK_TEXT : ''); show('#wv-hr-stuck', stuck);
     if (!on || !resting) return;
     text('#wv-hr-rest-val', bpm != null ? String(bpm) : '—');
     /* пульс упал раньше минимума отдыха: до минимума — «отдохните ещё немного», после — «можно к подходу» */
@@ -503,6 +548,7 @@ const Heart = (() => {
       else if (why === 'timeup') lead = 'Отдых по плану закончился';
       else if (why === 'nohr') lead = 'Пульса нет — отдых по времени';
       else if (why === 'extended') lead = `${'Пульс выше'} ${thr} ${'— отдых продлён на 15 с'}`;
+      else if (why === 'stuck') lead = 'Пульс 5 минут не опускается ниже {n}'.replace('{n}', thr);
       else lead = `${'Отдых до пульса ниже'} ${thr}`;
     }
     text('#wv-hr-rest-note', lead ? lead + (start ? ' · ' + start : '') : from ? `${'В начале отдыха'} ${from}` : '');
@@ -515,6 +561,8 @@ const Heart = (() => {
     if (inp && document.activeElement !== inp) inp.value = P.thr ? String(P.thr) : '';
     const ag = q('#wv-hr-age');
     if (ag && document.activeElement !== ag) ag.value = P.age ? String(P.age) : '';
+    const lm = q('#wv-hr-lim');
+    if (lm && document.activeElement !== lm) { lm.value = P.lim ? String(P.lim) : ''; lm.removeAttribute('aria-invalid'); }
     /* «Бережно»: отдых не короче плана (restFloor) — пояснение без «раньше плана — сразу» (Михаил Аркадьевич 11) */
     const gentle = typeof S !== 'undefined' && S.goal === 'gentle';
     text('#wv-hr-mode-note', P.rest === 'hr' ? (gentle ? 'Отдых кончается, когда пульс опустится ниже порога, но не раньше плана: в бережном режиме отдых не короче; позже — продлевается по 15 с.' : 'Отдых кончается, когда пульс опустится ниже порога: раньше плана — сразу, позже — продлевается по 15 с.')
@@ -552,6 +600,14 @@ const Heart = (() => {
     else { inp.setAttribute('aria-invalid', 'true'); return; }
     savePrefs(); paint();
   }
+  /* предел пульса от врача (4.125): то же поле — в настройке отдыха, в параметрах («Здоровье») и в первых вопросах */
+  function limInput(inp) {
+    const s = inp.value.trim(), n = Number(s);
+    if (!s) { delete P.lim; inp.removeAttribute('aria-invalid'); }
+    else if (Number.isInteger(n) && n >= HR_LIM.min && n <= HR_LIM.max) { P.lim = n; inp.removeAttribute('aria-invalid'); }
+    else { inp.setAttribute('aria-invalid', 'true'); return; }
+    savePrefs(); paint();
+  }
   /* шаг таймера отдыха (workoutTick): отдых «до пульса» двигает конец отдыха (workout.restUntil) и сигнал */
   function restTick(now = Date.now()) {
     if (typeof workout === 'undefined' || !workout || !(workout.restFrom > 0)) return;
@@ -569,12 +625,14 @@ const Heart = (() => {
       else if (t.id === 'wv-hr-all') press(true);
       else if (t.dataset && t.dataset.hrRest) setRest(t.dataset.hrRest);
     });
-    document.addEventListener('input', e => { if (e.target && e.target.id === 'wv-hr-thr') thrInput(e.target); if (e.target && e.target.id === 'wv-hr-age') ageInput(e.target); });
-    document.addEventListener('focusout', e => { if (e.target && (e.target.id === 'wv-hr-thr' || e.target.id === 'wv-hr-age')) paintPrefs(); });
+    document.addEventListener('input', e => { if (e.target && e.target.id === 'wv-hr-thr') thrInput(e.target); if (e.target && e.target.id === 'wv-hr-age') ageInput(e.target); if (e.target && e.target.id === 'wv-hr-lim') limInput(e.target); });
+    document.addEventListener('focusout', e => { if (e.target && (e.target.id === 'wv-hr-thr' || e.target.id === 'wv-hr-age' || e.target.id === 'wv-hr-lim')) paintPrefs(); });
   }
   return {
     /* возраст из настройки отдыха (по желанию) — и для шкалы после перерыва (15-autoreg.js: layoffInfo) */
     age() { return P.age; },
+    /* предел пульса от врача или null (4.125) */
+    lim() { return P.lim || null; },
     /* тренировка открыта / закрыта: подключение остаётся (вернулись к плану и обратно), пульс пишется только в тренировке */
     open() { if (!mount()) return; opened = true; cur.feedAt = 0; clearInterval(ticker); ticker = setInterval(() => paint(), 1000); paintPrefs(); paint(); },
     close() { opened = false; clearInterval(ticker); ticker = 0; cur.set = null; cur.feedAt = 0; if (HEART.days[todayKey()]) heartTouch(); },

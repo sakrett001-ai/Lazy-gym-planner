@@ -3,9 +3,11 @@
    ссылки, после «#plan=». Эта часть адреса остаётся в браузере и не уходит на сервер (ни GitHub Pages, ни Floot её не
    получают), поэтому сервер не нужен и ничего не хранит.
    · В ссылке — только план: упражнения с подходами, повторами, отдыхом, темпом, весом по плану и заметками, имя, цель,
-     формат, уровень, мышцы, место с инвентарём и неделя цикла, «для кого» и «от кого», если их вписали. Отметок «Что
-     беречь», ответов о здоровье, пульса, возраста, журнала и веса тела в ней нет: упражнения в ссылке — те, что видит
-     отправитель, уже с заменами под его отметки (exportPlan, 11e-plan-files.js). Файл .json, наоборот, несёт и отметки.
+     формат, уровень, мышцы, место с инвентарём и неделя цикла, «для кого» и «от кого», если их вписали. Ответов о здоровье,
+     пульса, возраста, журнала и веса тела в ней нет: упражнения в ссылке — те, что видит отправитель, уже с заменами под его
+     отметки (exportPlan, 11e-plan-files.js). Файл .json, наоборот, несёт и отметки. С 4.125 (Елена Н3; решение владельца
+     09.12.2026) ссылка несёт отметки «Что беречь» автора — предложением: в окне «Автор плана отметил: … Отметить и у вас?»,
+     само ничего не отмечается (linkOffer); «Здоровье» в ссылку не попадает (приватность) — окно напоминает его отметить.
    · Формат: «z» и base64url (буквы, цифры, «-» и «_» — без экранирования в мессенджерах) сжатого deflate-raw JSON файла плана
      без названий упражнений; где браузер не умеет сжимать (CompressionStream: Chrome 103+, Safari 16.4+, Firefox 113+),
      «j» и тот же JSON без сжатия. Читается тем же readPlanFile, что и файл, — те же проверки и пределы; распакованный
@@ -75,7 +77,10 @@ async function inflateBytes(bytes, max) {
    Читается в обычный файл плана (denseToFile) и дальше — тем же readPlanFile: те же проверки и пределы. Личных данных в нём
    нет, как и в «z»: отметок «Что беречь», здоровья, журнала — нет и в самом плане ссылки (exportPlan, opts.link).
    Старые ссылки «z» и «j» читаются как раньше. */
-const DENSE_V = 1;
+/* 4.125: версия 2 — в конце массива отметки «Что беречь» автора (предложение получателю); ссылка без них пишется версией 1, как
+   раньше: её прежние версии приложения читают без предупреждения, а версию 2 — с предупреждением «то, что эта версия не знает,
+   будет пропущено» (отметки) */
+const DENSE_V = 2;
 const DENSE_GOALS = ['strength', 'mass', 'cut', 'gentle'], DENSE_FORMATS = ['classic', 'superset', 'circuit', 'static'], DENSE_LEVELS = ['beg', 'mid', 'adv'];
 const DENSE_GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'glutes', 'quads', 'adductors', 'hams', 'calves', 'cardio'];
 const DENSE_EQUIP = ['db', 'bb', 'kb', 'band', 'abwheel', 'bench', 'incline', 'decline', 'abbench', 'preacher', 'pullup', 'dipbars', 'captain', 'cable', 'smith',
@@ -100,8 +105,9 @@ function denseUnmask(v, list) {
 function denseFromFile(o) {
   const place = p => p ? denseTrim([p.auto ? null : p.name, p.auto || null, denseMask(p.equip, DENSE_EQUIP), p.dw || null]) : null;
   const item = it => denseTrim([it.id, it.sets ?? null, it.rest ?? null, it.reps ?? null, it.tempo || null, it.kg ?? null, it.note || null, it.ss === false ? 0 : null]);
-  return denseTrim([DENSE_V, (o.plans || []).map(p => denseTrim([(p.items || []).map(item), p.auto ? null : p.name, p.auto || null, denseCode(DENSE_GOALS, p.goal), denseCode(DENSE_FORMATS, p.format),
-    denseCode(DENSE_LEVELS, p.level), p.groups ? denseMask(p.groups, DENSE_GROUPS) : null, place(p.place), p.week || null, p.group || null, p.gauto || null, p.for || null, p.note || null])), o.from || null]);
+  const offer = o.offer && Array.isArray(o.offer.protect) && o.offer.protect.length ? o.offer.protect.slice() : null;
+  return denseTrim([offer ? 2 : 1, (o.plans || []).map(p => denseTrim([(p.items || []).map(item), p.auto ? null : p.name, p.auto || null, denseCode(DENSE_GOALS, p.goal), denseCode(DENSE_FORMATS, p.format),
+    denseCode(DENSE_LEVELS, p.level), p.groups ? denseMask(p.groups, DENSE_GROUPS) : null, place(p.place), p.week || null, p.group || null, p.gauto || null, p.for || null, p.note || null])), o.from || null, offer]);
 }
 /* плотный массив → файл плана (как его пишет planFileObject); не массив — null */
 function denseToFile(a) {
@@ -125,6 +131,7 @@ function denseToFile(a) {
   const o = {format:PLAN_FILE, version:a[0] > DENSE_V ? PLAN_FILE_V + 1 : PLAN_FILE_V};
   if (typeof a[2] === 'string') o.from = a[2];
   o.plans = plans;
+  if (Array.isArray(a[3])) { const pr = a[3].filter(x => typeof x === 'string'); if (pr.length) o.offer = {protect:pr}; }
   return o;
 }
 
@@ -203,14 +210,16 @@ function viewItems(c, p) {
 /* свои планы → читаемый текст, ссылка и текст со ссылкой */
 async function plansShareText(plans, from) {
   const views = plans.map(c => withPlanView(c, p => ({lines:customPlanText(c, p), items:viewItems(c, p)})));
-  const url = await planLinkUrl(planFileObject(plans, from, {link:true, items:views.map(v => v.items)}));
+  const url = await planLinkUrl(planFileObject(plans, from, {link:true, items:views.map(v => v.items), offer:protectNorm(plans.flatMap(planProtect))}));
   const body = views.map(v => v.lines.join('\n')).join('\n\n');
   return {body, url, text:body + '\n\n' + linkLine(url)};
 }
 /* то, что открыто: свой план — он сам; тренировка и неделя — как при «Сохранить как свой план» (frozenPlans) */
+/* отметки «Что беречь», под которые собран план, — предложением получателю (4.125) */
 function currentLinkObject() {
-  if (S.mode === 'custom') { const c = customOf(); return planFileObject([c], c.from || S.author || '', {link:true, items:[viewItems(c, plan)]}); }
-  return planFileObject(frozenPlans([]), S.author || '', {link:true});
+  const offer = protectOn(S);
+  if (S.mode === 'custom') { const c = customOf(); return planFileObject([c], c.from || S.author || '', {link:true, items:[viewItems(c, plan)], offer}); }
+  return planFileObject(frozenPlans([]), S.author || '', {link:true, offer});
 }
 
 /* ---------- копирование ---------- */
@@ -296,7 +305,43 @@ function planInHint(r, link) {
 }
 /* отметки «Что беречь» из окна первого запуска — для пометки «нужна замена» (planInSwap) */
 function planInMarks() { return planInFirst() ? (FR.A.protect || []) : []; }
-function planInMarksHtml(r) { return planInFirst() && r && r.plans ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD, planInGoalNames(r))}</div>` : ''; }
+/* 4.125 (Елена Н3 — «опасно»): врач собирает безопасный план, а у пациента по ссылке «Что беречь — Ничего не отмечено», и первая же
+   «Заменить» или «Другой вариант» выходит за ограничения. Ссылка несёт отметки автора (r.offer); в окне — «Автор плана отметил: …
+   Отметить и у вас?» с двумя кнопками, само не отмечается (решение владельца 09.12.2026). Предлагается то, чего у получателя ещё нет.
+   «Здоровье» не передаётся — окно напоминает его отметить */
+const offerHave = () => protectNorm(planInFirst() ? (FR.A.protect || []) : ensureProtect(S));
+function linkOffer(r = planIn) { if (!r || !r.offer || !r.offer.length) return []; const have = new Set(offerHave()); return protectNorm(r.offer).filter(id => !have.has(id)); }
+const offerNames = list => protectShown(list).map(p => lowFirst(p.name)).join(', ');
+function planInOfferHtml(r) {
+  const miss = linkOffer(r), done = r.offerDone || '';
+  if (!miss.length && !done) return '';
+  const q = miss.length && !done ? `<p id="pi-offer-q">${esc('Автор плана отметил в «Что беречь»: {list}. Отметить и у вас?'.replace('{list}', offerNames(miss)))}</p>
+    <div class="goal-ask-b"><button type="button" class="btn btn-2" data-pi-offer="yes" aria-describedby="pi-offer-q">${'Да, отметить у меня'}</button><button type="button" class="btn btn-2" data-pi-offer="no" aria-describedby="pi-offer-q">${'Нет'}</button></div>` : '';
+  return `<div class="goal-ask pi-offer" id="pi-offer">${q}<p class="p-hint" id="pi-offer-msg" role="status">${esc(done)}</p></div>`;
+}
+function planInHealthNote(r) {
+  if (!r || !(r.link || r.fromLink) || (planInFirst() ? (FR.A.health || []).length : ensureHealth(S).length)) return '';
+  return `<p class="gear-hint pi-health">${planInFirst() ? 'Если есть ограничения по здоровью — отметьте «Здоровье» ниже.' : 'Если есть ограничения по здоровью — отметьте «Здоровье» в параметрах.'}</p>`;
+}
+function planInMarksHtml(r) {
+  if (!r || !r.plans) return '';
+  return planInOfferHtml(r) + planInHealthNote(r) + (planInFirst() ? `<div class="pi-marks">${frMarksHtml(FR.A, PI_FOLD, planInGoalNames(r))}</div>` : '');
+}
+/* ответ на предложение: «Да» — отметки у получателя (первый запуск — в ответах вопросов, иначе — в параметрах), «Нет» — ничего */
+function planInOfferAnswer(yes) {
+  const r = planIn, miss = linkOffer(r), d = document.querySelector('#plan-in'); if (!r || !d) return;
+  const first = planInFirst();
+  if (yes && miss.length) {
+    if (first) FR.A.protect = protectNorm((FR.A.protect || []).concat(miss));
+    else { S.protect = protectNorm(ensureProtect(S).concat(miss)); saveSettings(); if (typeof regen === 'function') regen(); }
+    r.offerDone = (first ? 'Отмечено: {list} — ниже, в «Что беречь?».' : 'Отмечено у вас: {list}. Снять можно в параметрах, «Беречь суставы».').replace('{list}', offerNames(miss));
+  } else r.offerDone = first ? 'Не отмечено — отметить можно ниже, в «Что беречь?».' : 'Не отмечено — отметить можно в параметрах, «Беречь суставы».';
+  /* блок предложения — строкой ответа; отметки первого запуска и пометки «нужна замена» — заново */
+  const box = d.querySelector('#pi-offer'); if (box) { box.querySelector('#pi-offer-q')?.remove(); box.querySelector('.goal-ask-b')?.remove(); box.querySelector('#pi-offer-msg').textContent = r.offerDone; }
+  const marks = d.querySelector('.pi-marks'); if (marks && first) marks.innerHTML = frMarksHtml(FR.A, PI_FOLD, planInGoalNames(r));
+  d.querySelectorAll('.pi-row').forEach(row => { const b = row.querySelector('[data-pi]'), ol = row.querySelector('.pi-items ol'); if (b && ol) ol.innerHTML = planInItems(r.plans[+b.dataset.pi]); });
+  const add = d.querySelector('#pi-add'); if (add) add.focus();
+}
 /* цели присланных планов, которые не «Бережно», — «Масса», «Сила» (4.119: строка под отметками говорит правду) */
 function planInGoalNames(r = planIn) { return r && r.plans ? [...new Set(r.plans.map(p => p.goal).filter(g => g && g !== 'gentle' && GOALS[g]))].map(g => `«${GOALS[g].name}»`).join(', ') : ''; }
 /* тот же план: упражнения с дозировкой, весом, темпом и заметками, цель, формат, уровень, неделя, программа, мышцы — имя и
@@ -328,6 +373,10 @@ function planInClosed() {
 }
 /* в окне: «Что беречь» и «Здоровье» первого запуска — пометки «нужна замена» пересчитываются; флажки планов — подпись кнопки */
 if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (t && t.dataset.piOffer && t.closest('#plan-in') && planIn) planInOfferAnswer(t.dataset.piOffer === 'yes');
+  });
   document.addEventListener('click', e => {
     const t = e.target && e.target.closest ? e.target.closest('button') : null, d = t && t.closest('#plan-in');
     if (!d || !planIn || !planIn.plans || !planInFirst() || !frMarksTap(t, FR.A, PI_FOLD, d) || !t.dataset.frProtect) return;

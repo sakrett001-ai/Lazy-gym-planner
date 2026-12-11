@@ -1,0 +1,10 @@
+/* 4.125, часть А — безопасность: медицина */
+/* возраст и предел пульса от врача — под отметками «Здоровье» при давлении, сердце, боли в груди (11k-first-run.js: frHrHtml) */
+.fr-hr { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
+.fr-hr[hidden] { display:none; }
+.fr-hr .h-age { margin:0; }
+/* заминка на экране итога при лекарствах от давления (14-workout-mode.js: workoutFinish, 11l-health.js: finishCoolLine) */
+.wv-finish-cool { margin:10px 0 0; padding:10px 12px; border-radius:var(--r-m, 10px); background:var(--warn-bg); color:var(--warn-ink); font-size:var(--fs-15); line-height:1.4; text-align:left; }
+.wv-finish-cool[hidden] { display:none; }
+/* признаки низкого сахара при «Лекарствах» — на виду, как стоп-сигналы (11l-health.js: MEDS_HYPO) */
+.health-box .hb-keep li.hb-stop-li { padding:1px 0 1px 10px; border-left:3px solid var(--hot); font-weight:600; color:var(--ink); }

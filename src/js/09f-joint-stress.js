@@ -135,7 +135,10 @@ const STRESS_RULES = [
   {id:'neck', parts:['шея'], zone:'Шея', what:'Когда не хватает сил, к перекладине тянутся шеей — это перегружает шейный отдел.', tip:'Подбородок нейтрально, взгляд вперёд: лучше недотянуть, чем дотягиваться шеей.'},
   {id:'elbow', parts:['локти'], zone:'Локти', what:'Глубокий сгиб локтя с весом над головой — нагрузка на локтевой отросток и сухожилие трицепса.', tip:'Опускайте медленно, локти не разводите.'},
   {id:'wrist', parts:['запястья'], zone:'Запястья', what:'Кисть разогнута под весом тела.', tip:'Опора на всю ладонь; при боли — упоры для отжиманий.'},
-  {id:'achilles', parts:['ахилловы сухожилия'], zone:'Ахилловы сухожилия', what:'Пятка ниже опоры с весом — пик натяжения сухожилия.', tip:'Опускайтесь плавно, без пружинящих рывков.'},
+  /* 4.125 (Михаил Аркадьевич Н8): совет при вставочной тендинопатии ахилла (Jonsson и др., 2008 — см. шапку и standcalf) был только
+     у подъёма на носки в тренажёре, а дома делают на ступеньке с гантелью и на одной ноге. Метка горит, только когда пятка ниже
+     нейтрали, — значит, совет нужен у всех упражнений с ней. Меняется только текст совета; правило и порог — прежние */
+  {id:'achilles', parts:['ахилловы сухожилия'], zone:'Ахилловы сухожилия', what:'Пятка ниже опоры с весом — пик натяжения сухожилия.', tip:'Опускайтесь плавно, без пружинящих рывков. Если болит ахиллово сухожилие у пятки — опускайте пятки только до уровня носков, не ниже.'},
   {id:'landing', parts:['колени', 'ахилловы сухожилия'], zone:'Колени и ахилловы сухожилия', what:'Приземление — ударная нагрузка в несколько раз больше веса тела.', tip:'Мягко на передний отдел стопы, колени по линии стоп.'},
   {id:'hams', parts:['задняя поверхность бедра'], zone:'Задняя поверхность бедра', what:'Мышцы задней поверхности бедра растянуты под весом.', tip:'Опускайтесь до ощутимого натяжения, без рывка из нижней точки.'}
 ];
@@ -516,6 +519,16 @@ function stressFlight(ex) {
    · Взрывное движение снарядом (stressBallistic; 4.119, Михаил Аркадьевич 1): в каталоге схема «взрывно, от бёдер» (dose
      'ballistic', 11-planner.js: schemeOf) и в руках снаряд — махи гирей двумя руками и одной, взятие гири на грудь, рывок
      гири: гиря разгоняется от бёдер вверх и проходит вплотную перед животом.
+   · Ролик под руками (stressRollFall; 4.125, Михаил Аркадьевич Н1): кисти держат снаряд, который катится (ролик для пресса), и
+     корпус в это время наклонён к полу (нормаль груди вниз не меньше 0,5, как у stressProne); руки ни на что неподвижное не
+     опираются. Ролик уехал или не удержали — падение лицом и животом вперёд. Срабатывает: выкатывание ролика с колен (нормаль
+     груди 0,9–0,99 весь повтор); молчит всё остальное — других катящихся снарядов в каталоге нет. stressFallCatch его не ловит:
+     там руки по ходу повторения принимают вес на пол, а здесь весь подход на ролике.
+   · Вис (stressHang; 4.125, Михаил Аркадьевич Н1): тело весь подход держится только кистями за неподвижную перекладину, и кисти
+     выше плеч в каждом положении повтора (ось y — вниз) — подтягивания, вис, подъём ног и коленей в висе; молчат брусья и
+     гравитрон (кисти ниже плеч), «капитанский стул» (спина и предплечья на опоре).
+   · Снаряд на животе (stressBellyLoad; 4.125, Михаил Аркадьевич Н1): живот касается снаряда, который нагружает упражнение
+     (гриф, подушка грифа, диск, гантель, гиря), — ягодичный мост со штангой: гриф лежит на тазу у нижней части живота.
    Основание для беременности: «избегать занятий с контактом или опасностью падения» — 2019 Canadian Guideline for Physical
    Activity throughout Pregnancy (Mottola M.F. et al., J Obstet Gynaecol Can 2018, 40(11):1549–1559; копия — Br J Sports Med
    2018, 52(21):1339; читал текст на bjsm.bmj.com, 4.112 и снова 4.119): там же — что такие занятия могут привести к травме
@@ -528,15 +541,25 @@ function stressFlight(ex) {
 const STRESS_HELD = /^(bar|barPad|tbar|plate|db[LR]?|kb[LR]?|kb:horn[LR]|cab[LR]?|band:handle[LR])$/, STRESS_FRONT = /^(belly|chest|front|th[LR])$/;
 const STRESS_PRONE_N = 0.5, STRESS_BALANCE_MIN = 5, STRESS_FEATS = new Map();
 const STRESS_HANDS = /^(grip|palm|hand|fa)[LR]?$/;
+/* катящийся снаряд под руками (stressRollFall): ролик для пресса — опора «wheel» в спецификациях */
+const STRESS_ROLLING = /^wheel/;
 function stressFeats(ex) {
   if (STRESS_FEATS.has(ex.id)) return STRESS_FEATS.get(ex.id);
   const P = typeof CATALOG_POSES !== 'undefined' && CATALOG_POSES[ex.id], K = P && P.contacts || [], rig = ex.anim && ex.anim.catalogRig;
-  let prone = false, lean = false, caught = false; const single = {L:0, R:0};
+  let prone = false, lean = false, caught = false, roll = false; const single = {L:0, R:0};
   const front = K.filter(c => STRESS_FRONT.test(c.body) && !STRESS_HELD.test(c.prop));
   const held = K.some(c => /^(grip|palm|hand)[LR]?$/.test(c.body) && STRESS_HELD.test(c.prop));
+  /* вис: весь подход только кисти на неподвижной перекладине (без окон времени); кисти выше плеч проверяются по кадрам ниже */
+  const grips = K.filter(c => /^grip[LR]$/.test(c.body));
+  let hang = grips.length >= 2 && grips.length === K.length && K.every(c => !c.when && !STRESS_HELD.test(c.prop) && !STRESS_ROLLING.test(c.prop));
+  const belly = K.some(c => c.body === 'belly' && STRESS_HELD.test(c.prop));
   if (P && rig) for (let i = 0; i <= STRESS_FRAMES; i++) {
     const t = i / STRESS_FRAMES, act = K.filter(c => stressIn(c, t));
     if (!prone && front.some(c => stressIn(c, t))) { const R = rig(t); if (R.chestN && R.chestN[1] >= STRESS_PRONE_N) prone = true; }
+    /* ролик: кисти на катящемся снаряде, ни на что неподвижное не опираются, грудь смотрит в пол */
+    const hands = act.filter(c => STRESS_HANDS.test(c.body));
+    if (!roll && hands.length && hands.every(c => STRESS_ROLLING.test(c.prop))) { const R = rig(t); if (R.chestN && R.chestN[1] >= STRESS_PRONE_N) roll = true; }
+    if (hang) { const R = rig(t); if (!R.wrL || !R.wrR || !R.shL || !R.shR || R.wrL[1] >= R.shL[1] || R.wrR[1] >= R.shR[1]) hang = false; }
     const feet = new Set(act.filter(c => /^(sole|foot)[LR]?$/.test(c.body)).map(c => c.body.slice(-1)));
     if (feet.size === 1 && !act.some(c => !/^(sole|foot)[LR]?$/.test(c.body) && !STRESS_HELD.test(c.prop))) single[[...feet][0]]++;
     /* падение вперёд на руки: наклон к полу без опоры рук — и ладони на полу в другой части повторения */
@@ -546,9 +569,13 @@ function stressFeats(ex) {
   const floor = c => /^(floor|mat)$/.test(c.prop) && !c.when;
   const rear = K.some(c => /^foot[LR]$/.test(c.body) && /^(bench|step|chair|sofa)/.test(c.prop) && !c.when) && K.some(c => /^sole[LR]$/.test(c.body) && floor(c));
   const knee = K.some(c => /^knee[LR]?$/.test(c.body) && /^(mat|floor|bench:pad|pad)$/.test(c.prop));
-  const v = {prone, rear, knee, held, fall:lean && caught, balance:held && (rear || (single.L >= STRESS_BALANCE_MIN) !== (single.R >= STRESS_BALANCE_MIN))};
+  const v = {prone, rear, knee, held, fall:lean && caught, balance:held && (rear || (single.L >= STRESS_BALANCE_MIN) !== (single.R >= STRESS_BALANCE_MIN)),
+    roll, hang:hang && !!(P && rig), belly};
   STRESS_FEATS.set(ex.id, v); return v;
 }
+function stressRollFall(ex) { return stressFeats(ex).roll; }
+function stressHang(ex) { return stressFeats(ex).hang; }
+function stressBellyLoad(ex) { return stressFeats(ex).belly; }
 function stressProne(ex) { return stressFeats(ex).prone; }
 function stressJump(ex) { return jointStress(ex).rules.some(r => r.id === 'landing'); }
 function stressBalanceLoaded(ex) { return stressFeats(ex).balance; }

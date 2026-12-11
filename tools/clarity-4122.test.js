@@ -176,7 +176,8 @@ test('«Здоровье»: ничего не потеряно — все пре
     for (const t of want) assert.equal(got.filter(x => x === t).length, 1, `${h}: ${t.slice(0, 50)}`);
   }
   const {more} = split(healthBox(a, ['heart']));
-  assert.match(more, /<summary>Подробнее: дыхание, пульс, лекарства, возраст<\/summary>/);
+  /* 4.125 (Михаил Аркадьевич Н6): при «давлении» в «Подробнее» — и строка о том, в какой день без тяжёлых нагрузок (тема «давление») */
+  assert.match(more, /<summary>Подробнее: дыхание, пульс, лекарства, давление, возраст<\/summary>/);
   /* при «Лекарствах» сахар — на виду, в «Подробнее» — вода и заминка, тема «лекарства» на кнопке остаётся */
   const m = split(healthBox(a, ['meds']));
   assert(!m.more.includes(get('MEDS_SUGAR')) && m.more.includes(get('MEDS_HEAT')) && m.more.includes(get('MEDS_BP')));

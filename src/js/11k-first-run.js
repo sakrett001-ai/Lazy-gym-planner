@@ -48,6 +48,9 @@ function firstRunApply(A = {}, s = S) {
   ensureProtect(s); ensureDur(s); ensureHealth(s);
   /* ответы о здоровье заново — «Врач разрешил тренировки» снимается, если они изменились (11l-health.js: medHold) */
   if (s.medOk !== undefined && s.medOk !== s.health.join(',')) delete s.medOk;
+  /* 4.125: возраст и предел пульса от врача из первых вопросов (frHrHtml) — в настройки пульса (одно значение с параметрами) */
+  if (typeof Heart !== 'undefined' && (A.age !== undefined || A.lim !== undefined))
+    Heart.setPrefs({...(A.age !== undefined ? {age:A.age} : {}), ...(A.lim !== undefined ? {lim:A.lim} : {})});
   return s;
 }
 
@@ -80,6 +83,8 @@ function frDraftLoad() {
   if (LEVELS[a.level]) A.level = a.level;
   if (list(a.protect)) A.protect = list(a.protect).filter(id => PROTECT_BY[id]);
   if (list(a.health)) A.health = list(a.health).filter(id => HEALTH_BY[id]);
+  /* возраст и предел пульса (4.125) — числа в своих пределах или null (поле очищено) */
+  for (const [k, R] of [['age', HR_AGE], ['lim', HR_LIM]]) if (a[k] === null || (Number.isInteger(a[k]) && a[k] >= R.min && a[k] <= R.max)) A[k] = a[k];
   FR.A = A;
   /* шаг — не дальше первого вопроса без ответа */
   const steps = frSteps(), want = steps.indexOf(o.step), open = !A.place ? 0 : !A.goal ? steps.indexOf('goal') : steps.length - 1;
@@ -115,7 +120,7 @@ const FR_STEP = {
           `<div class="fr-seg">${Object.entries(DURATIONS).map(([k, d]) => `<button type="button" data-fr-dur="${k}"${frPressed(dur === k)}><b>${d.name}</b><small>${d.hint}</small></button>`).join('')}</div>`,
           'Без разминки и заминки — на них ещё 10–15 минут.')
         + frQ('fr-q-lvl', 'Ваш опыт', `<div class="fr-opts">${Object.entries(LEVELS).map(([k, l]) => frOpt(`data-fr-level="${k}"`, level === k, l.ask, l.about)).join('')}</div>`)
-        + frMarksHtml(FR.A, FR.fold);
+        + frMarksHtml(FR.A, FR.fold, '', true);
     }}
 };
 /* вопрос последнего шага: заголовок, варианты, пояснение под ними */
@@ -139,7 +144,27 @@ function frMarksSum(kind, A, over = '') {
   const gentle = kind === 'health' || ids.some(id => PROTECT_BY[id].base);
   return `${'Отмечено:'} ${names}${gentle ? '. ' + (over ? frGoalAskLine(over) : 'План будет бережным.') : ''}`;
 }
-function frMarksHtml(A = {}, open = {}, over = '') {
+/* 4.125 (Михаил Аркадьевич Н3; решение владельца 09.12.2026): при отметке «давление или сердце» или «боль в груди» (HEALTH_AGE_ASK)
+   в первых вопросах — сразу возраст и предел пульса от врача: без возраста при пульсе 185 предупреждения не было (порог для
+   любого взрослого — 195), а поле возраста было только в развёрнутых параметрах. Оба поля по желанию, те же значения, что в
+   параметрах и в настройке отдыха (firstRunApply → Heart.setPrefs). Только в окне первых вопросов (hr), не в окне плана по ссылке */
+const frHrOn = A => (A.health || []).some(id => typeof HEALTH_AGE_ASK !== 'undefined' && HEALTH_AGE_ASK.includes(id));
+function frHrHtml(A) {
+  const v = k => A[k] !== undefined ? A[k] : typeof Heart !== 'undefined' ? (k === 'age' ? Heart.age() : Heart.lim()) : null;
+  const field = (id, label, unit, val, note) => `<label class="h-age" for="${id}"><span>${label}</span><input id="${id}" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="${note}" value="${val ? String(val) : ''}"><span>${unit}</span></label>`;
+  return `<div class="fr-hr" id="fr-hr"${frHrOn(A) ? '' : ' hidden'}>${field('fr-age', 'Возраст', 'лет', v('age'), 'fr-hr-note')}${field('fr-lim', 'Предел пульса от врача', 'уд/мин', v('lim'), 'fr-hr-note')}`
+    + `<p class="fr-note" id="fr-hr-note">${'Вы отметили давление, болезни сердца или боль в груди. Возраст — тогда предупреждение о слишком высоком пульсе будет по вашему возрасту. Если врач назвал верхний предел пульса, впишите и его: предупреждение будет по нему. Оба поля — по желанию.'}</p></div>`;
+}
+/* ввод в поля возраста и предела: число в пределах — в ответы, пусто — null (снять), иначе — пометка ошибки, ответ прежний */
+function frHrInput(inp, A) {
+  const k = inp.id === 'fr-age' ? 'age' : inp.id === 'fr-lim' ? 'lim' : null; if (!k) return false;
+  const R = k === 'age' ? HR_AGE : HR_LIM, s = inp.value.trim(), n = Number(s);
+  if (!s) { A[k] = null; inp.removeAttribute('aria-invalid'); }
+  else if (Number.isInteger(n) && n >= R.min && n <= R.max) { A[k] = n; inp.removeAttribute('aria-invalid'); }
+  else inp.setAttribute('aria-invalid', 'true');
+  return true;
+}
+function frMarksHtml(A = {}, open = {}, over = '', hr = false) {
   const on = new Set(A.protect || []), hl = new Set(A.health || []);
   const fold = (kind, inner, note) => { const m = FR_MARKS[kind], o = !!open[kind];
     return `<section class="fr-q fr-fq" role="group" aria-labelledby="${m.q}"><h3 class="fr-fh"><button type="button" class="fr-fold" data-fr-fold="${kind}" aria-expanded="${o}" aria-controls="fr-fp-${kind}"><span class="fr-fold-t"><span id="${m.q}">${m.title}</span> <em>${'Необязательно'}</em></span><small class="fr-fold-s" id="fr-fs-${kind}">${esc(frMarksSum(kind, A, over))}</small>${chev}</button></h3>`
@@ -147,7 +172,7 @@ function frMarksHtml(A = {}, open = {}, over = '') {
   return `<div class="fr-marks">` + fold('joint', `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
       (over ? 'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска перед добавлением спросим, разрешил ли врач нагрузку этого плана.'
         : 'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска план будет бережным.') + '<span class="fr-held" id="fr-held" role="status"></span>')
-    + fold('health', `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${hl.has(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${hl.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>`,
+    + fold('health', `<div class="chips">${HEALTH.map(h => `<button type="button" class="chip${hl.has(h.id) ? ' on' : ''}" data-fr-health="${h.id}" aria-pressed="${hl.has(h.id)}">${ICON.check}<span>${esc(h.name)}</span></button>`).join('')}</div>${hr ? frHrHtml(A) : ''}`,
       over ? 'Если что-то из этого про вас — сначала посоветуйтесь с врачом. Перед добавлением спросим, разрешил ли врач нагрузку этого плана; над планом — что важно. Ответы остаются только на этом устройстве.'
         : 'Если что-то из этого про вас — сначала посоветуйтесь с врачом. План будет бережным, а над ним — что важно. Ответы остаются только на этом устройстве.') + `</div>`;
 }
@@ -175,6 +200,8 @@ function frMarksTap(t, A, open, root) {
     const id = t.dataset.frHealth, list = A.health || [], on = !list.includes(id);
     A.health = on ? list.concat(id) : list.filter(x => x !== id);
     t.classList.toggle('on', on); t.setAttribute('aria-pressed', String(on));
+    /* возраст и предел пульса — при давлении, сердце, боли в груди (только в первых вопросах: там есть #fr-hr) */
+    const hr = root.querySelector('#fr-hr'); if (hr) hr.hidden = !frHrOn(A);
   } else return false;
   const over = root && root.id === 'plan-in' && typeof planInGoalNames === 'function' ? planInGoalNames() : '';
   for (const k of Object.keys(FR_MARKS)) { const s = root.querySelector('#fr-fs-' + k); if (s) s.textContent = frMarksSum(k, A, over); }
@@ -360,6 +387,8 @@ function setupFirstRun() {
     /* «Что беречь» и «Здоровье»: раскрыть, отметить (frMarksTap) */
     if (frMarksTap(t, A, FR.fold, d)) frDraftSave();
   });
+  /* возраст и предел пульса (4.125, frHrHtml) — по мере ввода */
+  d.addEventListener('input', e => { if (e.target && frHrInput(e.target, FR.A)) frDraftSave(); });
   /* «Пройти вопросы заново» — внизу параметров */
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#fr-again, [data-fr-answer]'); if (!t) return; FR.from = t; firstRunAgain(); });
   /* Esc и системная «Назад» там, где она закрывает окно (Chrome на Android), — на предыдущий шаг; с первого — пропустить */

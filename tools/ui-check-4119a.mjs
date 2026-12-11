@@ -35,7 +35,8 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       `«Убрать из плана» на итоге: отмечено, сказано и про мостик с мини-петлёй, фокус на «Вернуться к плану» (${JSON.stringify(po)})`);
     /* закрыли тренировку — мостика и мостика с мини-петлёй в подборе нет */
     await w.click('#wv-finish-close'); await tick(300);
-    check(await w.evaluate(() => painOff(EXI.bridge) && painOff(EXI.bandbridge) && !painOff(EXI.glutebridge1)), '«больно» на мостике — после тренировки не подбираются мостик и мостик с мини-петлёй');
+    /* 4.125 (решение владельца 09.12.2026): и мостик на одной ноге — тяжёлый вариант того же движения; другие упражнения на ягодицы — как раньше */
+    check(await w.evaluate(() => painOff(EXI.bridge) && painOff(EXI.bandbridge) && painOff(EXI.glutebridge1) && !painOff(EXI.bandabduct)), '«больно» на мостике — после тренировки не подбираются мостик, мостик с мини-петлёй и мостик на одной ноге');
     await w.close();
   }
   {
@@ -70,11 +71,12 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       `окно ссылки при плане «Масса» не обещает «План будет бережным» (${JSON.stringify(t)})`);
     await p.click('#pi-add'); await tick(200);
     const a = await p.evaluate(() => ({ open: !!document.querySelector('#plan-in[open]'), ask: $('#pi-goal-ask')?.textContent.replace(/\s+/g, ' ').trim() || '', btns: $('#plan-in .gear-btns').hidden, focus: document.activeElement.dataset.piGoal || '', plans: S.customs.filter(c => c.items.length).length }));
-    check(a.open && a.btns && a.focus === 'ok' && a.plans === 0 && /^Врач разрешил такую нагрузку\? Цель «Масса» — нарастить мышцы: .* Вы отметили: .*после операции на колене.* Если нет — «Отмена»: план добавится, а цель будет «Бережно»\. Да, врач разрешил — «Масса»\s*Отмена$/.test(a.ask),
+    /* 4.125 (п. 5): главная — «Нет — добавить как «Бережно»» (на ней фокус), «Да, врач разрешил» — второй */
+    check(a.open && a.btns && a.focus === 'gentle' && a.plans === 0 && /^Врач разрешил такую нагрузку\? Цель «Масса» — нарастить мышцы: .* Вы отметили: .*после операции на колене.* Если врач не разрешал или вы не уверены — «Нет»: план добавится с нагрузкой «Бережно» \(лёгкий вес, 12–15 повторов\) и вашим уровнем\. Нет — добавить как «Бережно»\s*Да, врач разрешил — «Масса»$/.test(a.ask),
       `«Добавить в свои планы» со строгими отметками — сначала вопрос о враче (${JSON.stringify(a)})`);
     await p.click(`#pi-goal-ask [data-pi-goal="${answer}"]`); await tick(500);
     const r = await p.evaluate(() => ({ open: !!document.querySelector('#plan-in[open]'), mode: S.mode, goal: S.goal, plan: customOf().goal, protect: S.protect.join(), box: ($('#plan .gentle-box, #plan .health-box')?.textContent || '').replace(/\s+/g, ' ') }));
-    if (answer === 'gentle') check(!r.open && r.mode === 'custom' && r.goal === 'gentle' && r.plan === 'gentle' && /kneeOp/.test(r.protect), `«Отмена» — план добавлен с целью «Бережно» (${JSON.stringify(r)})`);
+    if (answer === 'gentle') check(!r.open && r.mode === 'custom' && r.goal === 'gentle' && r.plan === 'gentle' && /kneeOp/.test(r.protect), `«Нет» — план добавлен с целью «Бережно» (${JSON.stringify(r)})`);
     else check(!r.open && r.mode === 'custom' && r.goal === 'mass' && r.plan === 'mass' && /Нагрузка этого плана — как задал его автор \(цель «Масса»\)/.test(r.box), `«Да, врач разрешил» — цель плана «Масса», в плашке — что нагрузка автора (${JSON.stringify(r)})`);
     await p.close();
   }
@@ -96,23 +98,24 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     await w.evaluate(() => { const r = document.querySelector('input[name="jr-set"][value="copy"]'); if (r) r.checked = true; });
     await w.click('#jr-go'); await tick(200);
     const a = await w.evaluate(() => ({ ask: $('#jr-goal-ask')?.textContent.replace(/\s+/g, ' ').trim() || '', goal: S.goal, focus: document.activeElement.dataset.jrGoal || '', pending: !!restorePending }));
-    check(a.pending && a.goal === 'gentle' && a.focus === 'ok' && /^Врач разрешил такую нагрузку\? Цель «Масса» — .* Вы отметили: недавняя операция или травма; .*после операции на колене.* Если нет — «Отмена»: планы и настройки возьмутся из копии, а цель будет «Бережно»\./.test(a.ask),
+    check(a.pending && a.goal === 'gentle' && a.focus === 'gentle' && /^Врач разрешил такую нагрузку\? Цель «Масса» — .* Вы отметили: недавняя операция или травма; .*после операции на колене.* Если врач не разрешал или вы не уверены — «Нет»: планы и настройки возьмутся из копии, а цель будет «Бережно»\. Нет — восстановить с «Бережно»/.test(a.ask),
       `«Взять из копии» с целью «Масса» — сначала вопрос о враче (${JSON.stringify(a)})`);
     await w.click('#jr-goal-ask [data-jr-goal="gentle"]'); await tick(300);
     const r = await w.evaluate(() => ({ goal: S.goal, msg: $('#j-msg')?.textContent || '', protect: S.protect.join() }));
-    check(r.goal === 'gentle' && /Цель — «Бережно»\./.test(r.msg) && /kneeOp/.test(r.protect), `«Отмена» — настройки из копии, цель «Бережно», отметки на месте (${JSON.stringify(r)})`);
+    check(r.goal === 'gentle' && /Цель — «Бережно»\./.test(r.msg) && /kneeOp/.test(r.protect), `«Нет» — настройки из копии, цель «Бережно», отметки на месте (${JSON.stringify(r)})`);
     await w.close();
   }
 
-  /* ---------- п.7: совет при грыже — первой строкой техники и на экране тренировки (Елена 6) ---------- */
+  /* ---------- п.7: совет «Бережём поясницу» — первой строкой техники и на экране тренировки (Елена 6) ----------
+     4.125 (Елена Н7): при «Грыже диска» тяга эспандера сидя не подбирается (в своём плане — замена), поэтому здесь — одна «Поясница» */
   {
     const w = await open(390, 844);
-    await w.evaluate(() => { S.protect = ['lumbar', 'disc']; ensureProtect(S); S.customs = [{ id: 'br', name: 'Тяга', items: [{ id: 'bandrow', sets: 2, reps: '12' }] }]; S.custom = 'br'; ensureCustoms(S); openCustom('br'); regen(); });
-    const card = await w.evaluate(() => { const t = document.querySelector('.card .tech'); return { first: t.querySelector('ol.t-steps').previousElementSibling?.textContent || '', n: [...t.querySelectorAll('.t-tip')].filter(x => /грыже диска/.test(x.textContent)).length }; });
-    check(card.first === 'При грыже диска: сядьте на возвышение или согните колени, поясница ровная.' && card.n === 1, `карточка: совет при грыже — первой строкой техники, один раз (${JSON.stringify(card)})`);
+    await w.evaluate(() => { S.protect = ['lumbar']; ensureProtect(S); S.customs = [{ id: 'br', name: 'Тяга', items: [{ id: 'bandrow', sets: 2, reps: '12' }] }]; S.custom = 'br'; ensureCustoms(S); openCustom('br'); regen(); });
+    const card = await w.evaluate(() => { const t = document.querySelector('.card .tech'); return { first: t.querySelector('ol.t-steps').previousElementSibling?.textContent || '', n: [...t.querySelectorAll('.t-tip')].filter(x => /поясницу/.test(x.textContent)).length }; });
+    check(card.first === 'Бережём поясницу: сядьте на возвышение или согните колени, поясница ровная.' && card.n === 1, `карточка: совет «Бережём поясницу» — первой строкой техники, один раз (${JSON.stringify(card)})`);
     await w.click('#start-workout'); await tick(300);
     const wt = await w.evaluate(() => ({ tip: $('#wv-tip').hidden ? '' : $('#wv-tip').textContent, shown: $('#wv-tip').checkVisibility() }));
-    check(wt.tip === 'При грыже диска: сядьте на возвышение или согните колени, поясница ровная.' && wt.shown, `экран тренировки: совет при грыже виден под названием (${JSON.stringify(wt)})`);
+    check(wt.tip === 'Бережём поясницу: сядьте на возвышение или согните колени, поясница ровная.' && wt.shown, `экран тренировки: совет виден под названием (${JSON.stringify(wt)})`);
     await w.evaluate(() => closeWorkout()); await w.close();
   }
 }
