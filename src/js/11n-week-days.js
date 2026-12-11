@@ -280,7 +280,7 @@ function weekStartLabel() {
 
 /* ---------- экран итога: «Следующая: Ср · Всё тело Б» и «В календарь» (Олег, Вера Н1) ----------
    Только у программы на неделю (своей и своих планов программы); у разовой тренировки — как было. «В календарь» — то же окно,
-   что под программой (16-ics.js: openIcs); у своих планов программы календаря нет — только строка */
+   что под программой (16-ics.js: openIcs); с 4.127 — и у своих планов программы (программа по ссылке: icsOn) */
 function weekFinishLine() {
   const fin = $('#wv-finish'); if (!fin) return;
   let box = $('#wv-finish-next');
@@ -291,7 +291,7 @@ function weekFinishLine() {
     const after = $('#wv-finish-cool') || $('#wv-finish-text'); after.after(box);
   }
   const text = (d.next ? 'Следующая: {day} · {name}, на следующей неделе.' : 'Следующая: {day} · {name}.').replace('{day}', WD[d.wd]).replace('{name}', nbLast(d.name));
-  box.innerHTML = `<span id="wv-next-t">${esc(text)}</span>${S.mode === 'program' && typeof openIcs === 'function' ? ` <button type="button" class="wv-link" id="wv-finish-ics" aria-describedby="wv-next-t">${'В календарь'}</button>` : ''}`;
+  box.innerHTML = `<span id="wv-next-t">${esc(text)}</span>${typeof openIcs === 'function' && (S.mode === 'program' || (typeof icsOn === 'function' && icsOn())) ? ` <button type="button" class="wv-link" id="wv-finish-ics" aria-describedby="wv-next-t">${'В календарь'}</button>` : ''}`;
   box.hidden = false;
 }
 

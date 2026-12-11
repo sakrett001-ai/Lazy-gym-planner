@@ -104,7 +104,8 @@ function denseUnmask(v, list) {
 /* файл плана (planFileObject с link) → плотный массив */
 function denseFromFile(o) {
   const place = p => p ? denseTrim([p.auto ? null : p.name, p.auto || null, denseMask(p.equip, DENSE_EQUIP), p.dw || null]) : null;
-  const item = it => denseTrim([it.id, it.sets ?? null, it.rest ?? null, it.reps ?? null, it.tempo || null, it.kg ?? null, it.note || null, it.ss === false ? 0 : null]);
+  /* 4.127: девятое место — единица веса, если он вписан в фунтах ('lb'); прежние версии его пропускают */
+  const item = it => denseTrim([it.id, it.sets ?? null, it.rest ?? null, it.reps ?? null, it.tempo || null, it.kg ?? null, it.note || null, it.ss === false ? 0 : null, it.kg != null && it.ku === 'lb' ? 'lb' : null]);
   const offer = o.offer && Array.isArray(o.offer.protect) && o.offer.protect.length ? o.offer.protect.slice() : null;
   return denseTrim([offer ? 2 : 1, (o.plans || []).map(p => denseTrim([(p.items || []).map(item), p.auto ? null : p.name, p.auto || null, denseCode(DENSE_GOALS, p.goal), denseCode(DENSE_FORMATS, p.format),
     denseCode(DENSE_LEVELS, p.level), p.groups ? denseMask(p.groups, DENSE_GROUPS) : null, place(p.place), p.week || null, p.group || null, p.gauto || null, p.for || null, p.note || null])), o.from || null, offer]);
@@ -123,7 +124,7 @@ function denseToFile(a) {
     put(o, 'week', Number.isInteger(p[8]) ? p[8] : undefined); put(o, 'group', str(p[9])); put(o, 'gauto', str(p[10])); put(o, 'for', str(p[11])); put(o, 'note', str(p[12]));
     o.items = (Array.isArray(p[0]) ? p[0] : []).filter(Array.isArray).map(it => {
       const x = {id:String(it[0] ?? '')};
-      put(x, 'sets', it[1]); put(x, 'rest', it[2]); put(x, 'reps', it[3]); put(x, 'tempo', it[4]); put(x, 'kg', it[5]); put(x, 'note', it[6]); if (it[7] === 0) x.ss = false;
+      put(x, 'sets', it[1]); put(x, 'rest', it[2]); put(x, 'reps', it[3]); put(x, 'tempo', it[4]); put(x, 'kg', it[5]); put(x, 'note', it[6]); if (it[7] === 0) x.ss = false; if (it[8] === 'lb' || it[8] === 'kg') x.ku = it[8];
       return x;
     });
     return o;
@@ -141,8 +142,18 @@ async function planLinkEncode(obj) {
   /* сжатия нет (старый браузер) — прежний «j»: его читают и прежние версии приложения */
   return z ? 'y' + b64uEncode(z) : 'j' + b64uEncode(new TextEncoder().encode(JSON.stringify(obj)));
 }
+/* 4.127 (Ксения Н5): знаки, прилипшие к концу ссылки, — «)», «…», «...», «.», «,», кавычки, пробел. Мессенджер или человек
+   пишет ссылку в скобках или с многоточием, и в адрес попадает «)» или «%E2%80%A6» («…»). В коде плана бывают только буквы
+   латиницы, цифры, «-» и «_», поэтому всё прочее в самом конце отбрасывается. Внутри кода ничего не трогается: обрезанная,
+   испорченная или с заменённым знаком ссылка по-прежнему «повреждена» (проверка — та же, readPlanLink) */
+function planCodeClean(raw) {
+  let s = typeof raw === 'string' ? raw : '';
+  try { s = decodeURIComponent(s); } catch (e) { s = s.replace(/(%[0-9A-Fa-f]{0,2})+$/, ''); }
+  return s.replace(/[^A-Za-z0-9_-]+$/, '');
+}
 /* код после «#plan=» → результат readPlanFile или {error} */
 async function readPlanLink(code) {
+  code = planCodeClean(code);
   if (typeof code !== 'string' || !code) return {error:LINK_BAD};
   if (code.length > PLAN_LINK_MAX) return {error:'Ссылка слишком длинная для плана.'};
   const kind = code[0];
@@ -163,7 +174,18 @@ async function readPlanLink(code) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return {error:LINK_NOT_PLAN};
   const r = readPlanFile(text);
   if (r.error) return {error:/резервная копия/.test(r.error) ? r.error : /нет планов/.test(r.error) ? 'В ссылке нет планов.' : LINK_NOT_PLAN};
+  linkUnits(r.plans);
   return {...r, fromLink:true};
+}
+/* 4.127 (Руслан Н2): вес, вписанный в фунтах, у получателя в килограммах был «102,06 / 142,88 кг» — ссылка не несла единицу.
+   С 4.127 она её несёт (ku: 'lb', exportItem и плотная ссылка — denseFromFile), и получатель видит вес ближайшим настоящим шагом
+   снаряда (13-log.js: hereKg) — 102,5 / 142,5 кг; 100 кг у того, кто в фунтах, — 220. Ссылки прежних версий единицы не несут: вес
+   в них — перевод фунтов в килограммы, в плане — до тысячных кг (cleanKg). Такой вес узнаётся по числу: в фунтах он кратен 0,25
+   (с точностью до округления до 0,001 кг — 0,0015 фунта), а в кг хоть один вес упражнения не кратен 0,05 (вписанные в кг — 12,5, 102,5, 2,25: из весов
+   через 0,05 кг до 500 кг этому не отвечает ни один; 225 фунтов — 102,058 кг). Такой вес у получателя — вписанный в фунтах */
+const lbNear = v => v > 0 && Math.abs(v / LB_KG * 4 - Math.round(v / LB_KG * 4)) <= 0.006, kgGrid = v => Math.round(v * 1000) % 50 === 0;
+function linkUnits(plans) {
+  for (const p of plans || []) for (const it of p.items || []) { const l = it.kg && !it.ku ? [].concat(it.kg) : []; if (l.length && l.every(lbNear) && !l.every(kgGrid)) it.ku = 'lb'; }
 }
 /* Адрес страницы, на которую ведёт ссылка: сайт, на котором человек сейчас (GitHub Pages и его сборка — своя страница;
    Floot — его страница: приложение там в окне srcdoc с тем же адресом сайта), а для офлайн-файла и встроенных копий —
@@ -189,8 +211,9 @@ const linkLine = url => `${'Открыть план в Lazy Gym Planner'}: ${url
 /* ---------- план, как его видно ---------- */
 /* fn(p) над своим планом c, собранным с его целью, форматом, уровнем, мышцами, местом и отметками (как если бы его открыли);
    открытый сейчас — без пересборки. Параметры, план и место после — прежние */
-function withPlanView(c, fn) {
-  if (S.mode === 'custom' && customOf() === c && plan && plan.custom) return fn(plan);
+/* fresh — собрать заново и открытый (календарь: другая неделя цикла того же плана, 16-ics.js) */
+function withPlanView(c, fn, fresh = false) {
+  if (!fresh && S.mode === 'custom' && customOf() === c && plan && plan.custom) return fn(plan);
   const keys = ['mode', 'custom', 'goal', 'format', 'level', 'groups', 'place', 'equip', 'adapt', 'gen'];
   const keep = Object.fromEntries(keys.map(k => [k, S[k]])), keepPlan = plan;
   try {
@@ -258,18 +281,30 @@ function planShareWarm() {
   if (!shareWarm || shareWarm.key !== key) shareWarm = {key, url:planLinkUrl(obj)};
   return shareWarm;
 }
+/* 4.127 (Кира Н1, «мешает»): на телефоне с меню «Поделиться» QR-кода плана не было — ни после отправки, ни после отмены; на
+   компьютере код появляется под кнопкой сразу после копирования. Теперь одинаково: меню закрылось (отправили или отменили) —
+   под кнопкой QR-код той же ссылки с той же подписью «Наведите камеру телефона на код…»: его показывают с экрана на встрече или
+   снимают экран для историй. Новой кнопки нет */
 async function planShare() {
   const msg = $('#copy-msg'); if (!plan && !prog) return;
   if (!canSharePlan()) return planCopy();
   const w = planShareWarm(), text = planText();
   const title = S.mode === 'program' && prog ? SPLITS[prog.split].name : titleFor();
+  let url = '';
   try {
-    await navigator.share({title, text, url:await w.url});
+    url = await w.url;
+    await navigator.share({title, text, url});
     if (msg) msg.textContent = '';
   } catch (e) {
-    if (e && e.name === 'AbortError') { if (msg) msg.textContent = 'Отправка отменена.'; return; }
-    planCopy();
+    if (!(e && e.name === 'AbortError')) return planCopy();
+    if (msg) msg.textContent = 'Отправка отменена.';
   }
+  planQrAfterShare($('#plan-qr'), url);
+}
+function planQrAfterShare(el, url) {
+  if (!url || !el || typeof qrShow !== 'function') return;
+  qrShow(el, url);
+  try { if (!el.hidden && el.scrollIntoView) el.scrollIntoView({block:'nearest', behavior:typeof reduceMotion !== 'undefined' && reduceMotion ? 'auto' : 'smooth'}); } catch (e) {}
 }
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => { if (e.target && e.target.closest && e.target.closest('#plan-share')) planShareWarm(); }, true);
 
@@ -369,6 +404,8 @@ function planInKgText(it) {
 function planInClosed() {
   /* блок отметок закрытого окна — убрать: те же id у четвёртого шага вопросов */
   const marks = document.querySelector('#plan-in .pi-marks'); if (marks) marks.remove();
+  /* 4.127 (Кира Н7): окно ссылки закрыли, не добавив план, — план не теряется: строка над планом (planLaterHtml) */
+  if (planIn && planIn.link && planIn.code && planIn.plans && planIn.plans.length) planLaterSet({code:planIn.code, r:planIn});
   if (!planInFirst()) return;
   const m = {protect:(FR.A.protect || []).slice(), health:(FR.A.health || []).slice()};
   if (openFirstRun()) { if (m.protect.length) FR.A.protect = m.protect; if (m.health.length) FR.A.health = m.health; frDraftSave(); }
@@ -405,13 +442,15 @@ function planHashTake() {
   if (code == null && w) try { if (w.parent && w.parent !== w && location.protocol === 'about:') { code = grab(w.parent); if (code != null) w = w.parent; } } catch (e) {}
   if (code == null) return null;
   try { w.history.replaceState(w.history.state, '', w.location.pathname + w.location.search); } catch (e) {}
-  return code;
+  return planCodeClean(code);
 }
 let planLinkPending = null;
 async function planHashOpen() {
   const code = planHashTake(); if (code == null) return false;
   const r = await readPlanLink(code);
-  planLinkPending = {...r, link:true};
+  /* новая ссылка — прежняя строка «План по ссылке … не добавлен» не нужна: закроют и эту — строка будет про неё */
+  planLaterSet(null);
+  planLinkPending = {...r, link:true, ...(r.plans ? {code} : {})};
   /* первый запуск: вопросы первыми (11k-first-run.js: frFinish покажет план) */
   if (typeof FIRST_RUN !== 'undefined' && FIRST_RUN && typeof FR !== 'undefined' && !FR.done && document.documentElement.classList.contains('first-run')) { if (typeof frRender === 'function') frRender(false); return true; }
   planLinkShow();
@@ -424,3 +463,96 @@ function planLinkNote() {
   return 'После вопросов откроется план, который вам прислали: «{name}».'.replace('{name}', r.plans[0].name);
 }
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('hashchange', () => { if (String(location.hash).startsWith(PLAN_HASH)) planHashOpen(); });
+
+/* ---------- 4.127: окно «План по ссылке» (Кира Н6, Н7, Н9, Н10) ---------- */
+/* Упражнения всех присланных планов с тем же местом: место выбирается одно на всю программу (placeForIn) */
+function pinItems(p, plans) {
+  const k = JSON.stringify(p.placeIn || null), list = (Array.isArray(plans) ? plans : []).filter(q => q && JSON.stringify(q.placeIn || null) === k).flatMap(q => q.items || []);
+  return list.length ? list : (p.items || []);
+}
+/* Своё место с тем же именем (или ключом имени: «Дом» — «Home»), в котором план выглядит так же, как в месте плана: в нём есть
+   весь инвентарь места плана (и наборы гантелей и гирь, если они в плане есть), а у каждого упражнения — тот же снаряд, та же
+   доступность и те же необязательные снаряды. Тогда план открывается в нём, нового места нет (Кира Н10: «Дом (2)» у подписчицы
+   с чистым телефоном: её «Дом» по умолчанию — гантели, лента и ролик, план — «Дом» только с гантелями, упражнения те же). Иначе
+   null — как раньше, новое место */
+function planSamePlace(pin, items) {
+  if (!pin || !Array.isArray(pin.equip) || !Array.isArray(items) || !items.length) return null;
+  const Ep = effEquip(pin.equip), dw = JSON.stringify(pin.dw || null);
+  const look = (ex, E) => JSON.stringify([available(ex, E), chosenEquip(ex, E), (ex.opt || []).filter(id => E.has(id))]);
+  return S.places.find(p => (p.name === pin.name || (!!pin.auto && p.auto === pin.auto)) && pin.equip.every(id => p.equip.includes(id))
+    && (!pin.dw || JSON.stringify(placeFile(p).dw || null) === dw)
+    && items.every(it => { const ex = it && EXI[it.id]; return !ex || look(ex, effEquip(p.equip)) === look(ex, Ep); })) || null;
+}
+/* время удержания или дистанция упражнения, как её покажет план (цель и уровень плана); у остальных — '' */
+function planInTime(ex, p, E) {
+  if (!ex || !ex.kind) return '';
+  try {
+    const rx = withPlanSettings(p, () => prescribe(ex, null, E)), t = rx && rx.reps != null ? String(rx.reps) + (rx.unit ? ' ' + rx.unit : '') : '';
+    return ex.kind === 'dist' && typeof distDose === 'function' ? distDose(t) : t;
+  } catch (e) { return ''; }
+}
+/* заметка автора (Кира Н9: «Разминка обязательно!» подписчица видела только после «Добавить»): одна на все планы — над
+   списком; у планов разные — в строке своего плана */
+function planInNoteCommon(r) {
+  const ps = r && r.plans || [], n = ps[0] && ps[0].note;
+  return n && ps.every(p => p.note === n) ? n : '';
+}
+function planInNoteHtml(r) { const n = planInNoteCommon(r); return n ? `<p class="c-note pi-note"><b>${'Заметка'}:</b> ${esc(n)}</p>` : ''; }
+function planInRowNoteHtml(p, r) { return p.note && !planInNoteCommon(r) ? `<small class="pi-row-note">${'Заметка'}: ${esc(p.note)}</small>` : ''; }
+
+/* «Закрыть» не теряет план (Кира Н7: «подписчицы закрывают незнакомое окно, а потом пишут, что ссылка не работает»). Окно ссылки
+   закрыли, не добавив план, — над планом строка «Вам прислали план «…» — он ещё не добавлен. Посмотреть · Не нужно»: «Посмотреть»
+   открывает то же окно, «Не нужно» убирает строку. Строка живёт, пока открыта вкладка (и после её обновления: код ссылки — в
+   sessionStorage этой вкладки), пока план не добавлен и пока не открыли другую ссылку. Новых экранов нет */
+const PLAN_LATER_KEY = 'podhod.planLater.v1';
+let planLater = null, planLaterGen = 0;
+function planLaterName(r) {
+  const ps = r && r.plans || [], groups = [...new Set(ps.map(p => p.group || ''))];
+  return ps.length > 1 && groups.length === 1 && groups[0] ? groups[0] : ps[0] ? ps[0].name : '';
+}
+function planLaterHtml() {
+  if (!planLater) return '';
+  return `<p class="pl-later" id="pl-later"><span>${esc('Вам прислали план «{name}» — он ещё не добавлен.'.replace('{name}', planLaterName(planLater.r)))}</span>`
+    + `<button type="button" class="fr-again" data-pl-later="open" aria-haspopup="dialog">${'Посмотреть'}</button><button type="button" class="fr-again" data-pl-later="no">${'Не нужно'}</button></p>`;
+}
+function planLaterPaint() {
+  if (typeof document === 'undefined' || !document.querySelector) return;
+  const old = document.querySelector('#pl-later'), html = planLaterHtml();
+  if (old) { if (html) old.outerHTML = html; else old.remove(); return; }
+  const at = document.querySelector('#copy-msg'); if (html && at) at.insertAdjacentHTML('beforebegin', html);
+}
+function planLaterSet(v) {
+  planLater = v && v.code && v.r ? v : null; planLaterGen++;
+  try { if (planLater) sessionStorage.setItem(PLAN_LATER_KEY, planLater.code); else sessionStorage.removeItem(PLAN_LATER_KEY); } catch (e) {}
+  planLaterPaint();
+}
+/* вкладку обновили: строка — снова (ссылки в адресе нет; есть — она откроется сама, а строка не нужна) */
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.addEventListener) {
+  let code = null; try { code = sessionStorage.getItem(PLAN_LATER_KEY); } catch (e) {}
+  if (code && !planHashPeek()) { const gen = planLaterGen; readPlanLink(code).then(r => { if (gen === planLaterGen && r && r.plans && r.plans.length) planLaterSet({code, r:{...r, link:true, code}}); }).catch(() => {}); }
+  else if (code) { try { sessionStorage.removeItem(PLAN_LATER_KEY); } catch (e) {} }
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-pl-later]') : null; if (!t || !planLater) return;
+    if (t.dataset.plLater === 'open') { openPlanIn({...planLater.r}); return; }
+    planLaterSet(null);
+    const f = document.querySelector('#plan-share') || document.querySelector('#start-workout'); if (f) f.focus({preventScroll:true});
+  });
+}
+
+/* Окно ссылки открывается сверху (Кира Н6: неделя открывалась прокрученной к «Добавить в свои планы», заголовок срезан): фокус —
+   на заголовке окна, а не на кнопке внизу. Так советует APG («Dialog (Modal)»: если первый элемент с фокусом уводит начало
+   содержимого за край, фокус ставят на заголовок с tabindex="-1»). Диктор читает заголовок, Tab ведёт дальше по окну */
+function planInFocusTop(d) {
+  const h = d && d.querySelector('h2'); if (!h) return false;
+  h.setAttribute('tabindex', '-1'); h.focus({preventScroll:true}); d.scrollTop = 0;
+  return true;
+}
+/* Рамка фокуса у заголовка, на который фокус ставит само приложение (заголовок плана после «Добавить», заголовок окна ссылки), —
+   только при работе с клавиатуры (Кира Н10: после касания «Добавить в свои планы» вокруг названия плана — толстая чёрная рамка;
+   Chrome считает программный фокус «видимым», если перед ним фокус был поставлен программно). Признак — data-keys у <html>:
+   ставит нажатие клавиши, снимает касание или мышь. Фокус и диктор — как раньше (56-links-4127b.css) */
+if (typeof document !== 'undefined' && document.addEventListener && document.documentElement) {
+  const root = document.documentElement;
+  document.addEventListener('keydown', e => { if (!['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) root.setAttribute('data-keys', ''); }, true);
+  document.addEventListener('pointerdown', () => root.removeAttribute('data-keys'), true);
+}

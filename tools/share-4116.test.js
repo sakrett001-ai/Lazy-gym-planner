@@ -168,7 +168,7 @@ test('картинка итога: лучший подход, время, стр
   assert.equal(a.get(`cardClean('\\u202Eol.elosnoc=rorreno x=crs gmi> שלום')`), 'ol.elosnoc=rorreno x=crs gmi> שלום');
   assert.equal(a.get(`cleanText('\\u202Eabc \\u2066x\\u2069  שלום', 40)`), 'abc x שלום', 'и в названии своего плана');
   /* лучший: тяжелее, при равном весе — больше повторов; гравитрон — повторы; без веса — повторы */
-  assert.deepEqual(a.json(`cardBest(EXI.squat, [[100, 5], [110, 3], [110, 4], null, [90, 8]])`), {kg:110, reps:4});
+  assert.deepEqual(a.json(`cardBest(EXI.squat, [[100, 5], [110, 3], [110, 4], null, [90, 8]])`), {kg:110, reps:4, same:false}); /* 4.127: same — все подходы как лучший */
   assert.equal(sp(a.get(`cardBestText(cardBest(EXI.squat, [[100, 5], [110, 3]]), EXI.squat)`)), '110 кг × 3');
   const extra = a.get(`EX.find(e => !e.kind && loadType(e) === 'extra').id`), assist = a.get(`(EX.find(e => loadType(e) === 'assist') || {}).id`);
   assert.equal(sp(a.get(`cardBestText(cardBest(EXI.${extra}, [[10, 8], [0, 12]]), EXI.${extra})`)), '+10 кг × 8');

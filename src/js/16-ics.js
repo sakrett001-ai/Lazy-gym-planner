@@ -20,34 +20,63 @@ const pad2 = n => String(n).padStart(2, '0');
 const icsDate = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
 const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
 function icsFold(line) { const out = []; let b = ''; for (const ch of line) { const t = new TextEncoder().encode(b + ch).length; if (t > 72) { out.push(b); b = ' ' + ch; } else b += ch; } out.push(b); return out.join('\r\n'); }
+/* 4.127 (решения владельца 11.12.2026 по вопросам 4 и 5 страницы 4.126 А):
+   · календарь — и у программы, пришедшей по ссылке (свои планы одной программы, 11n-week-days.js: cpWeekList): её дни недели,
+     названия её дней и подходы её недели цикла (неделя своих планов — c.week, подходы — по ней: cycSetsDelta);
+   · недели цикла в файле — с текущей (у своей программы — S.week, у программы по ссылке — c.week), дальше по кругу: после 4-й —
+     1-я. Было: всегда с 1-й. */
+/* своя программа или программа своих планов (список планов) — для календаря; иначе null */
+const icsList = () => S.mode === 'custom' && typeof cpWeekList === 'function' ? cpWeekList() : null;
+const icsOn = () => S.mode === 'program' || !!icsList();
+/* текущая неделя цикла — первая в файле */
+function icsWeek0() { const l = icsList(); if (!l) return S.week; const c = l.find(p => Number.isInteger(p.week)); return c ? c.week : 1; }
+/* дни недели программы */
+function icsWds() { const l = icsList(); return l ? l.map(c => cpDayOf(c).wd) : SCHEDULE[S.days].slice(); }
+/* тренировки недели цикла n: [{wd, key, name, minutes, title, body}] */
+function icsWeekEvents(n) {
+  const wk = WEEKS[n - 1], out = [];
+  const make = (p, name) => {
+    /* 4.122 (Кира 2): нагрузка — строкой над списком, как в тексте плана (12-motion-player.js: loadCommon) */
+    const L = loadCommon([p]);
+    return {name, minutes:p.minutes, title:`Тренировка: ${name} · неделя ${n} (${wk.name.toLowerCase()})`,
+      body:[`${GOALS[S.goal].name}, ${FORMATS[S.format].name.toLowerCase()}, ≈${p.minutes} мин`, wk.note, ...loadLine(L, [p]), ''].concat(blocksText(p, L)).join('\n')};
+  };
+  const list = icsList();
+  if (!list) {
+    const keep = {week:S.week, day:S.day}; S.week = n;
+    try { for (const d of buildProgram().days) if (d.plan.items) out.push({wd:d.wd, key:d.tid, ...make(d.plan, d.name)}); }
+    finally { S.week = keep.week; S.day = keep.day; }
+    return out;
+  }
+  for (const c of list) {
+    if (!c.items.length) continue;
+    const d = cpDayOf(c), had = Object.prototype.hasOwnProperty.call(c, 'week'), keep = c.week, name = c.auto && WK_DAY_AUTO.test(c.auto) ? dayTitle(d.tid, d.li) : c.name;
+    c.week = n;
+    try { withPlanView(c, p => { if (p && p.items) out.push({wd:d.wd, key:'c-' + c.id, ...make(p, name)}); }, true); }
+    finally { if (had) c.week = keep; else delete c.week; }
+  }
+  return out.sort((a, b) => a.wd - b.wd);
+}
 function icsText(start, time, weeksN) {
   const [hh, mm] = time.split(':').map(Number);
-  const saved = {week:S.week, day:S.day};
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LazyGymPlanner//Workout planner//RU', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Lazy Gym Planner — тренировки'];
-  const stamp = icsDate(new Date()).replace(/T.*/, 'T000000Z');
+  const stamp = icsDate(new Date()).replace(/T.*/, 'T000000Z'), w0 = icsWeek0();
   for (let w = 0; w < weeksN; w++) {
-    S.week = (w % 4) + 1;
-    const pr = buildProgram();
-    for (const d of pr.days) {
-      if (!d.plan.items) continue;
+    for (const d of icsWeekEvents((w0 - 1 + w) % WEEKS.length + 1)) {
       const dt = new Date(start); dt.setDate(start.getDate() + w * 7 + d.wd); dt.setHours(hh, mm, 0, 0);
-      const end = new Date(dt.getTime() + Math.max(30, d.plan.minutes + 15) * 60000);
-      const title = `Тренировка: ${d.name} · неделя ${S.week} (${pr.week.name.toLowerCase()})`;
-      /* 4.122 (Кира 2): нагрузка — строкой над списком, как в тексте плана (12-motion-player.js: loadCommon) */
-      const L = loadCommon([d.plan]), body = [`${GOALS[S.goal].name}, ${FORMATS[S.format].name.toLowerCase()}, ≈${d.plan.minutes} мин`, pr.week.note, ...loadLine(L, [d.plan]), ''].concat(blocksText(d.plan, L)).join('\n');
-      lines.push('BEGIN:VEVENT', `UID:podhod-${icsDate(dt)}-${d.tid}@podhod`, `DTSTAMP:${stamp}`, `DTSTART:${icsDate(dt)}`, `DTEND:${icsDate(end)}`,
-        icsFold(`SUMMARY:${icsEsc(title)}`), icsFold(`DESCRIPTION:${icsEsc(body)}`), 'CATEGORIES:Тренировка');
+      const end = new Date(dt.getTime() + Math.max(30, d.minutes + 15) * 60000);
+      lines.push('BEGIN:VEVENT', `UID:podhod-${icsDate(dt)}-${d.key}@podhod`, `DTSTAMP:${stamp}`, `DTSTART:${icsDate(dt)}`, `DTEND:${icsDate(end)}`,
+        icsFold(`SUMMARY:${icsEsc(d.title)}`), icsFold(`DESCRIPTION:${icsEsc(d.body)}`), 'CATEGORIES:Тренировка');
       if (ICS.alarm > 0) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', icsFold(`DESCRIPTION:${icsEsc(icsAlarmText(ICS.alarm, d.name))}`), `TRIGGER:-PT${ICS.alarm}M`, 'END:VALARM');
       lines.push('END:VEVENT');
     }
   }
   lines.push('END:VCALENDAR');
-  S.week = saved.week; S.day = saved.day;
   return lines.join('\r\n') + '\r\n';
 }
 function icsDialogHtml() {
   const mon = nextMonday();
-  const sched = SCHEDULE[S.days].map(i => WD[i]).join(', ');
+  const sched = icsWds().map(i => WD[i]).join(', '), w0 = icsWeek0();
   return `<form method="dialog" class="gear ics">${dlgX()}
     <h2>В календарь</h2>
     <p class="gear-hint">Файл .ics с тренировками по дням сплита (${sched}) на ${ICS.weeks} ${plural(ICS.weeks, 'неделю', 'недели', 'недель')} цикла. Откройте его в календаре телефона или компьютера — события добавятся с напоминанием и текстом тренировки.</p>
@@ -57,7 +86,7 @@ function icsDialogHtml() {
       <label>Недель<select id="ics-weeks">${[4, 8, 12].map(n => `<option value="${n}"${n === ICS.weeks ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>Напоминание<select id="ics-alarm">${[[0, 'без'], [30, 'за 30 мин'], [60, 'за час'], [120, 'за 2 часа'], [720, 'за 12 часов']].map(([v, n]) => `<option value="${v}"${v === ICS.alarm ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     </div>
-    <p class="gear-hint">Тренировки ставятся на дни недели из сплита. После 4-й недели цикл повторяется с первой.</p>
+    <p class="gear-hint">${esc('Тренировки ставятся на дни недели из сплита. Первая неделя в файле — текущая неделя цикла: {n} · {name}. После 4-й недели цикл повторяется с первой.'.replace('{n}', w0).replace('{name}', WEEKS[w0 - 1].name.toLowerCase()))}</p>
     <p class="p-hint" id="ics-msg" role="status"></p>
     <div class="gear-btns"><button type="button" class="btn btn-2" id="ics-cancel">Закрыть</button><button type="button" class="btn" id="ics-save">Сохранить файл</button></div>
   </form>`;
