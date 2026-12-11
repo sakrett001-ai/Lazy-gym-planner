@@ -55,7 +55,8 @@ test('weekly programme days are adapted too', () => {
   const a = app();
   Object.assign(a.S, { mode: 'program', days: 3, split: 'full', week: 1, count: 5, seed: 11 });
   a.S.places = a.PLACE_DEFAULTS.map(p => ({ ...p, equip: p.equip.slice() })); a.S.place = 'street'; a.S.adapt = 'gym'; a.ensurePlaces(a.S);
-  const E = a.effEquip(STREET);
+  /* инвентарь самого места «Улица» (с 4.128 в нём и лавка), а не список из двух снарядов */
+  const E = a.effEquip(a.S.places.find(p => p.id === 'street').equip);
   for (const d of a.buildProgram().days || a.buildProgram()) for (const it of (d.plan || d).items || []) assert(a.available(it.ex, E), it.ex.id);
 });
 test('old settings become places: a known preset maps to its place, a custom list to the gym', () => {

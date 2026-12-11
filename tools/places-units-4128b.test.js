@@ -69,8 +69,25 @@ test('улица: ни двери, ни стула, ни стола — во в�
   assert.equal(a.get(`available(EXI.chairdip, effEquip(S.places.find(p => p.id === 'street').equip))`), false);
   assert.equal(a.get(`available(EXI.chairdip, effEquip(S.places.find(p => p.id === 'home').equip))`), true);
 });
+test('улица: на площадке лавка — обратные отжимания от неё вместо отжиманий от стула, опытному — болгарские выпады и «пистолет» на лавку (Игорь Н5, Н10)', () => {
+  const a = app();
+  assert.deepEqual(a.json(`PLACE_DEFAULTS.find(p => p.id === 'street').equip`), ['pullup', 'dipbars', 'bench']);
+  /* в карточке на улице — «Лавка», в зале — скамья */
+  assert.equal(a.get(`(S.place = 'street', ensurePlaces(S), equipLine(EXI.benchdip, effEquip(S.equip)))`), 'Лавка');
+  assert.equal(a.get(`(S.place = 'gym', ensurePlaces(S), equipLine(EXI.benchdip, effEquip(S.equip)))`), 'Горизонтальная скамья');
+  const beg = week(a, {place:'street', goal:'mass', level:'beg'}), adv = week(a, {place:'street', goal:'mass', level:'adv', days:3, dur:'long'});
+  assert(beg.ids.includes('benchdip'), beg.ids.join(' '));
+  assert(adv.ids.some(id => ['bulgarian', 'pistolbox'].includes(id)), adv.ids.join(' '));
+  /* сохранённая «Улица» без изменений (турник и брусья) получает лавку один раз; изменённая — нет; убранная лавка не возвращается */
+  const saved = equip => app('ru', {'podhod.settings.v1':JSON.stringify({places:[{id:'gym', name:'Зал', auto:'gym', equip:['bb']}, {id:'street', name:'Улица', auto:'street', equip}], place:'street', placesV:1})});
+  assert.deepEqual(saved(['pullup', 'dipbars']).json(`S.places.find(p => p.id === 'street').equip`), ['pullup', 'dipbars', 'bench']);
+  assert.deepEqual(saved(['pullup']).json(`S.places.find(p => p.id === 'street').equip`), ['pullup']);
+  const b = saved(['pullup', 'dipbars']); b.get(`S.places.find(p => p.id === 'street').equip = ['pullup', 'dipbars']; ensurePlaces(S)`);
+  assert.deepEqual(b.json(`S.places.find(p => p.id === 'street').equip`), ['pullup', 'dipbars'], 'убранная лавка не возвращается');
+  assert.equal(b.get('S.placesV'), 2);
+});
 test('улица: строка «Нет: …» называет упражнения со своим весом, которые в неделе есть (Игорь, п. 8)', () => {
-  const a = app(), w = week(a, {place:'street', goal:'cut', level:'beg', dur:'short'});
+  const a = app(), w = week(a, {place:'street', goal:'mass', level:'beg', dur:'mid'});
   /* в неделе каждый день отжимания с колен и румынская тяга на одной ноге — «жим лёжа» и «наклон» не «нет», а «со своим весом» */
   assert.match(w.kinds, /Без снаряда с весом: жим лёжа, наклон с прямой спиной — в неделе со своим весом или с лентой: отжимания с колен, румынская тяга на одной ноге\./);
   assert.doesNotMatch(w.kinds, /Нет: [^.]*жим лёжа/);
@@ -207,7 +224,7 @@ test('после перерыва в заголовке карточки — с�
 test('журнал: день с прогулкой фермера с гантелями — «с весом», а не «свой вес»; без веса — «свой вес» (Руслан Н7)', () => {
   const a = app(), d = '2026-12-08';
   a.get(`LOG.data = {farmer:[{d:'${d}', s:[[32, 20]]}]}`);
-  assert.equal(a.json(`trainingDays()['${d}'].kg`), true);
+  assert(a.json(`[...kgDays()]`).includes(d));
   assert.match(a.get(`daysHtml()`), /<small>с весом<\/small>/); assert.doesNotMatch(a.get('daysHtml()'), /свой вес/);
   a.get(`LOG.data = {pushup:[{d:'${d}', s:[[null, 12], [null, 10]]}]}`);
   assert.match(a.get(`daysHtml()`), /<small>свой вес<\/small>/);

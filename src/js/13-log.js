@@ -1296,13 +1296,18 @@ function trainingDays(data = LOG.data) {
     const ex = EXI[id]; if (!ex || !Array.isArray(ss)) continue;
     for (const s of ss) {
       const n = s && Array.isArray(s.s) ? s.s.filter(Boolean).length : 0; if (!n) continue;
-      const d = by[s.d] || (by[s.d] = {d:s.d, ex:0, sets:0, t:0, kg:false});
+      const d = by[s.d] || (by[s.d] = {d:s.d, ex:0, sets:0, t:0});
       d.ex++; d.sets += n; d.t += sessionTonnage(ex, s);
-      /* 4.128 (Руслан Н7): вес был, а объём не считается (прогулка фермера на метры, удержание с весом) — не «свой вес» */
-      if (s.s.some(x => x && x[0] > 0)) d.kg = true;
     }
   }
   return by;
+}
+/* 4.128 (Руслан Н7): дни, где в подходах был вес (объём при этом может не считаться — прогулка фермера на метры, удержание с
+   весом): у них в списке — «с весом», а не «свой вес» */
+function kgDays(data = LOG.data) {
+  const out = new Set();
+  for (const ss of Object.values(data || {})) if (Array.isArray(ss)) for (const s of ss) if (s && Array.isArray(s.s) && s.s.some(x => x && x[0] > 0)) out.add(s.d);
+  return out;
 }
 /* последние тренировки списком: дата, упражнений и подходов, объём за день.
    4.122 (Вера 6, 7): тренировка раскрывается касанием — упражнения дня с подходами и объёмом (как в истории упражнения); под
@@ -1323,9 +1328,9 @@ function daysHtml(by = trainingDays(), limit = jdaysShown) {
   /* дни с пометкой «Больно» (11g-gentle.js: «Пропустить → больно» на экране тренировки) — и без записанных подходов */
   const pain = typeof painDayHtml === 'function' ? painDayHtml : () => '', all = {...by};
   if (typeof ensurePain === 'function') for (const x of ensurePain(S).log) if (!all[x.d]) all[x.d] = {d:x.d, ex:0, sets:0, t:0};
-  const today = todayKey(), sorted = Object.values(all).sort((a, b) => recentKey(a.d, today) < recentKey(b.d, today) ? 1 : -1), days = sorted.slice(0, limit);
+  const today = todayKey(), sorted = Object.values(all).sort((a, b) => recentKey(a.d, today) < recentKey(b.d, today) ? 1 : -1), days = sorted.slice(0, limit), kgD = kgDays();
   if (!days.length) return '';
-  const row = x => `<span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnitN(fmtTon(x.t))}</small>` : x.sets && !x.kg ? `<small>${'свой вес'}</small>` : x.sets ? `<small>${'с весом'}</small>` : '—'}</b>`;
+  const row = x => `<span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnitN(fmtTon(x.t))}</small>` : x.sets && !kgD.has(x.d) ? `<small>${'свой вес'}</small>` : x.sets ? `<small>${'с весом'}</small>` : '—'}</b>`;
   const more = Math.min(JDAYS_STEP, sorted.length - days.length);
   return `<div class="j-days"><p class="lb-h">${'Последние тренировки · объём'}</p><ul>${days.map(x => x.sets
     ? `<li class="j-dli"><details class="j-day" data-jday="${x.d}"${JDAY_OPEN.has(x.d) ? ' open' : ''}><summary>${row(x)}</summary>${dayExHtml(x.d)}</details></li>`

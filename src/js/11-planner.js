@@ -551,7 +551,10 @@ function weighable(ex, E) {
    австралийские подтягивания и брусья. Полотенце (сгибание рук), опора для стоп или помощник (скандинавские сгибания), опора
    для руки (сисси-присед) на площадке есть */
 const HOUSE_ONLY = new Set(['towelrow', 'tablerow', 'chairdip']);
-function available(ex, E) { return ex.eq.every(grp => grp.some(id => E.has(id))) && !(E.out && HOUSE_ONLY.has(ex.id)); }
+/* availableEq — только по инвентарю: подбор (pickExercises) держит такие упражнения в пуле и пропускает при выборе (как begOff) —
+   случайные добавки идут по пулу, и без этого на улице менялись бы и те планы, где двери и стула не было */
+function availableEq(ex, E) { return ex.eq.every(grp => grp.some(id => E.has(id))); }
+function available(ex, E) { return availableEq(ex, E) && !(E.out && HOUSE_ONLY.has(ex.id)); }
 /* Вариант для тех, кому основное упражнение не подходит (ex.alt — id основного; 4.117: тяга гантели в разножке вместо тяги
    с коленом на скамье при «Колени»): в подбор плана он идёт, только когда основное есть в инвентаре, но не подходит по
    отметкам. Так планы без отметок не меняются; заменой («Заменить», свой план) и в атласе вариант доступен всегда */
@@ -585,7 +588,8 @@ const HOUSEHOLD_OUT = {sissysquat:'опора для руки — стойка �
 const eqNamed = (ex, id) => ex.g === 'cardio' && (EQUIP.find(e => e.id === id) || {}).cat === 'cardio';
 function equipLine(ex, E, all = false) {
   const ids = chosenEquip(ex, E), shown = all ? ids : ids.filter(id => !eqNamed(ex, id));
-  const ch = [...new Set(shown.map(eqName))];
+  /* скамья на улице — лавка (4.128) */
+  const ch = [...new Set(shown.map(id => E && E.out && id === 'bench' ? 'Лавка' : eqName(id)))];
   const opt = (ex.opt || []).filter(id => E.has(id)).map(id => eqName(id).toLowerCase() + ' по желанию');
   const house = E && E.out && HOUSEHOLD_OUT[ex.id] || HOUSEHOLD[ex.id];
   if (!ids.length) return [house ? 'Нужно: {what}'.replace('{what}', house) : 'Без снаряжения'].concat(opt).join(' · ');
@@ -631,10 +635,10 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
   const addOff = S.format === 'circuit' && ['quads', 'glutes', 'hams'].some(g => G.has(g));
   /* переноска на дистанцию (прогулка фермера, 20–40 м) — где есть тренажёры: дома 30 м с гантелями не пройти (Игорь 22) */
   const roomy = EX.some(ex => ex.eq.length > 0 && available(ex, E) && machineLike(ex));
-  const pool = EX.filter(ex => available(ex, E) && ex.lvl <= lvlMax && (ex.g !== 'cardio' || G.has('cardio')) && (S.format !== 'static' || staticOk(ex)) && (S.format !== 'circuit' || (!ex.doseReps && !ECC[ex.id])) && !(addOff && ex.g === 'adductors') && (ex.kind !== 'dist' || roomy) && fitsBody(ex) && !altOff(ex, E));
+  const pool = EX.filter(ex => availableEq(ex, E) && ex.lvl <= lvlMax && (ex.g !== 'cardio' || G.has('cardio')) && (S.format !== 'static' || staticOk(ex)) && (S.format !== 'circuit' || (!ex.doseReps && !ECC[ex.id])) && !(addOff && ex.g === 'adductors') && (ex.kind !== 'dist' || roomy) && fitsBody(ex) && !altOff(ex, E));
   /* что новичку и в «Бережно» не подбирается (begOff) — мимо при выборе, а не из пула: случайные добавки (jitter) идут по пулу,
      и без этого у новичка менялись бы все планы, а не только те, где стояли сисси-присед или наклон на одной ноге с весом */
-  const offNow = new Set(pool.filter(ex => begOff(ex, E)));
+  const offNow = new Set(pool.filter(ex => begOff(ex, E) || !available(ex, E)));
   const beg = S.level === 'beg', PB = typeof PROG_BEG_HARD !== 'undefined' ? PROG_BEG_HARD : null;
   /* Тренированным в полном зале (есть штанга или блок и тренажёры) — штанга, гантели, блок и тренажёр раньше гири и резины
      (Игорь 3, 19, 20: «становая с гирей», «гоблет», «тяга гири одной рукой», «сведение рук с эспандером у двери» при блоке и
@@ -816,7 +820,9 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
          когда тяг уже больше, ещё одна — с минусом (поровну, а не вдвое) */
       /* второй проход: жим, после которого тяг станет меньше, — только если больше нечего; в статодинамике (одно упражнение на
          группу, тяг мало) не берётся вовсе — лучше упражнением меньше */
-      if (side === 'push' && strict && pushN + setsOf(ex) > pullN) { if (staticOne) return; sc -= 50; }
+      /* 4.128: и в суперсетах и круговой (подходы пары и круги общие — ppBalance их не выровняет) — лучше упражнением меньше: на улице
+         с лавкой у новичка в круговой вторым жимом вставали отжимания от лавки, тяга одна (жимов 6 кругов, тяг 3) */
+      if (side === 'push' && strict && pushN + setsOf(ex) > pullN) { if (staticOne || S.format !== 'classic') return; sc -= 50; }
       if (side === 'push' && !strict && pushN + setsOf(ex) - pullN > (count - picked.length - 1) * maxS) sc -= 3;
       if (side === 'pull') sc += pullN < pushN ? 1 + 0.5 * Math.min(3, (pushN - pullN) / maxS) : pullN > pushN && pushDay ? -0.8 : 0;
       /* в тренировке со спиной и грудью или плечами от 4 упражнений — хотя бы одна тяга и один жим (основа тренировки всего

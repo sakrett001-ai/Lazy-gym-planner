@@ -79,7 +79,9 @@ function analogsFor(ex, E, {exclude = new Set(), lvlMax = 3, limit = 5, min = .4
 const PLACE_DEFAULTS = [
   {id:'gym', name:'Зал', equip:EQUIP.map(e => e.id)},
   {id:'home', name:'Дом', equip:['db', 'band', 'abwheel']},
-  {id:'street', name:'Улица', equip:['pullup', 'dipbars']},
+  /* 4.128 (Игорь Н5, Н10): на площадке есть лавка — она здесь горизонтальная скамья (в карточках на улице — «Лавка»): обратные
+     отжимания от лавки вместо отжиманий от стула, опытному — болгарские выпады и приседания на одной ноге на лавку */
+  {id:'street', name:'Улица', equip:['pullup', 'dipbars', 'bench']},
   /* только резинки (эспандер с рукоятями, петли, мини-петля, дверное крепление): программа «как в зале» здесь собирается
      из двойников на резинке — тяга сверху, сведение и отведение ног, мостик с петлёй (11-planner.js, PATTERN) */
   {id:'homeband', name:'Дома с эспандером', equip:['band']}
@@ -87,6 +89,8 @@ const PLACE_DEFAULTS = [
 /* заготовки мест, появившиеся после первого запуска: добавляются к сохранённым местам один раз (placesV), удалённое
    пользователем потом не возвращается */
 const PLACE_ADDED = [[1, 'homeband']];
+/* 4.128: заготовка «Улица», которую не меняли (турник и брусья), один раз получает лавку (placesV 2); убранная потом не возвращается */
+const PLACE_EQUIP_ADDED = [[2, 'street', ['pullup', 'dipbars'], 'bench']];
 function ensurePlaces(s) {
   /* места из хранилища или копии: только объекты с кодом, именем-строкой и списком известного инвентаря (мусор — мимо) */
   if (Array.isArray(s.places)) {
@@ -98,13 +102,19 @@ function ensurePlaces(s) {
     s.places = PLACE_DEFAULTS.map(p => ({...p, auto:p.id, equip:p.equip.slice()}));
     /* перенос старой настройки: инвентарь, который уже был выбран, становится инвентарём подходящего места */
     const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-    const match = s.places.find(p => same(p.equip, s.equip || []));
+    /* «Улица» до 4.128 — турник и брусья, без лавки */
+    const match = s.places.find(p => same(p.equip, s.equip || []) || (p.id === 'street' && same(['pullup', 'dipbars'], s.equip || [])));
     if (match) s.place = match.id;
     else { s.place = 'gym'; s.places[0].equip = (s.equip || []).slice(); }
   }
   for (const [v, id] of PLACE_ADDED) if ((s.placesV || 0) < v) {
     const d = PLACE_DEFAULTS.find(p => p.id === id);
     if (!s.places.some(p => p.id === id)) s.places.push({...d, auto:d.id, equip:d.equip.slice()});
+    s.placesV = v;
+  }
+  for (const [v, id, was, add] of PLACE_EQUIP_ADDED) if ((s.placesV || 0) < v) {
+    const p = s.places.find(x => x.id === id);
+    if (p && p.equip.length === was.length && was.every(e => p.equip.includes(e))) p.equip.push(add);
     s.placesV = v;
   }
   /* имена по умолчанию — на языке страницы (11a-names.js) */
