@@ -1,0 +1,46 @@
+/* 4.126, часть Б: экран тренировки (замечания пятого прогона: Артём п. 2, Н6, Н7; Вера Н3; Галина Ивановна п. 2; Майк Н7;
+   Руслан Н3). Расчёты — 14-workout-mode.js (workoutFit, workoutPlates, workoutKgFrom); проверка — tools/ui-check-4126b.mjs. */
+
+/* ---------- шапка в одну строку на 360 px (Артём Н6) ----------
+   «9 из 17 / подходов», «23 мин в / тренировке» и «К плану / ×» рвались по словам: шапка становилась двухэтажной, и всё ниже
+   сдвигалось. Подписи не рвутся внутри; на узкой шапке время — «23 мин» (без «в тренировке»); название плана — в одну строку
+   с многоточием (полное — у диктора). При шрифте 200 % (шапка уже 9rem) подписи переносятся, как раньше: иначе не влезут. */
+.wv-head > div:first-child { flex:1 1 auto; min-width:0; container:wvhead / inline-size; }
+#wv-context { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wv-head #wv-close { flex:none; white-space:nowrap; }
+@container wvhead (min-width:9rem) { .wv-progress-line > span { white-space:nowrap; } }
+@container wvhead (max-width:15.5rem) { .wv-el-x { display:none; } }
+
+/* ---------- вес в поле: откуда он; блины на сторону (Вера Н3, Руслан Н3) ---------- */
+.wv-kg-from { font:600 var(--fs-12) var(--f-body); color:var(--muted); text-align:center; line-height:1.3; }
+.wv-kg-from[hidden], .wv-plates[hidden] { display:none; }
+.wv-plates { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:6px 0 0; font-size:var(--fs-12); line-height:1.3; color:var(--muted); }
+.wv-plates .wv-pl-t { font-weight:600; }
+.wv-plates .wv-pl-c { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 6px; }
+.wv-next-card .wv-plates { justify-content:center; margin-top:8px; }
+
+/* ---------- экран подхода на телефоне: поля и кнопка — на первом экране ----------
+   Раздел подхода — одна колонка (форма не создаёт своей коробки: её поля, ошибка, вопрос и кнопка — части раздела, и блок у
+   нижнего края может подняться до начала раздела, а не только до начала формы). Порядок на экране: подходы, «Прошлый раз»,
+   таймер удержания, поля, блины, ошибка, вопрос / кнопка; под кнопкой — «Левая и правая отдельно», пояснение о сторонах,
+   разминка, подсказка о весе, строка «Записано…», «Исправить последнюю запись», «Завершить тренировку», «Подсказка по нагрузке».
+   В порядке чтения (диктор, Tab) — как раньше. */
+@media (max-width:700px) {
+  .wv-record { display:flex; flex-direction:column; }
+  .wv-record > * { flex:none; }
+  #wv-form { display:contents; }
+  #wv-form > #wv-kg-ask, #wv-form > #wv-done, #wv-form > #wv-pin-end { order:1; }
+  #wv-form > #wv-lr-bar { order:2; margin-top:10px; }
+  .wv-record > #wv-unilateral { order:3; margin:10px 0 0; }
+  #wv-form > #wv-warm { order:4; }
+  #wv-form > #wv-input-hint { order:5; }
+  .wv-record > #wv-save-status, .wv-record > #wv-undo-set, .wv-record > .wv-end, .wv-record > .wv-guide { order:6; }
+  .wv-pin-end { display:block; height:0; }
+  /* блок у нижнего края (workoutFit): смещение каждой части — в style.bottom */
+  .wv-record.wv-pin .wv-pinned { position:sticky; z-index:5; }
+  /* фон и полоса вокруг частей блока, пока он не на своём месте: под ним не просвечивает то, что ушло под блок (у кнопки,
+     вопроса и таймера — свой фон) */
+  .wv-record.wv-stuck .wv-pinned { box-shadow:0 0 0 8px var(--surface); }
+  .wv-record.wv-stuck :is(#wv-one, #wv-lr-fields, #wv-plates, #wv-error).wv-pinned { background:var(--surface); }
+  .wv-record.wv-stuck .wv-pinned.wv-pin-top { box-shadow:0 0 0 8px var(--surface), 0 -9px 0 0 var(--line), 0 -10px 14px -8px rgb(0 0 0 / .22); }
+}
