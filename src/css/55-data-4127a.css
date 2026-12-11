@@ -26,4 +26,4 @@
 /* первый шаг вопросов: «Уже пользовались? Восстановить из копии» под местами; после удаления — строка сверху */
 .fr-restore { margin:14px 0 0; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; font-size:var(--fs-15); color:var(--muted); }
 .fr-restore-msg { margin-top:6px; color:var(--warn-ink); }
-.fr-wiped { margin:0 0 12px; padding:10px 14px; border-radius:12px; background:var(--surface-2); font-size:var(--fs-14); }
+.fr-wiped { margin:0 0 12px; padding:10px 14px; border-radius:var(--r-m); background:var(--surface-2); font-size:var(--fs-14); }
