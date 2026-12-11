@@ -16,8 +16,13 @@
 .j-wipe-b { display:flex; gap:8px; flex-wrap:wrap; }
 
 /* политика (раскрывается на месте) и «Написать автору» — одной строкой; раскрытая политика — на всю ширину */
+/* крупный шрифт на узком экране (200 %, 320 px): длинное слово переносится, а не уводит страницу вбок (a11y-check) */
 .j-legal { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 18px; margin-top:8px; font-size:var(--fs-14); }
+.j-legal > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .j-policy > summary { cursor:pointer; color:var(--accent); font-weight:600; min-height:44px; display:flex; align-items:center; }
+/* масштаб 200 % (окно ≈ 206 px): «конфиденциальности» в карточке журнала не помещается и рвалось бы посреди слова (a11y-check, п. 9) —
+   на таком узком окне подпись мельче */
+@media (max-width:240px) { .j-policy > summary { font-size:var(--fs-12); font-weight:500; } }
 .j-policy[open] { flex-basis:100%; order:2; }
 .j-policy p { margin:8px 0 0; line-height:1.45; color:var(--ink); }
 .j-author { color:var(--accent); font-weight:600; min-height:44px; display:inline-flex; align-items:center; }

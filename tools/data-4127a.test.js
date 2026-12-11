@@ -249,8 +249,8 @@ test('политика конфиденциальности: где хранит
     /Ответов «Здоровье», возраста, журнала, замеров и пульса в ссылке нет/, /«Что беречь» уходят предложением/, /открытый файл без пароля/, /Удалить все данные с этого устройства/,
     /Написать автору можно в Telegram: @Sakrett ?\. Приложение при этом ничего не передаёт/])
     assert.match(t, w);
-  /* одна ссылка на автора рядом с политикой (и в тексте политики) — Telegram владельца, в новой вкладке */
-  assert.equal((html.match(/href="https:\/\/t\.me\/Sakrett" target="_blank" rel="noopener noreferrer"/g) || []).length, 2);
+  /* одна ссылка на автора — рядом с политикой (в тексте политики ник — текстом), Telegram владельца, в новой вкладке */
+  assert.equal((html.match(/href="https:\/\/t\.me\/Sakrett" target="_blank" rel="noopener noreferrer"/g) || []).length, 1);
   assert.match(html, /<a class="j-author" id="j-author" href="https:\/\/t\.me\/Sakrett"[^>]*>Написать автору<span class="vh"> \(Telegram, откроется в новой вкладке\)<\/span><\/a>/);
   assert.match(html, /<details class="j-policy" id="j-policy"><summary>Политика конфиденциальности<\/summary>/);
   /* ссылка на план и правда не несёт «Здоровье», возраст, журнал: проверка по самой ссылке */
