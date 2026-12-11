@@ -797,13 +797,15 @@ function logRows(it) {
   const x2 = wl && wl.n > 1 && !lr ? `<span class="lt-x2" data-n="${wl.n}">${wl.impl === 'kb' ? 'вес — одной гири' : 'вес — одной гантели'}<b>${pairTotalText(wl.n, firstKg(tset, sg, own))}</b></span>` : '';
   const lrBtn = perSide(ex) ? `<button type="button" class="lt-lrb" data-lr="${ex.id}" aria-pressed="${lr}">${'Левая и правая отдельно'}</button>` : '';
   const perSideNote = perSide(ex) ? `<span>${ex.kind === 'time' ? 'секунды — на каждую сторону' : 'повторы — на каждую сторону'}</span>` : '';
+  /* тренажёр с блинами (4.128, 13a-sets.js: weightLabel) — «Вес платформы не считайте» */
+  const platNote = wl && wl.plat ? `<span class="lt-plat">${wl.plat}</span>` : '';
   return {sg, html:`<p class="sug sug-${sg.tone}"><b aria-hidden="true">${SUG_ICON[sg.tone]}</b><span>${esc(sg.text)}</span></p>${planUpHtml(it, sg)}
     ${logFoldBar(it, n, doneN)}
     <div class="lt-fold" id="lt-${ex.id}"><div class="lt${lt === 'none' ? ' lt-nokg' : ''}" role="group" aria-label="Запись подходов">
       <div class="lt-h"><span>№</span><span>Прошлый раз</span>${lt === 'none' ? '' : `<span title="${wl.full}">${wl.short}</span>`}<span>${repLabel(ex)}</span><span></span></div>
       ${rows}
     </div>
-    <div class="lt-foot">${setStepHtml(it, n)}${lrBtn}${perSideNote}${x2}${it.rx.circ ? '<span>строка — один круг</span>' : ''}</div></div>`};
+    <div class="lt-foot">${setStepHtml(it, n)}${lrBtn}${perSideNote}${platNote}${x2}${it.rx.circ ? '<span>строка — один круг</span>' : ''}</div></div>`};
 }
 /* ---------- вес плана по журналу (Руслан 10: «4 недели прибавлял: присед 215, а в плане навсегда 200») ----------
    В своём плане вес задан, а в прошлый раз в этом упражнении работали тяжелее: в каждом записанном подходе не легче плана,
@@ -1294,8 +1296,10 @@ function trainingDays(data = LOG.data) {
     const ex = EXI[id]; if (!ex || !Array.isArray(ss)) continue;
     for (const s of ss) {
       const n = s && Array.isArray(s.s) ? s.s.filter(Boolean).length : 0; if (!n) continue;
-      const d = by[s.d] || (by[s.d] = {d:s.d, ex:0, sets:0, t:0});
+      const d = by[s.d] || (by[s.d] = {d:s.d, ex:0, sets:0, t:0, kg:false});
       d.ex++; d.sets += n; d.t += sessionTonnage(ex, s);
+      /* 4.128 (Руслан Н7): вес был, а объём не считается (прогулка фермера на метры, удержание с весом) — не «свой вес» */
+      if (s.s.some(x => x && x[0] > 0)) d.kg = true;
     }
   }
   return by;
@@ -1321,7 +1325,7 @@ function daysHtml(by = trainingDays(), limit = jdaysShown) {
   if (typeof ensurePain === 'function') for (const x of ensurePain(S).log) if (!all[x.d]) all[x.d] = {d:x.d, ex:0, sets:0, t:0};
   const today = todayKey(), sorted = Object.values(all).sort((a, b) => recentKey(a.d, today) < recentKey(b.d, today) ? 1 : -1), days = sorted.slice(0, limit);
   if (!days.length) return '';
-  const row = x => `<span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnitN(fmtTon(x.t))}</small>` : x.sets ? `<small>${'свой вес'}</small>` : '—'}</b>`;
+  const row = x => `<span class="j-dd">${fmtDay(x.d, true)}</span><span class="j-dn">${x.sets ? `${x.ex} ${plural(x.ex, 'упражнение', 'упражнения', 'упражнений')} · ${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')}${heartDayHtml(x.d)}` : ''}${pain(x.d)}</span><b class="j-dt">${x.t > 0 ? fmtTon(x.t) + `<small>${wUnitN(fmtTon(x.t))}</small>` : x.sets && !x.kg ? `<small>${'свой вес'}</small>` : x.sets ? `<small>${'с весом'}</small>` : '—'}</b>`;
   const more = Math.min(JDAYS_STEP, sorted.length - days.length);
   return `<div class="j-days"><p class="lb-h">${'Последние тренировки · объём'}</p><ul>${days.map(x => x.sets
     ? `<li class="j-dli"><details class="j-day" data-jday="${x.d}"${JDAY_OPEN.has(x.d) ? ' open' : ''}><summary>${row(x)}</summary>${dayExHtml(x.d)}</details></li>`

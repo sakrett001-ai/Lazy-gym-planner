@@ -534,7 +534,7 @@ function workoutFill(s,sg,prev){
   workout.rFollow=$('#wv-kg-r').value===$('#wv-kg-l').value;
   workoutPairTotal();
   $('#wv-input-hint').textContent=hold?(lt==='extra'?'Дополнительный вес можно оставить пустым. ':'')+'«Стоп» запишет секунды и начнёт отдых. Секунды можно ввести и вручную.'
-    :lt==='extra'?(wl.impl==='db'?'Без гантелей оставьте вес пустым. Введите фактический результат.':'Дополнительный вес можно оставить пустым. Введите фактический результат.'):cmin?'Впишите, сколько минут получилось, например 10 или 12,5.':lt==='none'?'Укажите фактический результат подхода.':workoutKgHint(from,it,sg,prev,s.k);
+    :lt==='extra'?(wl.impl==='db'?'Без гантелей оставьте вес пустым. Введите фактический результат.':'Дополнительный вес можно оставить пустым. Введите фактический результат.'):cmin?'Впишите, сколько минут получилось, например 10 или 12,5.':lt==='none'?'Укажите фактический результат подхода.':(wl&&wl.plat?wl.plat+' ':'')+workoutKgHint(from,it,sg,prev,s.k);
   workoutWarmup(s,from==='stored'||from==='draft'&&stored?null:workoutWarmKg(s));
   $('#wv-error').textContent='';for(const id of ['wv-kg','wv-reps','wv-kg-l','wv-reps-l','wv-kg-r','wv-reps-r'])$('#'+id).removeAttribute('aria-invalid');
 }
@@ -560,7 +560,9 @@ function workoutDefaults(s,sg,prev){
   /* 4.114 (решение владельца): со второго подхода — повторы последнего записанного сегодня подхода, если ступень плана та
      же (carriedReps, 13-log.js); у пирамиды плана — число подхода, как раньше */
   /* кардио в минутах (cardioMin): цель и записанное — в минутах; черновик — как вписан */
-  const cmin=cardioMin(it,s.k),rs=v=>cmin?minText(v):String(v);
+  /* дистанция — числом языка, до десятых (4.128, Руслан п. 4: после смены фунтов на кг посреди тренировки в поле «Метры» было
+     «22.86» — с точкой и двумя знаками) */
+  const cmin=cardioMin(it,s.k),rs=v=>cmin?minText(v):isDist(ex)&&typeof v==='number'?fmtU1(v):String(v);
   /* 4.126 (Артём Н7, Вера Н3 — «мешает»): повторы в поле — только вписанные (черновик) или уже записанные. Цель подхода — серой
      подсказкой («цель 10», у диапазона без одной цели — «цель 6–10»), а не значением: одно касание «Подход выполнен» записывало
      цель как сделанное, и по несделанным повторам рос вес. Пустое поле не записывается молча — вопрос «Записать цель подхода —
@@ -660,11 +662,12 @@ function workoutKgFrom(){
    Вес легче грифа, выше потолка или неверный — строки нет. Диктору — числами, а не цветными плашками подряд */
 function wvPlatesHtml(it,kgText){
   if(!it||typeof implementOf!=='function'||implementOf(it)!=='bb'||typeof plateSplit!=='function')return '';
-  const kg=parseKg(String(kgText||'').trim()),g=gearU(),bar=fromU(g.bar);
+  /* у машины Смита — её гриф (4.128: gearFor, 17-warmup.js) */
+  const kg=parseKg(String(kgText||'').trim()),g=typeof gearFor==='function'?gearFor(it):gearU(),bar=fromU(g.bar);
   if(!(kg>0)||kg<bar-1e-6||kg>kgMaxOf(it))return '';
-  const s=plateSplit(kg),u=wUnitN;
+  const s=plateSplit(kg,g),u=wUnitN;
   const say=(s.side.length?`${s.side.map(fmtU).join(', ')} ${u(s.side[s.side.length-1])}`:`${'пустой гриф'} ${fmtU(g.bar)} ${u(g.bar)}`)+(s.diff>.01?` (= ${fmtKg(s.total)}, ${'не хватает'} ${fmtKg(s.diff)})`:'');
-  return `<span class="wv-pl-t">${'На сторону:'}</span><span class="wv-pl-c" aria-hidden="true">${platesHtml(kg)}</span><span class="vh">${esc(say)}</span>`;
+  return `<span class="wv-pl-t">${'На сторону:'}</span><span class="wv-pl-c" aria-hidden="true">${platesHtml(kg,it)}</span><span class="vh">${esc(say)}</span>`;
 }
 function workoutPlates(){
   const box=$('#wv-plates'),step=workout?.queue[workout.index];if(!box||!step)return;

@@ -761,7 +761,13 @@ document.addEventListener('click', e => {
     S.count = Math.max(3, Math.min(10, n + (t.id === 'count-plus' ? 1 : -1))); return regen();
   }
   /* мышцы и место в своём плане — его собственные (storePlanSetting, 11d-custom.js) */
-  if (t.dataset.g) { const g = t.dataset.g; S.groups = S.groups.includes(g) ? S.groups.filter(x => x !== g) : S.groups.concat(g); S.groups.sort((a, b) => GROUPS.findIndex(x => x.id === a) - GROUPS.findIndex(x => x.id === b)); storePlanSetting('groups'); return regen(); }
+  if (t.dataset.g) {
+    const g = t.dataset.g, only = groupsOnlyTap(S.groups, g);
+    S.groups = only || (S.groups.includes(g) ? S.groups.filter(x => x !== g) : S.groups.concat(g)); S.groups.sort((a, b) => GROUPS.findIndex(x => x.id === a) - GROUPS.findIndex(x => x.id === b)); storePlanSetting('groups'); regen();
+    /* «Всё тело» → одна мышца: сказать, что произошло и как вернуть (строка состояния поля «Мышцы») */
+    if (only) { const m = $('#lp-msg'); if (m) { m.textContent = 'В тренировке теперь только: {g}. Касание другой мышцы добавит её, «Всё тело» вернёт все.'.replace('{g}', GN[g].toLowerCase()); m.hidden = false; } }
+    return;
+  }
   if (t.dataset.gp) { S.groups = GROUP_PRESETS.find(p => p.id === t.dataset.gp).g.slice(); storePlanSetting('groups'); return regen(); }
   if (t.dataset.e) { eqOpen = true; const id = t.dataset.e; setPlaceEquip(S.equip.includes(id) ? S.equip.filter(x => x !== id) : S.equip.concat(id)); return regen(); }
   if (t.dataset.ep) { setPlaceEquip(EQUIP_PRESETS.find(p => p.id === t.dataset.ep).eq); return regen(); }

@@ -115,6 +115,8 @@ function ensurePlaces(s) {
   return s;
 }
 function placeOf(s = S, id = s.place) { return s.places.find(p => p.id === id) || s.places[0]; }
+/* место на улице (4.128, Игорь Н5): заготовка «Улица» — и переименованная (код места тот же), и пришедшая по ссылке (ключ имени) */
+const placeOut = p => !!p && (p.id === 'street' || p.auto === 'street');
 function setPlaceEquip(list) { S.equip = list.slice(); placeOf().equip = list.slice(); }
 /* инвентарь, под который собирается программа: своё место или выбранное «как в …» */
 function programEquip() { return S.adapt && S.adapt !== S.place ? placeOf(S, S.adapt).equip : null; }

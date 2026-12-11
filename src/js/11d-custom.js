@@ -453,17 +453,24 @@ function customListHtml() {
     return S.fav.map(id => customRowHtml(EXI[id], E)).join('');
   }
   if (!S.groups.length) return `<li class="cp-none">Отметьте мышцы в параметрах — здесь появятся упражнения для них.</li>`;
-  const lvlMax = S.level === 'beg' ? 2 : 3;
   return S.groups.map(g => {
-    const list = EX.filter(ex => ex.g === g && available(ex, E) && ex.lvl <= lvlMax).sort((a, b) => (fitsBody(a) ? 0 : 1) - (fitsBody(b) ? 0 : 1) || (a.type === 'c' ? 0 : 1) - (b.type === 'c' ? 0 : 1) || (EX_W[b.id] ?? 1) - (EX_W[a.id] ?? 1));
+    const list = cpGroupList(g, E);
     /* по шесть на группу, остальное — по кнопке: на телефоне список не превращается в ленту */
     const rows = list.map((ex, i) => customRowHtml(ex, E).replace('<li class="cp-row', i >= 6 ? `<li hidden data-cp-g="${g}" class="cp-row` : '<li class="cp-row'));
     return list.length ? `<li class="cp-gh">${esc(GN[g])} <small>${list.length}</small></li>` + rows.join('') + (list.length > 6 ? `<li class="cp-morel"><button type="button" class="link" data-cp-more="${g}">${'Ещё {n}'.replace('{n}', list.length - 6)}</button></li>` : '') : '';
   }).join('') || `<li class="cp-none">Для этих мышц здесь нет упражнений — добавьте инвентарь места.</li>`;
 }
+/* 4.128 (Кира Н3: дома под «Ягодицы» — только два мостика, хотя у выпадов, румынской тяги и приседаний ягодичные — основные): в
+   группе мышц — упражнения, где она целевая, и после них те, где её мышца основная (как считает и подбор, groupsOf; так же
+   проверяется «нечем нагрузить» — emptyBodyGroups). Кардио — только своё */
+function cpGroupList(g, E) {
+  const lvlMax = S.level === 'beg' ? 2 : 3;
+  return EX.filter(ex => (ex.g === g || (g !== 'cardio' && ex.pri.some(m => MUSCLE_GROUP[m] === g))) && available(ex, E) && ex.lvl <= lvlMax)
+    .sort((a, b) => (fitsBody(a) ? 0 : 1) - (fitsBody(b) ? 0 : 1) || (a.g === g ? 0 : 1) - (b.g === g ? 0 : 1) || (a.type === 'c' ? 0 : 1) - (b.type === 'c' ? 0 : 1) || (EX_W[b.id] ?? 1) - (EX_W[a.id] ?? 1));
+}
 function customAddHtml() {
-  const tab = cpTab || (S.fav.length ? 'fav' : 'groups'), E = effEquip(S.equip), lvlMax = S.level === 'beg' ? 2 : 3;
-  const nG = EX.filter(ex => S.groups.includes(ex.g) && available(ex, E) && ex.lvl <= lvlMax).length;
+  const tab = cpTab || (S.fav.length ? 'fav' : 'groups'), E = effEquip(S.equip);
+  const nG = new Set(S.groups.flatMap(g => cpGroupList(g, E).map(ex => ex.id))).size;
   const t = (id, label, n) => `<button type="button" role="tab" data-cp-tab="${id}" aria-selected="${tab === id}" class="${tab === id ? 'on' : ''}">${label} <small>${n || ''}</small></button>`;
   return `<section class="cp-add" id="cp-add" aria-labelledby="cp-add-h">
     <h2 id="cp-add-h">Добавить упражнение</h2>
@@ -513,7 +520,8 @@ function customToolsHtml(it) {
         ${it.ex.kind ? '' : `<label class="cp-f"><span>Темп</span><input type="text" maxlength="11" data-cp-tempo="${slot}" value="${esc(o.tempo || '')}" placeholder="${esc(r.tempo || '3-0-1-0')}" aria-label="Темп: опускание, пауза, подъём, пауза — например 3-0-1-0" autocomplete="off"></label>`}
         ${o.sets || o.reps || o.rest !== undefined || o.tempo ? `<button type="button" class="btn-ghost cp-reset" data-cp-reset="${slot}">Как по цели</button>` : ''}
       </div>`;
-  const lt = loadType(it.ex), u = wUnit(), kgLabel = lt === 'assist' ? `Противовес, ${u}` : lt === 'extra' ? `Дополнительный вес, ${u}` : `Вес, ${u}`;
+  /* тренажёр с блинами — «Вес блинов» (4.128, 13a-sets.js: plateLoaded) */
+  const lt = loadType(it.ex), u = wUnit(), kgLabel = lt === 'assist' ? `Противовес, ${u}` : lt === 'extra' ? `Дополнительный вес, ${u}` : lt === 'kg' && typeof plateLoaded === 'function' && plateLoaded(it) ? `Вес блинов, ${u}` : `Вес, ${u}`;
   const extra = `<div class="cp-fields">
       ${lt === 'none' ? '' : o.id && o.id !== it.ex.id && EXI[o.id] && !sameLoadGear(o.id, it.ex, it.eqIds) ? cpKgSwapHtml(o) : cpKgFieldsHtml(it, kgLabel)}
       <label class="cp-f cp-note"><span>Заметка к упражнению</span><textarea rows="2" maxlength="${ITEM_NOTE}" data-cp-note="${slot}" placeholder="Например: пауза 1 с на груди">${esc(o.note || '')}</textarea></label>

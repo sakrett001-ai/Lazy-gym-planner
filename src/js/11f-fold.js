@@ -104,7 +104,12 @@ function loadFoldHead(title, top) {
   return `<button type="button" class="cg-h lb-h" data-lfold="1" aria-expanded="${open}"><span class="cg-x"><span class="cg-t">${title}</span><span class="cg-s">${top}</span></span>${chev}</button>`
     + (half ? `<p class="lb-half">${'Дробное число — подход засчитан наполовину: в упражнении эта мышца помогает.'}</p>` : '');
 }
-function loadTop(rows) { return rows.slice(0, 3).map(([n, v], i) => `${i ? lowFirst(n) : n} ${fmtNum(v)}`).join(', '); }
+/* more — свёрнутая строка плана (4.128, Майк Н4, Вера Н9: «Спина 6, задняя поверхность бедра 6, плечи 4» — кажется, что груди и
+   ног нет): остальные группы — числом, «и ещё 3» */
+function loadTop(rows, more = false) {
+  const t = rows.slice(0, 3).map(([n, v], i) => `${i ? lowFirst(n) : n} ${fmtNum(v)}`).join(', '), n = rows.length - 3;
+  return more && n > 0 ? t + ' ' + 'и ещё {n}'.replace('{n}', n) : t;
+}
 
 /* ---------- параметры на телефоне ---------- */
 function setupSummary() {

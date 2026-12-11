@@ -132,19 +132,70 @@ fs.writeFileSync(path.join(DIST, 'anny.bin'), annyBin);
 fs.copyFileSync(path.join(__dirname, 'third_party', 'anny', 'LICENSE'), path.join(DIST, 'anny-LICENSE.txt'));
 fs.copyFileSync(path.join(__dirname, 'third_party', 'anny', 'NOTICE.md'), path.join(DIST, 'anny-NOTICE.md'));
 
+/* 4.128 (решение владельца по вопросу 1 ревью 4.127 А): политика конфиденциальности отдельной страницей — privacy.html в папке
+   языка (магазинам приложений нужен её адрес). Текст — из того же файла, что раздел в «Журнале» (src/js/18f-policy.js), после
+   перевода тем же словарём; файл самодостаточный и выполняется здесь отдельно от приложения. Страница без внешних ресурсов:
+   стили встроены, шрифт системный, картинок и скриптов нет; ссылки — на приложение, на ту же страницу на другом языке и автору.
+   Сервис-воркер кладёт её в оболочку языка (src/sw.js), поэтому без сети она открывается так же. */
+const POLICY_SRC = read(path.join(SRC, 'js', '18f-policy.js'));
+const htmlEsc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+function privacyPage(L, src) {
+  const P = require('node:vm').runInNewContext(src + '\n;({AUTHOR_URL, AUTHOR_NICK, POLICY_TITLE, POLICY_PAGE, parts:policyParts()})', {}, {timeout:1000});
+  const nick = `<a href="${htmlEsc(P.AUTHOR_URL)}" rel="noopener noreferrer">${htmlEsc(P.AUTHOR_NICK)}</a>`;
+  const paras = P.parts.map(([b, t]) => `<p><b>${htmlEsc(b)}</b> ${htmlEsc(t).replace('{nick}', nick)}</p>`).join('\n');
+  const other = L.other.lang, otherHref = (L.dir ? '../' : 'en/') + 'privacy.html';
+  return `<!doctype html>
+<html lang="${L.html}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>${htmlEsc(P.POLICY_TITLE)} — Lazy Gym Planner</title>
+<link rel="canonical" href="${SITE}${L.dir ? L.dir + '/' : ''}privacy.html">
+<link rel="alternate" hreflang="${other}" href="${otherHref}">
+<style>
+:root{--bg:#ECEFF3;--card:#fff;--ink:#14181F;--muted:#4A5361;--accent:#2347C8}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1116;--card:#171B22;--ink:#E8EBF0;--muted:#A9B1BD;--accent:#8EA6FF}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:40em;margin:0 auto;padding:20px 16px 32px}
+article{background:var(--card);border-radius:14px;padding:4px 18px 14px}
+h1{font-size:1.5em;line-height:1.25;margin:14px 0 6px}
+p{margin:12px 0;overflow-wrap:anywhere}
+a{color:var(--accent);font-weight:600}
+.top,.meta{color:var(--muted);font-size:.9375em}
+.top a,.meta a{display:inline-flex;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<main>
+<p class="top">Lazy Gym Planner · <a href="./">${htmlEsc(P.POLICY_PAGE.open)}</a></p>
+<article>
+<h1>${htmlEsc(P.POLICY_TITLE)}</h1>
+${paras}
+</article>
+<p class="meta">${htmlEsc(P.POLICY_PAGE.version)}: ${VERSION} · <a href="${otherHref}" hreflang="${other}" lang="${other}">${htmlEsc(L.other.title)}</a></p>
+</main>
+</body>
+</html>
+`;
+}
+
 const report = [];
 for (const [lang, L] of Object.entries(LANGS)) {
   const out = path.join(DIST, L.dir); fs.mkdirSync(out, {recursive:true});
   const up = L.dir ? '../' : '';
-  let css = cssSrc, js = jsSrc, body = bodySrc, pwa = pwaSrc;
+  let css = cssSrc, js = jsSrc, body = bodySrc, pwa = pwaSrc, policy = POLICY_SRC;
   if (lang !== 'ru') {
     const dictPath = path.join(__dirname, 'i18n', lang + '.json');
     const dict = fs.existsSync(dictPath) ? JSON.parse(read(dictPath)) : {};
     const missing = new Set();
     const opts = {quotes:L.quotes}; /* кавычки языка вместо «ёлочек» (i18n/translate.js) */
     css = translateCss(css, dict, missing, opts); js = translateJs(js, dict, missing, opts); body = translateHtml(body, dict, missing, opts); pwa = translateJs(pwa, dict, missing, opts);
+    policy = translateJs(policy, dict, null, opts);
     if (missing.size) report.push(`${lang}: не переведено ${missing.size} строк (node i18n/extract.js ${lang})`);
   }
+  fs.writeFileSync(path.join(out, 'privacy.html'), privacyPage(L, policy));
   /* язык, версия и локаль — до кода приложения: первая отрисовка (99-boot.js) уже с точкой, английским множественным числом и датами.
      Данные поиска (i18n/search-data.js) — после перевода: названия на другом языке и русские синонимы остаются как есть */
   const search = searchData(lang, jsSrc, JSON.parse(read(path.join(__dirname, 'i18n', 'en.json'))));

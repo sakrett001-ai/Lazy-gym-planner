@@ -225,7 +225,13 @@ function volScale(level = S.level, goal = S.goal) { return level === 'beg' || go
 const SMALL_G = new Set(['adductors', 'forearms']);
 function volScaleOf(g, level = S.level, goal = S.goal) { const sc = volScale(level, goal); return SMALL_G.has(g) ? {lo:sc.lo / 2, hi:sc.hi, small:true} : sc; }
 
-function effEquip(list) { const E = new Set(list); for (const id of list) for (const x of EQUIP_IMPLIES[id] || []) E.add(x); return E; }
+/* E.out — инвентарь места на улице (placeOut, 11b-analogs.js): там нет двери, стула и стола (HOUSE_ONLY). Место узнаётся по самому
+   списку: инвентарь текущего места (S.equip) или список одного из мест */
+function effEquip(list) {
+  const E = new Set(list); for (const id of list) for (const x of EQUIP_IMPLIES[id] || []) E.add(x);
+  if (typeof placeOut === 'function' && typeof S === 'object' && S && Array.isArray(S.places) && (list === S.equip ? placeOut(placeOf()) : S.places.some(p => p.equip === list && placeOut(p)))) E.out = true;
+  return E;
+}
 /* как назвать оборудование в карточке: если горизонтальная скамья «получена» из регулируемой — так и пишем */
 function eqName(id) {
   if (S.equip.includes(id)) return EQN[id];
@@ -308,6 +314,7 @@ const DEFAULTS = {goal:'mass', format:'classic', level:'mid', count:6, groups:['
   cpLast:null /* свой план, куда последним добавляли из атласа или разбора (11d-custom.js) */,
   lr:{} /* «Л/П отдельно» по упражнениям: {exId:true} (13a-sets.js) */,
   units:null /* единицы веса: 'kg' | 'lb'; null — по языку и региону браузера (13-log.js: wu) */,
+  bodyUnits:null /* единицы тела (вес и замеры): 'kg' — кг и см, 'lb' — фунты и дюймы; null — как units (4.128, 18-measures.js) */,
   dur:null /* время на тренировку: 'short' | 'mid' | 'long' (11j-duration.js); null — число упражнений из «Упражнений» (count) */,
   weekFrom:null /* понедельник первой недели цикла 'YYYY-MM-DD' — до 4.126 неделя цикла шла по календарю (теперь S.cyc) */,
   cyc:null /* 4.126: счёт недель цикла по сделанным неделям {from, w, at, brk} (11n-week-days.js: weekSync) */,
@@ -332,7 +339,7 @@ const SETTINGS_LABEL = {goal:'цель', format:'формат', level:'уров�
   seed:'вариант подбора', mode:'что собрать', days:'тренировок в неделю', split:'сплит', week:'неделя цикла', day:'день недели',
   view:'раздел', atlasM:'мышца в атласе', focus:'акцент', fav:'избранное', customs:'свои планы', custom:'открытый свой план',
   gen:'параметры обычных планов', author:'имя автора планов', fold:'свёрнутые блоки', protect:'«Беречь суставы»', cpLast:'последний свой план',
-  lr:'«Левая и правая отдельно»', units:'единицы веса', dur:'время на тренировку', weekFrom:'начало цикла', cyc:'начало цикла', dayPick:'день недели', groupsV:'мышцы', healthV:'«Здоровье»', dmAsk:'подсказка об отметке «Диабет»', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
+  lr:'«Левая и правая отдельно»', units:'единицы веса', bodyUnits:'единицы тела', dur:'время на тренировку', weekFrom:'начало цикла', cyc:'начало цикла', dayPick:'день недели', groupsV:'мышцы', healthV:'«Здоровье»', dmAsk:'подсказка об отметке «Диабет»', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
   swaps:'замены упражнений', logPick:'тренировка по журналу', health:'«Здоровье»', pain:'упражнения с пометкой «больно»', medOk:'«Врач разрешил тренировки»'};
 /* «Бережно» — без статодинамики (решение владельца 18.11.2026 по вопросу 3 ревью 4.109), а с 4.113 — и при отметке
    «Повышенное давление или болезни сердца» или «Боль в груди» при любой цели (Михаил Аркадьевич 2: с целью «Сила» человеку
@@ -421,7 +428,7 @@ function cleanSettings(raw) {
   fix('medOk', v => v === null || (typeof v === 'string' && v.length <= 200));
   /* 4.113: первые вопросы пропущены — строка «Вы пропустили вопросы, поэтому план бережный» (11k-first-run.js) */
   if ('frSkipped' in s && s.frSkipped !== true) delete s.frSkipped;
-  fix('cpLast', strOrNull(40)); fix('lr', obj); fix('units', v => v === null || v === 'kg' || v === 'lb'); fix('dur', strOrNull(12));
+  fix('cpLast', strOrNull(40)); fix('lr', obj); fix('units', v => v === null || v === 'kg' || v === 'lb'); fix('bodyUnits', v => v === null || v === 'kg' || v === 'lb'); fix('dur', strOrNull(12));
   fix('weekFrom', v => v === null || (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)));
   /* 4.126: счёт недель цикла и выбранный сегодня день программы (11n-week-days.js) */
   fix('cyc', v => v === null || (obj(v) && /^\d{4}-\d\d-\d\d$/.test(v.from) && Number.isInteger(v.w) && v.w >= 1 && v.w <= WEEKS.length));
@@ -539,7 +546,12 @@ function weighable(ex, E) {
   /* необязательные гантели считаются, только если они есть в этом месте */
   return ex.eq.some(g => g.every(weighId)) || (ex.opt || []).some(id => weighId(id) && (!E || E.has(id)));
 }
-function available(ex, E) { return ex.eq.every(grp => grp.some(id => E.has(id))); }
+/* 4.128 (Игорь Н5, п. 8): на улице нет двери, стула и стола — тяга полотенца у двери, тяга под столом и отжимания от стула там
+   недоступны (было: «Улица» — в плане «Нужно: полотенце и закрытая дверь», «Нужно: устойчивый стул»). На площадке вместо них —
+   австралийские подтягивания и брусья. Полотенце (сгибание рук), опора для стоп или помощник (скандинавские сгибания), опора
+   для руки (сисси-присед) на площадке есть */
+const HOUSE_ONLY = new Set(['towelrow', 'tablerow', 'chairdip']);
+function available(ex, E) { return ex.eq.every(grp => grp.some(id => E.has(id))) && !(E.out && HOUSE_ONLY.has(ex.id)); }
 /* Вариант для тех, кому основное упражнение не подходит (ex.alt — id основного; 4.117: тяга гантели в разножке вместо тяги
    с коленом на скамье при «Колени»): в подбор плана он идёт, только когда основное есть в инвентаре, но не подходит по
    отметкам. Так планы без отметок не меняются; заменой («Заменить», свой план) и в атласе вариант доступен всегда */
@@ -565,6 +577,8 @@ function propHas(ex, E) {
    решение владельца 8: отложить */
 const HOUSEHOLD = {towelrow:'полотенце и закрытая дверь', towelcurl:'полотенце', tablerow:'прочный стол', chairdip:'устойчивый стул',
   sissysquat:'дверной косяк для опоры', nordic:'опора для стоп или помощник'};
+/* на улице — то, что есть на площадке (4.128) */
+const HOUSEHOLD_OUT = {sissysquat:'опора для руки — стойка турника или брусьев', nordic:'опора для стоп — нижняя перекладина или помощник'};
 /* Кардиотренажёр — само упражнение: «Беговая дорожка» под названием «Беговая дорожка» не повторяется (4.124, Майк 10:
    в атласе и карточке было «Treadmill» и под ним «Treadmill»). В строке «нужно: …» (чего нет в этом месте) тренажёр
    называется, как раньше: all — полный список. Пустая строка — инвентарь назван в названии. */
@@ -573,7 +587,8 @@ function equipLine(ex, E, all = false) {
   const ids = chosenEquip(ex, E), shown = all ? ids : ids.filter(id => !eqNamed(ex, id));
   const ch = [...new Set(shown.map(eqName))];
   const opt = (ex.opt || []).filter(id => E.has(id)).map(id => eqName(id).toLowerCase() + ' по желанию');
-  if (!ids.length) return [HOUSEHOLD[ex.id] ? 'Нужно: {what}'.replace('{what}', HOUSEHOLD[ex.id]) : 'Без снаряжения'].concat(opt).join(' · ');
+  const house = E && E.out && HOUSEHOLD_OUT[ex.id] || HOUSEHOLD[ex.id];
+  if (!ids.length) return [house ? 'Нужно: {what}'.replace('{what}', house) : 'Без снаряжения'].concat(opt).join(' · ');
   return ch.concat(opt).join(' · ');
 }
 /* группы упражнения: целевая и группы основных мышц (только для чтения: множество общее, считается один раз) */
@@ -999,7 +1014,11 @@ const KIND_TEST = {
   side:ex => PATTERN[ex.id] === 'raise' && ex.pri.includes('delt_s') && schemeOf(ex) === 'iso',
   triIso:ex => ex.g === 'triceps' && ex.type === 'i',
   rear:ex => ex.g === 'shoulders' && ((PATTERN[ex.id] === 'rear' && ex.pri.includes('delt_r')) || PATTERN[ex.id] === 'extrot'),
-  biIso:ex => ex.g === 'biceps' && ex.type === 'i'
+  biIso:ex => ex.g === 'biceps' && ex.type === 'i',
+  /* 4.128 (Майк Н1): кардио, отмеченное в мышцах отдельной тренировки, — упражнением в ней (singleNeeds); где есть кардиотренажёр
+     — им (cardioM): дорожка или велосипед, а не трастеры */
+  cardio:ex => ex.g === 'cardio',
+  cardioM:ex => ex.g === 'cardio' && ex.eq.length > 0 && ex.eq.every(g => g.every(id => (EQUIP.find(e => e.id === id) || {}).cat === 'cardio'))
 };
 /* 4.121 (Игорь 3): дни «Жим» и «Тяга» — вспомогательные группы, ради которых день так назван, не вытесняет потолок подходов
    на группу (sessionCap). Было: «Жим» опытного — жим лёжа, жим стоя и жим узким хватом по 5 подходов, без махов в стороны и
@@ -1061,6 +1080,9 @@ function singleNeeds(G, count, pool, E) {
      тяги сверху и подтягиваний). Оба — там же, где dayExtra: не новичку и не в «Бережно» (у них махов и задней дельты в дне нет,
      а лишний жим над головой выводил трицепс выше потолка 6: «Бережно», опытный, «Жим», 60+ — трицепс 7) */
   if (G.has('back') && !G.has('chest') && !G.has('shoulders') && count >= 3 && !isoLow() && weighted('vpull')) out.push('vpull');
+  /* 4.128 (Майк Н1: «Всё тело» и «Кардио», 45 мин — кардио молча не входило, план назывался «…и кардио»): кардио вместе с другими
+     мышцами — одно упражнение; время подбора (11j-duration.js) считает его вместе с остальными */
+  if (G.has('cardio') && G.size > 1 && count >= 3) out.push(pool.some(KIND_TEST.cardioM) ? 'cardioM' : 'cardio');
   const legsOnly = [...LEG_G].some(g => G.has(g)) && ![...G].some(g => UPPER_G.has(g)), beg = S.level === 'beg';
   if (legsOnly && count >= 3) {
     if (G.has('quads')) out.push('squat');
@@ -1356,7 +1378,7 @@ function byOrder(units, order, slotOf) {
 }
 
 /* круговая без штанги: тот же инвентарь места без неё */
-function noBarbell(E) { const o = new Set(E); o.delete('bb'); return o; }
+function noBarbell(E) { const o = new Set(E); o.delete('bb'); if (E.out) o.out = true; return o; }
 /* снаряды, к которым в круге нужно перейти: скамьи, турник и стойки, тренажёры (EQUIP.cat); свободные веса — под рукой */
 const FIXED_EQ = new Set(EQUIP.filter(e => e.cat !== 'free').map(e => e.id)), CIRC_MOVE = 30;
 /* подходов упражнения для счёта недели — обычная неделя (без нагрузки, пика и разгрузки), с уступкой по времени; в круговой —
@@ -2207,6 +2229,14 @@ function renderCount() {
   $('#count-hint').textContent = D ? `подобрано под ${D.say}; «−» и «+» — своё число` : 'от 3 до 10 в одной тренировке';
 }
 
+/* 4.128 (Кира Н4): при «Всё тело» касание отмеченной мышцы выбирает только её (и то, что добавлено сверх заготовки, — кардио,
+   бицепс), а не снимает её: «Ягодицы», затем «Пресс» давали «грудь, спина, плечи, квадрицепс…» — ровно обратное. Дальше касания
+   добавляют и снимают, как раньше; «Всё тело» возвращает заготовку. Возвращает новый список или null — обычное касание */
+function groupsOnlyTap(groups, g) {
+  const full = GROUP_PRESETS.find(p => p.id === 'full').g;
+  if (!full.includes(g) || !groups.includes(g) || !full.every(x => groups.includes(x))) return null;
+  return [g].concat(groups.filter(x => !full.includes(x)));
+}
 function titleFor() {
   if (S.mode === 'custom') return customOf().name;
   return groupsTitle(S.groups);
@@ -2220,6 +2250,8 @@ function groupsTitle(groups) {
   const same = list => list.length === gs.size && list.every(g => gs.has(g));
   const p = GROUP_PRESETS.find(p => same(p.g) || (!gs.has('adductors') && same(p.g.filter(g => g !== 'adductors'))));
   if (p) return p.id === 'full' ? 'Всё тело' : p.id === 'legs' ? 'Ноги и ягодицы' : p.id === 'push' ? 'Грудь, плечи, трицепс' : p.id === 'pull' ? 'Спина, бицепс, хват' : 'Верх тела';
+  /* 4.128 (Майк Н1): заготовка и кардио — «Всё тело и кардио», а не список из девяти групп на четыре строки */
+  if (gs.has('cardio') && gs.size > 1) { const rest = groups.filter(g => g !== 'cardio'), t = groupsTitle(rest); if (GROUP_PRESETS.some(q => t === groupsTitle(q.g))) return t + GROUPS_AND + GN.cardio.toLowerCase(); }
   const names = groups.map(g => GN[g].toLowerCase());
   const s = names.length > 1 ? names.slice(0, -1).join(', ') + GROUPS_AND + names[names.length - 1] : names[0] || '';
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -2228,8 +2260,10 @@ function groupsTitle(groups) {
 /* Подходы тренировки на группу — тот же счёт, что у недели в плане и у журнала (groupShare: целевая группа — подход целиком,
    остальные работающие — половина). Раньше здесь были подходы на мышцу (основные — целиком, вспомогательные — половина),
    и одна тренировка давала три числа: «Ягодичные 12» в плане, «8» и «12 подходов» в журнале (Mike 4, Дмитрий 10) */
-function groupBars(gvol) {
-  const rows = Object.entries(gvol).filter(([g, v]) => g !== 'cardio' && v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
+function groupBars(gvol, items = []) {
+  /* порядок — как у свёрнутой строки (loadRowsOf): при равенстве — группа со своим упражнением */
+  const own = new Set(items.map(it => it.ex.g)), r = v => Math.round(v * 2) / 2;
+  const rows = Object.entries(gvol).filter(([g, v]) => g !== 'cardio' && v > 0).sort((a, b) => r(b[1]) - r(a[1]) || own.has(b[0]) - own.has(a[0])).slice(0, 6);
   const max = rows.length ? rows[0][1] : 1;
   return rows.map(([g, v]) => `<li><span class="lb-n">${GN[g]}</span><span class="lb-t"><i style="width:${Math.max(6, v / max * 100).toFixed(0)}%"></i></span><span class="lb-v">${fmtNum(Math.round(v * 2) / 2)}</span></li>`).join('');
 }
@@ -2273,10 +2307,14 @@ function volScaleText(small = []) {
 }
 
 /* вес по плану (свой план или план тренера) — рядом с подходами */
+/* 4.128 (Руслан Н5): подходов сегодня меньше, чем в плане (после перерыва — layoffRx, неделя цикла своего плана — customRx), — у
+   пирамиды в крупной строке и в весе по плану столько чисел, сколько подходов сегодня: «3 × 5/3/1», а не «3 × 5/3/1/1/3» */
+const rxCut = (r, l) => Array.isArray(l) && r.setsOwn > r.sets && l.length > r.sets ? l.slice(0, r.sets) : l;
+function rxRepsNow(r) { const l = typeof repsPlanOf === 'function' ? repsPlanOf(r.reps) : null, c = rxCut(r, l); return c && c !== l ? c.join('/') : r.reps; }
 function rxKgHtml(it) {
   const r = it.rx; if (!r.kgPlan || typeof loadType !== 'function') return '';
   const lt = loadType(it.ex); if (lt === 'none') return '';
-  return `<span class="rx-kg">${lt === 'assist' ? 'противовес ' : lt === 'extra' ? '+' : ''}${withW(planKgText(planKgsHere(it)))}</span>`;
+  return `<span class="rx-kg">${lt === 'assist' ? 'противовес ' : lt === 'extra' ? '+' : ''}${withW(planKgText(rxCut(r, planKgsHere(it))))}</span>`;
 }
 function rxHtml(it) {
   const r = it.rx;
@@ -2287,7 +2325,7 @@ function rxHtml(it) {
   const yd = typeof distAltHtml === 'function' ? distAltHtml(r.reps) : '';
   if (r.circ) return `<div class="rx"><span class="rx-big">${r.reps}${unit}${yd}${side}</span>${rxKgHtml(it)}</div>`;
   const rest = r.run && r.sets === 1 ? '' : r.restShown !== undefined ? (r.restShown ? `отдых ${fmtRest(r.restShown)}` : 'сразу к следующему') : `отдых ${fmtRest(r.rest)}`;
-  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(r.reps)}${unit}${yd}${side}</span>${rest ? `<span class="rx-rest">${rest}</span>` : ''}${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
+  return `<div class="rx"><span class="rx-big">${r.sets} × ${repsShown(rxRepsNow(r))}${unit}${yd}${side}</span>${rest ? `<span class="rx-rest">${rest}</span>` : ''}${rxKgHtml(it)}${r.light ? '<span class="rx-light">облегчено</span>' : ''}${easedTag(r)}</div>`;
 }
 
 /* суставы под пиковой нагрузкой — короткая строка в карточке. Пояснение раскрывается нажатием на строку (касанием и
@@ -2479,6 +2517,9 @@ function warnHtml(p) {
   if (quadsRehab) warn.push(KNEE_OP_QUADS);
   if (S.fmtNote) warn.unshift(GENTLE_STATIC_FIXED);
   const dw = durationWarn(p); if (dw) warn.push(dw);
+  /* 4.128 (Майк Н1): кардио отмечено, а в тренировке его нет — почему (не молча) */
+  if (!p.custom && (p.groups || []).includes('cardio') && !p.items.some(it => it.ex.g === 'cardio')) warn.push(S.format === 'static' ? 'Кардио в этой тренировке нет: в статодинамике его не ставим.'
+    : p.pool && p.pool.some(ex => ex.g === 'cardio') ? 'Кардио в этой тренировке нет: не хватило места. Выберите время побольше или больше упражнений.' : 'Кардио в этой тренировке нет: здесь нет подходящего упражнения.');
   if (S.goal === 'strength' && S.level === 'beg' && p.items.some(it => begStrength(schemeOf(it.ex)))) warn.push('Новичку в «Силе» — 6–8 повторов с запасом: к тяжёлым 3–5 переходите, когда техника устоится, — выберите уровень «Уже тренируюсь».');
   return warn.length ? `<div class="warn">${warn.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : '';
 }
@@ -2594,7 +2635,7 @@ function renderPlanView() {
   }
   const G = GOALS[S.goal];
   const setsWord = S.format === 'circuit' ? plural(plan.totalSets, 'подход', 'подхода', 'подходов') + ' за круги' : plural(plan.totalSets, 'подход', 'подхода', 'подходов');
-  const lf = ensureFold(S).load, loadRows = Object.entries(plan.gvol).filter(([g, v]) => g !== 'cardio' && v > 0).sort((a, b) => b[1] - a[1]).map(([g, v]) => [GN[g], Math.round(v * 2) / 2]);
+  const lf = ensureFold(S).load, loadRows = loadRowsOf(plan.gvol, plan.items, 0);
   let html = (typeof frSkippedHtml === 'function' ? frSkippedHtml() : '') + weekOfferHtml() + `<header class="p-head${lf ? ' load-folded' : ''}">
     <div class="p-sum">
       <p class="eyebrow">${plan.custom ? 'Свой план · ' : plan.byLog ? 'По журналу · ' : ''}${G.name} · ${FORMATS[S.format].name} · ${LEVELS[S.level].name.toLowerCase()}</p>
@@ -2610,8 +2651,8 @@ function renderPlanView() {
     <figure class="p-load${lf ? ' folded' : ''}">
       <div class="p-map">${muscleMapSvg(norm(plan.load), {labels:true, aria:'Карта нагрузки тренировки'})}</div>
       <figcaption>
-        ${loadFoldHead('Подходов на группу мышц', loadTop(loadRows))}
-        <ul class="lbars">${groupBars(plan.gvol)}</ul>
+        ${loadFoldHead('Подходов на группу мышц', loadTop(loadRows.slice(0, 6), true))}
+        <ul class="lbars">${groupBars(plan.gvol, plan.items)}</ul>
         <p class="lb-note">${'Подход засчитывается целиком целевой группе упражнения и наполовину остальным работающим — так же считают журнал и неделя.'}${S.format === 'static' ? ' ' + STATIC_BARS : ''}</p>
       </figcaption>
     </figure>
@@ -2625,6 +2666,12 @@ function renderPlanView() {
   mountFigures();
 }
 
+/* строки свёрнутой сводки «Подходов на группу»: по числу подходов; при равенстве — группа, у которой в плане есть своё упражнение
+   (4.128, Майк Н4: «плечи 4» из половинок жима и тяги шли раньше «грудь 4» с жимом лёжа). min — от скольких подходов */
+function loadRowsOf(gvol, items, min) {
+  const own = new Set(items.map(it => it.ex.g)), r = v => Math.round(v * 2) / 2;
+  return Object.entries(gvol).filter(([g, v]) => g !== 'cardio' && (min ? v >= min : v > 0)).sort((a, b) => r(b[1]) - r(a[1]) || own.has(b[0]) - own.has(a[0])).map(([g, v]) => [GN[g], r(v)]);
+}
 /* Виды движения за неделю — под полосами подходов (Игорь 1: счётчик «в норме» не видел, что горизонтальной тяги нет):
    что есть, чего нет и почему квота не действует (weekKinds.off — отметки суставов, бережный режим) */
 /* 4.121 (Игорь 8, 9, 10: строки говорили неправду). «Не хватило места» — только о видах в квоте недели (k.on: здесь есть вариант с
@@ -2633,7 +2680,26 @@ function renderPlanView() {
    При заданном времени упражнение не добавить — совет про время. «Мало» — о подходах в упражнении, а не за неделю: «вид есть»
    засчитывается от трёх рабочих подходов в одном упражнении (новичку, в «Бережно», круговой и статодинамике — от двух), а за
    неделю их бывало и четыре (две тяги по два подхода) */
-function kindsHtml(k) {
+/* 4.128 (Игорь Н4, Н5, пп. 8, 9 — строка «Нет: …» говорила неправду): (1) дом с гантелями без скамьи — «нет снаряда с весом»,
+   хотя гантели есть: жимы гантелей в каталоге — только на скамье (жима стоя и лёжа на полу пока нет), так и сказано — «нет скамьи»;
+   (2) на улице «Нет: жим лёжа, наклон с прямой спиной», а в неделе каждый день отжимания и румынская тяга на одной ноге — вид
+   есть, но без веса: так и сказано, с названиями. KIND_ALIKE — то же движение без условия о весе (отжимания — жим лёжа своим
+   весом; квота недели по-прежнему считает только варианты с весом, KIND_TEST) */
+const KIND_ALIKE = {hrow:ex => PATTERN[ex.id] === 'hrow', vpush:ex => PATTERN[ex.id] === 'vpush', bench:ex => PATTERN[ex.id] === 'hpush' && ex.g === 'chest',
+  squat:ex => PATTERN[ex.id] === 'squat', hinge2:ex => PATTERN[ex.id] === 'hinge'};
+/* снаряд с весом, с которым вид движения здесь был бы, будь в месте скамья: 'db' | 'bb' | 'kb' | null */
+const BENCH_IDS = ['bench', 'incline', 'decline'], BENCH_LOAD = {db:'с гантелями', bb:'со штангой', kb:'с гирей'};
+function kindBenchLoad(k) {
+  const ref = programEquip(), E0 = effEquip(ref || S.equip), E = S.format === 'circuit' ? noBarbell(E0) : E0;
+  if (BENCH_IDS.some(id => E.has(id))) return null;
+  const E2 = new Set([...E, ...BENCH_IDS]), lvlMax = S.level === 'beg' ? 2 : 3; if (E.out) E2.out = true;
+  for (const ex of EX) {
+    if (!KIND_TEST[k] || !KIND_TEST[k](ex) || !isCompound(ex) || ex.lvl > lvlMax || !available(ex, E2) || !weighable(ex, E2) || !fitsBody(ex)) continue;
+    const load = chosenEquip(ex, E2).find(id => BENCH_LOAD[id]); if (load) return load;
+  }
+  return null;
+}
+function kindsHtml(k, items = []) {
   if (!k) return '';
   const all = k.all || k.on, offK = new Set(k.off.map(o => o.k)), weakS = k.weak || new Set();
   if (!all.length && !k.off.length) return '';
@@ -2646,8 +2712,19 @@ function kindsHtml(k) {
   if (have.length) parts.push('За неделю есть: {list}.'.replace('{list}', have.map(name).join(', ')));
   if (weak.length) parts.push((kF > 2 ? 'Мало: {list} — по одному-два подхода в упражнении, а рабочих нужно от трёх.' : 'Мало: {list} — по одному подходу в упражнении, а рабочих нужно от двух.').replace('{list}', weak.map(name).join(', ')));
   if (miss.length) parts.push((durationOf() ? 'Нет: {list} — не хватило места в тренировках; выберите время побольше или ещё один день.' : 'Нет: {list} — не хватило места в тренировках; добавьте упражнение или ещё один день.').replace('{list}', miss.map(name).join(', ')));
-  if (light.length) parts.push('Нет: {list} — здесь для этого нет снаряда с весом, а варианты со своим весом или с лентой в неделю ставятся не обязательно.'.replace('{list}', light.map(name).join(', ')));
-  if (none.length) parts.push('Нет: {list} — здесь для этого нет снаряда.'.replace('{list}', none.map(name).join(', ')));
+  /* без веса: нет скамьи (а снаряд с весом есть) — или со своим весом в неделе есть — или нет вовсе */
+  const rest = light.concat(none), alike = id => [...new Set(items.filter(it => KIND_ALIKE[id] && KIND_ALIKE[id](it.ex)).map(it => it.name || it.ex.name))];
+  const benchK = rest.filter(id => kindBenchLoad(id)), bodyK = rest.filter(id => !benchK.includes(id) && alike(id).length);
+  const alikeOf = list => [...new Set(list.flatMap(alike))].map(lowFirst).join(', ');
+  if (benchK.length) {
+    const load = BENCH_LOAD[kindBenchLoad(benchK[0])], also = alikeOf(benchK);
+    parts.push('Нет с весом: {list} — {load} в приложении это делается только на скамье, а её здесь нет.'.replace('{list}', benchK.map(name).join(', ')).replace('{load}', load)
+      + (also ? ' ' + 'Вместо этого в неделе — со своим весом: {ex}.'.replace('{ex}', also) : ''));
+  }
+  if (bodyK.length) parts.push('Без снаряда с весом: {list} — в неделе со своим весом или с лентой: {ex}.'.replace('{list}', bodyK.map(name).join(', ')).replace('{ex}', alikeOf(bodyK)));
+  const light2 = light.filter(id => !benchK.includes(id) && !bodyK.includes(id)), none2 = none.filter(id => !benchK.includes(id) && !bodyK.includes(id));
+  if (light2.length) parts.push('Нет: {list} — здесь для этого нет снаряда с весом, а варианты со своим весом или с лентой в неделю ставятся не обязательно.'.replace('{list}', light2.map(name).join(', ')));
+  if (none2.length) parts.push('Нет: {list} — здесь для этого нет снаряда.'.replace('{list}', none2.map(name).join(', ')));
   for (const o of k.off) parts.push('{kind} не подбирается: {why}.'.replace('{kind}', name(o.k).charAt(0).toUpperCase() + name(o.k).slice(1)).replace('{why}', o.why || 'не подходит бережному режиму'));
   return `<p class="lb-note kinds-note${miss.length || weak.length ? ' kinds-miss' : ''}">${esc(parts.join(' '))}</p>`;
 }
@@ -2671,7 +2748,7 @@ function renderProgram() {
   const G = GOALS[S.goal], wk = prog.week;
   const allGroups = new Set(prog.days.flatMap(d => dayTargets(d.tid)));
   const sp = SPLITS[prog.split];
-  const lf = ensureFold(S).load, volRows = Object.entries(prog.gvol).filter(([g, v]) => g !== 'cardio' && v >= 1).sort((a, b) => b[1] - a[1]).map(([g, v]) => [GN[g], Math.round(v * 2) / 2]);
+  const lf = ensureFold(S).load, volRows = loadRowsOf(prog.gvol, prog.days.flatMap(d => d.plan.items || []), 1);
   let html = (typeof frSkippedHtml === 'function' ? frSkippedHtml() : '') + `<header class="p-head${lf ? ' load-folded' : ''}">
     <div class="p-sum">
       <p class="eyebrow">${G.name} · ${FORMATS[S.format].name} · ${LEVELS[S.level].name.toLowerCase()}</p>
@@ -2687,9 +2764,9 @@ function renderProgram() {
     <figure class="p-load${lf ? ' folded' : ''}">
       <div class="p-map">${muscleMapSvg(norm(prog.load), {labels:true, aria:'Карта недельной нагрузки'})}</div>
       <figcaption>
-        ${loadFoldHead('Подходов на группу за неделю', loadTop(volRows))}
+        ${loadFoldHead('Подходов на группу за неделю', loadTop(volRows, true))}
         <ul class="vbars">${volBars(prog.gvol, allGroups, !!wk.deload)}</ul>
-        ${kindsHtml(prog.kinds)}
+        ${kindsHtml(prog.kinds, prog.days.flatMap(d => d.plan.items || []))}
         <p class="lb-note">${wk.deload ? 'Разгрузочная неделя: подходов примерно на 40% меньше обычного, поэтому полосы ниже ориентира — так и задумано. ' : ''}${volScaleText([...SMALL_G].filter(g => allGroups.has(g)))} Подход засчитывается целиком целевой группе и наполовину остальным работающим. ${S.goal === 'strength' ? 'В силовом цикле объём ниже — это нормально.' : S.goal === 'gentle' ? 'Сначала суставы и техника.' : ''}</p>
       </figcaption>
     </figure>

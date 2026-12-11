@@ -1,0 +1,24 @@
+/* 4.128, часть Б: места, мышцы, фунты и блины, тренажёры с платформой, гриф Смита */
+
+/* Разминка в фунтах (Руслан Н6): «135 фунтов» — одним куском, без переноса внутри слова; колонка веса шире, чем в кг
+   («137,5 фунта» ≈ 84 px при обычном шрифте) */
+.wu-kg { white-space:nowrap; overflow-wrap:normal; }
+.wu-lb li { grid-template-columns:22px 88px 48px minmax(0, 1fr); }
+.wu-lb.wu-bb li { grid-template-columns:22px 88px 42px 44px minmax(0, 1fr); }
+@media (max-width:359px) { .wu-lb.wu-bb li { grid-template-columns:20px 84px 38px 40px minmax(0, 1fr); gap:4px; } }
+
+/* «Гриф и блины»: как прочитаны свои блины — под полем; не прочитались — цветом ошибки */
+.gear .gear-read { color:var(--muted); font-size:var(--fs-14); }
+.gear .gear-read.gear-bad { color:var(--warn-ink); font-weight:600; }
+
+/* поле веса тренажёра с платформой: «Вес платформы не считайте» — под полем */
+.lt-plat, .wv-plat { margin:2px 0 0; font-size:var(--fs-12); color:var(--muted); }
+
+/* «Единицы тела» в «Вес и замеры» (Руслан Н4) */
+.b-units { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
+.b-units-l { font-size:var(--fs-14); color:var(--muted); }
+.b-units .seg { flex:1 1 220px; max-width:360px; }
+
+/* политика: «Подробнее» — отдельной страницей; поле нажатия не ниже 44 px */
+.j-policy .j-policy-more { margin-top:4px; }
+.j-policy-more a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); font-weight:600; }
