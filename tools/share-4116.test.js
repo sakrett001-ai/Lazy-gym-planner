@@ -30,7 +30,8 @@ test('шаг 4: «Что беречь» и «Здоровье» — две св�
   assert.match(body, /aria-labelledby="fr-q-joint"[^]*id="fr-q-joint">Что беречь\?</, 'группа названа заголовком, как раньше');
   assert.equal((body.match(/Ничего не отмечено/g) || []).length, 2);
   assert.equal((body.match(/data-fr-protect=/g) || []).length, 10, 'все десять отметок — в свёрнутом блоке, не потеряны');
-  assert.equal((body.match(/data-fr-health=/g) || []).length, 8);
+  /* 4.127: девятая отметка — «Диабет» (решение владельца 11.12.2026) */
+  assert.equal((body.match(/data-fr-health=/g) || []).length, 9);
   /* свернуть — не спрятать */
   assert.equal(a.get(`frMarksSum('joint', {protect:['knees', 'lumbar']})`), 'Отмечено: колени, поясница');
   assert.equal(a.get(`frMarksSum('joint', {protect:['kneeOp', 'knees']})`), 'Отмечено: колени, после операции на колене. План будет бережным.');
@@ -168,7 +169,7 @@ test('картинка итога: лучший подход, время, стр
   assert.equal(a.get(`cardClean('\\u202Eol.elosnoc=rorreno x=crs gmi> שלום')`), 'ol.elosnoc=rorreno x=crs gmi> שלום');
   assert.equal(a.get(`cleanText('\\u202Eabc \\u2066x\\u2069  שלום', 40)`), 'abc x שלום', 'и в названии своего плана');
   /* лучший: тяжелее, при равном весе — больше повторов; гравитрон — повторы; без веса — повторы */
-  assert.deepEqual(a.json(`cardBest(EXI.squat, [[100, 5], [110, 3], [110, 4], null, [90, 8]])`), {kg:110, reps:4});
+  assert.deepEqual(a.json(`cardBest(EXI.squat, [[100, 5], [110, 3], [110, 4], null, [90, 8]])`), {kg:110, reps:4, same:false}); /* 4.127: same — все подходы как лучший */
   assert.equal(sp(a.get(`cardBestText(cardBest(EXI.squat, [[100, 5], [110, 3]]), EXI.squat)`)), '110 кг × 3');
   const extra = a.get(`EX.find(e => !e.kind && loadType(e) === 'extra').id`), assist = a.get(`(EX.find(e => loadType(e) === 'assist') || {}).id`);
   assert.equal(sp(a.get(`cardBestText(cardBest(EXI.${extra}, [[10, 8], [0, 12]]), EXI.${extra})`)), '+10 кг × 8');

@@ -26,6 +26,8 @@ function exportItem(c, item) {
       if (item.tempo) o.tempo = item.tempo;
     } else if (item.sets) o.sets = item.sets; /* статодинамика: число серий человек задаёт сам, остальное — метод */
     if (item.kg) o.kg = item.kg.length === 1 ? item.kg[0] : item.kg.slice();
+    /* 4.127 (Руслан Н2): вес вписан в фунтах — с единицей: у получателя в кг он округлится до шага снаряда (hereKg), а не 102,06 */
+    if (item.kg && item.ku === 'lb') o.ku = 'lb';
     if (item.note) o.note = item.note;
     if (item.ss === false) o.ss = false;
     return o;
@@ -88,12 +90,17 @@ function readPlanFile(text) {
   if (o.v && (o.log || o.settings || o.body)) return {error:'Это резервная копия приложения, а не план. Её восстанавливают в разделе «Журнал».'};
   const raw = Array.isArray(o.plans) ? o.plans : Array.isArray(o.items) ? [o] : null;
   if (!raw || (o.format && o.format !== PLAN_FILE)) return {error:'Это не файл плана Lazy Gym Planner.'};
+  /* 4.127 (Ксения Н4): чужой JSON с полем items ({"name":"Hello","items":[1,2]}, package.json, список покупок) принимался
+     пустым планом «Hello · 0 упражнений» с «неизвестны упражнения: ?». Упражнение в файле — объект с кодом-строкой (planItemLike);
+     файл без «format» (один план без обёртки, текст прежних версий) — план, только если в нём есть знакомое упражнение; список
+     неизвестных — только из них, без «?». Пустой план (ни одного знакомого упражнения) не добавляется: empty — его имя */
+  if (!o.format && !raw.some(p => p && typeof p === 'object' && Array.isArray(p.items) && p.items.some(it => planItemLike(it) && EXI[it.id]))) return {error:'Это не файл плана Lazy Gym Planner.'};
   const newer = Number(o.version) > PLAN_FILE_V;
-  const from = cleanText(o.from, CUSTOM_TEXT), plans = [], unknown = [];
+  const from = cleanText(o.from, CUSTOM_TEXT), plans = [], unknown = [], empty = [];
   for (const p of raw.slice(0, PLAN_FILE_PLANS)) {
     if (!p || typeof p !== 'object') continue;
-    const items = Array.isArray(p.items) ? p.items : [];
-    for (const it of items) if (it && !EXI[it.id]) unknown.push(cleanText(it.name, 60) || cleanText(String(it.id || ''), 30) || '?');
+    const items = (Array.isArray(p.items) ? p.items : []).filter(planItemLike);
+    for (const it of items) if (!EXI[it.id]) unknown.push(cleanText(it.name, 60) || cleanText(it.id, 30));
     const prep = items.map(it => it && typeof it === 'object' ? {...it, sets:Number.isInteger(it.sets) ? it.sets : undefined, rest:Number.isInteger(it.rest) ? it.rest : undefined} : it);
     /* место в файле — имя и инвентарь (код места у получателя свой: его подберёт addPlans) */
     const c = cleanPlan({...p, place:undefined, items:prep}, ''), pin = cleanPlaceIn(p.place);
@@ -103,13 +110,21 @@ function readPlanFile(text) {
     const ids = new Set(), all = prep.map(cleanCustomItem).filter(it => it && !ids.has(it.id) && ids.add(it.id));
     if (all.length > CUSTOM_MAX) c.all = all;
     if (from && !c.from) c.from = from;
+    if (!c.items.length) { empty.push(c.name); continue; }
     plans.push(c);
   }
-  if (!plans.length) return {error:'В файле нет планов.'};
+  if (!plans.length) {
+    const names = [...new Set(unknown)].filter(Boolean);
+    return {error:names.length ? `${'В файле нет упражнений, которые знает эта версия приложения:'} ${names.slice(0, 10).join(', ')}${names.length > 10 ? '…' : ''}. ${'Обновите приложение.'}`
+      : empty.length ? 'В файле нет упражнений — добавлять нечего.' : 'В файле нет планов.'};
+  }
   /* отметки «Что беречь» автора из ссылки (4.125) — только известные; само ничего не отмечается */
   const offer = o.offer && typeof o.offer === 'object' && Array.isArray(o.offer.protect) && typeof protectNorm === 'function' ? protectNorm(o.offer.protect) : [];
-  return {plans, from, note:cleanText(o.note, CUSTOM_NOTE, true), unknown:[...new Set(unknown)], newer, cut:raw.length > PLAN_FILE_PLANS, ...(offer.length ? {offer} : {})};
+  return {plans, from, note:cleanText(o.note, CUSTOM_NOTE, true), unknown:[...new Set(unknown)].filter(Boolean), newer, cut:raw.length > PLAN_FILE_PLANS, ...(offer.length ? {offer} : {}), ...(empty.length ? {empty} : {})};
 }
+/* упражнение в файле плана: объект с кодом-строкой (коды каталога — латиница, цифры, «_»; чужие коды из прежних и новых версий
+   тоже — их называет список «неизвестны упражнения»), а не число, строка или объект без кода */
+function planItemLike(it) { return !!it && typeof it === 'object' && !Array.isArray(it) && typeof it.id === 'string' && /^[\w-]{1,60}$/.test(it.id); }
 /* план больше CUSTOM_MAX упражнений → несколько планов по CUSTOM_MAX: «Тест (1/9)», «Тест (2/9)»… */
 function splitPlan(p) {
   if (!p.all) return [p];
@@ -128,13 +143,17 @@ function cleanPlaceIn(v) {
 }
 /* Место плана у получателя: своё место с тем же инвентарём и теми же наборами гантелей и гирь (одноимённое — первым);
    такого нет — новое место с именем из файла. Свои места не меняются (dryRun — только узнать, какое место будет) */
-function placeForIn(pin, dryRun = false) {
+/* 4.127 (Кира Н10): у подписчицы на чистом телефоне место плана «Дом» (только гантели) не совпадало с её «Домом» по умолчанию
+   (гантели, лента, ролик) — добавлялось «Дом (2)», а окно обещало «новое место: Дом». Теперь своё одноимённое место подходит,
+   если план в нём выглядит так же (planSamePlace, 11m-plan-link.js: все упражнения есть, с тем же снарядом); items — упражнения
+   плана. И окно называет новое место тем именем, которое оно получит */
+function placeForIn(pin, dryRun = false, items = null) {
   const key = p => JSON.stringify([EQUIP.map(e => e.id).filter(id => p.equip.includes(id)), placeFile(p).dw || null]), want = key({equip:pin.equip, dw:pin.dw, name:pin.name});
   const same = S.places.filter(p => key(p) === want);
-  const hit = same.find(p => p.name === pin.name) || same[0];
-  if (hit || dryRun) return {place:hit || null, isNew:!hit};
+  const hit = same.find(p => p.name === pin.name) || same[0] || (items && typeof planSamePlace === 'function' ? planSamePlace(pin, items) : null);
   const names = new Set(S.places.map(p => p.name));
-  let name = pin.name; for (let k = 2; names.has(name); k++) name = `${pin.name.slice(0, 20)} (${k})`;
+  let name = pin.name; if (!hit) for (let k = 2; names.has(name); k++) name = `${pin.name.slice(0, 20)} (${k})`;
+  if (hit || dryRun) return {place:hit || null, isNew:!hit, name};
   const p = {id:'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), name, equip:pin.equip.slice(), ...(pin.dw ? {dw:JSON.parse(JSON.stringify(pin.dw))} : {})};
   if (pin.auto && name === pin.name) p.auto = pin.auto;
   S.places.push(p);
@@ -146,7 +165,7 @@ function addPlans(plans) {
   const taken = keptPlanNames(), added = [];
   for (const p of plans) {
     const c = {...p, id:newPlanId()}; delete c.auto; delete c.all; delete c.placeIn;
-    if (p.placeIn) c.place = placeForIn(p.placeIn).place.id;
+    if (p.placeIn) c.place = placeForIn(p.placeIn, false, typeof pinItems === 'function' ? pinItems(p, plans) : p.items).place.id;
     Object.assign(c, namedPlan(p.name, p.auto, taken)); taken.push(c.name); S.customs.push(c); added.push(c);
   }
   dropEmptyMy();
@@ -216,11 +235,14 @@ async function planOutAction(kind) {
     return;
   }
   if (kind === 'share') {
+    let url = '';
     try {
-      const m = await plansShareText(plans, from);
+      const m = await plansShareText(plans, from); url = m.url;
       await navigator.share({title:plans.length > 1 ? 'Планы тренировок' : plans[0].name, text:m.body, url:m.url});
       msg.textContent = 'Отправлено.';
     } catch (e) { msg.textContent = e && e.name === 'AbortError' ? 'Отправка отменена.' : 'Поделиться не получилось — скопируйте текст или сохраните файл.'; }
+    /* 4.127 (Кира Н1): и QR-код ссылки — как после «Скопировать текст» (11m-plan-link.js: planQrAfterShare) */
+    if (typeof planQrAfterShare === 'function') planQrAfterShare($('#po-qr'), url);
     return;
   }
   const r = await saveFile(name, text, 'application/json');
@@ -231,7 +253,7 @@ async function planOutAction(kind) {
 /* что будет у плана: цель, формат, уровень, место, неделя цикла, отметки «Что беречь» */
 function planInSetup(p) {
   const out = [GOALS[p.goal]?.name, FORMATS[p.format]?.name, LEVELS[p.level]?.name].filter(Boolean).map(x => x.toLowerCase());
-  if (p.placeIn) { const f = placeForIn(p.placeIn, true); out.push(f.isNew ? 'новое место: {name}'.replace('{name}', p.placeIn.name) : 'место: {name}'.replace('{name}', f.place.name)); }
+  if (p.placeIn) { const f = placeForIn(p.placeIn, true, typeof pinItems === 'function' ? pinItems(p, planIn && planIn.plans) : p.items); out.push(f.isNew ? 'новое место: {name}'.replace('{name}', f.name) : 'место: {name}'.replace('{name}', f.place.name)); }
   if (p.week && WEEKS[p.week - 1]) out.push('неделя цикла {n}: {name}'.replace('{n}', p.week).replace('{name}', WEEKS[p.week - 1].name.toLowerCase()));
   if (p.protect && p.protect.length) out.push('бережёт: {what}'.replace('{what}', hitsText(protectNorm(p.protect).map(id => PROTECT_BY[id]))));
   return out.join(', ');
@@ -240,7 +262,10 @@ function planInSetup(p) {
 function planInItems(p) {
   const E = effEquip(p.placeIn ? p.placeIn.equip : S.equip), all = effEquip(EQUIP.map(e => e.id));
   return p.items.map(it => {
-    const ex = EXI[it.id], name = exName(ex, available(ex, E) ? E : all), dose = it.sets && it.reps ? `${it.sets} × ${it.reps}` : it.reps || (it.sets ? `${it.sets} ${plural(it.sets, 'подход', 'подхода', 'подходов')}` : '');
+    /* 4.127 (Кира Н9): у удержаний и кардио повторов в плане нет — время задаёт цель (docs/plan-format.md); в окне было «2 подхода»,
+       а в плане — «2 × 20–30 с». Теперь — время, как его покажет план (planInTime, 11m-plan-link.js) */
+    const ex = EXI[it.id], name = exName(ex, available(ex, E) ? E : all), reps = it.reps || (typeof planInTime === 'function' ? planInTime(ex, p, E) : '');
+    const dose = it.sets && reps ? `${it.sets} × ${reps}` : reps || (it.sets ? `${it.sets} ${plural(it.sets, 'подход', 'подхода', 'подходов')}` : '');
     /* 4.116 (Руслан 20): и вес по плану, если он задан (planInKgText, 11m-plan-link.js) */
     const kg = typeof planInKgText === 'function' ? planInKgText(it) : '';
     return `<li>${esc(name)}${dose || kg ? ` <small>${esc(dose + kg)}</small>` : ''}${planInSwap(ex, p, E) ? ` <em class="pi-swap">${'нужна замена'}</em>` : ''}</li>`;
@@ -274,12 +299,14 @@ function planInHtml() {
     const groups = [...new Set(r.plans.map(p => p.group || ''))], common = groups.length === 1 && groups[0];
     /* один план — список упражнений сразу открыт: человек видит, что ему прислали (решение владельца 3) */
     const one = r.plans.length === 1;
-    body = `${r.note ? `<p class="c-note">${esc(r.note)}</p>` : ''}
+    /* 4.127 (Кира Н9): и заметка автора к плану (planInNoteHtml, 11m-plan-link.js) */
+    body = `${r.note ? `<p class="c-note">${esc(r.note)}</p>` : ''}${typeof planInNoteHtml === 'function' ? planInNoteHtml(r) : ''}
       ${r.newer ? `<p class="warn">${link || r.fromLink ? 'Ссылка сделана в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.' : 'Файл сделан в более новой версии приложения: то, что эта версия не знает, будет пропущено. Обновите приложение.'}</p>` : ''}
       ${r.unknown.length ? `<p class="warn">Этой версии приложения неизвестны упражнения: ${esc(r.unknown.join(', '))}. Они будут пропущены.</p>` : ''}
+      ${r.empty && r.empty.length ? `<p class="warn">${esc(`${link || r.fromLink ? 'В ссылке есть планы без упражнений — они не добавятся:' : 'В файле есть планы без упражнений — они не добавятся:'} «${r.empty.join('», «')}».`)}</p>` : ''}
       ${r.cut ? `<p class="warn">${link || r.fromLink ? `В ссылке больше ${PLAN_FILE_PLANS} планов — откроются первые ${PLAN_FILE_PLANS}.` : `В файле больше ${PLAN_FILE_PLANS} планов — загрузятся первые ${PLAN_FILE_PLANS}.`}</p>` : ''}
       ${r.plans.filter(p => p.all).map(p => { const i = r.plans.indexOf(p), n = Math.ceil(p.all.length / CUSTOM_MAX); return `<div class="warn pi-over"><p>${`В плане «${esc(p.name)}» — ${p.all.length} ${plural(p.all.length, 'упражнение', 'упражнения', 'упражнений')}, а в один свой план помещается ${CUSTOM_MAX}: войдут первые ${CUSTOM_MAX}, остальные ${p.all.length - CUSTOM_MAX} не войдут.`}</p><label class="pi-split"><input type="checkbox" data-pi-split="${i}"> ${`Разбить на ${n} ${plural(n, 'план', 'плана', 'планов')} — войдут все упражнения`}</label></div>`; }).join('')}
-      <fieldset class="po-set"><legend>${link || r.fromLink ? 'Планы по ссылке' : 'Планы в файле'}</legend>${r.plans.map((p, i) => { const have = typeof planHave === 'function' ? planHave(p) : null; return `<div class="pi-row"><label class="po-opt pi-plan"><input type="checkbox" data-pi="${i}"${have ? '' : ' checked'}><span><b>${esc(p.name)}</b><small>${p.items.length} ${plural(p.items.length, 'упражнение', 'упражнения', 'упражнений')}${p.all ? ` ${'из'} ${p.all.length}` : ''}${planInSetup(p) ? ` — ${esc(planInSetup(p))}` : ''}</small>${!common && p.group ? `<small>программа: ${esc(p.group)}</small>` : ''}${planInHaveHtml(have)}</span></label>`
+      <fieldset class="po-set"><legend>${link || r.fromLink ? 'Планы по ссылке' : 'Планы в файле'}</legend>${r.plans.map((p, i) => { const have = typeof planHave === 'function' ? planHave(p) : null; return `<div class="pi-row"><label class="po-opt pi-plan"><input type="checkbox" data-pi="${i}"${have ? '' : ' checked'}><span><b>${esc(p.name)}</b><small>${p.items.length} ${plural(p.items.length, 'упражнение', 'упражнения', 'упражнений')}${p.all ? ` ${'из'} ${p.all.length}` : ''}${planInSetup(p) ? ` — ${esc(planInSetup(p))}` : ''}</small>${!common && p.group ? `<small>программа: ${esc(p.group)}</small>` : ''}${typeof planInRowNoteHtml === 'function' ? planInRowNoteHtml(p, r) : ''}${planInHaveHtml(have)}</span></label>`
         + (p.items.length ? `<details class="pi-items"${one ? ' open' : ''}><summary>${'Упражнения'}</summary><ol>${planInItems(p)}</ol></details>` : '') + `</div>`; }).join('')}</fieldset>
       ${typeof planInMarksHtml === 'function' ? planInMarksHtml(r) : ''}`;
   }
@@ -311,6 +338,8 @@ function openPlanIn(result = null) {
   }
   d.setAttribute('aria-label', result && result.link ? 'План по ссылке' : 'Загрузить план');
   d.innerHTML = planInHtml(); if (!d.open) d.showModal();
+  /* 4.127 (Кира Н6): окно ссылки с планом — сверху, фокус на заголовке (11m-plan-link.js: planInFocusTop) */
+  if (result && result.link && result.plans && typeof planInFocusTop === 'function' && planInFocusTop(d)) return;
   if (result) { const f = $('#pi-add') || $('#pi-close'); if (f) f.focus(); }
 }
 function showPlanIn(result) { planIn = result; $('#plan-in').innerHTML = planInHtml(); const f = $('#pi-add') || $('#pi-close'); if (f) f.focus(); }
@@ -345,6 +374,8 @@ document.addEventListener('click', e => {
     if (pick.length && typeof planInGoalAsk === 'function' && planInGoalAsk(pick)) return;
     /* первый запуск по ссылке: план добавлен — вопросы не нужны, отметки из окна — в параметры (11k-first-run.js) */
     if (planIn.link && typeof firstRunFromLink === 'function') firstRunFromLink();
+    /* 4.127: план по ссылке добавлен — строка «Вам прислали план … не добавлен» не нужна (11m-plan-link.js: planLaterSet) */
+    if (planIn.link && typeof planLaterSet === 'function') planLaterSet(null);
     const added = have ? [have] : addPlans(pick); $('#plan-in').close(); planIn = null;
     /* идёт тренировка (4.114, Ксения 3): план по ссылке добавлен, но не открыт — тренировка продолжается по своему плану,
        после неё в плане — «Продолжить тренировку»; новый план — в своих планах */

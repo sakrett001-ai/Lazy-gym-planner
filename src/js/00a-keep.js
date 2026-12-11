@@ -18,6 +18,8 @@
      18a-data-keep.js).
    Проверки — tools/data-keep.test.js, в браузере — tools/ui-check.mjs. */
 const KEEP_BROKEN = 'podhod.broken.v1', KEEP_SAFE = 'podhod.safe', KEEP_RESCUED = 'podhod.rescued', KEEP_BROKEN_MAX = 3;
+/* обрезанные настройки читаются целыми элементами списков (repairJson, 4.127) */
+const KEEP_SETTINGS_DEPTH = 2;
 /* служебные копии, которые приложение пересчитает само: при переполнении хранилища удаляются первыми */
 const KEEP_CACHES = ['podhod.frames.v1', 'podhod.stress.v1'];
 /* ключи данных человека: их отражает экран спасения и файл «все данные» */
@@ -102,25 +104,28 @@ const Keep = (() => {
 })();
 
 /* Обрезанный JSON: проход со стеком скобок; после каждого законченного элемента массива или поля объекта запоминается место
-   обрезки (последние 64); с самого позднего — текст до этого места и закрывающие скобки. Вернёт {value, cut} (cut — текст
-   читался не целиком) или null, если уцелевшего нет. */
-function repairJson(text) {
+   обрезки (последние 64); с самого позднего — текст до этого места и закрывающие скобки. Вернёт {value, cut, open} (cut — текст
+   читался не целиком; open — скобки, открытые в месте обрезки: «{» — обрезано между полями верхнего уровня, «{[» — внутри
+   значения последнего поля) или null, если уцелевшего нет.
+   depth (4.127, Ксения Н1) — резать не глубже этого уровня скобок. У настроек — 2: место, обрезанное посередине («Дома с эс…»),
+   раньше становилось безымянным «Место · без снаряжения»; теперь из списка берутся только целые элементы. */
+function repairJson(text, depth = Infinity) {
   if (typeof text !== 'string' || !text.trim()) return null;
-  try { return {value:JSON.parse(text), cut:false}; } catch (e) {}
+  try { return {value:JSON.parse(text), cut:false, open:''}; } catch (e) {}
   const st = [], cuts = [];
   let str = false, bs = false;
-  const mark = at => { cuts.push([at, st.join('')]); if (cuts.length > 64) cuts.shift(); };
+  const mark = at => { if (st.length > depth) return; cuts.push([at, st.join('')]); if (cuts.length > 64) cuts.shift(); };
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (str) { if (bs) bs = false; else if (c === '\\') bs = true; else if (c === '"') str = false; continue; }
     if (c === '"') str = true;
     else if (c === '{' || c === '[') st.push(c);
-    else if (c === '}' || c === ']') { st.pop(); if (st.length) mark(i + 1); else { try { return {value:JSON.parse(text.slice(0, i + 1)), cut:true}; } catch (e) {} } }
+    else if (c === '}' || c === ']') { st.pop(); if (st.length) mark(i + 1); else { try { return {value:JSON.parse(text.slice(0, i + 1)), cut:true, open:''}; } catch (e) {} } }
     else if (c === ',' && st.length) mark(i);
   }
   for (let j = cuts.length - 1; j >= 0; j--) {
     const [at, open] = cuts[j], tail = [...open].reverse().map(b => b === '{' ? '}' : ']').join('');
-    try { return {value:JSON.parse(text.slice(0, at) + tail), cut:true}; } catch (e) {}
+    try { return {value:JSON.parse(text.slice(0, at) + tail), cut:true, open}; } catch (e) {}
   }
   return null;
 }
@@ -143,10 +148,10 @@ const BOOT = {phase:'loading', failed:false};
    застраховаться», владелец). «Врач разрешил тренировки» (medOk) не переносится: после сбоя — снова вопрос о враче.
    Падает и с отметками — экран спасения, как раньше: перезапуск один. */
 const KEEP_MARKS = {protect:['neck', 'shoulders', 'elbows', 'wrists', 'lumbar', 'disc', 'knees', 'kneeOp', 'achilles', 'hams'],
-  health:['heart', 'chest', 'dizzy', 'chronic', 'meds', 'pregnant', 'surgery', 'doctor'], strict:['disc', 'kneeOp'], painMax:200};
+  health:['heart', 'chest', 'dizzy', 'chronic', 'meds', 'diabetes', 'pregnant', 'surgery', 'doctor'], strict:['disc', 'kneeOp'], painMax:200};
 /* текст настроек → {s — что записать (пусто — отметок не было), read — настройки читались} */
 function keepMarks(text) {
-  let o; try { o = JSON.parse(text); } catch (e) { const r = repairJson(text); o = r ? r.value : undefined; }
+  let o; try { o = JSON.parse(text); } catch (e) { const r = repairJson(text, KEEP_SETTINGS_DEPTH); o = r ? r.value : undefined; }
   if (!o || typeof o !== 'object' || Array.isArray(o)) return {s:{}, read:false};
   const codes = (v, list) => Array.isArray(v) ? list.filter(id => v.includes(id)) : [];
   let known = null; try { known = typeof EXI === 'object' && EXI ? EXI : null; } catch (e) {}
@@ -199,9 +204,10 @@ const KEEP_SECTIONS = [['podhod.settings.v1', 'settings'], ['podhod.log.v1', 'lo
   ['podhod.heart.prefs.v1', 'heartPrefs'], ['podhod.gear.v1', 'gear'], ['podhod.autoreg.v1', 'autoreg'], ['podhod.ics.v1', 'ics'], ['podhod.motion.v2', 'motion']];
 /* служебное, что приложение пересчитает само, и сам список отложенного (он идёт в файл отдельно) — не в «исходные тексты» */
 const KEEP_RECOMPUTE = KEEP_CACHES.concat('podhod.volume-bounds.v1', KEEP_BROKEN, 'podhod.probe');
-function keepParse(text) {
+/* depth — как в repairJson: настройки режутся не глубже второго уровня (целые места и планы, 4.127) */
+function keepParse(text, depth = Infinity) {
   if (typeof text !== 'string' || !text.trim()) return undefined;
-  try { return JSON.parse(text); } catch (e) { const r = repairJson(text); return r ? r.value : undefined; }
+  try { return JSON.parse(text); } catch (e) { const r = repairJson(text, depth); return r ? r.value : undefined; }
 }
 function keepSection(name, v) {
   const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -215,13 +221,15 @@ function keepSectionsFrom(texts) {
   const sec = {}, bad = [];
   for (const [k, name] of KEEP_SECTIONS) {
     const list = texts(k).filter(t => typeof t === 'string' && t.trim() && t !== 'null');
-    let v; for (const t of list) { v = keepSection(name, keepParse(t)); if (v !== undefined) break; }
+    let v; for (const t of list) { v = keepSection(name, keepParse(t, name === 'settings' ? KEEP_SETTINGS_DEPTH : Infinity)); if (v !== undefined) break; }
     if (v !== undefined) sec[name] = v; else if (list.length) bad.push(k);
   }
   if (sec.heart || sec.heartPrefs) sec.heart = {days:sec.heart || {}, ...(sec.heartPrefs ? {prefs:sec.heartPrefs} : {})};
   delete sec.heartPrefs;
   return {sec, bad};
 }
+/* сегодняшний день по часам устройства 'ГГГГ-ММ-ДД' — без функций приложения (как todayKey, 13-log.js): день копии (day) */
+function keepLocalDay(d = new Date()) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
 /* отложенное этого ключа, свежее — первым */
 const keepAsideOf = (list, key) => (Array.isArray(list) ? list : []).filter(x => x && x.key === key && typeof x.raw === 'string').reverse();
 /* Все данные приложения одним файлом в формате резервной копии (её можно восстановить в журнале), с исходными текстами
@@ -240,7 +248,7 @@ function rescueObject() {
   };
   const raw = {};
   for (const k of Keep.keys()) if (!KEEP_RECOMPUTE.includes(k)) { const v = Keep.get(k); if (v != null) raw[k] = v; }
-  return {app:'podhod', v:2, rescue:true, exported:new Date().toISOString(), version:(typeof window !== 'undefined' && window.PODHOD_VERSION) || '',
+  return {app:'podhod', v:2, rescue:true, exported:new Date().toISOString(), day:keepLocalDay(), version:(typeof window !== 'undefined' && window.PODHOD_VERSION) || '',
     ...keepSectionsFrom(texts).sec, raw, broken};
 }
 /* «Открыть без сохранённых данных»: данные откладываются, а не стираются — файл «все данные» уже можно было сохранить,
@@ -296,7 +304,7 @@ function rescueScreen(msg) {
     const wrap = document.querySelector('.wrap'); if (wrap) { wrap.hidden = true; wrap.setAttribute('inert', ''); }
     box.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-rescue]'); if (!b) return;
-      if (b.dataset.rescue === 'save') { rescueDownload('lazy-gym-rescue-' + new Date().toISOString().slice(0, 10) + '.json'); return; }
+      if (b.dataset.rescue === 'save') { rescueDownload('lazy-gym-rescue-' + keepLocalDay() + '.json'); return; }
       rescueClean();
       location.reload();
     });

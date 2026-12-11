@@ -1071,17 +1071,18 @@ function repsDoubt(it, reps, kgs) {
 /* вес, затем повторы: о чём переспросить перед записью подхода k */
 function setDoubt(it, kgs, reps, k) { return kgDoubt(it, kgs, k) || repsDoubt(it, reps, kgs); }
 /* kgAsk[упражнение] = {k, text, side, edit} — строка, где ждёт ответ «Записать / Исправить» (как подтверждение «Убрать»
-   у подхода: строка подсвечена, вопрос и две кнопки под полями); edit — правка уже отмеченного подхода */
+   у подхода: строка подсвечена, вопрос и две кнопки под полями); edit — правка уже отмеченного подхода; f: 'aim' — повторы не
+   вписаны (aimAskRow), v — число, которое запишет «Записать», кнопки — «Записать» и «Вписать» */
 const kgAsk = {};
 function kgAskHtml(id, a) {
   return `<div class="lt-kq" role="group" aria-labelledby="lt-kq-${id}"><span class="lt-cft" id="lt-kq-${id}">${esc(a.text)}</span>`
-    + `<button type="button" class="lt-cfy" data-kgyes="${id}">${'Записать'}</button><button type="button" class="lt-cfn" data-kgfix="${id}">${'Исправить'}</button></div>`;
+    + `<button type="button" class="lt-cfy" data-kgyes="${id}">${'Записать'}</button><button type="button" class="lt-cfn" data-kgfix="${id}">${a.f === 'aim' ? 'Вписать' : 'Исправить'}</button></div>`;
 }
 function askKg(row, it, k, q, extra = {}) {
   const id = it.ex.id, box = row.closest('.c-log');
   dropKgAsk(id, box);
   if (setArm[id] !== undefined) { delete setArm[id]; box.querySelectorAll('.lt-r.lt-arm').forEach(r => { r.classList.remove('lt-arm'); const c = r.querySelector('.lt-cf'); if (c) c.remove(); }); }
-  kgAsk[id] = {k, text:q.text, side:extra.side || null, edit:!!extra.edit, f:q.f === 'reps' ? 'reps' : 'kg'};
+  kgAsk[id] = {k, text:q.text, side:extra.side || null, edit:!!extra.edit, f:q.f === 'reps' || q.f === 'aim' ? q.f : 'kg', ...(q.f === 'aim' ? {v:q.v} : {})};
   row.classList.add('lt-arm'); row.insertAdjacentHTML('beforeend', kgAskHtml(id, kgAsk[id]));
   row.querySelector('[data-kgfix]').focus();
 }
@@ -1093,7 +1094,7 @@ function dropKgAsk(id, box) {
 function kgAskField(box, a) {
   const row = box && box.querySelector(`.lt-r[data-k="${a.k}"]`); if (!row) return {row:null, inp:null};
   const f = rowFields(row, row.classList.contains('lt-lr') ? a.side || 'l' : null);
-  return {row, inp:a.f === 'reps' ? f.rIn : f.kgIn};
+  return {row, inp:a.f === 'reps' || a.f === 'aim' ? f.rIn : f.kgIn};
 }
 /* «Записать»: подход записывается с вписанным весом (правка отмеченного — правится) */
 function kgYes(id, box) {
@@ -1101,7 +1102,10 @@ function kgYes(id, box) {
   const {row, inp} = kgAskField(box, a);
   dropKgAsk(id, box); if (!row) return;
   if (a.edit) { if (inp) { editSet(inp, true); inp.focus(); } return; }
-  const tick = row.querySelector('[data-tick]'); tickSet(tick, true); tick.focus();
+  const tick = row.querySelector('[data-tick]');
+  /* повторы не вписаны: число — в пустые поля повторов строки, дальше — как ✓ (вопрос о весе ещё может быть) */
+  if (a.f === 'aim') { for (const side of row.classList.contains('lt-lr') ? ['l', 'r'] : [null]) { const f = rowFields(row, side); if (f.rIn && !f.rIn.value.trim()) f.rIn.value = a.v; } tickSet(tick); if (!kgAsk[id]) tick.focus(); return; }
+  tickSet(tick, true); tick.focus();
 }
 /* «Исправить» или Esc: вопрос закрывается, фокус — в поле веса, вписанное выделено */
 function kgFix(id, box) {
@@ -1388,9 +1392,9 @@ function renderJournal() {
   const tools = `<div class="j-tools">
       ${LOG.canExport ? `<button type="button" class="btn btn-2" id="exp-json">Полная копия</button><button type="button" class="btn btn-2" id="exp-csv">Журнал для Excel</button><button type="button" class="btn btn-2" id="exp-body">Замеры для Excel</button>` : ''}
       <button type="button" class="btn btn-2" data-file-pick="imp-file">Восстановить из копии</button><input type="file" id="imp-file" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true">
-      ${broken ? `<button type="button" class="btn btn-2" data-keep="broken">${'Испорченные данные'} (${broken})</button>` : ''}
-    </div>${restorePanelHtml()}<p class="p-hint" id="j-msg" role="status" tabindex="-1">${esc(LOG.msg || '')}</p>
-    <p class="p-hint">Полная копия — настройки, инвентарь, журнал и замеры одним файлом: перенесёт всё на другой телефон или вернёт после очистки браузера.</p>${privacyHtml()}${versionHtml()}`;
+      ${broken ? `<button type="button" class="btn btn-2" data-keep="broken">${'Испорченные данные'} (${broken})</button>` : ''}${typeof wipeButtonHtml === 'function' ? wipeButtonHtml() : ''}
+    </div>${restorePanelHtml()}${typeof wipePanelHtml === 'function' ? wipePanelHtml() : ''}<p class="p-hint" id="j-msg" role="status" tabindex="-1">${esc(LOG.msg || '')}</p>
+    <p class="p-hint">Полная копия — настройки, инвентарь, журнал и замеры одним файлом: перенесёт всё на другой телефон или вернёт после очистки браузера.</p>${privacyHtml()}${typeof legalHtml === 'function' ? legalHtml() : ''}${versionHtml()}`;
   LOG.msg = '';
   let html = `<header class="p-head j-head">
     <div class="p-sum">
@@ -1568,9 +1572,19 @@ function renderJournalKeep(focusSel) {
   const y = window.scrollY; renderJournal(); window.scrollTo(0, y);
   const f = focusSel && $(focusSel); if (f) f.focus();
 }
+/* День копии для карточки восстановления (4.127, Ксения Н3): по местному времени, как в имени файла. С 4.127 копия несёт его сама
+   (day — по часам устройства, где её сделали: в Нью-Йорке копия из Москвы — тоже «от 10 дек», как в имени файла); у копий
+   прежних версий — день момента exported по часам этого устройства (было — первые 10 знаков exported, то есть день по
+   Гринвичу: копия в 02:59 по Москве была «от 9 дек»). */
+function backupDay(obj) {
+  if (!obj || typeof obj !== 'object') return '';
+  if (typeof obj.day === 'string' && realDay(obj.day)) return obj.day;
+  const t = typeof obj.exported === 'string' ? Date.parse(obj.exported) : NaN;
+  return Number.isFinite(t) ? dayKey(new Date(t)) : '';
+}
 function restorePanelHtml() {
   const p = restorePending; if (!p) return '';
-  const L = p.log, made = typeof p.obj.exported === 'string' && realDay(p.obj.exported.slice(0, 10)) ? fmtDay(p.obj.exported.slice(0, 10), true) : '';
+  const L = p.log, made = backupDay(p.obj) ? fmtDay(backupDay(p.obj), true) : '';
   /* «планы и настройки» — когда из настроек копии есть что взять (4.119, Ксения 3: копия с одной незнакомой целью) */
   const inCopy = [L.added + L.joined + L.same ? `записей журнала — ${L.added + L.joined + L.same}` : '', p.body.added ? `замеров — ${p.body.added}` : '', p.heart ? `дней с пульсом — ${p.heart}` : '', p.settings && p.settings.present.length ? 'планы и настройки' : '',
     p.settings && Array.isArray(p.settings.s.health) && p.settings.s.health.length ? 'ответы «Здоровье»' : ''].filter(Boolean).join(', ');
@@ -1676,11 +1690,12 @@ function readSetInput(kgRaw, repsRaw, ex) {
   /* дистанция при фунтах вписана в ярдах — в журнал метрами (4.118) */
   return {kg:kg == null ? null : fromU(kg), reps:isLb() && isDist(ex) ? ydToM(reps) : Math.round(reps * 10) / 10};
 }
-/* значения полей строки (пустое — подсказка в поле, если в ней число; у диапазона «8–12» — нижняя граница, как и раньше:
-   ✓ без ввода записывает её); bad — поле с ошибкой, msg — что не так */
+/* значения полей строки: пустой вес — подсказка в поле, если в ней число; bad — поле с ошибкой, msg — что не так.
+   4.127 (решение владельца по вопросу 2 страницы 4.126 Б): пустые повторы подсказкой не записываются (было: у «8–12» ✓ молча
+   записывала 8) — пустое поле повторов — ошибка, а tickSet спрашивает, записать ли цель подхода (aimAskRow), как экран тренировки */
 function readFields({kgIn, rIn}, ex) {
   const ph = el => { const t = el && el.placeholder || '', m = t.match(/^\s*(\d+)\s*[–-]\s*\d+\s*$/); return m ? m[1] : /\d/.test(t) ? t : ''; };
-  const r = readSetInput(kgIn ? (kgIn.value !== '' ? kgIn.value : ph(kgIn)) : '', rIn.value !== '' ? rIn.value : ph(rIn), ex);
+  const r = readSetInput(kgIn ? (kgIn.value !== '' ? kgIn.value : ph(kgIn)) : '', rIn.value, ex);
   return r.bad ? {bad:r.bad === 'kg' ? kgIn : rIn, msg:r.msg} : r;
 }
 /* сообщение о неверном вводе — под полями подхода, поле отмечено для диктора (aria-invalid и описание); ввод в поле его убирает */
@@ -1694,6 +1709,27 @@ function rowErrClear(row) {
   if (!row) return;
   row.querySelectorAll('.lt-err, .lt-hint').forEach(p => p.remove());
   row.querySelectorAll('[aria-invalid]').forEach(i => { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
+}
+/* 4.127 (решение владельца 11.12.2026 по вопросу 2 страницы 4.126 Б): ✓ в таблице карточки с пустыми повторами — не запись
+   подсказки как сделанного, а тот же вопрос, что на экране тренировки с 4.126 (14-workout-mode.js: workoutAimAsk): «Повторы не
+   вписаны. Записать цель подхода — 10 повторов?» — цель подхода одним числом (workoutRepsAim: цель подсказки, пирамида или
+   задание своего плана); у диапазона без одной цели — число подхода выше в этой тренировке, если у подхода та же ступень
+   (carriedReps): «Записать 8 повторов, как в прошлом подходе?». «Записать» вписывает число в пустые поля повторов и отмечает
+   подход, «Вписать» (и Esc) — курсор в поле повторов. Предложить нечего (первый подход с «8–12», удержание, секунды, метры) —
+   ошибка «Укажите целое количество…», как раньше при неверном вводе. Вернёт true, если спросил */
+function aimOffer(it, k, side) {
+  if (!it || it.ex.kind) return null;
+  const sg = suggest(it), aim = typeof workoutRepsAim === 'function' ? workoutRepsAim(it, sg, k) : '';
+  if (/^\d+$/.test(aim)) return {v:aim, from:'aim'};
+  const today = todaySession(it.ex.id, false), tset = today ? hereSession(today, it).s : [], own = ownKgs(it, sg.prev ? sg.prev.s.filter(Boolean) : [], sg);
+  const cr = carriedReps(it, tset, k, side, own);
+  return cr != null && Number.isInteger(cr) && cr > 0 ? {v:String(cr), from:'carried'} : null;
+}
+function aimAskRow(row, it, k, side) {
+  const o = aimOffer(it, k, side); if (!o) return false;
+  const n = `${o.v} ${repsWord(o.v)}`;
+  askKg(row, it, k, {f:'aim', v:o.v, text:(o.from === 'aim' ? 'Повторы не вписаны. Записать цель подхода — {n}?' : 'Повторы не вписаны. Записать {n}, как в прошлом подходе?').replace('{n}', n)}, {side});
+  return true;
 }
 /* последний подход, отмеченный в карточке ({id, k, at}): «Продолжить тренировку» входит к следующему после него, отдых внизу
    плана продолжается на экране тренировки (4.122, 14-workout-mode.js: workoutFromPlan) */
@@ -1721,6 +1757,8 @@ function tickSet(btn, sure) {
     return;
   }
   const got = F.map(f => readFields(f, it.ex)), bad = got.find(g => g.bad);
+  /* повторы не вписаны (а вес в порядке) — вопрос «Записать цель подхода — 10 повторов?» (aimAskRow), как на экране тренировки */
+  if (bad && bad.bad && bad.bad.dataset.f === 'reps' && !bad.bad.value.trim() && aimAskRow(row, it, k, bad.bad.dataset.side || null)) { cleanToday(id); rowErrClear(row); return; }
   if (bad) {
     cleanToday(id);
     rowErr(row, bad.bad, bad.msg);
@@ -2016,7 +2054,12 @@ document.addEventListener('input', e => {
   if (!e.target.classList || !e.target.classList.contains('lt-in')) return;
   if (e.target.getAttribute('aria-invalid')) rowErrClear(e.target.closest('.lt-r')); /* исправляют — сообщение об ошибке уходит */
   if (e.target.dataset.f === 'kg') logKgInput(e.target);
-  else if (e.target.dataset.f === 'reps') carryKgBox(e.target.closest('.c-log')); /* повторы — подсказкой в подходы ниже */
+  else if (e.target.dataset.f === 'reps') {
+    /* повторы вписывают — вопрос «Повторы не вписаны…» в этой строке больше не нужен */
+    const box = e.target.closest('.c-log'), a = box && kgAsk[box.dataset.log], row = e.target.closest('.lt-r');
+    if (a && a.f === 'aim' && row && +row.dataset.k === a.k) dropKgAsk(box.dataset.log, box);
+    carryKgBox(box); /* повторы — подсказкой в подходы ниже */
+  }
 });
 document.addEventListener('keydown', e => {
   const box = e.key === 'Escape' && e.target.closest && e.target.closest('.c-log');

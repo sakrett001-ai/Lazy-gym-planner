@@ -312,7 +312,8 @@ const DEFAULTS = {goal:'mass', format:'classic', level:'mid', count:6, groups:['
   weekFrom:null /* понедельник первой недели цикла 'YYYY-MM-DD' — до 4.126 неделя цикла шла по календарю (теперь S.cyc) */,
   cyc:null /* 4.126: счёт недель цикла по сделанным неделям {from, w, at, brk} (11n-week-days.js: weekSync) */,
   dayPick:null /* 4.126: день программы выбран сегодня {d, p} — сам по журналу или руками (11n-week-days.js: weekLead) */,
-  groupsV:1 /* версия списка групп: 1 — с 4.109, есть группа «Приводящие» (cleanSettings) */};
+  groupsV:1 /* версия списка групп: 1 — с 4.109, есть группа «Приводящие» (cleanSettings) */,
+  healthV:1 /* версия отметок «Здоровье»: 1 — с 4.127, есть «Диабет» (cleanSettings: dmAsk) */};
 const STORE = 'podhod.settings.v1';
 /* Самый первый запуск: в этом браузере ещё нет ни настроек, ни журнала, ни начатой тренировки, ни отметки «план показан»
    (11f-fold.js). Тогда вместо параметров — короткий мастер из нескольких вопросов (11k-first-run.js). Проверяется до того,
@@ -331,7 +332,7 @@ const SETTINGS_LABEL = {goal:'цель', format:'формат', level:'уров�
   seed:'вариант подбора', mode:'что собрать', days:'тренировок в неделю', split:'сплит', week:'неделя цикла', day:'день недели',
   view:'раздел', atlasM:'мышца в атласе', focus:'акцент', fav:'избранное', customs:'свои планы', custom:'открытый свой план',
   gen:'параметры обычных планов', author:'имя автора планов', fold:'свёрнутые блоки', protect:'«Беречь суставы»', cpLast:'последний свой план',
-  lr:'«Левая и правая отдельно»', units:'единицы веса', dur:'время на тренировку', weekFrom:'начало цикла', cyc:'начало цикла', dayPick:'день недели', groupsV:'мышцы', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
+  lr:'«Левая и правая отдельно»', units:'единицы веса', dur:'время на тренировку', weekFrom:'начало цикла', cyc:'начало цикла', dayPick:'день недели', groupsV:'мышцы', healthV:'«Здоровье»', dmAsk:'подсказка об отметке «Диабет»', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
   swaps:'замены упражнений', logPick:'тренировка по журналу', health:'«Здоровье»', pain:'упражнения с пометкой «больно»', medOk:'«Врач разрешил тренировки»'};
 /* «Бережно» — без статодинамики (решение владельца 18.11.2026 по вопросу 3 ревью 4.109), а с 4.113 — и при отметке
    «Повышенное давление или болезни сердца» или «Боль в груди» при любой цели (Михаил Аркадьевич 2: с целью «Сила» человеку
@@ -374,6 +375,8 @@ function gentleNoStatic(s = S) {
    такие коды — просто неизвестные (как любой чужой код); остальные словари — 11g-gentle.js (PROTECT_BY), 11j-duration.js
    (DURATIONS). Проверка — tools/data-4118.test.js */
 for (const t of [MUSCLE_NAMES, GOALS, FORMATS, LEVELS, MODES, SPLITS, EXI, EQN, GN]) Object.setPrototypeOf(t, null);
+/* подпись отметок «Здоровье» для dmAsk: известные коды (KEEP_MARKS, 00a-keep.js — список совпадает с HEALTH), по алфавиту */
+function healthSig(list) { return Array.isArray(list) ? [...new Set(list.filter(x => KEEP_MARKS.health.includes(x)))].sort().join(',') : ''; }
 function cleanSettings(raw) {
   const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? {...raw} : {}, bad = new Set();
   /* ключ «__proto__» из JSON — своё поле объекта; Object.assign ниже сделал бы его прототипом настроек */
@@ -399,6 +402,16 @@ function cleanSettings(raw) {
     if (Array.isArray(s.groups) && s.groups.includes('quads') && !s.groups.includes('adductors'))
       s.groups = s.groups.concat('adductors').sort((a, b) => GROUPS.findIndex(x => x.id === a) - GROUPS.findIndex(x => x.id === b));
     s.groupsV = 1;
+  }
+  /* 4.127 (решение координатора перед слиянием): до 4.127 строки о низком сахаре видел каждый с отметкой «Лекарства»; теперь
+     они — при «Диабете». Чтобы у человека на инсулине с одной отметкой «Лекарства» они не пропали молча, в настройках прежней
+     версии (без healthV) с «Лекарствами» и без «Диабета» запоминается подсказка dmAsk — отметки «Здоровье» в этот момент
+     (их подпись, как у medOk). Строка в плашке — пока отметки те же (11l-health.js: dmAskOn); новые настройки и записанные
+     4.127 — без неё (healthV из DEFAULTS) */
+  fix('healthV', int(0, 99)); fix('dmAsk', v => typeof v === 'string' && v.length <= 200);
+  if (!(s.healthV >= 1)) {
+    if (Array.isArray(s.health) && s.health.includes('meds') && !s.health.includes('diabetes') && s.dmAsk === undefined) s.dmAsk = healthSig(s.health);
+    s.healthV = 1;
   }
   fix('fav', Array.isArray); fix('customs', Array.isArray); fix('custom', strOrNull(40)); fix('gen', v => v === null || obj(v));
   fix('author', v => typeof v === 'string'); fix('fold', v => v === null || obj(v)); fix('protect', v => Array.isArray(v) && v.every(x => typeof x === 'string'));
@@ -453,18 +466,33 @@ function loadSettings() {
   const raw = Keep.get(STORE);
   settingsBase = raw;
   if (raw == null) return Object.assign({}, DEFAULTS);
-  let o = null, cut = false;
-  try { o = JSON.parse(raw); } catch (e) { const r = repairJson(raw); if (r) { o = r.value; cut = true; } }
+  let o = null, cut = null;
+  try { o = JSON.parse(raw); } catch (e) { const r = repairJson(raw, KEEP_SETTINGS_DEPTH); if (r) { o = r.value; cut = r; } }
   const {s, bad} = cleanSettings(o);
   if (cut || bad.length) {
     /* исходное — в отложенные, до того как на его место запишется исправленное (aside — отложено в хранилище; raw — что
        лежит в памяти браузера: «Понятно» заменит его исправленным, 18a-data-keep.js: keepSettingsFix) */
     const aside = Keep.quarantine(STORE, raw, cut ? 'settings: cut' : 'settings: ' + bad.join(','));
     /* whole — это не настройки вовсе: пусто, не читается, массив или число (4.118, Ксения 8: у массива «[1,2,3]» список полей
-       был пуст — «заменена обычными: .») */
-    Keep.note('settings', {fields:cut && !bad.length ? ['прочие настройки'] : bad.filter(k => k !== '*'), whole:!o || typeof o !== 'object' || Array.isArray(o), empty:!raw.trim(), aside, raw});
+       был пуст — «заменена обычными: .»). lost — что не прочиталось из обрезанных (settingsLost; 4.127, Ксения Н1: было
+       «заменена обычными: прочие настройки», а сброшены «Беречь суставы», «Здоровье» и места) */
+    const whole = !o || typeof o !== 'object' || Array.isArray(o);
+    Keep.note('settings', {fields:bad.filter(k => k !== '*'), lost:cut && !whole ? settingsLost(o, cut.open) : null, whole, empty:!raw.trim(), aside, raw});
   }
   return s;
+}
+/* Обрезанные настройки (4.127, Ксения Н1): что из них не прочиталось. Поля в записи идут всегда в одном порядке — сначала
+   DEFAULTS, потом то, что дописывают ensurePlaces, ensureHealth, ensurePain и замены (S.swaps) при каждом запуске; обрезана
+   запись с конца. Значит, поле, которое пишется всегда, а в уцелевшем его нет, — потеряно с обрезанным концом (missing);
+   обрезка внутри значения последнего уцелевшего поля (open — «{[», repairJson) — оно прочитано не целиком (part: места до
+   обрыва, свои планы до обрыва). Поля, которые пишутся не всегда («Врач разрешил тренировки», «Вы пропустили вопросы»), не
+   называем: были ли они, не узнать. Поле DEFAULTS, которого нет, но оно стоит в DEFAULTS раньше последнего уцелевшего, —
+   не потеряно, а не было в записи вовсе: её сделала прежняя версия, где его ещё не было (cyc, dayPick — с 4.126). */
+const SETTINGS_ALWAYS = () => Object.keys(DEFAULTS).concat('places', 'place', 'placesV', 'health', 'pain', 'swaps');
+function settingsLost(o, open) {
+  const keys = Object.keys(o), last = keys[keys.length - 1], D = Object.keys(DEFAULTS), at = D.indexOf(last);
+  const after = k => !D.includes(k) || (at >= 0 && D.indexOf(k) > at);
+  return {missing:SETTINGS_ALWAYS().filter(k => !Object.prototype.hasOwnProperty.call(o, k) && after(k)), part:typeof open === 'string' && open.length > 1 && last ? last : null};
 }
 /* запись поверх того, что в хранилище сейчас: поля, изменённые здесь, — отсюда, остальные — из хранилища (settingsMerge) */
 function saveSettings() {
@@ -2484,6 +2512,7 @@ function headButtons() {
         ${S.mode === 'custom' ? '' : `<button type="button" class="btn btn-2" id="reroll">${ICON.dice}<span>Другой вариант</span></button>`}
         <button type="button" class="btn btn-2" id="plan-share">${ICON.share}<span>${'Поделиться планом'}</span></button>
       </div>${typeof workoutEndPlanHtml === 'function' ? workoutEndPlanHtml(w) : ''}
+      ${typeof planLaterHtml === 'function' ? planLaterHtml() /* 4.127: план по ссылке не добавлен (11m-plan-link.js) */ : ''}
       <p class="p-hint" id="copy-msg" role="status"></p>
       <div class="plan-qr" id="plan-qr" hidden></div>
       ${w.own ? `<p class="p-hint wk-own">${'Тренировка идёт по списку, с которого её начали.'}</p>` : ''}
@@ -2493,7 +2522,7 @@ function headButtons() {
 /* что сделать с планом целиком — под карточками (в своём плане — сразу под ними, выше «Добавить упражнение»: Руслан 8, Кира 5) */
 function tailButtons() {
   return `<div class="p-btns p-tail">
-        ${S.mode === 'program' ? `<button type="button" class="btn btn-2" id="ics-open">${ICON.cal}<span>В календарь</span></button>` : ''}
+        ${S.mode === 'program' || (typeof icsOn === 'function' && icsOn()) /* 4.127: и программа по ссылке (16-ics.js) */ ? `<button type="button" class="btn btn-2" id="ics-open">${ICON.cal}<span>В календарь</span></button>` : ''}
         ${S.mode === 'custom' ? `<button type="button" class="btn btn-2" id="plan-export">${ICON.save}<span>Выгрузить</span></button>`
           : `<button type="button" class="btn btn-2" id="save-plan">${ICON.save}<span>${S.mode === 'program' ? 'Сохранить неделю' : 'Сохранить как свой план'}</span></button>`}
       </div>

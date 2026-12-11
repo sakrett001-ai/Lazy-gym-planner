@@ -118,11 +118,12 @@ test('головокружения и обмороки: без зашагива�
 /* ---------- 2. три строки о лекарствах ---------- */
 test('лекарства: сахар — инсулин и таблетки, усиливающие выделение инсулина; вода — «если врач не ограничил питьё»; вода и заминка — и при одном «давлении»', () => {
   const T = {
-    ru:{sugar:'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в ближайшие часы после него: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.',
+    /* 4.127 (вопрос 3 ревью, решение координатора): «в следующие часы, даже ночью» — Colberg 2016: 6−15 ч, до 48 ч, ночью */
+    ru:{sugar:'Если вы принимаете инсулин или таблетки, которые усиливают выделение инсулина, сахар может упасть во время занятия и в следующие часы, даже ночью: держите под рукой быстрые углеводы (сок, сахар, глюкозу в таблетках). Спросите врача, относятся ли ваши таблетки к таким и нужно ли менять дозу или еду в дни тренировок.',
       /* 4.122: строка о воде снова полная (решение по ревью 4.119): плашка короче за счёт «Подробнее» (11l-health.js) */
       heat:'Мочегонные и бета-блокаторы мешают телу охлаждаться: в жару и духоту занимайтесь легче и короче, пейте воду до, во время и после занятия; если питьё ограничено — спросите врача, сколько пить в дни тренировок и в жару.',
       bp:'Лекарства от давления: заканчивайте занятие постепенно — несколько минут спокойного шага.'},
-    en:{sugar:'If you take insulin or pills that make your body release more insulin, your blood sugar can drop during a workout and for hours afterward: keep fast-acting carbs on hand (juice, sugar, glucose tablets). Ask your doctor whether your pills are one of these and whether to adjust your dose or meals on training days.',
+    en:{sugar:'If you take insulin or pills that make your body release more insulin, your blood sugar can drop during a workout and for hours afterward, even overnight: keep fast-acting carbs on hand (juice, sugar, glucose tablets). Ask your doctor whether your pills are one of these and whether to adjust your dose or meals on training days.',
       heat:'Diuretics and beta-blockers make it harder for your body to cool down: go lighter and shorter when it’s hot or humid, and drink water before, during and after your workout; if your fluids are limited, ask your doctor how much to drink on training days and in hot weather.',
       bp:'Blood pressure medication: end your workout gradually — finish with a few minutes of easy walking.'}
   };
@@ -130,12 +131,13 @@ test('лекарства: сахар — инсулин и таблетки, у�
     const a = loadApp({lang}), t = T[lang];
     const box = h => a.get(`(() => { S.health = ${JSON.stringify(h)}; ensureHealth(S); return healthHtml(); })()`).replace(/&#39;|&rsquo;/g, '’');
     const n = (s, w) => s.split(w).length - 1;
-    /* «Лекарства» — все три строки */
-    const meds = box(['meds']); for (const k of ['sugar', 'heat', 'bp']) assert.equal(n(meds, t[k]), 1, `${lang} meds ${k}`);
+    /* «Лекарства» — вода и заминка; строка о сахаре с 4.127 — только при отметке «Диабет» (решение владельца 11.12.2026) */
+    const meds = box(['meds']); for (const k of ['heat', 'bp']) assert.equal(n(meds, t[k]), 1, `${lang} meds ${k}`); assert.equal(n(meds, t.sugar), 0, `${lang} meds sugar`);
+    const dm = box(['diabetes']); assert.equal(n(dm, t.sugar), 1, `${lang} diabetes sugar`); for (const k of ['heat', 'bp']) assert.equal(n(dm, t[k]), 0, `${lang} diabetes ${k}`);
     /* одно «давление» — вода и заминка, без сахара (решение владельца, вопрос 3) */
     const heart = box(['heart']); assert.equal(n(heart, t.heat), 1); assert.equal(n(heart, t.bp), 1); assert.equal(n(heart, t.sugar), 0, lang);
     /* обе отметки — каждая строка один раз */
-    const both = box(['heart', 'meds']); for (const k of ['sugar', 'heat', 'bp']) assert.equal(n(both, t[k]), 1, `${lang} both ${k}`);
+    const both = box(['heart', 'meds', 'diabetes']); for (const k of ['sugar', 'heat', 'bp']) assert.equal(n(both, t[k]), 1, `${lang} both ${k}`);
     /* без этих отметок — нет */
     for (const h of [['chronic'], ['pregnant', 'surgery'], ['chest'], ['dizzy']]) { const s = box(h); for (const k of ['sugar', 'heat', 'bp']) assert.equal(n(s, t[k]), 0, `${lang} ${h} ${k}`); }
     /* прежние формулировки ушли */

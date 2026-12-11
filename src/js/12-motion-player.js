@@ -631,25 +631,39 @@ function loadSplit(load) {
   if (!post || !load.endsWith(tail) || i < 0) return {rule:load, pct:''};
   return {rule:load.slice(0, i), pct:load.slice(i + 2 + pre.length, load.length - tail.length)};
 }
+/* 4.127 (Кира, прошлое замечание 2): у упражнений без веса нагрузка карточки — «вариант полегче или посложнее: оставляйте силы
+   ещё на 4 повтора», у ленты — «натяжение ленты: …», у гравитрона — «противовес: …» (prescribe, 11-planner.js). В тексте плана
+   это давало «Нагрузка в подходе: вариант полегче или посложнее: …» семь раз и два двоеточия подряд. В тексте теперь правило —
+   без приставки: у упражнений без веса оно такое же, как общее над списком, и своей строки нет; у ленты и противовеса своя
+   строка начинается с того, что подбирать: «Натяжение ленты: оставляйте силы ещё на 4 повтора». Карточка — как была */
+const LOAD_HOW = [['натяжение ленты: ', 'Натяжение ленты'], ['противовес: ', 'Противовес'], ['вариант полегче или посложнее: ', '']];
+function loadHow(load) {
+  const s = String(load || ''), h = LOAD_HOW.find(([p]) => s.startsWith(p));
+  return h ? {label:h[1], load:s.slice(h[0].length)} : {label:'', load:s};
+}
+/* правило нагрузки для текста: без приставки и без процента */
+const loadRule = load => loadSplit(loadHow(load).load).rule;
 /* общее правило нагрузки планов (самое частое) — для строки над списком */
 function loadCommon(plans) {
   const n = new Map();
-  for (const p of plans) for (const it of (p && p.items) || []) if (it.rx.load) { const r = loadSplit(it.rx.load).rule; n.set(r, (n.get(r) || 0) + 1); }
+  for (const p of plans) for (const it of (p && p.items) || []) if (it.rx.load) { const r = loadRule(it.rx.load); n.set(r, (n.get(r) || 0) + 1); }
   let best = null, k = 0; for (const [r, c] of n) if (c > k) { best = r; k = c; }
   return best;
 }
 /* строка над списком: правило и, если у упражнений есть проценты, — что значат скобки */
 function loadLine(common, plans) {
   if (!common) return [];
-  const pct = plans.some(p => ((p && p.items) || []).some(it => it.rx.load && loadSplit(it.rx.load).rule === common && loadSplit(it.rx.load).pct));
+  const pct = plans.some(p => ((p && p.items) || []).some(it => it.rx.load && loadRule(it.rx.load) === common && loadSplit(loadHow(it.rx.load).load).pct));
   return [`${'Нагрузка в подходе'}: ${common}` + (pct ? '; ' + 'в скобках у упражнения — {what}'.replace('{what}', pctText('%')) : '')];
 }
 /* 4.121 (Игорь 15): упражнение суперсета без пары — без заголовка (было: строка «A:» над «A. Приседания…» — пустой заголовок, а
    отдыха в тексте не было вовсе); отдых — в его строке, как в классике */
 function blocksText(p, common = null) {
-  /* нагрузка упражнения: с общим правилом — процент в скобках в конце его строки; со своим — строкой под ним */
-  const own = r => r.load && (!common || loadSplit(r.load).rule !== common);
-  const tailPct = r => !r.load || own(r) ? '' : (s => s ? ` (${s})` : '')(loadSplit(r.load).pct);
+  /* нагрузка упражнения: с общим правилом — процент в скобках в конце его строки; со своим — строкой под ним. Лента и противовес —
+     своей строкой всегда: в ней сказано, что подбирать (loadHow) */
+  const own = r => r.load && (!!loadHow(r.load).label || !common || loadRule(r.load) !== common);
+  const tailPct = r => !r.load || own(r) ? '' : (s => s ? ` (${s})` : '')(loadSplit(loadHow(r.load).load).pct);
+  const ownLine = r => { const h = loadHow(r.load); return `   ${h.label || 'Нагрузка в подходе'}: ${h.load}`; };
   const lines = [];
   for (const b of p.blocks) {
     if (b.kind === 'pair' && b.items.length > 1) lines.push(`Суперсет ${b.letter}: ${b.sets} ${plural(b.sets, 'круг', 'круга', 'кругов')}, отдых ${fmtRest(b.rest)} после пары`);
@@ -657,13 +671,13 @@ function blocksText(p, common = null) {
     for (const it of b.items) {
       const r = it.rx;
       const side = r.uni ? ' на сторону' : '';
-      if (r.static) { const kgS = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : ''; lines.push(`${it.label}. ${it.name} — ${r.series} × 3 × ${r.reps}${r.unit ? ' ' + r.unit : ''}${side}, ${tempoWords(r.tempo)}, без расслабления, отдых ${fmtRest(r.rest)}${r.series > 1 ? `, между сериями ${fmtRest(r.seriesRest)}` : ''}${kgS}${tailPct(r)}`); if (own(r)) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`); if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`); continue; }
+      if (r.static) { const kgS = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : ''; lines.push(`${it.label}. ${it.name} — ${r.series} × 3 × ${r.reps}${r.unit ? ' ' + r.unit : ''}${side}, ${tempoWords(r.tempo)}, без расслабления, отдых ${fmtRest(r.rest)}${r.series > 1 ? `, между сериями ${fmtRest(r.seriesRest)}` : ''}${kgS}${tailPct(r)}`); if (own(r)) lines.push(ownLine(r)); if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`); continue; }
       const kg = r.kgPlan && loadType(it.ex) !== 'none' ? `, ${withW(planKgText(planKgsHere(it)))}` : '';
       /* темп, заданный в своём плане (Марина 7: в тексте не было темпа) — словами, как в карточке */
       const tempo = r.tempoOwn && r.tempo ? `, ${'темп'}: ${tempoWords(r.tempo)}` : '';
       lines.push((r.circ ? `${it.label}. ${it.name} — ${typeof distDose === 'function' ? distDose(r.reps) : r.reps}${r.unit ? ' ' + r.unit : ''}${side}${kg}${tempo}` : `${it.label}. ${it.name} — ${r.sets} × ${typeof distDose === 'function' ? distDose(repsShown(r.reps)) : repsShown(r.reps)}${r.unit ? ' ' + r.unit : ''}${side}${kg}${b.kind === 'list' || (b.kind === 'pair' && b.items.length === 1) ? `, отдых ${fmtRest(b.kind === 'pair' ? b.rest : r.rest)}` : ''}${tempo}`) + tailPct(r));
       /* нагрузка — как в карточке: запас повторов и процент (Игорь 25: в тексте для клиента её не было); 4.122 — общая над списком */
-      if (own(r)) lines.push(`   ${'Нагрузка в подходе'}: ${r.load}`);
+      if (own(r)) lines.push(ownLine(r));
       if (r.coachNote) lines.push(`   Заметка: ${r.coachNote.replace(/\n+/g, ' ')}`);
     }
   }

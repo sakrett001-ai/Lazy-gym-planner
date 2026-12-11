@@ -37,7 +37,8 @@ test('признаки: ролик под руками, вис, снаряд н�
   assert.deepEqual(m.json('EX.filter(e => stressFallCatch(e)).map(e => e.id).sort()'), ['burpee', 'nordic']);
 });
 
-const PREG_BAN = ['rollout', 'legraise', 'hangknee', 'hipthrust'];
+/* 4.127 (решение владельца 11.12.2026): при беременности — весь вис (подтягивания, вис), не только подъём ног в висе */
+const PREG_BAN = ['rollout', 'legraise', 'hangknee', 'hipthrust', 'pullup', 'chinup', 'hang'];
 test('беременность: ни ролика, ни подъёма ног и коленей в висе, ни ягодичного моста со штангой — при любой цели, после «Врач разрешил», в «Другом варианте», «Заменить», программе и своём плане; без отметки — есть', () => {
   const m = model(), seen = new Set();
   for (const [place, home] of [['home', null], ['home', ['db', 'bb', 'band', 'abwheel', 'bench', 'pullup']], ['gym', null]])
@@ -53,7 +54,8 @@ test('беременность: ни ролика, ни подъёма ног и
       setup(m, {place, home, goal, format, seed});
       for (let k = 0; k < 3; k++) { for (const id of planIds(m).concat(swapIds(m))) seen.add(id); m.get('rerollPlan()'); }
     }
-  assert.deepEqual(PREG_BAN.filter(id => !seen.has(id)), [], 'без отметки все четыре подбираются или предлагаются заменой');
+  /* без отметки — подбираются (вис здесь не на что: мышц спины в этих планах нет; вис без отметок — tools/data-4127a.test.js) */
+  assert.deepEqual(PREG_BAN.filter(id => !['pullup', 'chinup', 'hang'].includes(id) && !seen.has(id)), [], 'без отметки все подбираются или предлагаются заменой');
   /* программа на неделю — все дни */
   for (const goal of ['strength', 'mass']) {
     setup(m, {place:'gym', goal, mode:'program', health:['pregnant'], groups:['chest', 'back', 'shoulders', 'quads', 'adductors', 'hams', 'glutes', 'abs']});
@@ -64,11 +66,11 @@ test('беременность: ни ролика, ни подъёма ног и
   m.get(`S.customs = [{id:'c1', name:'Тренер', items:[{id:'rollout'}, {id:'legraise'}, {id:'hipthrust'}, {id:'goblet'}]}]; S.custom = 'c1'; ensureCustoms(S);`);
   assert.deepEqual(planIds(m).filter(id => PREG_BAN.includes(id)), []);
   assert.equal(m.get('unfitWhy(EXI.rollout)'), 'беременность: можно упасть вперёд');
-  assert.equal(m.get('unfitWhy(EXI.legraise)'), 'беременность: вис с подъёмом ног');
-  assert.equal(m.get('unfitWhy(EXI.hangknee)'), 'беременность: вис с подъёмом ног');
+  for (const id of ['legraise', 'hangknee', 'pullup', 'chinup', 'hang']) assert.equal(m.get(`unfitWhy(EXI.${id})`), 'беременность: вис на перекладине', id);
   assert.equal(m.get('unfitWhy(EXI.hipthrust)'), 'беременность: снаряд лежит на животе');
-  /* замены остаются: мостики, подъём ног лёжа, «мёртвый жук»; подтягивания и вис без подъёма ног — как раньше (вопрос владельцу) */
-  assert.equal(m.get('healthOk(EXI.bridge) && healthOk(EXI.bandbridge) && healthOk(EXI.lyinglegraise) && healthOk(EXI.deadbug) && healthOk(EXI.pullup) && healthOk(EXI.hang)'), true);
+  /* замены остаются: мостики, подъём ног лёжа, «мёртвый жук»; австралийские подтягивания — не вис (4.127: подтягивания и вис —
+     не подбираются, решение владельца 11.12.2026) */
+  assert.equal(m.get('healthOk(EXI.bridge) && healthOk(EXI.bandbridge) && healthOk(EXI.lyinglegraise) && healthOk(EXI.deadbug) && healthOk(EXI.invrow) && healthOk(EXI.latpull)'), true);
 });
 
 test('головокружения и обмороки: ролика нет при любой цели после «Врач осмотрел и разрешил»; правила беременности сюда не переносятся', () => {
@@ -86,7 +88,9 @@ test('головокружения и обмороки: ролика нет пр
   assert(seen.has('rollout'), 'без отметки ролик подбирается');
   setup(m, {health:['dizzy']});
   assert.equal(m.get('unfitWhy(EXI.rollout)'), 'головокружения: можно упасть вперёд');
-  assert.equal(m.get('healthOk(EXI.hipthrust) && healthOk(EXI.legraise)'), true);
+  /* 4.127: вис — и при головокружениях (решение владельца 11.12.2026); снаряд на животе — только беременность */
+  assert.equal(m.get('healthOk(EXI.hipthrust) && healthOk(EXI.invrow)'), true);
+  for (const id of ['legraise', 'hangknee', 'pullup', 'chinup', 'hang']) assert.equal(m.get(`unfitWhy(EXI.${id})`), 'головокружения: вис на перекладине', id);
 });
 
 test('беременность: плашка называет и вис с подъёмом ног, и мост со штангой (ru, en без кириллицы); прежняя строка — слово в слово', () => {
@@ -94,7 +98,8 @@ test('беременность: плашка называет и вис с по�
     const a = loadApp({lang});
     const box = a.get(`(() => { S.health = ['pregnant']; ensureHealth(S); return healthHtml(); })()`);
     assert(box.includes(a.get('PREG_OUT')) && box.includes(a.get('PREG_OUT2')), lang);
-    if (lang === 'ru') assert.equal(a.get('PREG_OUT2'), 'Подъём ног или коленей в висе и ягодичный мост со штангой тоже не подбираются: с перекладины можно сорваться, а гриф лежит на животе.');
+    /* 4.127: вис — весь (подтягивания, подъём ног и коленей в висе) */
+    if (lang === 'ru') assert.equal(a.get('PREG_OUT2'), 'Вис на перекладине (подтягивания, подъём ног и коленей в висе) и ягодичный мост со штангой тоже не подбираются: с перекладины можно сорваться, а гриф лежит на животе.');
     else assert.doesNotMatch(plain(box), /[А-Яа-яЁё]/);
   }
 });
@@ -211,19 +216,21 @@ test('давление: в какой день без тяжёлых нагру�
     assert(heart.more.includes(BP_DAY) && !heart.keep.includes(BP_DAY) && !box(['meds']).all.includes(BP_DAY), lang + ': строка о давлении — при отметке «давление», в «Подробнее»');
     assert.match(heart.more, lang === 'ru' ? /<summary>Подробнее: дыхание, пульс, лекарства, давление, возраст<\/summary>/ : /<summary>Details: [a-z ,]*blood pressure[a-z ,]*<\/summary>/, lang + ': тема на кнопке');
     const li = `<li class="hb-stop-li">${HYPO}</li>`;
-    for (const [h, ok] of [[['meds'], false], [['heart', 'meds'], false], [['heart', 'meds', 'dizzy'], true]]) {
+    /* 4.127 (решение владельца 11.12.2026): строки о сахаре — при отметке «Диабет», а не при «Лекарствах» */
+    for (const [h, ok] of [[['diabetes'], false], [['heart', 'meds', 'diabetes'], false], [['heart', 'diabetes', 'dizzy'], true]]) {
       const b = box(h, ok);
       assert(b.keep.includes(li) && !b.more.includes(HYPO), `${lang} ${h}${ok ? ' (врач разрешил)' : ''}: сахар — на виду, с чертой`);
       assert.equal((b.all.match(/<p class="hb-stop">([^<]*)<\/p>/) || [])[1].replace(/&#39;|&rsquo;/g, '’'), STOP, lang + ': абзац стоп-сигналов прежний');
     }
     /* до осмотра врача (обмороки, боль в груди) занятий нет — строка в «Подробнее», ничего не потеряно */
-    const hold = box(['heart', 'meds', 'dizzy']);
+    const hold = box(['heart', 'diabetes', 'dizzy']);
     assert(!hold.keep.includes(HYPO) && hold.more.includes(HYPO), lang + ': до осмотра врача — в «Подробнее»');
-    assert(!box(['heart']).all.includes(HYPO), lang + ': без «Лекарств» — нет');
+    assert(!box(['heart']).all.includes(HYPO), lang + ': без «Диабета» — нет');
+    assert(!box(['meds']).all.includes(HYPO) && !box(['heart', 'meds', 'chronic']).all.includes(HYPO), lang + ': с «Лекарствами» без «Диабета» — нет (4.127)');
     if (lang === 'ru') {
       assert.match(BP_DAY, /выше 160/); assert.match(BP_DAY, /не рекомендуются, пока врач не подберёт лечение/);
       for (const w of ['Проверьте сахар до занятия', 'Низкий сахар', 'дрожь', 'пот', 'сердцебиение', 'голод', 'спутанность', 'остановитесь', 'быстрые углеводы']) assert(HYPO.includes(w), w);
-    } else for (const h of [['heart', 'meds'], ['heart', 'meds', 'dizzy']]) assert.doesNotMatch(plain(box(h).all), /[А-Яа-яЁё]/);
+    } else for (const h of [['heart', 'meds', 'diabetes'], ['heart', 'diabetes', 'dizzy']]) assert.doesNotMatch(plain(box(h).all), /[А-Яа-яЁё]/);
   }
 });
 

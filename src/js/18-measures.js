@@ -249,18 +249,32 @@ bodyLoad();
    Подход в журнале — [кг, повторы], [кг, повторы, отдых, с] или [кг, повторы, отдых | null, {l, r}] (Л/П, 13a-sets.js):
    отдых и стороны необязательны, неверные отбрасываются, подход остаётся. Снаряд записи (eq) — только допустимый
    для упражнения. В копию уходят и записи упражнений, которых нет в этой версии (LOG.foreign). */
+/* day — день копии по часам этого устройства, как в имени файла (4.127, Ксения Н3: копия в 02:59 по Москве 10 дек — файл
+   …-2026-12-10.json, а карточка восстановления писала «от 9 дек»: день брался из exported, а это время по Гринвичу) */
 function backupObject() {
-  return {app:'podhod', v:2, exported:new Date().toISOString(), version:window.PODHOD_VERSION || '',
+  return {app:'podhod', v:2, exported:new Date().toISOString(), day:todayKey(), version:window.PODHOD_VERSION || '',
     settings:{...S}, gear:gearObject(), autoreg:{dismissed:AR.dismissed, light:AR.light}, ics:{...ICS}, motion:{...motionPrefs},
     log:logStoreObject(), body:BODY.rows, heart:heartBackup()};
 }
 /* Чтение файла копии (Ксения 10): пустой; обрезанный или повреждённый — так и сказать и спасти уцелевшее (repairJson); файл плана;
    чужой файл. Вернёт {obj, cut} или {error} */
+/* Своя таблица для Excel (4.127, Ксения Н7): «Журнал для Excel» (lazy-gym-log-….csv) и «Замеры для Excel» (lazy-gym-body-….csv),
+   выбранные в «Восстановить из копии», получали «файл не читается» — человек думал, что файл испорчен. Узнаём их по первой
+   строке: заголовки столбцов (csvText, 13-log.js; bodyCsv) на любом из двух языков, разделитель — «;» или «,». 'log' | 'body' | '' */
+function ownCsvKind(text) {
+  const head = String(text || '').replace(/^﻿/, '').split(/\r?\n/, 1)[0].trim();
+  if (/^(Дата|Date)[;,](Упражнение|Exercise)[;,]/.test(head)) return 'log';
+  if (/^(Дата|Date)[;,]"?(Вес|Weight), /.test(head)) return 'body';
+  return '';
+}
 function readBackupText(text) {
   if (typeof text !== 'string' || !text.trim()) return {error:'Файл пустой.'};
   let obj = null, cut = false;
   try { obj = JSON.parse(text); }
   catch (e) {
+    const csv = ownCsvKind(text);
+    if (csv) return {error:csv === 'log' ? 'Это выгрузка журнала для Excel — из неё журнал не восстановить, нужна «Полная копия» (файл lazy-gym-backup-….json). Её сохраняют в «Журнале»: «Полная копия».'
+      : 'Это выгрузка замеров для Excel — из неё замеры не восстановить, нужна «Полная копия» (файл lazy-gym-backup-….json). Её сохраняют в «Журнале»: «Полная копия».'};
     if (!/"app"\s*:\s*"podhod"/.test(text.slice(0, 4000))) return {error:'Это не резервная копия Lazy Gym Planner: файл не читается. Выберите файл lazy-gym-backup-….json.'};
     const r = repairJson(text);
     if (!r || !r.value || r.value.app !== 'podhod' || !(r.value.log || r.value.body || r.value.settings || r.value.raw || r.value.broken)) return {error:'Файл копии повреждён или обрезан (например, при пересылке) — прочитать из него ничего не получается. Сделайте копию заново на том устройстве, где она сделана.'};
@@ -446,6 +460,9 @@ function restoreBackup(obj, opts = {}) {
       for (const k of [...Object.keys(DEFAULTS), 'places', 'place', 'placesV', 'adapt', 'swaps']) if (k in obj.settings && k !== 'view' && k !== 'logPick' && !sp.bad.includes(k)) ok[k] = sp.s[k];
       if ('lr' in ok) ok.lr = cleanLr(ok.lr);
       if ('dur' in ok && !DURATIONS[ok.dur]) ok.dur = null;
+      /* 4.127: восстановление с первого экрана закрывает вопросы как «Пропустить» — настройки копии и есть ответы человека:
+         строка «Вы пропустили вопросы» — только если она была и в копии */
+      if (Object.keys(ok).length) { if (obj.settings.frSkipped === true) S.frSkipped = true; else delete S.frSkipped; }
       Object.assign(S, ok); ensurePlaces(S); ensureCustoms(S); if (gentleNoStatic() || sp.s.fmtNote) { S.fmtNote = true; fmtNoteFresh = true; } /* «Бережно» без статодинамики — сказано под планом */ ensureFold(S); ensureProtect(S); /* имена по умолчанию — на языке страницы */
       swaps = S.swaps && typeof S.swaps === 'object' && !Array.isArray(S.swaps) ? S.swaps : (S.swaps = {});
       /* взять из настроек копии нечего (всё испорченное или непонятное этой версии) — так и не говорим «из копии» (Ксения 3) */
@@ -459,6 +476,10 @@ function restoreBackup(obj, opts = {}) {
   if (marks) {
     S.protect = marks.protect.slice(); S.health = marks.health.slice(); S.pain = marks.pain;
     ensureProtect(S); ensureHealth(S); ensurePain(S);
+    /* 4.127: копия прежней версии с «Лекарствами» без «Диабета» — подсказка о новой отметке, как при чтении прежних настроек
+       (11-planner.js: cleanSettings, dmAsk); иначе изменённые восстановлением отметки её снимают (11l-health.js: dmAskOn) */
+    const old = restoreSettingsPlan(obj);
+    if (old && typeof old.s.dmAsk === 'string' && S.health.includes('meds') && !S.health.includes('diabetes')) S.dmAsk = healthSig(S.health);
     /* первая отметка о здоровье на этом устройстве при здешних настройках — цель «Бережно», как при отметке в параметрах
        (11l-health.js); настройки из копии уже выбраны при этих отметках — их цель остаётся */
     if (marks.add.health.length && marks.health.length === marks.add.health.length && !out.settings && S.mode !== 'custom') S.goal = 'gentle';

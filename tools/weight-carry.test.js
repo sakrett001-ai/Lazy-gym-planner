@@ -23,7 +23,7 @@ const ITEMS = [{ id: 'dbbench', sets: 4 }, { id: 'dbrow', sets: 3 }, { id: 'bbbe
 function app({ lr = {}, today = {}, past = {} } = {}) {
   const m = loadModel({ fullApp: true });
   m.get('renderSetup=()=>{}; logRefresh=()=>{}; startRest=()=>{}; LOG.mode="local";');
-  const a = m.get('({S,LOG,buildPlan,logRows,logBlock,carriedKg,carryKgBox,logKgInput,tickSet,renderLogBox,todaySession,suggest,workoutFill,PLACE_DEFAULTS,ensurePlaces,ensureCustoms})');
+  const a = m.get('({S,LOG,buildPlan,logRows,logBlock,carriedKg,carryKgBox,logKgInput,tickSet,kgYes,renderLogBox,todaySession,suggest,workoutFill,PLACE_DEFAULTS,ensurePlaces,ensureCustoms})');
   a.m = m;
   a.S.places = a.PLACE_DEFAULTS.map(p => ({ ...p, equip: p.equip.slice() })); a.S.place = 'gym'; a.S.adapt = null; a.ensurePlaces(a.S);
   Object.assign(a.S, { mode: 'custom', format: 'classic', goal: 'mass', level: 'mid', groups: ['chest', 'back'], fav: [], lr, customs: [{ id: 't', name: 'Т', items: ITEMS.map(x => ({ ...x })) }], custom: 't' });
@@ -173,8 +173,13 @@ test('reps carry like the weight (4.114); a set with its own planned weight keep
   t.reps(0).value = ''; t.type(0, '');
   assert.equal(t.reps(1).placeholder, before, 'erased — back to the plan’s range');
   t.reps(0).value = '9'; t.type(0, '40'); t.tick(0);
+  /* 4.127 (решение владельца по вопросу 2 страницы 4.126 Б): ✓ с пустыми повторами не пишет перенесённое молча — вопрос в строке,
+     как на экране тренировки; «Записать» пишет те же 40 кг × 9 (до 4.127 здесь проверялась запись без вопроса) */
   t.tick(1);
-  assert.deepEqual(a.day('dbbench')[1], [40, 9], 'ticking set 2 without typing logs the carried 40 kg × 9');
+  assert.equal(a.day('dbbench')[1], undefined, 'nothing logged before the answer');
+  assert.equal(t.box.querySelector('.lt-r[data-k="1"] .lt-kq .lt-cft').textContent, 'Повторы не вписаны. Записать 9 повторов, как в прошлом подходе?');
+  a.kgYes('dbbench', t.box);
+  assert.deepEqual(a.day('dbbench')[1], [40, 9], '«Записать» logs the carried 40 kg × 9');
   /* пирамида плана: у подхода со своим весом — свои повторы по плану, не перенос */
   const b = mount(a, 'bbbench');
   b.reps(0).value = '5'; b.type(0, '60');

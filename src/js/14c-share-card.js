@@ -106,16 +106,20 @@ function cardSize(g, text, w, font, max, min) {
 const cardClean = s => String(s == null ? '' : s).replace(/[\u202A-\u202E\u2066-\u2069]/g, '');
 /* лучший подход упражнения в этой тренировке: самый тяжёлый, при равном весе — больше повторов; у гравитрона (противовес:
    меньше — тяжелее) и без веса — больше повторов. sets — подходы в единице человека (workoutSetsOf) */
+/* 4.127 (Кира Н8): same — все подходы такие же, как лучший (тогда «2 подхода · 6 кг × 13» — правда); иначе на картинке
+   «лучший:» (cardRowsFit), а не «2 подхода · 20 повт.» при подходах 20 и 9 */
 function cardBest(ex, sets) {
   if (!ex || ex.kind === 'dist') return null;
   const assist = loadType(ex) === 'assist';
-  let best = null;
+  let best = null; const all = [];
   for (const v of sets || []) {
     if (!Array.isArray(v)) continue;
     const kg = assist ? 0 : +v[0] > 0 ? +v[0] : 0, reps = +v[1] > 0 ? +v[1] : 0;
     if (!kg && !reps) continue;
+    all.push([kg, reps]);
     if (!best || kg > best.kg || (kg === best.kg && reps > best.reps)) best = {kg, reps};
   }
+  if (best) best.same = all.every(([kg, reps]) => kg === best.kg && reps === best.reps);
   return best;
 }
 /* «100 кг × 5», с отягощением к весу тела — «+10 кг × 8», без веса — «15 повт.», удержание — «45 с» */
@@ -125,6 +129,12 @@ function cardBestText(b, ex) {
   if (!b.kg) return b.reps ? rp : '';
   const w = `${ex && loadType(ex) === 'extra' ? '+' : ''}${withW(fmtKg(b.kg))}`;
   return b.reps ? `${w} × ${b.reps}` : w;
+}
+/* «2 подхода · лучший: 20 повт.» — подходы разные; «1 подход · 20 повт.» и «2 подхода · 6 кг × 13», если все такие же */
+function cardBestLine(r) {
+  const sets = cardSetsText(r.n, r.of), best = cardBestText(r.best, r.ex);
+  if (!best) return sets;
+  return r.n <= 1 || (r.best && r.best.same) ? `${sets} · ${best}` : `${sets} · ${'лучший:'} ${best}`;
 }
 /* строки упражнений: крупнее, когда их мало (Галина 12); не помещаются — меньше, потом в одну строку и «и ещё N» */
 const CARD_ROWS = [{rh:128, name:48, det:34}, {rh:108, name:42, det:31}, {rh:92, name:38, det:28}, {rh:74, name:34, det:0}];
@@ -148,8 +158,9 @@ function cardWrap(g, text, w, max = 2) {
    помещаются целиком. Строка, которая заходит на высоту QR-кода (qrTop), — уже (narrow). Не помещаются все и в мелком — сколько
    влезло и «и ещё N». Вернёт {L, items:[{y, h, w, one, lines, right, det, dpx}], more, end} */
 function cardRowsFit(g, rows, {top, bottom, W, narrow, qrTop, font}) {
-  const texts = rows.map(r => { const best = cardBestText(r.best, r.ex), sets = cardSetsText(r.n, r.of);
-    return {name:cardClean(r.name), right:best ? `${sets} · ${best}` : sets, det:best ? `${sets} · ${'лучший:'} ${best}` : sets}; });
+  /* 4.127 (Кира Н8): в узкой строке рядом с кодом и в мелком размере «лучший:» пропадал — «2 подхода · 20 повт.» читалось как «2 по
+     20». Теперь «лучший:» везде, где подходы разные; один подход или все одинаковые — без него (cardBestLine) */
+  const texts = rows.map(r => { const line = cardBestLine(r); return {name:cardClean(r.name), right:line, det:line}; });
   const make = (t, L, w) => {
     g.font = `500 ${L.name}px ${font}`;
     if (!L.det) {
