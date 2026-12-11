@@ -2973,3 +2973,53 @@ select:not([hidden]), textarea:not([hidden]) { border-color:var(--field-line); }
   .wv-record.wv-stuck :is(#wv-one, #wv-lr-fields, #wv-plates, #wv-error).wv-pinned { background:var(--surface); }
   .wv-record.wv-stuck .wv-pinned.wv-pin-top { box-shadow:0 0 0 8px var(--surface), 0 -9px 0 0 var(--line), 0 -10px 14px -8px rgb(0 0 0 / .22); }
 }
+
+/* 4.127, часть А — данные: «Приложение не загрузилось» с «Сохранить данные в файл», «Удалить все данные с этого устройства»,
+   политика конфиденциальности и «Написать автору», «Восстановить из копии» на первом шаге вопросов (18e-data-4127a.js, body.html) */
+
+/* заставка: причина, записи целы, две кнопки одна под другой; строка «где файл» — после сохранения */
+.bs-b { display:grid; gap:10px; justify-items:center; }
+#bs-keep { color:var(--muted); font-size:var(--fs-14); }
+#bs-keep[hidden], .bs-b [hidden], #bs-saved[hidden], #bs-fail p[hidden] { display:none; }
+
+/* удалить всё: подтверждение на месте, как «Восстановить из копии»; удаление — второй кнопкой, красной рамкой, как «Точно
+   удалить?» (.btn.armed, 49-ui-4123b.css: красный — только опасное); кнопка в покое — обычная */
+.j-wipe { display:grid; gap:10px; margin-top:12px; padding:14px; border:1.5px solid var(--accent); border-radius:var(--r, 14px); background:var(--surface); }
+.j-wipe h2 { margin:0; font-size:var(--fs-16); }
+.j-wipe h2:focus { outline:none; }
+.j-wipe p { margin:0; font-size:var(--fs-14); line-height:1.45; }
+.j-wipe-copy .btn { margin-top:8px; display:flex; }
+.j-wipe-b { display:flex; gap:8px; flex-wrap:wrap; }
+
+/* политика (раскрывается на месте) и «Написать автору» — одной строкой; раскрытая политика — на всю ширину */
+/* крупный шрифт на узком экране (200 %, 320 px): длинное слово переносится, а не уводит страницу вбок (a11y-check) */
+.j-legal { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 18px; margin-top:8px; font-size:var(--fs-14); }
+.j-legal > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.j-policy > summary { cursor:pointer; color:var(--accent); font-weight:600; min-height:44px; display:flex; align-items:center; }
+/* масштаб 200 % (окно ≈ 206 px): «конфиденциальности» в карточке журнала не помещается и рвалось бы посреди слова (a11y-check, п. 9) —
+   на таком узком окне подпись мельче */
+@media (max-width:240px) { .j-policy > summary { font-size:var(--fs-12); font-weight:500; } }
+.j-policy[open] { flex-basis:100%; order:2; }
+.j-policy p { margin:8px 0 0; line-height:1.45; color:var(--ink); }
+.j-author { color:var(--accent); font-weight:600; min-height:44px; display:inline-flex; align-items:center; }
+.j-author-via { color:var(--muted); }
+
+/* первый шаг вопросов: «Уже пользовались? Восстановить из копии» под местами; после удаления — строка сверху */
+.fr-restore { margin:14px 0 0; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; font-size:var(--fs-15); color:var(--muted); }
+.fr-restore-msg { margin-top:6px; color:var(--warn-ink); }
+.fr-wiped { margin:0 0 12px; padding:10px 14px; border-radius:var(--r-m); background:var(--surface-2); font-size:var(--fs-14); }
+
+/* 4.127, часть Б: ссылка на план и окно «План по ссылке» (11m-plan-link.js).
+   Кира Н10: заголовок, на который фокус ставит само приложение (название плана после «Добавить в свои планы», заголовок окна
+   ссылки), без рамки фокуса после касания или мыши; при работе с клавиатуры (html[data-keys]) — рамка, как у кнопок */
+#plan .p-title:focus, #plan .empty h2:focus, #plan-in h2:focus { outline:none; }
+html[data-keys] #plan .p-title:focus, html[data-keys] #plan .empty h2:focus, html[data-keys] #plan-in h2:focus { outline:2px solid var(--accent); outline-offset:3px; border-radius:var(--r-s); }
+/* Кира Н7: окно ссылки закрыли, не добавив, — строка над планом «Вам прислали план… Посмотреть · Не нужно» (вид — как строка
+   «Вы пропустили вопросы») */
+.pl-later { margin:10px 0 0; padding:6px 12px; border:1px solid var(--line); border-radius:var(--r-m); background:var(--surface-2); font-size:var(--fs-14); line-height:1.4; display:flex; flex-wrap:wrap; align-items:center; gap:0 14px; }
+.pl-later span { flex:1 1 100%; padding-top:4px; }
+.pl-later .fr-again { min-height:44px; }
+.pl-later + #copy-msg:empty { display:none; }
+/* Кира Н9: заметка автора в окне — над списком; у планов с разными заметками — в строке плана */
+.pi .pi-note { margin:0 0 10px; }
+.gear .po-opt small.pi-row-note { color:var(--ink); white-space:pre-line; }
