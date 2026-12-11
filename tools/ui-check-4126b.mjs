@@ -132,7 +132,10 @@ export default async function run({ browser, check, fakeFigures, file, errors })
           const H = innerHeight, o = wvViewOK(), act = [$('#wv-kg-ask'), $('#wv-done')].find(e => !e.hidden), a = act.getBoundingClientRect();
           n++; if ($('.wv-record').classList.contains('wv-stuck')) stuck++;
           heads.add(Math.round($('.wv-progress-line').getBoundingClientRect().height));
-          if (!(a.top >= 0 && a.bottom <= H && o.done && o.fields)) bad.push(`${s.it.ex.id} ${Math.round(a.top)}–${Math.round(a.bottom)}${o.fields ? '' : ' на полях'}`);
+          /* и отдельно от расчёта приложения: ни одно поле на экране не заходит под кнопку (у прилипшей — и под полосу фона 8 px) */
+          const band = $('.wv-record').classList.contains('wv-stuck') ? 8 : 0;
+          const over = [...document.querySelectorAll('#wv-kg, #wv-reps, #wv-kg-l, #wv-reps-l, #wv-kg-r, #wv-reps-r')].filter(e => e.getClientRects().length).some(e => { const r = e.getBoundingClientRect(); return r.top < H && r.bottom > 0 && r.bottom > a.top - band + 1 && r.top < a.bottom - 1; });
+          if (!(a.top >= 0 && a.bottom <= H && o.done && o.fields && !over)) bad.push(`${s.it.ex.id} ${Math.round(a.top)}–${Math.round(a.bottom)}${o.fields && !over ? '' : ' на полях'}`);
           if (!o.title) noTitle.push(s.it.ex.id);
         }
         closeWorkout();

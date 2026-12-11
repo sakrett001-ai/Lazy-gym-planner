@@ -371,8 +371,9 @@ function wvViewOK(){
   const v=$('#workout-view'),vt=Math.max(0,v.getBoundingClientRect().top),vb=wvViewBottom(),cover=wvPinCover(),t=$('#wv-title').getBoundingClientRect();
   const act=[$('#wv-kg-ask'),$('#wv-done')].find(wvShown),a=act?act.getBoundingClientRect():null;
   const ins=[...document.querySelectorAll('#wv-kg, #wv-reps, #wv-kg-l, #wv-reps-l, #wv-kg-r, #wv-reps-r')].filter(wvShown).map(e=>({p:!!e.closest('.wv-pinned'),r:e.getBoundingClientRect()}));
-  let under=0;
-  const fields=ins.every(({p,r})=>{if(p)return true;const lie=(a&&r.bottom>a.top+1&&r.top<a.bottom-1)||(cover>0&&r.bottom>vb-cover+1&&r.top<vb-1);if(lie)under=Math.max(under,vb-r.top);return !lie;});
+  /* у прилипшей кнопки — полоса фона WV_PIN_B вокруг (54-workout-4126b.css): поле под ней тоже закрыто */
+  let under=0;const band=cover>0?WV_PIN_B:0;
+  const fields=ins.every(({p,r})=>{const lie=(a&&r.bottom>a.top-band+1&&r.top<a.bottom-1)||(!p&&cover>0&&r.bottom>vb-cover+1&&r.top<vb-1);if(lie)under=Math.max(under,vb-r.top);return !lie;});
   const seen=fields&&ins.every(({r})=>r.top>=vt-1&&r.bottom<=vb+1);
   const go=$('#wv-hold-go'),hr=wvShown(go)?go.getBoundingClientRect():null,hp=!!go&&!!go.closest('.wv-pinned');
   const hold=!hr||(hr.top>=vt-1&&(hp?hr.bottom<=vb+1:hr.bottom<=vb-cover+1));
@@ -403,8 +404,9 @@ function wvPinList(){
 /* нижняя граница окна, видимая на экране */
 function wvViewBottom(){const v=$('#workout-view');return Math.min(v.getBoundingClientRect().bottom,innerHeight);}
 /* Части блока (workout.pin, сверху вниз): элемент, его смещение от низа (bottom, по естественному положению — блок уходит на
-   место весь сразу) и расстояние от его верха до низа блока (h). Прилипнуть часть может, только если её верх при этом не выше
-   начала раздела подхода (.wv-record — граница sticky); прилипают нижние части подряд — кнопка всегда, над ней — что
+   место весь сразу), расстояние от его верха до низа блока (h) и верхний отступ (mt). Прилипнуть часть может, только если её
+   верх с отступом при этом не выше начала раздела подхода (.wv-record — граница sticky: выше неё часть не поднимется и легла
+   бы на нижние); прилипают нижние части подряд — кнопка всегда, над ней — что
    помещается. Кнопка без полей не должна лечь на поля — положение экрана выбирает workoutToTitle (wvViewOK) */
 const wvPinAll=()=>workout&&workout.pin?workout.pin.list.length:0;
 /* сколько снизу закрывает прилипший блок (0 — блок на своём месте) */
@@ -419,7 +421,7 @@ function wvStuckPaint(){
   let n=0;
   if(P&&!$('#wv-active').hidden){
     const vb=wvViewBottom(),cb=r.getBoundingClientRect().top;
-    const ok=P.list.map(x=>vb-WV_PIN_B-x.h>=cb-.5),from=ok.indexOf(true);n=from<0?0:P.list.length-from;
+    const ok=P.list.map(x=>vb-WV_PIN_B-x.h-x.mt>=cb-.5),from=ok.indexOf(true);n=from<0?0:P.list.length-from;
     P.list.forEach((x,i)=>{const on=n>0&&i>=from;x.el.classList.toggle('wv-pinned',on);x.el.classList.toggle('wv-pin-top',on&&i===from);});
   }
   const end=$('#wv-pin-end'),stuck=n>0&&!!end&&end.getBoundingClientRect().top>wvViewBottom()+.5;
@@ -444,7 +446,7 @@ function workoutFit(){
   const L=wvPinList(),last=L[L.length-1];
   if(last){
     const b=last.getBoundingClientRect().bottom;
-    workout.pin={list:L.map(e=>{const x={el:e,bottom:Math.round(WV_PIN_B+b-e.getBoundingClientRect().bottom),h:b-e.getBoundingClientRect().top};e.style.bottom=x.bottom+'px';e.setAttribute('data-wv-pin','');return x;})};
+    workout.pin={list:L.map(e=>{const x={el:e,bottom:Math.round(WV_PIN_B+b-e.getBoundingClientRect().bottom),h:b-e.getBoundingClientRect().top,mt:parseFloat(getComputedStyle(e).marginTop)||0};e.style.bottom=x.bottom+'px';e.setAttribute('data-wv-pin','');return x;})};
   }
   v.scrollTop=keep;wvStuckPaint();
 }
@@ -687,7 +689,9 @@ function paintWorkoutMotion(){if(!workout?.motion)return;const F=workout.motion,
 /* 4.126: вопрос встаёт на место «Подход выполнен» — второе касание двойного нажатия не попадает в его кнопки (та же защита, что
    у «Записать следующий подход»). q.f — 'kg' | 'reps' (сомнение в числе, setDoubt) | 'aim' (повторы не вписаны, workoutAimAsk);
    q.yes, q.fix — подписи кнопок */
-function workoutAsk(q,side){const b=$('#wv-kg-ask'),w=$('#wv-warm');if(w&&q.f!=='reps'&&q.f!=='aim'){w.hidden=true;w.replaceChildren();}$('#wv-kg-ask-t').textContent=q.text;b.dataset.side=side||'';b.dataset.f=q.f==='reps'||q.f==='aim'?q.f:'kg';b.dataset.v=q.v||'';$('#wv-kg-yes').textContent=q.yes||'Записать';$('#wv-kg-fix').textContent=q.fix||'Исправить';b.hidden=false;$('#wv-done').hidden=true;TapGuard.mark(undefined,WV_QUICK_GUARD);$('#wv-kg-fix').focus();workoutFit();}
+function workoutAsk(q,side){const b=$('#wv-kg-ask'),w=$('#wv-warm');if(w&&q.f!=='reps'&&q.f!=='aim'){w.hidden=true;w.replaceChildren();}$('#wv-kg-ask-t').textContent=q.text;b.dataset.side=side||'';b.dataset.f=q.f==='reps'||q.f==='aim'?q.f:'kg';b.dataset.v=q.v||'';$('#wv-kg-yes').textContent=q.yes||'Записать';$('#wv-kg-fix').textContent=q.fix||'Исправить';b.hidden=false;$('#wv-done').hidden=true;TapGuard.mark(undefined,WV_QUICK_GUARD);workoutFit();wvFocusSeen($('#wv-kg-fix'));}
+/* фокус без прокрутки, если элемент уже на экране (вопрос и поля прилипли к низу — workoutFit), иначе — с прокруткой к нему */
+function wvFocusSeen(e){if(!e)return;const r=e.getBoundingClientRect(),v=$('#workout-view').getBoundingClientRect();e.focus({preventScroll:r.top>=Math.max(0,v.top)&&r.bottom<=Math.min(v.bottom,innerHeight)});}
 function workoutAskHide(){const b=$('#wv-kg-ask');if(!b||b.hidden)return false;b.hidden=true;$('#wv-done').hidden=false;workoutFit();return true;}
 function workoutAskFix(){const b=$('#wv-kg-ask'),side=b.dataset.side,f=b.dataset.f==='kg'?'kg':'reps';workoutAskHide();const inp=$(side?`#wv-${f}-${side}`:`#wv-${f}`);inp.focus();inp.select();}
 /* 4.126 (Артём Н7, Вера Н3): «Подход выполнен» с пустыми повторами — не запись цели как сделанного, а вопрос под полями:
@@ -726,7 +730,7 @@ function commitWorkout(e,sure){
   workout.holdPair=null;
   /* повторы не вписаны (а вес в порядке) — вопрос, записать ли цель подхода (4.126: workoutAimAsk) */
   if(bad&&/^wv-reps/.test(bad.bad.id)&&!String(bad.bad.value).trim()&&!workoutValue(step)&&!isHold(ex)&&workoutAimAsk(step,lr)){$('#wv-error').textContent='';return;}
-  if(bad){$('#wv-error').textContent=bad.msg;bad.bad.setAttribute('aria-invalid','true');bad.bad.focus();workoutFit();return;}
+  if(bad){$('#wv-error').textContent=bad.msg;bad.bad.setAttribute('aria-invalid','true');workoutFit();wvFocusSeen(bad.bad);return;}
   /* неправдоподобный вес («5000» вместо «50») или повторы («1000») — не записывать, переспросить под полями:
      «Записать» / «Исправить» (setDoubt, 13-log.js) */
   const q=!sure&&setDoubt(step.it,got.map(g=>g.kg),got.map(g=>g.reps),step.k);
