@@ -2902,3 +2902,74 @@ select:not([hidden]), textarea:not([hidden]) { border-color:var(--field-line); }
 .wv-finish-cool[hidden] { display:none; }
 /* признаки низкого сахара при «Лекарствах» — на виду, как стоп-сигналы (11l-health.js: MEDS_HYPO) */
 .health-box .hb-keep li.hb-stop-li { padding:1px 0 1px 10px; border-left:3px solid var(--hot); font-weight:600; color:var(--ink); }
+
+/* 4.126, часть А — неделя ведёт по дням (11n-week-days.js) */
+/* строка над кнопкой плана: «Сегодня лучше отдых… Следующая — Ср, Всё тело Б», «Все тренировки недели сделаны», «Следующая — …» */
+.wk-line { margin:14px 0 0; padding:10px 12px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:var(--r-m, 10px); background:var(--surface-2); color:var(--ink); font-size:var(--fs-14); line-height:1.45; }
+.wk-line b { font-weight:600; }
+.wk-line + .p-btns { margin-top:10px; }
+/* отдых: кнопка «Начать» — не главная (не синяя), она не зовёт тренироваться сегодня */
+.p-btns #start-workout.wk-calm { background:var(--surface); color:var(--ink); border:1px solid var(--line); }
+/* вкладки дней: сделанный день — ✓ и «сделано» */
+.days button .wk-ok { font-style:normal; color:var(--good); font-weight:700; }
+.days button.wk-done small { color:var(--good); font-weight:600; }
+.days button.on .wk-ok, .days button.on.wk-done small { color:inherit; }
+/* дни своих планов программы — над планом, как у программы */
+.cp-days { margin:14px 0 4px; }
+/* первый показ плана на день: путь к программе на неделю */
+.wk-offer { margin:0 0 12px; display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; color:var(--muted); font-size:var(--fs-14); line-height:1.35; }
+.wk-offer .fr-again { min-height:44px; }
+/* «Другой вариант» при начатой тренировке — вопрос под кнопками */
+.rr-ask { margin-top:12px; }
+.rr-ask .rr-ask-t { margin:0 0 10px; color:var(--ink); font-weight:600; font-size:var(--fs-15); line-height:1.4; }
+/* экран итога: «Следующая: Ср · Всё тело Б» и «В календарь» */
+.wv-finish-next { margin:10px 0 0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px 10px; font-size:var(--fs-15); line-height:1.4; color:var(--ink); }
+.wv-finish-next[hidden] { display:none; }
+.wv-finish-next .wv-link { min-height:44px; }
+
+/* 4.126, часть Б: экран тренировки (замечания пятого прогона: Артём п. 2, Н6, Н7; Вера Н3; Галина Ивановна п. 2; Майк Н7;
+   Руслан Н3). Расчёты — 14-workout-mode.js (workoutFit, workoutPlates, workoutKgFrom); проверка — tools/ui-check-4126b.mjs. */
+
+/* ---------- шапка в одну строку на 360 px (Артём Н6) ----------
+   «9 из 17 / подходов», «23 мин в / тренировке» и «К плану / ×» рвались по словам: шапка становилась двухэтажной, и всё ниже
+   сдвигалось. Подписи не рвутся внутри; на узкой шапке время — «23 мин» (без «в тренировке»). Название плана не обрезается
+   (текст без многоточий — tools/a11y-check.mjs): длинное переносится. При шрифте 200 % (шапка уже 9rem) подписи переносятся, как
+   раньше: иначе не влезут. */
+.wv-head > div:first-child { flex:1 1 auto; min-width:0; container:wvhead / inline-size; }
+.wv-head #wv-close { flex:none; white-space:nowrap; }
+@container wvhead (min-width:9rem) { .wv-progress-line > span { white-space:nowrap; } }
+@container wvhead (max-width:15.5rem) { .wv-el-x { display:none; } }
+
+/* ---------- вес в поле: откуда он; блины на сторону (Вера Н3, Руслан Н3) ---------- */
+.wv-kg-from { font:600 var(--fs-12) var(--f-body); color:var(--muted); text-align:center; line-height:1.3; }
+.wv-kg-from[hidden], .wv-plates[hidden] { display:none; }
+.wv-plates { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:6px 0 0; font-size:var(--fs-12); line-height:1.3; color:var(--muted); }
+.wv-plates .wv-pl-t { font-weight:600; }
+.wv-plates .wv-pl-c { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 6px; }
+.wv-next-card .wv-plates { justify-content:center; margin-top:8px; }
+
+/* ---------- экран подхода на телефоне: поля и кнопка — на первом экране ----------
+   Раздел подхода — одна колонка (форма не создаёт своей коробки: её поля, ошибка, вопрос и кнопка — части раздела, и блок у
+   нижнего края может подняться до начала раздела, а не только до начала формы). Порядок на экране: подходы, «Прошлый раз»,
+   таймер удержания, поля, блины, ошибка, вопрос / кнопка; под кнопкой — «Левая и правая отдельно», пояснение о сторонах,
+   разминка, подсказка о весе, строка «Записано…», «Исправить последнюю запись», «Завершить тренировку», «Подсказка по нагрузке».
+   В порядке чтения (диктор, Tab) — как раньше. */
+@media (max-width:700px) {
+  .wv-record { display:flex; flex-direction:column; }
+  .wv-record > * { flex:none; }
+  #wv-form { display:contents; }
+  #wv-form > #wv-kg-ask, #wv-form > #wv-done, #wv-form > #wv-pin-end { order:1; }
+  #wv-form > #wv-lr-bar { order:2; margin-top:10px; }
+  .wv-record > #wv-unilateral { order:3; margin:10px 0 0; }
+  #wv-form > #wv-warm { order:4; }
+  #wv-form > #wv-input-hint { order:5; }
+  .wv-record > #wv-save-status, .wv-record > #wv-undo-set, .wv-record > .wv-end, .wv-record > .wv-guide { order:6; }
+  .wv-pin-end { display:block; height:0; }
+  /* блок у нижнего края (workoutFit): смещение каждой части — в style.bottom */
+  .wv-record.wv-pin .wv-pinned { position:sticky; z-index:5; }
+  /* фон и полоса вокруг частей блока, пока он не на своём месте: под ним не просвечивает то, что ушло под блок (у кнопки,
+     вопроса и таймера — свой фон) */
+  .wv-record.wv-stuck .wv-pinned { box-shadow:0 0 0 8px var(--surface); }
+  .wv-record.wv-stuck :is(#wv-one, #wv-lr-fields, #wv-plates, #wv-error).wv-pinned { background:var(--surface); }
+  .wv-record.wv-stuck .wv-pinned.wv-pin-top { box-shadow:0 0 0 8px var(--surface), 0 -9px 0 0 var(--line), 0 -10px 14px -8px rgb(0 0 0 / .22); }
+}
