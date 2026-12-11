@@ -280,10 +280,19 @@ test('«Бережно»: упражнение с меткой уступает 
     bad.push(...m.json(`buildProgram().days.flatMap(d => ${fn}(d.plan.items || []))`).map(x => `${place} ${level} неделя ${seed}: ${x}`));
   }
   assert.deepEqual(bad, []);
-  /* где не срабатывает: вариант без метки другого движения — тяга сверху с упором на колени остаётся (её вида без метки здесь нет) */
-  let latpull = 0;
-  for (const seed of [1, 7, 23]) { setup(m, {place:'homeband', goal:'gentle', level:'beg', groups:['back', 'biceps', 'forearms'], seed}); if (planIds(m).includes('bandlatpull')) latpull++; }
-  assert(latpull > 0, 'тяга эспандера сверху на коленях подбирается — вида «тяга сверху» без метки дома с эспандером нет');
+  /* 4.128 — решение владельца 11.12.2026: второе упражнение той же группы с меткой не добавляется. Было здесь: «тяга сверху с упором на
+     колени остаётся (её вида без метки здесь нет)» — теперь она не встаёт второй на спину после тяги к поясу без метки. Где по-прежнему
+     не срабатывает: упражнение с меткой без варианта того же движения без метки, первое на свою группу, — румынская тяга на одной ноге
+     (метка поясницы) дома с эспандером */
+  let sl = 0;
+  for (const seed of [1, 7, 23]) {
+    setup(m, {place:'homeband', goal:'gentle', level:'beg', groups:['back', 'biceps', 'forearms'], seed});
+    const items = m.json('buildPlan().items.map(it => [it.ex.id, it.ex.g, stressIdsOf(it.ex).length])');
+    for (const [id, g, n] of items) if (n) assert.equal(items.filter(x => x[1] === g).length, 1, `${seed}: ${id} beside another ${g} — ${JSON.stringify(items)}`);
+    setup(m, {place:'homeband', goal:'gentle', level:'beg', seed});
+    if (planIds(m).includes('sllift')) sl++;
+  }
+  assert(sl === 3, 'упражнение с меткой без варианта без метки (румынская тяга на одной ноге) подбирается на свою группу первым — ноги и пресс дома с эспандером');
   /* и не в «Бережно» — как раньше: правило только для бережного режима */
   assert.equal(m.get('GENTLE_MARK_YIELD'), 2);
 });

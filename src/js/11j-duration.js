@@ -67,13 +67,16 @@ function applyDose(rx, dose) {
 
 /* Тренировка с учётом времени. Не задано, свой план или число упражнений передано явно — как раньше. */
 function buildPlan(ctx = {}) {
-  const D = durationOf();
-  if (!D || ctx.count) return buildPlanAt(ctx);
+  const D0 = durationOf();
+  if (!D0 || ctx.count) return buildPlanAt(ctx);
+  /* 4.128: верх времени дня — ровные дни недели новичка и «Бережно» (ctx.ceil, buildProgram в 11-planner.js): коридор подбора
+     сдвигается под него, а «уложились ли» — по заданному человеком времени */
+  const D = ctx.ceil && ctx.ceil < D0.hi ? {...D0, hi:ctx.ceil, lo:Math.min(D0.lo, ctx.ceil - EVEN_MIN), target:Math.min(D0.target, ctx.ceil - EVEN_MIN / 2)} : D0;
   const fit = fitDuration(ctx, D);
   if (!fit) return buildPlanAt(ctx);
   const p = buildPlanAt({...ctx, count:fit.c, dose:fit.dose});
   /* «Подобрано N из M» не к месту: число упражнений выбрал подбор, а не человек */
-  if (p.items) { p.count = p.items.length; p.fit = {dur:S.dur, lo:D.lo, hi:D.hi, est:fit.m, ok:fit.m >= D.lo && fit.m <= D.hi, dose:fit.dose, why:fit.why || null, alt:fit.alt ?? null, held:!!fit.held}; }
+  if (p.items) { p.count = p.items.length; p.fit = {dur:S.dur, lo:D0.lo, hi:D0.hi, ceil:D !== D0 ? D.hi : null, est:fit.m, ok:fit.m >= D0.lo && fit.m <= D0.hi, dose:fit.dose, why:(D !== D0 && fit.m < D0.lo ? 'evenDays' : fit.why) || null, alt:fit.alt ?? null, held:!!fit.held}; }
   return p;
 }
 /* Новичку неделя не выходит за шкалу 4–12 подходов на группу (volScale): при 4–5 тренировках по 45–60 мин подходов
@@ -102,7 +105,8 @@ function fitDuration(ctx, D) {
       /* упражнений меньше, чем просили (всё доступное уже в плане), — та же тренировка, что при меньшем числе */
       /* закрывает ли вариант виды движения, которые день должен закрыть (квота недели, 11-planner.js: KINDS) */
       /* второй раз вида за неделю (ctx.again, 11-planner.js: TWICE_KINDS) — другим упражнением, не тем, что в прошлых днях */
-      const fresh = (k, ex) => !(ctx.again && ctx.again.has(k) && ctx.avoid && ctx.avoid.has(ex.id));
+      /* 4.128: главное движение «Силы» по расписанию (ctx.mains.on) — то же упражнение, что в прошлый раз (присед и жим лёжа дважды) */
+      const fresh = (k, ex) => !(ctx.again && ctx.again.has(k) && ctx.avoid && ctx.avoid.has(ex.id)) || !!(ctx.mains && ctx.mains.on.has(ex));
       const has = k => !KIND_TEST[k] || !p.pool.some(KIND_TEST[k]) || p.items.some(it => KIND_TEST[k](it.ex) && fresh(k, it.ex));
       /* 2 — все виды дня, 1 — все обязательные (необязательные — ctx.soft: второй раз вида или первый, у которого впереди свой
          день), 0 — нет обязательного */
@@ -111,7 +115,7 @@ function fitDuration(ctx, D) {
       /* mm — меньше всего подходов у главного многосуставного дня (mainCompounds, 11-planner.js); у тяжёлой базы «Силы» в первую
          неделю цикла — на подход меньше (таблица Прилепина, setsMax) */
       const mains = mainCompounds(p.items.map(it => it.ex)), mm = Math.min(99, ...p.items.filter(it => mains.has(it.ex)).map(it => it.rx.sets - (it.rx.setsMax ? 1 : 0)));
-      const r = {c, dose, m:p.minutes, n:p.items.length, t:p.totalSets, mm, over:capped ? volOver(p, ctx.vol) : 0, cap:p.capped || p.trimmed, needOk};
+      const r = {c, dose, m:p.minutes, n:p.items.length, t:p.totalSets, mm, over:capped ? volOver(p, ctx.vol) : 0, cap:p.capped || p.trimmed, wk:p.weekFull, needOk};
       if (!dose.s) { baseN.set(c, r.n); baseM.set(c, r.m); }
       /* прибавку новичку не дал потолок четырёх подходов (BEG_DOSE_TOP): тот же вариант не длиннее, чем без прибавки */
       else if (dose.s > 0 && S.level === 'beg' && baseM.has(c) && r.m <= baseM.get(c)) begHeld = true;
@@ -170,7 +174,8 @@ function fitDuration(ctx, D) {
   const begTop = S.level === 'beg' && (near.n >= most || near.dose.s >= 1 || begHeld);
   /* потолок подходов на группу за тренировку (sessionCap, 11-planner.js): упражнений и подходов больше не прибавляем */
   if (near.m > D.hi) return shorter ? {...near, why:'over', alt:shorter.m} : {...near, why:'long'};
-  return {...near, why:volCut ? 'begvol' : near.cap || lostStations || all.some(r => r.cap) ? 'cap' : begTop ? 'beg' : !ranOut && longer ? 'step' : 'few', alt:longer ? longer.m : null, held:begHeld};
+  /* 4.128: упражнения есть, но каждое следующее вывело бы свою группу выше «много» за неделю (pickExercises: weekFull) — 'week' */
+  return {...near, why:volCut ? 'begvol' : near.cap || lostStations || all.some(r => r.cap) ? 'cap' : begTop ? 'beg' : !ranOut && longer ? 'step' : near.wk || all.some(r => r.wk) ? 'week' : 'few', alt:longer ? longer.m : null, held:begHeld};
 }
 /* сколько упражнений показать в «Упражнений»: при заданном времени — сколько подобрано в открытой тренировке */
 function shownCount() {
@@ -189,6 +194,9 @@ function capWhy(minutes) {
 function durationWarn(p) {
   const f = p && p.fit; if (!f || f.ok) return '';
   const D = DURATIONS[f.dur];
+  /* 4.128: ровные дни недели (EVEN_MIN, 11-planner.js) */
+  if (f.why === 'evenDays') return (S.level === 'beg' ? 'Новичку больше подходов не прибавляем: тренировка ≈{n} мин, дни недели — ровные, а за неделю мышцам выходит до 12 подходов. Остальное время — на разминку, заминку и спокойную ходьбу.'
+    : 'В бережном режиме больше подходов не прибавляем: тренировка ≈{n} мин, дни недели — ровные, а за неделю мышцам выходит до 12 подходов. Остальное время — на разминку, заминку и спокойную ходьбу.').replace('{n}', p.minutes);
   return f.why === 'begvol' ? (S.level === 'beg' ? `Новичку больше подходов не прибавляем: тренировка ≈${p.minutes} мин, иначе за неделю мышцам выйдет больше 12 подходов. Остальное время — на разминку, заминку и спокойную ходьбу.`
       : 'В бережном режиме больше подходов не прибавляем: тренировка ≈{n} мин, иначе за неделю мышцам выйдет больше 12 подходов. Остальное время — на разминку, заминку и спокойную ходьбу.'.replace('{n}', p.minutes))
     : f.why === 'cap' ? capWhy(p.minutes)

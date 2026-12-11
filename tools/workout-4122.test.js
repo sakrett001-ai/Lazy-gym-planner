@@ -176,35 +176,29 @@ test('a beginner gets at most 4 sets (rounds) per exercise when time adds sets; 
   assert.deepEqual([3, 4].map(r => a.doseRounds(r, { s: 2 })), [5, 6]);
 });
 
-test('«Strength», «I already train»: squat, hinge, bench and overhead press twice a week in total-body weeks; split weeks and beginners — as before (owner on review 4.121; ACSM 2009 «Frequency»)', () => {
+/* 4.128 (Игорь 7 — пятый прогон, «5 дней (Опытный и «Уже тренируюсь»): нет ни приседа со штангой, ни становой»): у «Уже тренируюсь»
+   главные движения «Силы» — как у опытного (mainsSchedule): присед и жим лёжа дважды тем же упражнением в любой неделе от трёх дней,
+   становая и жим стоя — раз. Прежнее (4.122) «в «Верх / низ» и «Жим / тяга / ноги» — как раньше» касалось второго раза другим
+   упражнением; strengthTwice (второй раз остальных видов) — как было. Подробно — tools/gen-4128a.test.js */
+test('«Strength», «I already train»: squat and bench press twice a week with the same exercise in any week from three days, deadlift once; strengthTwice as before (4.122, 4.128)', () => {
   const a = app(), FULL = a.GROUP_PRESETS.find(p => p.id === 'full').g;
-  const kindDays = (pr, k) => pr.days.filter(d => (d.plan.items || []).some(it => a.KIND_TEST[k](it.ex) && it.ex.type === 'c' && it.rx.sets0 >= 3));
-  const eligDays = (pr, k) => pr.days.filter(d => a.KINDS[k].g.some(g => (d.plan.groups || []).includes(g)));
   const week = o => { reset(a, { count: 6, groups: FULL.slice(), seed: 7, ...o }); return a.buildProgram(); };
   reset(a, { goal: 'strength', level: 'mid' });
   assert.equal(a.strengthTwice(['fa', 'fb', 'fc']), true, 'неделя всего тела');
-  assert.equal(a.strengthTwice(['up', 'lo', 'up', 'lo']), false, '«Верх / низ» — как раньше: каждая группа и так дважды');
+  assert.equal(a.strengthTwice(['up', 'lo', 'up', 'lo']), false, '«Верх / низ» — второй раз остальных видов, как раньше');
   assert.equal(a.strengthTwice(['push', 'pull', 'legs']), false);
   reset(a, { goal: 'strength', level: 'adv' }); assert.equal(a.strengthTwice(['up', 'lo', 'up', 'lo']), true, 'опытному — как в 4.121');
   reset(a, { goal: 'strength', level: 'beg' }); assert.equal(a.strengthTwice(['fa', 'fb', 'fc']), false, 'новичку — как раньше');
   reset(a, { goal: 'mass', level: 'mid' }); assert.equal(a.strengthTwice(['fa', 'fb', 'fc']), false, 'не «Сила» — как раньше');
   reset(a, { goal: 'strength', level: 'mid', dur: 'short' }); assert.equal(a.strengthTwice(['fa', 'fb', 'fc']), false, '20–30 мин — один раз, как у опытного');
-  /* неделя всего тела ×4, где места хватает на всё: каждый вид дважды, второй раз — другим упражнением (как у опытного в rx-4121) */
-  for (const dur of [null, 'mid', 'long']) {
-    const pr = week({ goal: 'strength', level: 'mid', mode: 'program', days: 4, split: 'full', dur }), tag = `4×full ${dur}`;
-    for (const k of a.TWICE_KINDS) if (eligDays(pr, k).length >= 2) {
-      assert(kindDays(pr, k).length >= 2, `${tag}: ${k} on ${kindDays(pr, k).length} day(s)`);
-      const ids = pr.days.flatMap(d => (d.plan.items || []).filter(it => a.KIND_TEST[k](it.ex) && it.ex.type === 'c').map(it => it.ex.id));
-      assert.equal(new Set(ids).size, ids.length, `${tag}: ${k} — ${ids.join(', ')}`);
-    }
+  let tot = 0;
+  for (const format of ['classic', 'superset']) for (const [days, split] of [[3, null], [4, null], [4, 'full'], [5, null], [5, 'ul']]) for (const dur of [null, 'mid', 'long']) {
+    const pr = week({ goal: 'strength', level: 'mid', mode: 'program', days, split, dur, format }), tag = `${format} ${days}×${split} ${dur}`;
+    const on = id => pr.days.filter(d => (d.plan.items || []).some(it => it.ex.id === id)).length;
+    tot++;
+    assert(on('squat') >= 2 && on('bbbench') >= 2, `${tag}: squat ${on('squat')}, bench ${on('bbbench')}`);
+    assert.equal(on('deadlift'), 1, `${tag}: deadlift`);
+    for (const d of pr.days) for (const it of d.plan.items || []) assert(it.rx.sets <= 5, `${tag}: ${it.ex.id} ${it.rx.sets}`);
   }
-  /* недели всего тела (2, 3, 4 дня): дважды — не реже, чем у опытного на тех же неделях (49 из 72; у «Уже тренируюсь» в 4.121.0 —
-     22); потолок подходов упражнения (generator-4109) — пять */
-  let tot = 0, ok = 0;
-  for (const format of ['classic', 'superset']) for (const [days, split] of [[2, null], [3, null], [4, 'full']]) for (const dur of [null, 'short', 'mid', 'long']) {
-    const pr = week({ goal: 'strength', level: 'mid', mode: 'program', days, split, dur, format });
-    for (const k of a.TWICE_KINDS) { if (eligDays(pr, k).length >= 2 && dur !== 'short') { tot++; if (kindDays(pr, k).length >= 2) ok++; } }
-    for (const d of pr.days) for (const it of d.plan.items || []) assert(it.rx.sets <= 5, `${format} ${days}×${split} ${dur}: ${it.ex.id} ${it.rx.sets}`);
-  }
-  assert(ok >= 49 && tot === 72, `twice ${ok}/${tot}`);
+  assert.equal(tot, 30);
 });

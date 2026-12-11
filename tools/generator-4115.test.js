@@ -36,7 +36,9 @@ test('weekly kinds count only with working sets of a compound; the note says «�
   for (const w of gymWeeks) {
     const items = w.pr.days.flatMap(d => d.plan.items || []);
     for (const k of Object.keys(a.KINDS)) {
-      const enough = items.filter(it => a.KIND_TEST[k](it.ex) && compound(it.ex) && it.rx.sets0 >= floorOf(w.level, w.goal));
+      /* 4.128: становая после приседа в том же дне — два рабочих подхода тяжёлой базы (spine2; Starting Strength: присед 3 × 5, становая
+         1 × 5) — вид засчитан, как и в программе (buildProgram) */
+      const enough = items.filter(it => a.KIND_TEST[k](it.ex) && compound(it.ex) && (it.rx.sets0 >= floorOf(w.level, w.goal) || it.rx.spine2));
       assert(enough.length, `${w.tag}: ${k} — ${items.filter(it => a.KIND_TEST[k](it.ex)).map(it => it.ex.id + ' ' + it.rx.sets0).join(', ') || 'нет'}`);
     }
   }
@@ -243,7 +245,9 @@ test('copied plan text carries the load and the protected joints (Igor 25)', () 
 test('«Strength» isolation is 8–10 without «heavy»; legs with dumbbells only are not a heavy max (Igor 12, 16)', () => {
   reset({ goal: 'strength', level: 'mid' });
   const E = a.effEquip(a.PLACE_DEFAULTS[0].equip);
-  for (const id of ['facepull', 'cableadduct', 'standcalf', 'cablecrunch']) { const r = a.prescribe(a.EXI[id], null, E); assert(r.reps === '8–10' && !/тяжело/.test(r.load), `${id}: ${r.reps} · ${r.load}`); }
+  for (const id of ['cableadduct', 'standcalf']) { const r = a.prescribe(a.EXI[id], null, E); assert(r.reps === '8–10' && !/тяжело/.test(r.load), `${id}: ${r.reps} · ${r.load}`); }
+  /* 4.128 (Игорь Н2): профилактика плеча и корпус в «Силе» — 12–15 лёгким весом (STRENGTH_LIGHT_REPS; tools/gen-4128a.test.js) */
+  for (const id of ['facepull', 'cablecrunch']) { const r = a.prescribe(a.EXI[id], null, E); assert(r.reps === '12–15' && !/тяжело/.test(r.load), `${id}: ${r.reps} · ${r.load}`); }
   assert.equal(a.prescribe(a.EXI.squat, null, E).reps, '3–5');
   /* дома, после операции на колене, «Сила» — румынская тяга с гантелями не 3–5 при 81–88% */
   reset({ goal: 'strength', level: 'mid', place: 'home', dur: 'short', protect: ['kneeOp'] });

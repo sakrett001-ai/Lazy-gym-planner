@@ -747,6 +747,9 @@ document.addEventListener('click', e => {
   }
   if (t.dataset.days) { S.days = +t.dataset.days; S.split = DEFAULT_SPLIT[S.days]; S.day = 0; return regen(); }
   if (t.dataset.split) { S.split = t.dataset.split; S.day = 0; return regen(); }
+  /* 4.128: мышцы с упором недели (wkGroupsOf, 11-planner.js) */
+  if (t.dataset.wkg) { const g = t.dataset.wkg, w = wkGroupsOf(); S.wkGroups = w.includes(g) ? w.filter(x => x !== g) : w.concat(g).slice(0, WK_GROUPS_MAX); return regen(); }
+  if (t.dataset.wkgClear !== undefined) { S.wkGroups = []; return regen(); }
   /* неделя цикла руками — дальше счёт от неё (weekPick, 11-planner.js) */
   if (t.dataset.week) { weekPick(+t.dataset.week); done = {}; saveSettings(); renderPlan(); return; }
   if (t.dataset.day !== undefined) {

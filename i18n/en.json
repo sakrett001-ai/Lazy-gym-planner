@@ -4357,5 +4357,14 @@
  "Берите и ставьте снаряды приседая, спина ровная; идите короткими частыми шагами, корпус вертикально, плечи опущены. При боли в спине или грыже диска — вес легче, снаряды берите со скамьи, а не с пола.": "Squat down to pick up and set down the weights, back straight; walk with short, quick steps, torso upright, shoulders down. With back pain or a herniated disc, go lighter and pick the weights up from a bench, not the floor.",
  "Вид фигуры: {cur}. Следующий — {next}": "Figure view: {cur}. Next: {next}",
  "Вид фигуры: {cur}": "Figure view: {cur}",
- "Следующий вид: {next}": "Next view: {next}"
+ "Следующий вид: {next}": "Next view: {next}",
+ "лёгкий вес,": "light weight,",
+ "При грыже диска: наклон от таза, поясница ровная; боль в спине — остановитесь.": "With a herniated disc: hinge from the hips and keep your lower back straight; if your back hurts, stop.",
+ "Бережём поясницу: наклон от таза, поясница ровная; боль в спине — остановитесь.": "Protecting your lower back: hinge from the hips and keep your lower back straight; if your back hurts, stop.",
+ "Новичку больше подходов не прибавляем: тренировка ≈{n} мин, дни недели — ровные, а за неделю мышцам выходит до 12 подходов. Остальное время — на разминку, заминку и спокойную ходьбу.": "As a beginner you don’t get more sets: the workout is ≈{n} min, the days of the week are even, and each muscle group gets up to 12 sets a week. Use the rest of the time to warm up, cool down and walk easily.",
+ "В бережном режиме больше подходов не прибавляем: тренировка ≈{n} мин, дни недели — ровные, а за неделю мышцам выходит до 12 подходов. Остальное время — на разминку, заминку и спокойную ходьбу.": "In Easy mode we don’t add more sets: the workout is ≈{n} min, the days of the week are even, and each muscle group gets up to 12 sets a week. Use the rest of the time to warm up, cool down and walk easily.",
+ "Больше подходов": "More sets",
+ "Больше подходов:": "More sets:",
+ "Выбранным мышцам — больше подходов: своё упражнение в 2–3 днях недели. До трёх групп; ничего не выбрано — обычная неделя.": "The muscles you pick get more sets: their own exercise on 2–3 days of the week. Up to three groups; pick none for a regular week.",
+ "«Больше подходов»": "“More sets”"
 }
