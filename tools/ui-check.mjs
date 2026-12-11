@@ -485,7 +485,8 @@ await page.close();
     /* «Пропустить» на шаге цели: место и инвентарь — как ответили, остальное — по умолчанию */
     const { ctx, p } = await fresh();
     await p.click('[data-fr-place="street"]'); await p.click('[data-fr-eq="db"]'); await p.click('#fr-next'); await p.click('#fr-skip'); await p.waitForTimeout(300);
-    check(await p.evaluate(() => S.place === 'street' && S.equip.slice().sort().join() === 'db,dipbars,pullup' && S.goal === 'gentle'), '«Пропустить» после ответов: ответы на месте, остальное — по умолчанию');
+    /* с 4.128 в заготовке «Улица» и лавка (горизонтальная скамья) */
+    check(await p.evaluate(() => S.place === 'street' && S.equip.slice().sort().join() === 'bench,db,dipbars,pullup' && S.goal === 'gentle'), '«Пропустить» после ответов: ответы на месте, остальное — по умолчанию');
     await ctx.close();
   }
   for (const [what, key, val] of [['настройки прежней версии', 'podhod.settings.v1', JSON.stringify({ goal: 'strength', format: 'classic', level: 'adv', count: 7, groups: ['chest', 'back', 'shoulders'], equip: ['db', 'bb', 'bench', 'incline', 'pullup', 'cable'], seed: 3, fold: { setup: false, load: false, cards: 'compact' } })],
