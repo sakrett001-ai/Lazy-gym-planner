@@ -349,7 +349,7 @@ function workoutAnnounceStep(stay,lead=''){
    у удержания экран открывается от строки «Подход N из M» и тогда, когда так к низу прилипает и таймер */
 function workoutToTitle(){
   const v=$('#workout-view'),t=$('#wv-title'),h=$('.wv-headline')||t;v.scrollTop=0;t.focus({preventScroll:true});
-  const vr=v.getBoundingClientRect(),tb=t.getBoundingClientRect().bottom,vh=Math.min(vr.bottom,innerHeight),top=Math.max(0,h.getBoundingClientRect().top-vr.top-8);
+  const vr=v.getBoundingClientRect(),tb=t.getBoundingClientRect().bottom,vh=Math.min(vr.bottom,wvInnerH()),top=Math.max(0,h.getBoundingClientRect().top-vr.top-8);
   if(!(workout&&workout.pin)){if(tb>vh)v.scrollTop=top;return;}
   /* телефон (workoutFit): из положений «с начала», «от строки «Подход N из M»» (и чуть выше — чтобы поле не легло под кнопку
      краем), «кнопка на своём месте внизу» — первое, где видна кнопка и она не лежит на полях (обязательно), видно название
@@ -402,7 +402,9 @@ function wvPinList(){
   return L.filter(e=>wvShown(e)&&!(e.id==='wv-error'&&!e.textContent));
 }
 /* нижняя граница окна, видимая на экране */
-function wvViewBottom(){const v=$('#workout-view');return Math.min(v.getBoundingClientRect().bottom,innerHeight);}
+/* высота окна (без окна — проверки без страницы, tools/*.test.js — без ограничения) */
+const wvInnerH=()=>typeof innerHeight==='number'?innerHeight:Infinity;
+function wvViewBottom(){const v=$('#workout-view');return Math.min(v.getBoundingClientRect().bottom,wvInnerH());}
 /* Части блока (workout.pin, сверху вниз): элемент, его смещение от низа (bottom, по естественному положению — блок уходит на
    место весь сразу), расстояние от его верха до низа блока (h) и верхний отступ (mt). Прилипнуть часть может, только если её
    верх с отступом при этом не выше начала раздела подхода (.wv-record — граница sticky: выше неё часть не поднимется и легла
@@ -691,7 +693,7 @@ function paintWorkoutMotion(){if(!workout?.motion)return;const F=workout.motion,
    q.yes, q.fix — подписи кнопок */
 function workoutAsk(q,side){const b=$('#wv-kg-ask'),w=$('#wv-warm');if(w&&q.f!=='reps'&&q.f!=='aim'){w.hidden=true;w.replaceChildren();}$('#wv-kg-ask-t').textContent=q.text;b.dataset.side=side||'';b.dataset.f=q.f==='reps'||q.f==='aim'?q.f:'kg';b.dataset.v=q.v||'';$('#wv-kg-yes').textContent=q.yes||'Записать';$('#wv-kg-fix').textContent=q.fix||'Исправить';b.hidden=false;$('#wv-done').hidden=true;TapGuard.mark(undefined,WV_QUICK_GUARD);workoutFit();wvFocusSeen($('#wv-kg-fix'));}
 /* фокус без прокрутки, если элемент уже на экране (вопрос и поля прилипли к низу — workoutFit), иначе — с прокруткой к нему */
-function wvFocusSeen(e){if(!e)return;const r=e.getBoundingClientRect(),v=$('#workout-view').getBoundingClientRect();e.focus({preventScroll:r.top>=Math.max(0,v.top)&&r.bottom<=Math.min(v.bottom,innerHeight)});}
+function wvFocusSeen(e){if(!e)return;const r=e.getBoundingClientRect(),v=$('#workout-view').getBoundingClientRect();e.focus({preventScroll:r.top>=Math.max(0,v.top)&&r.bottom<=Math.min(v.bottom,wvInnerH())});}
 function workoutAskHide(){const b=$('#wv-kg-ask');if(!b||b.hidden)return false;b.hidden=true;$('#wv-done').hidden=false;workoutFit();return true;}
 function workoutAskFix(){const b=$('#wv-kg-ask'),side=b.dataset.side,f=b.dataset.f==='kg'?'kg':'reps';workoutAskHide();const inp=$(side?`#wv-${f}-${side}`:`#wv-${f}`);inp.focus();inp.select();}
 /* 4.126 (Артём Н7, Вера Н3): «Подход выполнен» с пустыми повторами — не запись цели как сделанного, а вопрос под полями:
