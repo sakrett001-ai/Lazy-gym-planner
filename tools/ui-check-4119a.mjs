@@ -21,9 +21,10 @@ export default async function run({ browser, open, check, fakeFigures, file, err
   {
     const { w, name } = await lastSkip();
     const s = await w.evaluate(() => ({ fin: !$('#wv-finish').hidden, act: !$('#wv-active').hidden, inFin: !!$('#wv-finish #wv-skip-line'), line: $('#wv-skip-line').hidden ? '' : $('#wv-skip-t').textContent,
-      pain: !$('#wv-pain').hidden, focus: document.activeElement.id, say: $('#wv-say').textContent, ended: workout.ended,
+      pain: !$('#wv-pain').hidden, focus: document.activeElement.id, say: $('#wv-say').textContent, ended: workout.ended, un: $('#wv-unskip').textContent,
       above: $('#wv-skip-line').compareDocumentPosition($('#wv-summary')) & Node.DOCUMENT_POSITION_FOLLOWING }));
-    check(s.fin && !s.act && s.ended && s.inFin && s.line === `Пропущено: ${name}.` && s.pain && s.focus === 'wv-unskip' && !!s.above,
+    /* 4.126 (Артём Н5): «Пропустить» — сделать позже: та же строка с вопросом «Сделать сейчас?», «Вернуть» называется «Сделать сейчас» */
+    check(s.fin && !s.act && s.ended && s.inFin && s.line === `Пропущено: ${name}. Сделать сейчас?` && s.un === 'Сделать сейчас' && s.pain && s.focus === 'wv-unskip' && !!s.above,
       `«Пропустить» на последнем упражнении: итог, над списком — «Пропущено: … Вернуть / Больно», фокус на «Вернуть» (${JSON.stringify(s)})`);
     check(s.say.startsWith(`Пропущено: ${name}. Тренировка завершена. Выполнено 1 подход`), `диктору — как у остальных: «Пропущено: …», затем итог (${s.say})`);
     await w.click('#wv-pain'); await tick(150);

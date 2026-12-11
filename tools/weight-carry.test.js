@@ -223,14 +223,17 @@ test('the workout screen uses the same rule', () => {
     const it = a.item(id), sg = a.suggest(it), s = { it, k, n: it.rx.sets };
     a.m.get('(s => { workout = {queue:[s], index:0, drafts:{}}; })')(s);
     a.workoutFill(s, sg, sg.prev?.s[k]);
-    return { kg: d.querySelector('#wv-kg').value, reps: d.querySelector('#wv-reps').value, l: d.querySelector('#wv-kg-l').value, r: d.querySelector('#wv-kg-r').value };
+    /* 4.126 (Артём Н7, Вера Н3): повторы в поле не подставляются — число подхода выше (4.114) предлагается в вопросе о пустом поле
+       и на кнопке «Записать следующий подход» (carry) */
+    const D = a.m.get('workoutDefaults')(s, sg, sg.prev?.s[k]);
+    return { kg: d.querySelector('#wv-kg').value, reps: d.querySelector('#wv-reps').value, l: d.querySelector('#wv-kg-l').value, r: d.querySelector('#wv-kg-r').value, carry: D.carry };
   };
-  assert.deepEqual(fill('dbbench', 1), { kg: '40', reps: '10', l: '40', r: '40' }, 'the weight and (4.114) the reps of set 1');
+  assert.deepEqual(fill('dbbench', 1), { kg: '40', reps: '', l: '40', r: '40', carry: '10' }, 'the weight of set 1 in the field; its reps (4.114) — offered, not put in (4.126)');
   assert.equal(fill('dbpress', 1).kg, '22', 'one planned weight for all sets: the logged 22 is carried, as in the card');
   assert.equal(fill('bbbench', 1).kg, '62,5');
   assert.equal(fill('bbbench', 2).kg, '70', 'a set with its own planned weight keeps it');
-  assert.notEqual(fill('bbbench', 2).reps, '5', 'and its reps are the plan’s, not carried from the 62,5 kg set');
-  assert.equal(fill('bbbench', 1).reps, '5', 'the same planned weight: reps carried');
+  assert.equal(fill('bbbench', 2).carry, '', 'and its reps are the plan’s, not carried from the 62,5 kg set');
+  assert.equal(fill('bbbench', 1).carry, '5', 'the same planned weight: reps carried');
   a.S.lr = { dbrow: true };
   const lr = fill('dbrow', 1);
   assert.deepEqual([lr.l, lr.r], ['30', '28'], 'left/right by side');

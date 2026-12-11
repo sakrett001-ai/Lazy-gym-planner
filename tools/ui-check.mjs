@@ -551,7 +551,9 @@ await page.close();
   const hold = () => w.evaluate(() => ({ mode: $('#wv-hold-mode').textContent, time: $('#wv-hold-time').textContent, btn: $('#wv-hold-go').textContent, sides: $('#wv-hold-sides').textContent, shown: !$('#wv-hold').hidden, done: $('#wv-done').disabled }));
   const rest = () => w.evaluate(() => ({ t: $('#wv-rest-time').textContent, done: !$('#wv-rest-done').hidden, mark: $('.wv-rest-clock').textContent, h: $('#wv-rest-heading').textContent, say: $('#wv-rest-say').textContent,
     red: $('#workout-view').classList.contains('rest-over'), hot: getComputedStyle($('#workout-view')).boxShadow.includes('inset'), note: $('#wv-rest-note').textContent, st: RestAlarm.state() }));
-  await w.click('#start-workout'); await w.waitForTimeout(50);
+  /* 4.126: у удержания экран открывается от строки «Подход N из M» — «Старт» таймера встаёт туда, где была «Начать тренировку»:
+     нажатие на том же месте сразу после открытия не считается (TapGuard, двойное касание) — пауза больше защиты */
+  await w.click('#start-workout'); await w.waitForTimeout(650);
   check(await w.evaluate(() => window.__wl.req === 1 && window.__wl.locks[0].type === 'screen' && ScreenAwake.state().held), 'тренировка: экран не гаснет — Wake Lock запрошен');
   await w.evaluate(() => { window.__wl.locks[0].release(); document.dispatchEvent(new Event('visibilitychange')); }); await w.waitForTimeout(50);
   check(await w.evaluate(() => window.__wl.req === 2 && ScreenAwake.state().held), 'система сняла блокировку — при возвращении на экран она берётся снова');
@@ -581,7 +583,9 @@ await page.close();
   await w.click('[data-rest-mode="persist"]'); await w.check('[data-rest-warn]');
   check(await w.evaluate(() => localStorage.getItem('podhod.restSignal') === 'persist' && localStorage.getItem('podhod.restWarn') === 'on' && RestAlarm.warn), 'сигнал за 10 с до конца включается и запоминается');
   await w.uncheck('[data-rest-warn]');
-  await w.click('#wv-continue');
+  /* 4.126: «Подход выполнен» удержания теперь на первом экране — на месте «Перейти к подходу»: пауза больше защиты от
+     двойного касания (TapGuard), иначе нажатие на том же месте не считается */
+  await w.click('#wv-continue'); await w.waitForTimeout(650);
   const taken = await w.evaluate(() => LOG.data.plank[0].s[0]);
   check(taken.length === 3 && taken[2] === restSec + 25, `фактический отдых записан третьим полем подхода (${JSON.stringify(taken)}, ждали ${restSec + 25})`);
 
@@ -589,7 +593,7 @@ await page.close();
   check(h.shown && !h.done && await w.evaluate(() => $('#wv-title').textContent.startsWith('Планка')), 'второй подход планки: таймер и ручной ввод доступны');
   await w.fill('#wv-reps', '41'); await w.click('#wv-done');
   check(await w.evaluate(() => LOG.data.plank[0].s[1][1] === 41 && LOG.data.plank[0].s[1].length === 2), 'ручной ввод секунд записывает подход');
-  await w.click('#wv-continue');
+  await w.click('#wv-continue'); await w.waitForTimeout(650);
   h = await hold();
   check(h.mode === 'Левая, затем правая' && await w.evaluate(() => /слабой стороны/.test($('#wv-unilateral').textContent) && !$('#wv-unilateral').hidden), 'боковая планка: обе стороны в одном подходе');
   await w.click('#wv-hold-go'); await adv(3000 + 42000); h = await hold();
@@ -781,8 +785,9 @@ await page.close();
   check(await v.evaluate(() => /объём подхода 540 кг/.test($('#wv-rest-note').textContent) && /слабая сторона — правая/i.test($('#wv-rest-note').textContent)), 'после подхода с Л/П: общий вес — сумма сторон, слабая сторона названа');
   await v.click('#wv-continue');
   s = await f();
-  /* 4.114 (решение владельца, Руслан 7): повторы сторон переносятся, как вес; до 4.114 поле повторов было пустым */
-  check(s.two && await v.evaluate(() => $('#wv-kg-l').value === '30' && $('#wv-kg-r').value === '30' && $('#wv-reps-l').value === '10' && $('#wv-reps-r').value === '8'), 'второй подход: Л/П остаётся включённым, вес и повторы сторон подставлены из первого');
+  /* 4.114 (решение владельца, Руслан 7): повторы сторон переносились, как вес; 4.126 (Артём Н7, Вера Н3): повторы в поле не
+     подставляются — их число в вопросе о пустом поле и на кнопке отдыха */
+  check(s.two && await v.evaluate(() => $('#wv-kg-l').value === '30' && $('#wv-kg-r').value === '30' && $('#wv-reps-l').value === '' && $('#wv-reps-r').value === ''), 'второй подход: Л/П остаётся включённым, вес сторон подставлен из первого, повторы — нет');
   await v.fill('#wv-reps-l', '9'); await v.fill('#wv-reps-r', '9');
   await v.click('#wv-lr'); s = await f();
   check(s.one && await v.evaluate(() => $('#wv-kg').value === '30' && $('#wv-reps').value === '9' && !S.lr.dbrow), 'выключили Л/П — введённое переходит в общую пару');
@@ -2147,7 +2152,8 @@ const fakeBluetooth = () => {
     await w.evaluate(() => { const it = workoutQueue(plan)[0].it, d = new Date(); d.setDate(d.getDate() - 3); LOG.data[it.ex.id] = [{ d: dayKey(d), s: Array.from({ length: it.rx.sets }, () => [60, 8]) }]; regen(); window.__id = it.ex.id; window.__n = it.rx.sets; });
     await w.click('#start-workout'); await w.waitForTimeout(200);
     check(await w.evaluate(() => $('#workout-view').contains($('#wv-say')) && $('#wv-say').getAttribute('role') === 'status'), 'диктор: живая область — внутри окна тренировки');
-    await w.evaluate(() => $('#wv-done').click()); await w.waitForTimeout(150);
+    /* 4.126 (Артём Н7, Вера Н3): цель повторов — не в поле, а в вопросе о пустом поле: «Записать» записывает её */
+    await w.evaluate(() => { $('#wv-done').click(); if (!$('#wv-kg-ask').hidden && $('#wv-kg-ask').dataset.f === 'aim') $('#wv-kg-yes').click(); }); await w.waitForTimeout(150);
     let t = await say(w);
     check(/^Подход записан\. Отдых \d.* Далее: .+, подход 2 из \d\.$/.test(t) && await focusId(w) === 'wv-continue', `после подхода диктору — «Подход записан. Отдых … Далее: …», фокус на «Перейти к подходу» (${t})`);
     const q = await w.evaluate(() => ({ shown: !$('#wv-quick').hidden, text: $('#wv-quick').textContent, note: !$('#wv-quick-note').hidden, below: $('#wv-quick').getBoundingClientRect().top >= $('#wv-continue').getBoundingClientRect().bottom, h: $('#wv-quick').getBoundingClientRect().height }));
@@ -2266,7 +2272,9 @@ const fakeBluetooth = () => {
   {
     const w = await open(390, 844);
     await w.click('#start-workout'); await w.waitForTimeout(200);
-    const L = await w.evaluate(() => { const r = s => $(s).getBoundingClientRect(); const order = [...document.querySelectorAll('.wv-grid > *')].map(e => e.className); return { order, title: r('#wv-title').top, stage: r('#wv-stage').top, stageB: r('#wv-stage').bottom, form: r('#wv-form').top, cams: r('#wv-cameras').top, done: r('#wv-done').bottom }; });
+    /* 4.126: на телефоне у формы нет своей коробки (её части — в разделе подхода, 54-workout-4126b.css) — поля по #wv-one; у раздела
+       подхода может быть класс блока у нижнего края — порядок по первому классу */
+    const L = await w.evaluate(() => { const r = s => $(s).getBoundingClientRect(); const order = [...document.querySelectorAll('.wv-grid > *')].map(e => e.classList[0]); return { order, title: r('#wv-title').top, stage: r('#wv-stage').top, stageB: r('#wv-stage').bottom, form: r('#wv-one').top, cams: r('#wv-cameras').top, done: r('#wv-done').bottom }; });
     check(L.order.join() === 'wv-visual,wv-headline,wv-record,wv-more' && L.stageB <= L.title && L.title <= L.form && L.stageB < 620 && L.cams > L.done, `телефон: фигура → название → поля → ракурсы и мышцы, фигура целиком на первом экране (${JSON.stringify(L)})`);
     await w.close();
     const dsk = await open(1280, 900);
@@ -2405,6 +2413,10 @@ await (await import('./ui-check-4125a.mjs')).default({ browser, open, check, fak
 /* 4.125, часть Б: «Больно» — плашка с названием и диктор, то же движение в тренировке пропущено с «Вернуть», «Убрать из плана» там,
    где нечем заменить, список «Убраны…» в параметрах сразу; план по ссылке — отметки автора предложением, «Нет» — нагрузка «Бережно» */
 await (await import('./ui-check-4125b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.126, часть Б: экран тренировки — повторы не подставляются как факт (вопрос о пустом поле), «Подход выполнен» на первом экране
+   (окна × шрифт 100/200 % × все упражнения каталога, шапка в одну строку), двойные касания, «Пропустить» — сделать позже,
+   название своего плана в шапке, блины на сторону у каждого подхода со штангой */
+await (await import('./ui-check-4126b.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
