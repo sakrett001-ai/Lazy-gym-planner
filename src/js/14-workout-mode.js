@@ -435,7 +435,7 @@ function workoutFit(){
   const r=$('.wv-record'),st=$('#wv-stage'),v=$('#workout-view');if(!r||!st||!v||!workout)return;
   for(const e of r.querySelectorAll('.wv-pinned, [data-wv-pin]')){e.classList.remove('wv-pinned','wv-pin-top');e.style.bottom='';e.removeAttribute('data-wv-pin');}
   r.classList.remove('wv-pin','wv-stuck');v.style.scrollPaddingBottom='';workout.pin=null;
-  const phone=matchMedia('(max-width:700px)').matches;
+  const phone=typeof matchMedia==='function'&&matchMedia('(max-width:700px)').matches;
   if(!phone||$('#wv-active').hidden||!v.open){st.style.removeProperty('--wv-h');return;}
   /* сцена: остаток по факту (только там, где её высота задана переменной, — телефон с касанием, 47-fit-4120.css) */
   const keep=v.scrollTop;st.style.removeProperty('--wv-h');
