@@ -166,6 +166,8 @@ function paintStartButtons(){
     if(d)b.setAttribute('aria-describedby',d);else b.removeAttribute('aria-describedby');
   }
   if(typeof rerollAskPaint==='function')rerollAskPaint(w);
+  /* первая запись в журнале — строка «Это тренировка на один день» над планом больше не нужна (11n-week-days.js: weekOfferHtml) */
+  if($('#wk-offer')&&typeof weekOfferHtml==='function'&&!weekOfferHtml())$('#wk-offer').remove();
 }
 /* «Закончить её»: тренировка прошлого дня закрыта, её подходы остаются в журнале */
 function workoutEndSaved(){

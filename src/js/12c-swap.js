@@ -389,10 +389,14 @@ function rerollAskFirst() {
   if (!rerollAsk) {
     rerollAsk = true;
     const head = $('#rr-ask'), html = rerollAskHtml(), anchor = $('#reroll')?.closest('.p-btns');
-    if (head) head.outerHTML = html; else if (anchor) { const end = $('#wip-end'); (end || anchor).insertAdjacentHTML('afterend', html); }
+    /* сразу под кнопками (выше «Завершить тренировку») — у пальца, которым нажали */
+    if (head) head.outerHTML = html; else if (anchor) anchor.insertAdjacentHTML('afterend', html);
     if (typeof TapGuard !== 'undefined') TapGuard.mark('moved');
   }
-  const no = $('#rr-ask [data-rr="no"]'); if (no) no.focus({preventScroll:true});
+  const box = $('#rr-ask'), no = $('#rr-ask [data-rr="no"]');
+  /* вопрос под кнопками мог оказаться ниже края экрана — показать его целиком */
+  if (box && box.scrollIntoView) box.scrollIntoView({block:'nearest', behavior:typeof reduceMotion !== 'undefined' && !reduceMotion ? 'smooth' : 'auto'});
+  if (no) no.focus({preventScroll:true});
   if (typeof keepSay === 'function') keepSay($('#rr-ask-t') ? $('#rr-ask-t').textContent : '');
   return true;
 }

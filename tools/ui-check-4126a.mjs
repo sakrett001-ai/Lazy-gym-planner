@@ -51,7 +51,8 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       /* итог тренировки среды: «Следующая: Пт · Всё тело В.» и «В календарь» */
       await p.evaluate(() => { closeMotion?.(); document.querySelector('#start-workout').click(); });
       await p.waitForFunction(() => document.querySelector('#workout-view').open);
-      await p.evaluate(() => workoutFinish());
+      /* все подходы среды записаны — итог */
+      await p.evaluate(() => { for (const s of workout.queue) { const x = todaySession(s.it.ex.id, true); while (x.s.length < s.k) x.s.push(null); x.s[s.k] = [40, 8]; } logSaveLocal(); workoutFinish(); });
       const fin = await p.evaluate(() => { const b = $('#wv-finish-next'); return b && { shown: b.checkVisibility(), text: $('#wv-next-t').textContent, ics: !!$('#wv-finish-ics') && $('#wv-finish-ics').checkVisibility() }; });
       check(fin && fin.shown && fin.text === 'Следующая: Пт · Всё тело В.' && fin.ics, `итог программы: «Следующая: Пт · Всё тело В.» и «В календарь» (${JSON.stringify(fin)})`);
       await p.click('#wv-finish-ics');
