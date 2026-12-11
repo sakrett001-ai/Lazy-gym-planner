@@ -4300,7 +4300,7 @@
  "Удалится всё, что приложение хранит в этом браузере: настройки, свои планы, места, отметки «Что беречь» и «Здоровье», возраст, журнал, замеры, пульс, начатая тренировка, испорченные данные, отложенные отдельно, и кеш приложения.": "Everything the app keeps in this browser will be deleted: settings, custom plans, places, “Protect joints & tendons” and “Health” marks, age, the log, measurements, heart rate, a workout in progress, damaged data kept aside, and the app’s cache.",
  "Сейчас здесь:": "Here now:",
  "Вернуть их можно будет только из файла полной копии.": "You’ll only be able to get them back from a full backup file.",
- "Записи ещё понадобятся — сначала сохраните полную копию.": "If you’ll still need your records, save a full backup first.",
+ "Если записи ещё понадобятся, сначала сохраните полную копию.": "If you’ll still need your records, save a full backup first.",
  "Сохранить полную копию": "Save a full backup",
  "Удалить всё": "Delete everything",
  "Удаление отменено — ничего не изменилось.": "Deletion cancelled — nothing has changed.",

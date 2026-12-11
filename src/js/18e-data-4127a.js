@@ -93,7 +93,7 @@ function wipePanelHtml() {
   if (!wipeOpen || LOG.mode === 'cloud') return '';
   return `<section class="j-wipe" id="jw-panel" role="group" aria-labelledby="jw-h"><h2 id="jw-h" tabindex="-1">${'Удалить все данные с этого устройства?'}</h2>
     <p>${'Удалится всё, что приложение хранит в этом браузере: настройки, свои планы, места, отметки «Что беречь» и «Здоровье», возраст, журнал, замеры, пульс, начатая тренировка, испорченные данные, отложенные отдельно, и кеш приложения.'} ${esc(`${'Сейчас здесь:'} ${wipeHaveText()}.`)} ${'Вернуть их можно будет только из файла полной копии.'}</p>
-    <p class="j-wipe-copy">${'Записи ещё понадобятся — сначала сохраните полную копию.'} <button type="button" class="btn btn-2" id="jw-backup">${'Сохранить полную копию'}</button></p>
+    <p class="j-wipe-copy">${'Если записи ещё понадобятся, сначала сохраните полную копию.'} <button type="button" class="btn btn-2" id="jw-backup">${'Сохранить полную копию'}</button></p>
     <div class="j-wipe-b"><button type="button" class="btn" id="jw-cancel">${'Отмена'}</button><button type="button" class="btn btn-2 armed j-wipe-go" id="jw-go">${'Удалить всё'}</button></div></section>`;
 }
 
