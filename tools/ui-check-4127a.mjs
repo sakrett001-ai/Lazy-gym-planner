@@ -168,6 +168,24 @@ export default async function run({ browser, check, file, errors }) {
       await ctx.close();
     }
 
+    /* ---------- обновились с прежней версии с «Лекарствами»: строка о новой отметке «Диабет» (шрифт 200 % — ближе 7 экранов) ---------- */
+    {
+      const { ctx, p } = await phone({ viewport: { width: 412, height: 839 } });
+      const OLD = JSON.stringify({ goal: 'gentle', level: 'beg', mode: 'single', groupsV: 1, health: ['heart', 'meds', 'dizzy'], protect: ['knees', 'lumbar'], place: 'home', dur: 'short', groups: ['chest', 'back', 'shoulders', 'abs', 'glutes', 'quads', 'adductors', 'hams'] });
+      await seed(ctx, { 'podhod.settings.v1': OLD, 'podhod.planSeen.v1': '1' });
+      await p.goto(base); await booted(p);
+      await p.addStyleTag({ content: 'html{font-size:200%}' });
+      const r = await p.evaluate(() => { S.fold = null; ensureFold(S).setup = true; S.fold.load = true; regen(); scrollTo(0, 0);
+        const hb = document.querySelector('.health-box'), keep = [...hb.querySelectorAll('.hb-keep li')].filter(e => e.checkVisibility()).map(e => e.textContent);
+        return { hint: keep.includes(DM_ASK), screens: +((document.querySelector('#plan .card').getBoundingClientRect().top + scrollY) / innerHeight).toFixed(2) }; });
+      check(r.hint && r.screens < 7, `«Лекарства» до 4.127: строка о новой отметке «Диабет» на виду, шрифт 200 % — первая карточка ближе 7 экранов (${JSON.stringify(r)})`);
+      await p.addStyleTag({ content: 'html{font-size:100%}' });
+      await p.evaluate(() => { S.fold.setup = false; regen(); }); await p.click('#h-chips [data-health="diabetes"]');
+      const d = await p.evaluate(() => { const t = $('.health-box').textContent; return { hint: t.includes(DM_ASK), sugar: t.includes(MEDS_SUGAR) }; });
+      check(!d.hint && d.sugar, `отметил «Диабет» в параметрах — строки о новой отметке нет, строки о сахаре есть (${JSON.stringify(d)})`);
+      await ctx.close();
+    }
+
     /* ---------- политика и «Написать автору»; «Диабет»; вис в плашке ---------- */
     for (const lang of ['ru', 'en']) {
       const { ctx, p } = await phone({ locale: lang === 'en' ? 'en-US' : 'ru-RU' }); await seed(ctx, DATA);

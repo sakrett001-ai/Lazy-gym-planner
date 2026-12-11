@@ -334,3 +334,48 @@ test('вис: при беременности и головокружениях 
     if (lang === 'en') { assert.doesNotMatch(boxOf(['pregnant']), /[А-Яа-яЁё]/); assert.doesNotMatch(boxOf(['dizzy']), /[А-Яа-яЁё]/); }
   }
 });
+
+/* ---------- 10а. обновились с прежней версии с «Лекарствами» (решение координатора перед слиянием) ---------- */
+test('«Лекарства» до 4.127 без «Диабета»: на виду строка о новой отметке — пока отметки те же; новым, с «Диабетом» и после правки отметок — нет', () => {
+  const btn = data => { const b = {dataset:data}; b.closest = sel => /^button/.test(sel) ? b : null; return b; };
+  const OLD = {goal:'gentle', groupsV:1, health:['heart', 'meds']}, line = a => a.get('DM_ASK'), shown = a => { const h = a.get('healthHtml()'), i = h.indexOf('<details class="hb-more"'); return {keep:h.slice(0, i).includes(line(a)), all:h.includes(line(a))}; };
+  /* прежние настройки (без healthV) с «Лекарствами» — строка на виду; после записи и повторного запуска — тоже */
+  const a = app({'podhod.settings.v1':JSON.stringify(OLD)});
+  assert.equal(a.get('DM_ASK'), 'Появилась отметка «Диабет»: если вы принимаете инсулин или таблетки, снижающие сахар, отметьте её в параметрах, в «Здоровье», — здесь появятся советы о низком сахаре на занятиях.');
+  assert.deepEqual(shown(a), {keep:true, all:true});
+  assert.equal(a.get('S.dmAsk'), 'heart,meds'); assert.equal(a.get('S.healthV'), 1);
+  a.get('saveSettings()');
+  const again = app({'podhod.settings.v1':a.storage.get('podhod.settings.v1')});
+  assert.deepEqual(shown(again), {keep:true, all:true}, 'после записи настроек 4.127');
+  /* та же строка при обмороках (до осмотра врача) — на виду; плашка на английском — без кириллицы */
+  const hold = app({'podhod.settings.v1':JSON.stringify({...OLD, health:['heart', 'meds', 'dizzy']})}); assert.deepEqual(shown(hold), {keep:true, all:true});
+  assert.doesNotMatch(plain(app({'podhod.settings.v1':JSON.stringify(OLD)}, 'en').get('healthHtml()')), /[А-Яа-яЁё]/);
+  assert.match(plain(app({'podhod.settings.v1':JSON.stringify(OLD)}, 'en').get('healthHtml()')), /There’s a new “Diabetes” mark/);
+  /* изменил отметки — строки нет и после возврата прежних (подсказка забыта): параметры */
+  a.fire('click', btn({health:'dizzy'})); assert.deepEqual(shown(a), {keep:false, all:false}, 'отметка добавлена в параметрах');
+  a.fire('click', btn({health:'dizzy'})); assert.deepEqual(shown(a), {keep:false, all:false}, 'и снята обратно');
+  /* отметил «Диабет» — строки нет, а строки о сахаре есть */
+  const d = app({'podhod.settings.v1':JSON.stringify(OLD)}); d.fire('click', btn({health:'diabetes'}));
+  assert.deepEqual(shown(d), {keep:false, all:false}); assert(d.get('healthHtml()').includes(d.get('MEDS_SUGAR')));
+  /* первые вопросы заново */
+  const f = app({'podhod.settings.v1':JSON.stringify(OLD)}); f.get(`firstRunApply({place:'gym', goal:'gentle', health:['meds', 'chronic']}, S)`); assert.deepEqual(shown(f), {keep:false, all:false});
+  /* где молчит: новый пользователь с «Лекарствами» (настройки 4.127), прежние настройки с «Диабетом» или без «Лекарств» */
+  const n = app(); n.fire('click', btn({health:'meds'})); assert.deepEqual(shown(n), {keep:false, all:false}, 'новый пользователь');
+  assert.equal(n.get('S.dmAsk'), undefined);
+  assert.deepEqual(shown(app({'podhod.settings.v1':JSON.stringify({...OLD, health:['meds', 'diabetes']})})), {keep:false, all:false});
+  assert.deepEqual(shown(app({'podhod.settings.v1':JSON.stringify({...OLD, health:['heart']})})), {keep:false, all:false});
+  assert.deepEqual(shown(app({'podhod.settings.v1':JSON.stringify({...OLD, healthV:1, health:['heart', 'meds']})})), {keep:false, all:false}, 'записано в 4.127');
+  /* восстановление копии: копия прежней версии с «Лекарствами» — строка есть; копия, которая меняет отметки, — снимает её */
+  const oldCopy = JSON.stringify({app:'podhod', v:2, exported:'2026-12-01T10:00:00Z', version:'4.126.0', settings:{goal:'gentle', health:['meds']}});
+  const r1 = app(); r1.get(`restoreBackup(readBackupText(${JSON.stringify(oldCopy)}).obj, {settings:'mine'})`); assert.deepEqual(shown(r1), {keep:true, all:true}, 'копия прежней версии');
+  const newCopy = JSON.stringify({app:'podhod', v:2, exported:'2026-12-11T10:00:00Z', version:'4.127.0', settings:{goal:'gentle', healthV:1, health:['surgery']}});
+  const r2 = app({'podhod.settings.v1':JSON.stringify(OLD)}); r2.get(`restoreBackup(readBackupText(${JSON.stringify(newCopy)}).obj, {settings:'mine'})`);
+  assert.deepEqual(shown(r2), {keep:false, all:false}, 'копия добавила отметку — отметки изменились');
+  /* испорченное поле — прежняя проверка настроек, плашка его называет своими словами */
+  assert.match(plain(app({'podhod.settings.v1':JSON.stringify({...OLD, healthV:1, dmAsk:5})}).get('keepNoteHtml()')), /подсказка об отметке «Диабет»/);
+});
+
+test('строка о сахаре: «в следующие часы, даже ночью» (Colberg 2016: 6−15 ч, до 48 ч, ночью) — ru и en', () => {
+  assert.match(app().get('MEDS_SUGAR'), /сахар может упасть во время занятия и в следующие часы, даже ночью: /);
+  assert.match(app({}, 'en').get('MEDS_SUGAR'), /during a workout and for hours afterward, even overnight: /);
+});

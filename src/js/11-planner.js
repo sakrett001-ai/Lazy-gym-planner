@@ -312,7 +312,8 @@ const DEFAULTS = {goal:'mass', format:'classic', level:'mid', count:6, groups:['
   weekFrom:null /* понедельник первой недели цикла 'YYYY-MM-DD' — до 4.126 неделя цикла шла по календарю (теперь S.cyc) */,
   cyc:null /* 4.126: счёт недель цикла по сделанным неделям {from, w, at, brk} (11n-week-days.js: weekSync) */,
   dayPick:null /* 4.126: день программы выбран сегодня {d, p} — сам по журналу или руками (11n-week-days.js: weekLead) */,
-  groupsV:1 /* версия списка групп: 1 — с 4.109, есть группа «Приводящие» (cleanSettings) */};
+  groupsV:1 /* версия списка групп: 1 — с 4.109, есть группа «Приводящие» (cleanSettings) */,
+  healthV:1 /* версия отметок «Здоровье»: 1 — с 4.127, есть «Диабет» (cleanSettings: dmAsk) */};
 const STORE = 'podhod.settings.v1';
 /* Самый первый запуск: в этом браузере ещё нет ни настроек, ни журнала, ни начатой тренировки, ни отметки «план показан»
    (11f-fold.js). Тогда вместо параметров — короткий мастер из нескольких вопросов (11k-first-run.js). Проверяется до того,
@@ -331,7 +332,7 @@ const SETTINGS_LABEL = {goal:'цель', format:'формат', level:'уров�
   seed:'вариант подбора', mode:'что собрать', days:'тренировок в неделю', split:'сплит', week:'неделя цикла', day:'день недели',
   view:'раздел', atlasM:'мышца в атласе', focus:'акцент', fav:'избранное', customs:'свои планы', custom:'открытый свой план',
   gen:'параметры обычных планов', author:'имя автора планов', fold:'свёрнутые блоки', protect:'«Беречь суставы»', cpLast:'последний свой план',
-  lr:'«Левая и правая отдельно»', units:'единицы веса', dur:'время на тренировку', weekFrom:'начало цикла', cyc:'начало цикла', dayPick:'день недели', groupsV:'мышцы', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
+  lr:'«Левая и правая отдельно»', units:'единицы веса', dur:'время на тренировку', weekFrom:'начало цикла', cyc:'начало цикла', dayPick:'день недели', groupsV:'мышцы', healthV:'«Здоровье»', dmAsk:'подсказка об отметке «Диабет»', places:'места', place:'место', placesV:'места', adapt:'«как в другом месте»',
   swaps:'замены упражнений', logPick:'тренировка по журналу', health:'«Здоровье»', pain:'упражнения с пометкой «больно»', medOk:'«Врач разрешил тренировки»'};
 /* «Бережно» — без статодинамики (решение владельца 18.11.2026 по вопросу 3 ревью 4.109), а с 4.113 — и при отметке
    «Повышенное давление или болезни сердца» или «Боль в груди» при любой цели (Михаил Аркадьевич 2: с целью «Сила» человеку
@@ -374,6 +375,8 @@ function gentleNoStatic(s = S) {
    такие коды — просто неизвестные (как любой чужой код); остальные словари — 11g-gentle.js (PROTECT_BY), 11j-duration.js
    (DURATIONS). Проверка — tools/data-4118.test.js */
 for (const t of [MUSCLE_NAMES, GOALS, FORMATS, LEVELS, MODES, SPLITS, EXI, EQN, GN]) Object.setPrototypeOf(t, null);
+/* подпись отметок «Здоровье» для dmAsk: известные коды (KEEP_MARKS, 00a-keep.js — список совпадает с HEALTH), по алфавиту */
+function healthSig(list) { return Array.isArray(list) ? [...new Set(list.filter(x => KEEP_MARKS.health.includes(x)))].sort().join(',') : ''; }
 function cleanSettings(raw) {
   const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? {...raw} : {}, bad = new Set();
   /* ключ «__proto__» из JSON — своё поле объекта; Object.assign ниже сделал бы его прототипом настроек */
@@ -399,6 +402,16 @@ function cleanSettings(raw) {
     if (Array.isArray(s.groups) && s.groups.includes('quads') && !s.groups.includes('adductors'))
       s.groups = s.groups.concat('adductors').sort((a, b) => GROUPS.findIndex(x => x.id === a) - GROUPS.findIndex(x => x.id === b));
     s.groupsV = 1;
+  }
+  /* 4.127 (решение координатора перед слиянием): до 4.127 строки о низком сахаре видел каждый с отметкой «Лекарства»; теперь
+     они — при «Диабете». Чтобы у человека на инсулине с одной отметкой «Лекарства» они не пропали молча, в настройках прежней
+     версии (без healthV) с «Лекарствами» и без «Диабета» запоминается подсказка dmAsk — отметки «Здоровье» в этот момент
+     (их подпись, как у medOk). Строка в плашке — пока отметки те же (11l-health.js: dmAskOn); новые настройки и записанные
+     4.127 — без неё (healthV из DEFAULTS) */
+  fix('healthV', int(0, 99)); fix('dmAsk', v => typeof v === 'string' && v.length <= 200);
+  if (!(s.healthV >= 1)) {
+    if (Array.isArray(s.health) && s.health.includes('meds') && !s.health.includes('diabetes') && s.dmAsk === undefined) s.dmAsk = healthSig(s.health);
+    s.healthV = 1;
   }
   fix('fav', Array.isArray); fix('customs', Array.isArray); fix('custom', strOrNull(40)); fix('gen', v => v === null || obj(v));
   fix('author', v => typeof v === 'string'); fix('fold', v => v === null || obj(v)); fix('protect', v => Array.isArray(v) && v.every(x => typeof x === 'string'));

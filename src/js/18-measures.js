@@ -476,6 +476,10 @@ function restoreBackup(obj, opts = {}) {
   if (marks) {
     S.protect = marks.protect.slice(); S.health = marks.health.slice(); S.pain = marks.pain;
     ensureProtect(S); ensureHealth(S); ensurePain(S);
+    /* 4.127: копия прежней версии с «Лекарствами» без «Диабета» — подсказка о новой отметке, как при чтении прежних настроек
+       (11-planner.js: cleanSettings, dmAsk); иначе изменённые восстановлением отметки её снимают (11l-health.js: dmAskOn) */
+    const old = restoreSettingsPlan(obj);
+    if (old && typeof old.s.dmAsk === 'string' && S.health.includes('meds') && !S.health.includes('diabetes')) S.dmAsk = healthSig(S.health);
     /* первая отметка о здоровье на этом устройстве при здешних настройках — цель «Бережно», как при отметке в параметрах
        (11l-health.js); настройки из копии уже выбраны при этих отметках — их цель остаётся */
     if (marks.add.health.length && marks.health.length === marks.add.health.length && !out.settings && S.mode !== 'custom') S.goal = 'gentle';

@@ -210,7 +210,7 @@ const KEEP_LOST_MAIN = ['health', 'protect', 'pain', 'customs', 'places', 'place
 function settingsLostText(lost, bad = []) {
   const main = k => KEEP_LOST_MAIN.includes(k), order = list => [...list].sort((a, b) => KEEP_LOST_MAIN.indexOf(a) - KEEP_LOST_MAIN.indexOf(b));
   /* служебные номера версий (placesV, groupsV) — не настройки человека; «место» — только если сами места прочитаны */
-  const tech = ['placesV', 'groupsV'], part = lost.part && SETTINGS_LABEL[lost.part] && !tech.includes(lost.part) ? lost.part : null;
+  const tech = ['placesV', 'groupsV', 'healthV', 'dmAsk'], part = lost.part && SETTINGS_LABEL[lost.part] && !tech.includes(lost.part) ? lost.part : null;
   const miss = lost.missing.filter(k => k !== part && SETTINGS_LABEL[k] && !tech.includes(k) && !(k === 'place' && (lost.missing.includes('places') || part === 'places')));
   const big = order(miss.filter(main)), small = miss.filter(k => !main(k));
   const out = ['Настройки в памяти браузера были записаны не до конца.'];
