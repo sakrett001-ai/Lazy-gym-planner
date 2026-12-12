@@ -961,8 +961,9 @@ function pickExercises(E, rand, groups, count, avoid, opt) {
     { const s0 = setsOf(best), m0 = minSets(best); for (const [g, x] of shareList(best)) { sess[g] = (sess[g] || 0) + x * s0; sessMin[g] = (sessMin[g] || 0) + x * m0; } }
     for (const k of needs) if (KIND_TEST[k](best)) met.add(k);
     /* 4.128 (решение владельца): в «Бережно» к приседу — упражнение на заднюю поверхность бедра, если оно здесь есть: присед без веса
-       вместо гоблета и мышцы-сгибатели колена, которые его стабилизируют */
-    if (strain && PATTERN[best.id] === 'squat' && G.has('hams') && !needs.includes('hamsAny') && !picked.some(KIND_TEST.hamsAny) && pool.some(ex => KIND_TEST.hamsAny(ex) && !offNow.has(ex))) needs.push('hamsAny');
+       вместо гоблета и мышцы-сгибатели колена, которые его стабилизируют. От четырёх упражнений: в «всём теле» из трёх — ноги, жим и тяга
+       (было при слиянии с 4.128 Б: улица, новичок, три упражнения — австралийские подтягивания, присед, мостик и ни одного жима) */
+    if (strain && count >= 4 && PATTERN[best.id] === 'squat' && G.has('hams') && !needs.includes('hamsAny') && !picked.some(KIND_TEST.hamsAny) && pool.some(ex => KIND_TEST.hamsAny(ex) && !offNow.has(ex))) needs.push('hamsAny');
     const bs = sideOf(best); if (ppOn && bs === 'push') pushN += setsOf(best); else if (ppOn && bs === 'pull') pullN += setsOf(best);
     if (bs === 'pull') pullUsed.add(PATTERN[best.id]);
     if (bs === 'push') pressN++;
@@ -2027,7 +2028,8 @@ function buildProgram() {
      дни ровняет число кругов (circuitEven) */
   const evenOn = capOn && (S.format === 'classic' || S.format === 'superset') && tmpl.every(t => fullT(t) || t === 'up' || t === 'lo') && (split !== 'ul' || days === 4);
   /* дни недели; ceil — верх времени дня в минутах (ровные дни, ниже) */
-  const runDays = ceil => { avoid = new Set(); seen = {}; have = {}; pp = {push:0, pull:0}; metN = {}; metO = {}; chain = new Map(); return tmpl.map((tid, i) => {
+  /* inc — попутные подходы дней прошлой сборки этой недели (ровные дни, ниже): {группа: подходов} на день, для групп не своего дня */
+  const runDays = (ceil, inc = null) => { avoid = new Set(); seen = {}; have = {}; pp = {push:0, pull:0}; metN = {}; metO = {}; chain = new Map(); return tmpl.map((tid, i) => {
     /* вид нужен в этот день, если назначен сюда (assign, assign2) или дальше дней для него меньше, чем недостаёт раз */
     const left = k => kinds.elig(k).filter(d => d >= i).length;
     /* 4.128: главное движение по расписанию — в этот день всегда (его второй раз не закрывает жим ногами прошлого дня) */
@@ -2071,6 +2073,14 @@ function buildProgram() {
       /* только в неделях с ровными днями (evenOn): в «жим / тяга / ноги + верх / низ» плечи к «Верху» уже почти у верха после «Жима»,
          и запас укорачивал «Верх» */
       const res = evenOn && done === all && g.includes(x) && i < tmpl.length - 1 ? CAP_RES : 0;
+      /* пересборка ровных дней (inc): попутные подходы чужих дней, замеренные в прошлой сборке, — из верха вперёд, своим дням — поровну
+         остальное (было: «Сила», новичок, «верх / низ», 60+ — румынская тяга «Низа А» давала спине 3 подхода, и «Верх Б» оставался
+         днём на 17 мин, а за ним по ровности — вся неделя по 27 мин) */
+      if (inc) {
+        const incAt = j => (!pickGroups(tmpl[j]).includes(x) && inc[j] && inc[j][x]) || 0;
+        let incAll = 0, incTo = 0; tmpl.forEach((t, j) => { incAll += incAt(j); if (j <= i) incTo += incAt(j); });
+        return [x, done === all ? sc.hi - (incAll - incTo) : Math.min(sc.hi, (sc.hi - incAll) * done / all + incTo + (tmpl.every(fullT) ? CAP_SLACK : 0))];
+      }
       return [x, done === all ? sc.hi - res : Math.min(sc.hi, sc.hi * done / all + (evenOn && tmpl.every(fullT) ? CAP_SLACK : 0))];
     })) : null;
     const p = buildPlan({groups:g, count:durationOf() ? undefined : S.count, seed:S.seed * 131 + i * 977 + 13, avoid:new Set(avoid), week, swaps:swaps['d' + i] || {}, order:swaps.__order?.['d' + i],
@@ -2105,16 +2115,24 @@ function buildProgram() {
      EVEN_MIN минут. Иначе неделя собирается заново с верхом времени дня = самый короткий день + EVEN_MIN: длинный день отдаёт подходы,
      которые ему оставили короткие (потолок недели — 12 подходов на группу). Почему так — строка под планом (durationWarn: 'evenDays') */
   /* время дня — обычной недели (baseMin): в разгрузку и в неделях нагрузки дни те же, что в первую */
-  /* пересборка может дать новый самый короткий день (другой состав дня) — до трёх раз, каждый раз с верхом не выше прежнего;
-     берётся неделя, только если разброс стал меньше */
+  /* Варианты недели: первая сборка; пересборка с попутными подходами первой (inc: короткий день часто короткий из-за них); от каждой —
+     до двух пересборок с верхом времени дня (самый короткий день + EVEN_MIN). Берётся ровная неделя с наибольшим числом подходов;
+     ровной нет — наименее неровная. Ровность стоит подходов: у новичка на 4 дня за неделю их до половины меньше, чем в 4.127.0 (дом,
+     «Рельеф», «всё тело», 45 мин: 63 → 32, дни 17–20 мин вместо 22–43), но у групп — в пределах шкалы 4–12 (ACSM, Garber et al.
+     2011 — 2–4 подхода на группу 2–3 раза в неделю); вопрос владельцу — в заметках ревью 4.128 */
   if (evenOn) {
-    const spread = o => { const ms = o.filter(d => d.plan.items).map(d => Math.round(baseMin(d.plan))); return ms.length > 1 ? [Math.max(...ms) - Math.min(...ms), Math.min(...ms)] : [0, 0]; };
-    let [sp, lo] = spread(out), ceil = Infinity;
-    for (let k = 0; k < 3 && sp > EVEN_MIN; k++) {
-      ceil = Math.min(ceil, lo + EVEN_MIN);
-      const o2 = runDays(ceil), [sp2, lo2] = spread(o2);
-      if (sp2 >= sp) break;
-      out = o2; sp = sp2; lo = lo2;
+    const spread = o => { const ms = o.filter(d => d.plan.items).map(d => Math.round(baseMin(d.plan))); return ms.length > 1 ? Math.max(...ms) - Math.min(...ms) : 0; };
+    const shortest = o => Math.min(...o.filter(d => d.plan.items).map(d => Math.round(baseMin(d.plan))));
+    const incOf = o => o.map(d => { const v = {}, own = pickGroups(d.tid); if (d.plan.items) for (const [x, y] of Object.entries(d.plan.gvolBase)) if (!own.includes(x)) v[x] = y; return v; });
+    const setsOf0 = o => o.reduce((a, d) => a + (d.plan.items ? d.plan.items.reduce((b, it) => b + it.rx.sets0, 0) : 0), 0);
+    if (spread(out) > EVEN_MIN) {
+      const first = out, cands = [first], inc0 = incOf(first), withInc = runDays(null, inc0);
+      cands.push(withInc);
+      for (const [base, inc] of [[first, null], [withInc, inc0]]) {
+        let o = base, ceil = Infinity;
+        for (let k = 0; k < 2 && spread(o) > EVEN_MIN; k++) { ceil = Math.min(ceil, shortest(o) + EVEN_MIN); o = runDays(ceil, inc); cands.push(o); }
+      }
+      out = cands.filter(o => spread(o) <= EVEN_MIN).sort((a, b) => setsOf0(b) - setsOf0(a))[0] || cands.sort((a, b) => spread(a) - spread(b) || setsOf0(b) - setsOf0(a))[0];
     }
   }
   for (const d of out) {
