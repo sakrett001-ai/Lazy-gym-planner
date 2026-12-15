@@ -22,8 +22,9 @@ const COMMON = ['./volume.js?v=' + VERSION, ...ICONS,
   'fonts/golos-text-cyrillic-400.woff2', 'fonts/golos-text-cyrillic-500.woff2', 'fonts/golos-text-cyrillic-600.woff2',
   'fonts/golos-text-latin-400.woff2', 'fonts/golos-text-latin-500.woff2', 'fonts/golos-text-latin-600.woff2',
   'fonts/russo-one-cyrillic-400.woff2', 'fonts/russo-one-latin-400.woff2', 'fonts/jetbrains-mono-cyrillic-500.woff2', 'fonts/jetbrains-mono-latin-500.woff2', 'fonts/jetbrains-mono-latin-700.woff2'];
+/* 4.128: и страница политики конфиденциальности (privacy.html, build.js) — без сети открывается она, а не приложение */
 const page = dir => ['./' + dir, './' + dir + 'index.html', './' + dir + 'app.css?v=' + VERSION, './' + dir + 'app.js?v=' + VERSION, './' + dir + 'pwa.js?v=' + VERSION,
-  './' + dir + 'manifest.webmanifest', './' + dir + 'manifest.webmanifest?v=' + VERSION];
+  './' + dir + 'manifest.webmanifest', './' + dir + 'manifest.webmanifest?v=' + VERSION, './' + dir + 'privacy.html'];
 const LANG_FILES = {ru:page(''), en:page('en/')};
 /* файлы оболочки для набора языков */
 const shellFor = langs => COMMON.concat(...Object.keys(LANG_FILES).filter(l => langs.includes(l)).map(l => LANG_FILES[l]));

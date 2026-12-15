@@ -485,7 +485,8 @@ await page.close();
     /* «Пропустить» на шаге цели: место и инвентарь — как ответили, остальное — по умолчанию */
     const { ctx, p } = await fresh();
     await p.click('[data-fr-place="street"]'); await p.click('[data-fr-eq="db"]'); await p.click('#fr-next'); await p.click('#fr-skip'); await p.waitForTimeout(300);
-    check(await p.evaluate(() => S.place === 'street' && S.equip.slice().sort().join() === 'db,dipbars,pullup' && S.goal === 'gentle'), '«Пропустить» после ответов: ответы на месте, остальное — по умолчанию');
+    /* с 4.128 в заготовке «Улица» и лавка (горизонтальная скамья) */
+    check(await p.evaluate(() => S.place === 'street' && S.equip.slice().sort().join() === 'bench,db,dipbars,pullup' && S.goal === 'gentle'), '«Пропустить» после ответов: ответы на месте, остальное — по умолчанию');
     await ctx.close();
   }
   for (const [what, key, val] of [['настройки прежней версии', 'podhod.settings.v1', JSON.stringify({ goal: 'strength', format: 'classic', level: 'adv', count: 7, groups: ['chest', 'back', 'shoulders'], equip: ['db', 'bb', 'bench', 'incline', 'pullup', 'cable'], seed: 3, fold: { setup: false, load: false, cards: 'compact' } })],
@@ -2442,6 +2443,10 @@ await (await import('./ui-check-4127a.mjs')).default({ browser, check, file, err
 /* 4.128, часть А: генератор — «Сила» (присед и жим лёжа дважды, становая раз, 3–5 только главным), «Больше подходов» в параметрах
    недели, ровные дни новичка, совет у гребного тренажёра при грыже */
 await (await import('./ui-check-4128a.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.128, часть Б: места (дом с гантелями — «нет скамьи», улица без двери и стула), мышцы («Всё тело» + касание, «Добавить
+   упражнение» дома, кардио к «Всему телу», «и ещё N»), свои блины через запятую и гриф Смита, единицы тела, разминка и место
+   в фунтах, фермер в журнале и дистанция после смены единиц, тренажёр с блинами, страницы политики, календарь в среду, английский */
+await (await import('./ui-check-4128b.mjs')).default({ browser, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

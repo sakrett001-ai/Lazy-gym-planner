@@ -127,6 +127,11 @@ test('no close swaps: said honestly, with one or two exercises of another moveme
   const a = app(); a.reset({ place: 'street' });
   let p = a.render();
   if (slotOf(p, 'pullup') === undefined) { p = put(a, p.items.find(it => it.ex.g === 'back').slot, 'pullup'); a.m.get('planUndo = null'); }
+  /* 4.128 (Игорь Н5): на улице нет двери и стола — тяга полотенца у двери и тяга под столом в замены не идут (были единственными
+     «другим движением»); австралийские подтягивания здесь есть — когда их нет в плане, замена ими */
+  const noHouse = a.swapOptions(a.EXI.pullup, p);
+  assert.equal(noHouse.close.length + noHouse.far.length, 0, `австралийские уже в плане, двери и стола на улице нет: ${plain(noHouse.far.map(r => r.ex.id))}`);
+  if (slotOf(p, 'invrow') !== undefined) { p = put(a, slotOf(p, 'invrow'), 'superman'); a.m.get('planUndo = null'); }
   const it = p.items.find(x => x.ex.id === 'pullup'), o = a.swapOptions(it.ex, p);
   assert.equal(o.close.length, 0, 'no other vertical pull on the street');
   assert(o.far.length >= 1 && o.far.length <= 2, `one or two from another movement: ${plain(o.far.map(r => r.ex.id))}`);
