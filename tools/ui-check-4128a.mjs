@@ -26,7 +26,9 @@ export default async function run({ open, check }) {
       `«Сила», опытный, 3 дня: присед и жим лёжа дважды, становая раз, 3–5 — только им (${JSON.stringify(t)})`);
     /* видно и на экране: вкладка «Пт» — присед со штангой «3 × 3–5» */
     const fri = t.findIndex((d, i) => i > 0 && d.ids.some(x => x.startsWith('squat ')));
-    await p.evaluate(i => { S.day = i; renderPlan(); }, fri);
+    /* день — как касанием вкладки (weekPickMark): иначе renderPlan ставит день по сегодняшней дате (11n-week-days.js), и проверка
+       зависела от дня недели прогона */
+    await p.evaluate(i => { S.day = i; weekPickMark(); renderPlan(); }, fri);
     const card = await p.evaluate(() => [...document.querySelectorAll('#plan .card')].map(c => c.innerText.replace(/\s+/g, ' ')).find(s => /Приседания со штангой/.test(s)) || '');
     check(fri > 0 && /3 × 3–5/.test(card), `карточка приседа во второй день — 3 × 3–5 («${card.slice(0, 120)}»)`);
 
@@ -53,9 +55,13 @@ export default async function run({ open, check }) {
     check(Math.max(...ms) - Math.min(...ms) <= 12 && Math.min(...ms) >= 35, `новичок, «Масса», 60+, 3 дня: ${ms.join(' / ')} мин (вкладки: ${mins.join(' | ')})`);
 
     /* ---------- гребной при грыже ---------- */
-    await p.evaluate(() => { Object.assign(S, { mode: 'single', goal: 'mass', groups: ['cardio'], protect: ['disc'] }); ensureProtect(S); regen(); });
+    /* набор кардио зависит от варианта подбора и состояния после прежних шагов: вариант — первый, где гребной в тренировке есть
+       (проверяется совет у него, а не то, попал ли он) */
+    await p.evaluate(() => { Object.assign(S, { mode: 'single', goal: 'mass', groups: ['cardio'], protect: ['disc'] }); ensureProtect(S);
+      for (let seed = 1; seed <= 30; seed++) { S.seed = seed; regen(); if (plan.items.some(it => it.ex.id === 'rower')) break; } });
     const row = await p.evaluate(() => (plan.items.find(it => it.ex.id === 'rower') || { rx: { notes: [] } }).rx.notes.join(' | '));
-    const text = await p.evaluate(() => [...document.querySelectorAll('#plan .card')].map(c => c.innerText).join(' ').replace(/\s+/g, ' '));
+    /* совет — в «Технике выполнения» карточки, как и прочие советы rx.notes; блок свёрнут, innerText его не видит */
+    const text = await p.evaluate(() => [...document.querySelectorAll('#plan .card')].map(c => c.textContent).join(' ').replace(/\s+/g, ' '));
     check(/наклон от таза, поясница ровная; боль в спине — остановитесь/.test(row) && (!/Гребной/.test(text) || /наклон от таза/.test(text)),
       `гребной при грыже: совет в карточке (${row})`);
   } finally { await p.close(); }
