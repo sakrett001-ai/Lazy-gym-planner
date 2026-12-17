@@ -15,7 +15,10 @@ function icsAlarmText(min, name) {
   const h = min / 60, t = min >= 60 && Number.isInteger(h) ? `${h} ${plural(h, 'час', 'часа', 'часов')}` : `${min} мин`;
   return 'Тренировка через {t}: {name}'.replace('{t}', t).replace('{name}', name);
 }
-function nextMonday() { const d = new Date(); d.setHours(12, 0, 0, 0); const dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() + (dow === 0 ? 0 : 7 - dow)); return d; }
+/* 4.128 (решение владельца по вопросу 4 страницы 4.127 Б): дата начала по умолчанию — понедельник этой недели, а не ближайший
+   (было: в среду файл начинался со следующего понедельника, а первая неделя в нём — текущая неделя цикла, и номер недели в
+   календаре отставал от приложения на неделю). Прошедшие дни этой недели остаются в файле на своих датах — в прошлом */
+function weekMonday(now = new Date()) { const d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
 const pad2 = n => String(n).padStart(2, '0');
 const icsDate = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
 const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
@@ -75,7 +78,7 @@ function icsText(start, time, weeksN) {
   return lines.join('\r\n') + '\r\n';
 }
 function icsDialogHtml() {
-  const mon = nextMonday();
+  const mon = weekMonday();
   const sched = icsWds().map(i => WD[i]).join(', '), w0 = icsWeek0();
   return `<form method="dialog" class="gear ics">${dlgX()}
     <h2>В календарь</h2>

@@ -116,55 +116,58 @@ test('supersets: a heavy barbell squat or deadlift stands alone, an isolation ne
 });
 
 /* ---------- 3. «Сила» опытного: основные движения дважды в неделю (Игорь 7; Руслан 8) ---------- */
-const kindDays = (pr, k) => pr.days.filter(d => (d.plan.items || []).some(it => a.KIND_TEST[k](it.ex) && it.ex.type === 'c' && it.rx.sets0 >= 3));
+/* 4.128: становая после приседа (spine2) — два рабочих подхода тяжёлой базы, вид засчитан (как в buildProgram) */
+const kindDays = (pr, k) => pr.days.filter(d => (d.plan.items || []).some(it => a.KIND_TEST[k](it.ex) && it.ex.type === 'c' && (it.rx.sets0 >= 3 || it.rx.spine2)));
 const eligDays = (pr, k) => pr.days.filter(d => a.KINDS[k].g.some(g => (d.plan.groups || []).includes(g)));
-test('strength, advanced: squat, hinge, bench and overhead press twice a week, the second time another exercise (Igor 7, Ruslan 8)', () => {
-  /* недели, где места хватает на всё (замер по сетке — b121-work/scripts/p3c.js) */
+/* 4.128 (Игорь 7, Руслан 8 — пятый прогон, «нет»): правило 4.121 «второй раз — другим упражнением» заменено. Главные движения «Силы» —
+   по расписанию недели (mainsSchedule): присед и жим лёжа дважды тем же упражнением и в том же диапазоне (у одного упражнения одна
+   дозировка — подсказка веса по журналу не путается), становая и жим стоя — раз; второй раз наклона и жима над головой у опытного
+   убран (баланс жимов и тяг выводил спину выше «много»). Неделя на 2 дня — каждое главное движение раз (на два дня по два главных
+   движения: присед, становая, жим лёжа, жим стоя). Подробно — tools/gen-4128a.test.js */
+test('strength, advanced: squat and bench press twice a week with the same exercise, deadlift and overhead press once (Igor 7, Ruslan 8; 4.128)', () => {
   for (const [days, split, dur] of [[4, 'full', null], [4, 'full', 'mid'], [4, 'full', 'long'], [4, 'ul', 'long']]) {
     reset({ goal: 'strength', level: 'adv', mode: 'program', days, split, dur });
-    const pr = a.buildProgram(), tag = `${days}×${split} ${dur}`;
-    for (const k of a.TWICE_KINDS) if (eligDays(pr, k).length >= 2) {
-      const ds = kindDays(pr, k);
-      assert(ds.length >= 2, `${tag}: ${k} on ${ds.length} day(s)`);
-      /* одно и то же упражнение вида — не в двух днях: у него была бы разная дозировка, а подсказка веса — по прошлому разу */
-      const ids = pr.days.flatMap(d => (d.plan.items || []).filter(it => a.KIND_TEST[k](it.ex) && it.ex.type === 'c').map(it => it.ex.id));
-      assert.equal(new Set(ids).size, ids.length, `${tag}: ${k} — ${ids.join(', ')}`);
-    }
+    const pr = a.buildProgram(), tag = `${days}×${split} ${dur}`, on = id => pr.days.filter(d => (d.plan.items || []).some(it => it.ex.id === id)).length;
+    assert(on('squat') >= 2 && on('bbbench') >= 2, `${tag}: squat ${on('squat')}, bench ${on('bbbench')}`);
+    assert.equal(on('deadlift'), 1, tag); assert(on('ohp') >= 1, tag);
   }
-  /* становая со штангой — в неделе «всё тело» (была только румынская); в «верх / низ» наклон — румынская тяга и наклоны со штангой:
-     в дне «Низ» нет спины — целевой группы становой в каталоге (вопрос владельцу в заметках 4.121) */
-  for (const [days, dur] of [[2, null], [2, 'mid'], [2, 'long'], [3, 'mid'], [3, 'long'], [4, 'mid']]) {
-    reset({ goal: 'strength', level: 'adv', mode: 'program', days, split: 'full', dur });
-    assert(a.buildProgram().days.some(d => (d.plan.items || []).some(it => it.ex.id === 'deadlift')), `${days}×full ${dur}: deadlift`);
+  /* становая со штангой — и в неделе «всё тело», и в «верх / низ» (была только в «всё тело», Игорь 7: «в Верх/низ становой нет ни в
+     одной из 4 недель цикла») */
+  for (const [days, split, dur] of [[2, 'full', null], [2, 'full', 'mid'], [2, 'full', 'long'], [3, 'full', 'mid'], [3, 'full', 'long'], [4, 'full', 'mid'], [4, 'ul', null], [4, 'ul', 'mid'], [5, 'ppl', 'long']]) {
+    reset({ goal: 'strength', level: 'adv', mode: 'program', days, split, dur });
+    assert(a.buildProgram().days.some(d => (d.plan.items || []).some(it => it.ex.id === 'deadlift')), `${days}×${split} ${dur}: deadlift`);
   }
-  /* по сетке: дважды — не реже, чем в 100 случаях из 144 (в 4.120.0 — 38); каждый вид — хотя бы раз, как раньше */
+  /* по сетке: присед и жим лёжа — дважды в каждой неделе от трёх дней, где для них есть два дня (кроме 20–30 мин); каждый вид — хотя
+     бы раз (было в 4.127.0: «дважды» любого из четырёх видов — 100 из 144, присед со штангой и жим штанги лёжа дважды — почти никогда) */
   let tot = 0, ok = 0, once = 0, onceTot = 0;
   for (const format of ['classic', 'superset']) for (const [days, split] of [[2, null], [3, null], [4, null], [4, 'full'], [5, null], [5, 'ul']]) for (const dur of DURS) {
     reset({ goal: 'strength', level: 'adv', mode: 'program', days, split, dur, format });
     const pr = a.buildProgram();
-    for (const k of ['squat', 'hinge2', 'bench', 'vpush', 'hrow']) {
-      const e = eligDays(pr, k).length, d = kindDays(pr, k).length;
-      if (e) { onceTot++; if (d) once++; }
-      if (e >= 2 && dur !== 'short' && k !== 'hrow') { tot++; if (d >= 2) ok++; }
+    for (const k of ['squat', 'hinge2', 'bench', 'vpush', 'hrow']) { const e = eligDays(pr, k).length, d = kindDays(pr, k).length; if (e) { onceTot++; if (d) once++; } }
+    for (const [k, id] of [['squat', 'squat'], ['bench', 'bbbench']]) if (days >= 3 && dur !== 'short' && eligDays(pr, k).length >= 2) {
+      tot++; if (pr.days.filter(d => (d.plan.items || []).some(it => it.ex.id === id)).length >= 2) ok++;
     }
   }
-  assert(ok >= 100 && tot === 144, `twice ${ok}/${tot}`);
-  assert(once >= 238, `at least once ${once}/${onceTot}`);
+  assert(ok === tot && tot === 60, `twice ${ok}/${tot}`);
+  assert(once === onceTot && once >= 238, `at least once ${once}/${onceTot}`);
 });
 
-test('strength: in a week with two leg days a heavy squat and a heavy deadlift do not share a day; the heavy one goes first (Igor 7)', () => {
-  let both = 0, checked = 0;
+test('strength: squat and deadlift in one day — squat first, the deadlift in two sets when the week has two leg days; one leg day — both in full (Starting Strength; 4.128)', () => {
+  let both = 0, one = 0, checked = 0;
   for (const level of ['mid', 'adv']) for (const format of ['classic', 'superset']) for (const [days, split] of [[2, null], [3, null], [3, 'ppl'], [4, null], [4, 'full'], [5, null], [5, 'ul']]) for (const dur of DURS) {
     reset({ goal: 'strength', level, mode: 'program', days, split, dur, format });
     const pr = a.buildProgram();
     const legDays = pr.days.filter(d => ['squat', 'hinge2'].some(k => a.KINDS[k].g.some(g => a.DAY_T[d.tid].g.includes(g)))).length;
     for (const d of pr.days) {
-      const its = (d.plan.items || []).filter(it => a.HEAVY_SPINE.has(it.ex.id) && ['squat', 'hinge'].includes(a.PATTERN[it.ex.id]) && it.rx.scheme === 'heavy');
-      const heavy = its.filter(it => !it.rx.assist), pats = new Set(heavy.map(it => a.PATTERN[it.ex.id]));
-      if (pats.size < 2) continue;
-      both++;
-      assert(legDays < 2, `${level} ${format} ${days}×${split} ${dur}, ${d.name}: ${heavy.map(it => it.ex.id).join(' + ')} both heavy`);
+      const seq = d.plan.items ? items(d.plan) : [], tag = `${level} ${format} ${days}×${split} ${dur}, ${d.name}`;
+      const sq = seq.findIndex(it => it.ex.id === 'squat' && !it.rx.assist), dl = seq.findIndex(it => it.ex.id === 'deadlift' && !it.rx.assist);
+      if (sq < 0 || dl < 0) continue;
+      if (format === 'classic') assert(sq < dl, `${tag}: deadlift before squat`);
+      if (legDays >= 2) { both++; assert(seq[dl].rx.spine2 && seq[dl].rx.sets0 <= 2 && seq[dl].rx.reps === '3–5', `${tag}: deadlift ${seq[dl].rx.sets0} × ${seq[dl].rx.reps}`); }
+      /* «20–30 мин» — подходов по времени (дозировка короткой тренировки), и в один день ног их меньше трёх */
+      else { one++; assert(!seq[dl].rx.spine2 && seq[dl].rx.sets0 >= (dur === 'short' ? 2 : 3), `${tag}: one leg day — ${seq[dl].rx.sets0}`); }
     }
+    /* вспомогательная тяжёлая база (румынская тяга, жим ногами, ягодичный мост) — после главных */
     for (const d of pr.days) {
       const seq = d.plan.items ? items(d.plan) : [];
       const h = seq.findIndex(it => a.HEAVY_SPINE.has(it.ex.id) && ['squat', 'hinge'].includes(a.PATTERN[it.ex.id]) && it.rx.scheme === 'heavy' && !it.rx.assist);
@@ -172,8 +175,7 @@ test('strength: in a week with two leg days a heavy squat and a heavy deadlift d
       if (h >= 0 && l >= 0 && format === 'classic') { checked++; assert(h < l, `${level} ${days}×${split} ${dur}, ${d.name}: heavy ${seq[h].ex.id} after ${seq[l].ex.id}`); }
     }
   }
-  /* один день ног в неделе (жим / тяга / ноги ×3) — присед и тяга тяжёлые, как раньше: второго дня для них нет */
-  assert(both > 0 && checked > 20, `both heavy (one leg day): ${both}, order checked: ${checked}`);
+  assert(both > 20 && one > 0 && checked > 20, `two sets: ${both}, full: ${one}, order checked: ${checked}`);
 });
 
 /* ---------- 4. строки «Нет: …», «Мало: …» и о времени (Игорь 8, 9, 10) ---------- */
@@ -227,7 +229,9 @@ test('the time line under a plan says what is true (Igor 10)', () => {
   /* «Бережно», новичок, суперсеты, дом, 45 мин: 38 мин (подход новичку уже прибавлен) — а не 51 мин с «короче не получается» */
   reset({ place: 'home', format: 'superset', goal: 'gentle', level: 'beg', dur: 'mid' });
   const p = a.buildPlan();
-  assert(p.minutes <= 50 && /^Новичку больше подходов не прибавляем/.test(a.durationWarn(p)), `≈${p.minutes}: ${a.durationWarn(p)}`);
+  /* 4.128: с приседом без веса и мостиком вместо гоблета (решение владельца по «Бережно») тренировка уложилась в 40–50 мин — строки не
+     нужно; не уложилась — строка о новичке, а не «короче не получается» */
+  assert(p.minutes <= 50 && (p.fit.ok || /^Новичку больше подходов не прибавляем/.test(a.durationWarn(p))), `≈${p.minutes}: ${a.durationWarn(p)}`);
 });
 
 /* ---------- 5. мелочи ---------- */

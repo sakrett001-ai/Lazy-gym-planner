@@ -9,11 +9,21 @@ const BODY_FIELDS = [
   {k:'waist', name:'Талия'}, {k:'chest', name:'Грудь'}, {k:'hips', name:'Таз'},
   {k:'arm', name:'Бицепс'}, {k:'thigh', name:'Бедро'}, {k:'calf', name:'Голень'}, {k:'neck', name:'Шея'}
 ];
-const bodyUnit = f => f.w ? wUnit() : lUnit();
+/* 4.128 (Руслан Н4): единицы тела — свои (S.bodyUnits: 'kg' — кг и см, 'lb' — фунты и дюймы). Зал с блинами в фунтах — это про
+   снаряд, а вес тела (весовая категория) и сантиметровая лента у человека могут быть метрическими. Не выбирали — как единицы
+   снаряда (wu): у тех, кто уже в фунтах и дюймах, ничего не меняется. Переключатель — в «Вес и замеры» */
+const bodyU = () => S.bodyUnits === 'kg' || S.bodyUnits === 'lb' ? S.bodyUnits : wu();
+const bodyLb = () => bodyU() === 'lb';
+const bodyUnit = f => f.w ? (bodyLb() ? 'фунт' : 'кг') : bodyLb() ? 'дюйм' : 'см';
 /* после числа — со склонением: «176 фунтов», «32 дюйма» (4.120, 13-log.js: wUnitN) */
-const bodyUnitN = (f, v) => f.w ? wUnitN(v) : lUnitN(v);
-const bodyToU = (f, v) => f.w ? toU(v) : isLb() ? v / IN_CM : v;
-const bodyFromU = (f, v) => f.w ? fromU(v) : isLb() ? v * IN_CM : v;
+const bodyUnitN = (f, v) => !bodyLb() ? (f.w ? 'кг' : 'см') : unitWord(f.w ? UNIT_FORMS.lb : UNIT_FORMS.in, v);
+const bodyToU = (f, v) => !bodyLb() ? v : f.w ? v / LB_KG : v / IN_CM;
+const bodyFromU = (f, v) => !bodyLb() ? v : f.w ? Math.round(v * LB_KG * 1e5) / 1e5 : v * IN_CM;
+/* переключатель единиц тела: нажата та, в которой показываются замеры */
+function bodyUnitsHtml() {
+  const u = bodyU(), b = (v, label) => `<button type="button" class="seg-b${u === v ? ' on' : ''}" data-body-units="${v}" aria-pressed="${u === v}"><b>${label}</b></button>`;
+  return `<div class="b-units"><span class="b-units-l" id="b-units-l">${'Единицы тела'}</span><div class="seg seg-2" role="group" aria-labelledby="b-units-l">${b('kg', 'кг, см')}${b('lb', 'фунты, дюймы')}</div></div>`;
+}
 /* значение замера в выбранных единицах, до десятых */
 const fmtBody = (f, v) => fmtU1(bodyToU(f, v));
 const BODY = {rows:[], pending:false, writing:false, again:false, undo:null};
@@ -145,18 +155,19 @@ function bodyHtml() {
   const u = BODY.undo && BODY.undo.until > Date.now() ? BODY.undo : null;
   const rows = byRecent(u && !BODY.rows.some(r => r.d === u.row.d) ? BODY.rows.concat({...u.row, gone:true}) : BODY.rows).reverse();
   const rowHtml = r => r.gone ? undoLineHtml(`Удалён замер за ${fmtDay(r.d, true)}.`, 'data-bundo="1"', 'b-gone')
-    : `<li><span class="h-d">${fmtDay(r.d, true)}</span><span class="h-s">${BODY_FIELDS.filter(f => r[f.k] != null).map(f => `${f.main ? '' : f.name.toLowerCase() + ' '}${fmtBody(f, r[f.k])}${f.main ? ' ' + wUnitN(fmtBody(f, r[f.k])) : ''}`).join(' · ')}</span><button type="button" class="h-del" data-bdel="${r.d}" aria-label="Удалить замер за ${fmtDay(r.d, true)}">Удалить</button></li>`;
+    : `<li><span class="h-d">${fmtDay(r.d, true)}</span><span class="h-s">${BODY_FIELDS.filter(f => r[f.k] != null).map(f => `${f.main ? '' : f.name.toLowerCase() + ' '}${fmtBody(f, r[f.k])}${f.main ? ' ' + bodyUnitN(f, fmtBody(f, r[f.k])) : ''}`).join(' · ')}</span><button type="button" class="h-del" data-bdel="${r.d}" aria-label="Удалить замер за ${fmtDay(r.d, true)}">Удалить</button></li>`;
   const list = rows.length ? `<ul class="h-list b-list">${rows.slice(0, 6).map(rowHtml).join('')}</ul>${rows.length > 6 ? `<details class="j-all"${u && rows.slice(6).some(r => r.gone) ? ' open' : ''}><summary>Все замеры (${rows.length})</summary><ul class="h-list b-list">${rows.slice(6).map(rowHtml).join('')}</ul></details>` : ''}` : '';
   return `<section class="b-sec" aria-labelledby="b-title">
     <div class="b-head">
       <div>
         <p class="eyebrow">Тело</p>
         <h2 id="b-title">Вес и замеры</h2>
-        ${last ? `<p class="b-now"><b>${fmtBody(BODY_FIELDS[0], last.kg)}<small>${wUnitN(fmtBody(BODY_FIELDS[0], last.kg))}</small></b>${deltaShown(d4) ? `<em class="${deltaClass(d4.v)}">${fmtDelta(d4.v)} за 4 нед.</em>` : `<em>${fmtDay(last.d, true)}</em>`}</p>` : `<p class="b-empty">Записей о весе пока нет. Взвешивайтесь раз в неделю в одно и то же время — по графику будет видно, куда идёт масса, а не дневные колебания воды.</p>`}
+        ${last ? `<p class="b-now"><b>${fmtBody(BODY_FIELDS[0], last.kg)}<small>${bodyUnitN(BODY_FIELDS[0], fmtBody(BODY_FIELDS[0], last.kg))}</small></b>${deltaShown(d4) ? `<em class="${deltaClass(d4.v)}">${fmtDelta(d4.v)} за 4 нед.</em>` : `<em>${fmtDay(last.d, true)}</em>`}</p>` : `<p class="b-empty">Записей о весе пока нет. Взвешивайтесь раз в неделю в одно и то же время — по графику будет видно, куда идёт масса, а не дневные колебания воды.</p>`}
         ${chips ? `<ul class="b-chips">${chips}</ul>` : ''}
       </div>
-      ${pts.length > 1 ? `<div class="h-chart b-chart"><p class="h-cap">Вес, ${wUnit()} · ${pts.length} ${plural(pts.length, 'запись', 'записи', 'записей')}</p>${sparkSvg(pts, wUnit(), v => fmtBody(BODY_FIELDS[0], v))}</div>` : ''}
+      ${pts.length > 1 ? `<div class="h-chart b-chart"><p class="h-cap">Вес, ${bodyUnit(BODY_FIELDS[0])} · ${pts.length} ${plural(pts.length, 'запись', 'записи', 'записей')}</p>${sparkSvg(pts, bodyUnit(BODY_FIELDS[0]), v => fmtBody(BODY_FIELDS[0], v))}</div>` : ''}
     </div>
+    ${bodyUnitsHtml()}
     ${form}
     ${list}
   </section>`;
@@ -178,7 +189,7 @@ function bodyRead(form) {
   for (const inp of form.querySelectorAll('[data-bf]')) {
     const raw = inp.value.trim(), f = BODY_FIELDS.find(x => x.k === inp.dataset.bf); if (!raw || !f) continue;
     const v = /^[+-]?\d+([.,]\d+)?$/.test(raw) ? parseNum(raw) : null;
-    if (v == null) return {bad:inp, text:`${f.name}: «${raw.slice(0, 20)}» — впишите число, например ${f.w ? (isLb() ? '176' : '80' + DEC + '5') : (isLb() ? '32' : '82')}.`};
+    if (v == null) return {bad:inp, text:`${f.name}: «${raw.slice(0, 20)}» — впишите число, например ${f.w ? (bodyLb() ? '176' : '80' + DEC + '5') : (bodyLb() ? '32' : '82')}.`};
     if (v <= 0) return {bad:inp, text:`${f.name} не может быть нулём или меньше нуля.`};
     const x = bodyFromU(f, v), L = BODY_LIMITS[f.k];
     if (x < L.hard[0] || x > L.hard[1]) return {bad:inp, text:`${f.name} ${fmtU(v)} ${bodyUnitN(f, v)} — так не бывает. Проверьте число: возможно, лишняя или пропущенная цифра.`};
@@ -236,6 +247,7 @@ document.addEventListener('submit', e => { if (e.target.id === 'b-form') { e.pre
 document.addEventListener('input', e => { if (bodyAsk && e.target.closest && e.target.closest('#b-form')) { bodyAsk = null; const m = $('#b-msg'); if (m) m.textContent = ''; } });
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.bodyUnits) { S.bodyUnits = t.dataset.bodyUnits === 'lb' ? 'lb' : 'kg'; saveSettings(); renderJournal(); const b = document.querySelector(`[data-body-units="${S.bodyUnits}"]`); if (b) b.focus(); return; }
   if (t.dataset.bdel) { bodyDelete(t); return; }
   if (t.dataset.bundo) { bodyUndo(); return; }
   if (t.dataset.bask === 'yes') { bodySubmit($('#b-form'), true); return; }
@@ -366,7 +378,7 @@ function restoreBodyPlan(obj) {
   return {next, added, dropped:dropped.n, changed:J(next) !== J(BODY.rows)};
 }
 /* настройки копии отличаются от здешних тем, что видно человеку: планы, места, цель, суставы */
-const RESTORE_KEYS = ['goal', 'format', 'level', 'mode', 'customs', 'places', 'protect', 'groups', 'dur', 'days', 'split', 'units'];
+const RESTORE_KEYS = ['goal', 'format', 'level', 'mode', 'customs', 'places', 'protect', 'groups', 'dur', 'days', 'split', 'units', 'bodyUnits'];
 function restoreSettingsPlan(obj) {
   if (!obj || obj.v < 2 || !obj.settings || typeof obj.settings !== 'object' || Array.isArray(obj.settings)) return null;
   const {s, bad} = cleanSettings(obj.settings), J = v => JSON.stringify(v ?? null);

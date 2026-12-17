@@ -33,14 +33,15 @@ export default async function run({ open, check }) {
   check(ss.sqAlone && !ss.empty && /отдых 2 мин/.test(ss.sqLine) && (ss.fly < 0 || ss.press < ss.fly),
     `суперсеты: тяжёлый присед без пары, в тексте плана — с отдыхом и без пустого «A:», разводка после жима (${JSON.stringify({ lines: ss.lines, order: ss.order })})`);
 
-  /* п.3: «Сила», опытный, 4 тренировки «всё тело» — становая в неделе, жим лёжа и присед — в двух днях */
+  /* п.3: «Сила», опытный, 4 тренировки «всё тело» — становая в неделе, жим лёжа и присед — в двух днях. Жим стоя — раз в неделю
+     с 4.128 (главные движения по расписанию, MAIN_TIMES в 11-planner.js: второй раз жима над головой у опытного убран) */
   const pr = await p.evaluate(() => {
     Object.assign(S, { mode: 'program', goal: 'strength', level: 'adv', format: 'classic', days: 4, split: 'full', dur: 'mid', week: 1, day: 0, weekFrom: null }); regen();
     const days = prog.days.map(d => d.plan.items.map(it => it.ex.id));
     const kd = k => prog.days.filter(d => d.plan.items.some(it => KIND_TEST[k](it.ex) && it.ex.type === 'c' && it.rx.sets0 >= 3)).length;
     return { days, dl: days.some(l => l.includes('deadlift')), squat: kd('squat'), bench: kd('bench'), hinge: kd('hinge2'), vpush: kd('vpush'), note: (document.querySelector('.kinds-note') || {}).textContent || '' };
   });
-  check(pr.dl && pr.squat >= 2 && pr.bench >= 2 && pr.hinge >= 2 && pr.vpush >= 2 && /За неделю есть:/.test(pr.note),
+  check(pr.dl && pr.squat >= 2 && pr.bench >= 2 && pr.hinge >= 2 && pr.vpush >= 1 && /За неделю есть:/.test(pr.note),
     `«Сила», опытный, 4 дня: основные движения дважды, становая в неделе (${JSON.stringify(pr)})`);
 
   /* п.4: улица, «Сила», 2 дня по 20–30 мин — без «не хватило места» о том, чего здесь нет с весом */

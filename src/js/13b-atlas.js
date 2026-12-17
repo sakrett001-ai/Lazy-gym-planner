@@ -58,7 +58,10 @@ function atlasScore(ex, m) {
   return share * (.6 + .4 * atlasPeak(ex, m)) * Math.sqrt(EX_W[ex.id] ?? 1) * (ex.g === 'cardio' ? .6 : 1) + (pri && ex.pri[0] === m ? .05 : 0);
 }
 function atlasNeed(ex, E) {
-  return ex.eq.filter(g => !g.some(id => E.has(id))).map(g => g.map(id => eqName(id).toLowerCase()).join(' или '));
+  const out = ex.eq.filter(g => !g.some(id => E.has(id))).map(g => g.map(id => eqName(id).toLowerCase()).join(' или '));
+  /* на улице нет двери, стула и стола (4.128, 11-planner.js: HOUSE_ONLY) */
+  if (E.out && HOUSE_ONLY.has(ex.id) && HOUSEHOLD[ex.id]) out.push(HOUSEHOLD[ex.id]);
+  return out;
 }
 function atlasFor(m, E) {
   const rows = EX.filter(ex => ex.pri.includes(m) || ex.sec.includes(m))

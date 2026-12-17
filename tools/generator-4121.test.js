@@ -36,10 +36,16 @@ test('legs for a beginner in the gym: squat or leg press, a hinge and (from 5 ex
     n++;
     assert(ex.some(a.KIND_TEST.squat), 'squat or leg press — ' + tag);
     assert(ex.some(a.KIND_TEST.hingeB), 'a two-leg hinge — ' + tag);
-    if (ex.length >= 5) assert(ex.some(a.KIND_TEST.lunge), 'a lunge or step-up — ' + tag);
+    /* 4.128, решение владельца 11.12.2026: в «Бережно» упражнение с меткой пиковой нагрузки не ставится вторым на свою группу, а у
+       выпадов и зашагиваний метка колена — после приседа или жима ногами их нет (было: выпад от пяти упражнений во всех целях) */
+    if (ex.length >= 5 && goal !== 'gentle') assert(ex.some(a.KIND_TEST.lunge), 'a lunge or step-up — ' + tag);
+    if (goal === 'gentle') { const pk = p.picks.map(id => a.EXI[id]); for (const x of pk) if (a.stressIdsOf(x).length) assert.equal(pk.find(o => o.g === x.g), x, `${x.id} with a mark — the second on ${x.g}: ${tag}`); }
     assert(ex.filter(legBase).length >= 2 && ex.filter(legBase).length <= 3, 'two or three basic lifts — ' + tag);
     /* остальное — тренажёры и блок (а не гиря, лента или штанга второго уровня) */
-    for (const x of ex) if (!legBase(x)) assert(machineLike(x), `${x.id} is a machine — ${tag}`);
+    /* 4.128, решение владельца 11.12.2026: в «Бережно» второе на группу — без метки пиковой нагрузки; на квадрицепс в зале без метки —
+       жим ногами с высокой постановкой стоп, стульчик у стены и присед без веса (у разгибания ног в тренажёре, гакк-приседа, жима ногами
+       и выпадов — метки колена) */
+    for (const x of ex) if (!legBase(x)) assert(machineLike(x) || (goal === 'gentle' && !x.eq.length && !a.stressIdsOf(x).length), `${x.id} is a machine — ${tag}`);
   }
   assert(n === 64);
   /* было в 4.120: «Рельеф» — жим ногами и пять тренажёров */
