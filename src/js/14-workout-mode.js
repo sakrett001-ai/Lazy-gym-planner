@@ -1373,10 +1373,16 @@ function setupWorkout(){
   });
 }
 
+const CAMERA_DEFAULT={sideplank:'front',sidelunge:'front',latraise:'front',bandlatraise:'front',cablelat:'front',bandabduct:'front',bandadduct:'front',cableadduct:'front',copenhagen:'front',copenhagenknee:'front',
+ facepull:'angle',bandfacepull:'angle',pullup:'back',chinup:'back'};
 function motionCamera(ex){
  const cameras=ex.anim.catalogCameras||[],saved=motionPrefs.views?.[ex.id];
  /* ракурс по умолчанию: «Сбоку» у новых установок с 4.112 (motionPrefs.side, 12-motion-player.js), иначе «Сверху под углом» */
- return cameras.includes(saved)?saved:motionPrefs.side&&cameras.includes('side')?'side':'above';
+ /* 4.129 (замечание анатома Н3): у движений во фронтальной плоскости «Сбоку» рабочего движения не видно — по умолчанию «Спереди»
+    (боковая планка, боковые выпады, махи и отведения в стороны), у тяги к лицу — «Под углом», у подтягиваний — «Сзади» (сбоку фигура
+    у края кадра, стойка рамы перед корпусом). Выбранный руками ракурс запоминается, как раньше */
+ const own=CAMERA_DEFAULT[ex.id];
+ return cameras.includes(saved)?saved:motionPrefs.side&&cameras.includes('side')?(cameras.includes(own)?own:'side'):'above';
 }
 function cameraButtons(ex,current){
  return (ex.anim.catalogCameras||[]).map(key=>`<button type="button" data-motion-camera="${key}" aria-pressed="${current===key}">${CAMERA3[key].label}</button>`).join('');

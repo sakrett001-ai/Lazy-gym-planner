@@ -432,10 +432,11 @@ function selectMotion(it, clock=0) {
   $('#mv-view').textContent=CAMERA3[motionCamera(it.ex)].label;
   /* кнопка положения t = 1 — словами подписи этой точки (4.124, замечание анатома 5): у становой «Верхняя точка», у приседа
      «Нижняя точка»; у удержаний и замкнутых циклов (там подписи по кругу) — прежняя «Конечная точка» */
-  const endPose=document.querySelector('[data-mv-pose="end"]');if(endPose)endPose.textContent=it.ex.anim.hold||it.ex.anim.loop?'Конечная точка':phaseText(it.ex).labels[1];
-  /* кнопка середины фазы возврата — словами этой фазы (4.124, то же замечание): у становой «Опускание», у приседа «Подъём», у махов
-     «Замах назад»; у остальных подпись фазы и так «Возврат» */
-  const backPose=document.querySelector('[data-mv-pose="return"]');if(backPose)backPose.textContent=it.ex.anim.hold||it.ex.anim.loop?'Возврат':phaseText(it.ex).labels[2];
+  /* 4.129 (замечание анатома Н5): у удержания одна кнопка — «Удержание» (поза одна); у замкнутого цикла — слова его половин и точек
+     (PHASE_TEXT), кнопки точки, которой у круга нет (шаг, педали), нет */
+  {const a=it.ex.anim,L=phaseText(it.ex).labels,own=a.loop&&!!PHASE_OF[it.ex.id];
+   const text=a.hold?{start:'Удержание'}:own?{start:L[3],middle:L[0],end:L[1],return:L[2]}:{start:'Старт',middle:'Середина',end:a.loop?'Конечная точка':L[1],return:a.loop?'Возврат':L[2]};
+   for(const b of document.querySelectorAll('[data-mv-pose]')){const w=text[b.dataset.mvPose];b.hidden=!w;if(w)b.textContent=w;}}
   $('#mv-speed').value=String(motionPrefs.speed);$('#mv-joints').checked=!!motionPrefs[jointsPrefKey(figureView())];$('#mv-trace').checked=!!motionPrefs.trace;$('#mv-vectors').checked=!!motionPrefs.vectors;
   $('#mv-tempo').textContent=it.ex.anim.hold?'Удерживайте положение и дышите ровно.':it.ex.anim.timing||it.ex.g==='cardio'||it.ex.kind?'Ритм показан схематично. Замедление помогает разобрать движение.':it.rx.static?`Статодинамика: ${tempoWords(it.rx.tempo)}, без пауз; показана рабочая часть амплитуды — без выпрямления до конца и без расслабления внизу.`:tempoWords(it.rx.tempo)?`Темп по плану: ${tempoWords(it.rx.tempo)}. Скорость просмотра темп не меняет.`:'Темп — плавно, без рывков. Скорость просмотра темп не меняет.';
   const level={};it.ex.pri.forEach(m=>level[m]=1);it.ex.sec.forEach(m=>{if(!level[m])level[m]=.38;});
