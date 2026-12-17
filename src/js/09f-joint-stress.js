@@ -673,11 +673,16 @@ function stressPoint(R, key) {
   if (key.startsWith('an')) return V.mix(R['an' + s], R['heel' + s], .5);
   return R[key];
 }
+/* у меток позвоночника — направление «назад» (каталог): яркая метка видна со спины и сбоку, спереди — бледная сквозь корпус */
+function stressBack(R, key) {
+  const f = key === 'lumbar' ? R.frames.lumbar : key === 'neck' ? R.frames.neck : null;
+  return f ? {n:f.z.map(v => -v)} : {};
+}
 function jointStressPoints(anim, R, t, index) {
   const ex = stressExercise(anim);
   if (!ex || !R.frames) return [];
   const out = [];
-  for (const {rule, keys} of jointStressAt(ex, t, index)) for (const key of keys) if (!out.some(m => m.key === key)) out.push({key, rule:rule.id, p:stressPoint(R, key)});
+  for (const {rule, keys} of jointStressAt(ex, t, index)) for (const key of keys) if (!out.some(m => m.key === key)) out.push({key, rule:rule.id, p:stressPoint(R, key), ...stressBack(R, key)});
   return out;
 }
 /* коротко для карточки: какие суставы под пиковой нагрузкой */
