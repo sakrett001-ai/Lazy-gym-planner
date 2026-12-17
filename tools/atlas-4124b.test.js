@@ -65,8 +65,9 @@ test('stress tips of the pec deck, standing calf raise and farmer’s carry are 
   assert.match(t('farmer').axial, /приседая/); assert.match(t('farmer').axial, /короткими частыми шагами/); assert.match(t('farmer').axial, /со скамьи/);
   assert.doesNotMatch(t('farmer').axial, /сидя с опорой спины/);
   /* у других упражнений с теми же правилами — прежний общий текст */
-  for (const [id, rule] of [['bbbench', 'shPress'], ['squat', 'axial'], ['calfraise', 'achilles']]) {
-    const r = rules(ru, id).find(x => x.id === rule); if (r) assert.equal(r.tip, base(ru, rule).tip, `${id} ${rule}: общий совет`);
+  /* 4.129: у приседа со штангой совет осевой нагрузки свой (жим ногами вместо «сидя с опорой спины») — общий сверяется на жиме стоя */
+  for (const [id, rule] of [['bbbench', 'shPress'], ['ohp', 'axial'], ['calfraise', 'achilles']]) {
+    const r = rules(ru, id).find(x => x.id === rule); if (id === 'ohp') assert(r, 'ohp: axial mark'); if (r) assert.equal(r.tip, base(ru, rule).tip, `${id} ${rule}: общий совет`);
   }
 });
 

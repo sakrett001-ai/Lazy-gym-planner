@@ -183,7 +183,7 @@ const PHASE_TEXT={
  thruster:{labels:['Присед','Подъём из приседа','Жим над головой','Гантели у плеч']},
  plankup:{labels:['Подъём на руки','Упор на руках','Опускание на предплечья','Планка на предплечьях']},
  /* боковые выпады: поза t = 0 — внизу в выпаде, рабочая фаза — выталкивание в стойку */
- sidelunge:{labels:['Возврат в стойку','Стойка','Выпад в сторону','Нижняя точка'],end:'Стойка: подготовьтесь к следующему повторению.',start:'Нижняя точка: сохраняйте контроль и опору.',ecc:'Мышцы контролируют опускание в выпад.'}
+ sidelunge:{labels:['Возврат в стойку','Стойка','Выпад в сторону','Нижняя точка'],end:'Стойка: подготовьтесь к следующему повторению.',start:'Нижняя точка: сохраняйте контроль и опору.',ecc:'Мышцы контролируют выпад в сторону.'}
 };
 const PHASE_OF={farmer:'step',treadmill:'step',elliptical:'step',stairs:'step',bike:'pedal',mountain:'knee',deadbug:'sides',birddog:'sides',bicycle:'sides',jumpingjack:'jack',jumpsquat:'jump',thruster:'thruster',plankup:'plankup',sidelunge:'sidelunge',kbswing:'swing',kbswing1:'swing',nordic:'up',seatedcalf:'up',copenhagen:'up',copenhagenknee:'up',kbsnatch:'snatch',kbclean:'clean',kbtgu:'tgu',kbhalo:'halo',deadlift:'lift',kbdeadlift:'lift'};
 function phaseText(ex){return{...PHASE_TEXT.work,...PHASE_TEXT[PHASE_OF[ex.id]||(ex.anim&&ex.anim.eccFirst?'down':'work')]};}
