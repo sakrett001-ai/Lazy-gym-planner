@@ -137,7 +137,7 @@ function patch(shader,frames,{normals=true,color=false,lookN=0}={}){
 }
 export function createAnnyLayer(parent,skin){
  const group=new THREE.Group();group.name='anny';group.visible=false;parent.add(group);
- let source=null,mesh=null,material=null,depth=null,uniforms=null,colorAttr=null,lastColors='',boundsIdx=null;
+ let source=null,mesh=null,material=null,depth=null,uniforms=null,colorAttr=null,lastColors='',boundsIdx=null,soft=null;
  const glow={value:.28};
  function build(d){
   dispose();
@@ -210,19 +210,59 @@ export function createAnnyLayer(parent,skin){
   group.visible=true;return mesh;
  }
  /* цвет зон: тот же, что у областей манекена в scene.mjs (активная — цвет нагрузки, иначе — цвет кожи) */
+ /* мягкие края зон (4.129, замечание Тимура Н1): принадлежность вершины зоне сглажена по соседям сетки (SOFT_ITERS проходов
+    «половина своя, половина — среднее соседей»), у вершины до SOFT_N зон с долями. Прежде вершина была либо зоной, либо кожей:
+    граница шла по рёбрам треугольников ступеньками, а цвет между «зона» и «кожа» (0,0,0,0) темнел — серый шов. Доли зависят
+    только от сетки и областей — считаются один раз на данные */
+ const SOFT_ITERS=2,SOFT_N=4;
+ function softWeights(d,reg){
+  if(soft&&soft.d===d&&soft.reg===reg)return soft;
+  const nv=d.nv,nb=Array.from({length:nv},()=>new Set());
+  for(let i=0;i<d.idx.length;i+=3){const a=d.idx[i],b=d.idx[i+1],c=d.idx[i+2];nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b);}
+  let W=Array.from({length:nv},(_,v)=>{const r=reg.rid[v];return r?new Map([[(r-1)*2+d.region.side[v],1]]):new Map();});
+  for(let it=0;it<SOFT_ITERS;it++){
+   const next=new Array(nv);
+   for(let v=0;v<nv;v++){
+    const m=new Map(),n=nb[v].size;
+    for(const[k,w]of W[v])m.set(k,w*.5);
+    if(n)for(const u of nb[v])for(const[k,w]of W[u])m.set(k,(m.get(k)||0)+w*.5/n);else for(const[k,w]of W[v])m.set(k,w);
+    next[v]=m;
+   }
+   W=next;
+  }
+  const slot=new Int16Array(nv*SOFT_N).fill(-1),wt=new Float32Array(nv*SOFT_N);
+  for(let v=0;v<nv;v++){const top=[...W[v]].sort((a,b)=>b[1]-a[1]).slice(0,SOFT_N);top.forEach(([k,w],i)=>{slot[v*SOFT_N+i]=k;wt[v*SOFT_N+i]=w;});}
+  return soft={d,reg,slot,wt};
+ }
+ /* плотность цвета по участию v (4.129, там же: в слабой фазе не «жёлтые шорты»): слабое участие — полупрозрачный оттенок на
+    коже, заметное и сильное — плотный цвет. Только вид «Манекен»; шкала цвета (look.color) прежняя */
+ const zoneAlpha=v=>Math.max(.5,Math.min(1,(v-.02)/.5));
+ /* цвет зон: тот же, что у областей манекена в scene.mjs (активная — цвет нагрузки, иначе — цвет кожи) */
  function paint(d,look){
   const reg=look?.on?globalThis.AnnySkin.regions(d):null,ids=reg?reg.ids:[];
   const tint=[];let key='';
   for(const id of ids)for(const side of ['L','R']){
    const r=look.regions?.[id],vis=!!r?.visible,active=vis&&(!look.selected||look.selected==='all'||look.selected===id||look.selected===r.parent);
    /* значение 0 — нерабочая сторона или часть с долей 0: цвет кожи, как у мышц вне упражнения */
-   const v=look.sideValues?.[side]?.[id]??look.values?.[id]??.28,c=active&&v>0?look.color(v):null;tint.push(c);key+=(c||'-')+'|';
+   const v=look.sideValues?.[side]?.[id]??look.values?.[id]??.28,c=active&&v>0?look.color(v):null;tint.push(c?[c,zoneAlpha(v)]:null);key+=(c?c+'/'+zoneAlpha(v).toFixed(2):'-')+'|';
   }
   if(key===lastColors)return;lastColors=key;
   /* в атрибуте — sRGB (8 бит без полос в тенях), в шейдере — в линейные, как у цвета материала областей манекена */
-  const col=new THREE.Color(),s={},rgba=tint.map(c=>{if(!c)return[0,0,0,0];col.set(c).getRGB(s,THREE.SRGBColorSpace);return[Math.round(s.r*255),Math.round(s.g*255),Math.round(s.b*255),255];});
+  const col=new THREE.Color(),s={},rgba=tint.map(c=>{if(!c)return null;col.set(c[0]).getRGB(s,THREE.SRGBColorSpace);return[s.r*255,s.g*255,s.b*255,c[1]];});
   const a=colorAttr.array;a.fill(0);
-  if(reg)for(let v=0;v<d.nv;v++){const r=reg.rid[v];if(!r)continue;const q=rgba[(r-1)*2+d.region.side[v]];if(!q[3])continue;a[v*4]=q[0];a[v*4+1]=q[1];a[v*4+2]=q[2];a[v*4+3]=255;}
+  if(reg&&rgba.some(Boolean)){
+   const{slot,wt}=softWeights(d,reg);
+   for(let v=0;v<d.nv;v++){
+    let r=0,g=0,b=0,al=0;
+    for(let i=0;i<SOFT_N;i++){const k=slot[v*SOFT_N+i];if(k<0)break;const q=rgba[k];if(!q)continue;const w=wt[v*SOFT_N+i]*q[3];r+=q[0]*w;g+=q[1]*w;b+=q[2]*w;al+=w;}
+    if(al<=.004)continue;
+    /* цвет — не умноженный на плотность: на краю зоны оттенок тот же, меняется только плотность */
+    a[v*4]=Math.round(r/al);a[v*4+1]=Math.round(g/al);a[v*4+2]=Math.round(b/al);a[v*4+3]=Math.round(Math.min(1,al)*255);
+   }
+   /* вершина кожи рядом с зоной (плотность 0) берёт цвет соседей: иначе на последнем треугольнике края цвет уходит в чёрный */
+   const idx=d.idx;
+   for(let i=0;i<idx.length;i+=3)for(let e=0;e<3;e++){const p=idx[i+e];if(a[p*4+3])continue;for(let f=1;f<3;f++){const q=idx[i+(e+f)%3];if(a[q*4+3]){a[p*4]=a[q*4];a[p*4+1]=a[q*4+1];a[p*4+2]=a[q*4+2];break;}}}
+  }
   colorAttr.needsUpdate=true;
  }
  function hide(){group.visible=false;}

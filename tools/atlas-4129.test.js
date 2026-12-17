@@ -149,3 +149,39 @@ test('phase colours of ten exercises follow the effort curve, not the common tem
   /* остальной каталог — прежний шаблон (менялись только десять) */
   assert.deepEqual(ru.json('EXI.shrug.anim.catalogProfile.muscles.traps.concentric'), [.42, .83, .62]);
 });
+
+/* ---------- 7. Мышцы на «Манекене»: мягкие края, без серых швов, слабая фаза — полупрозрачно (Тимур Н1) ---------- */
+test('muscle zones on the Anny skin have soft edges, keep their hue on the edge and are translucent in the weak phase', async () => {
+  const zlib = require('node:zlib'), A = require('../src/js/09bs-anny.js');
+  const d = A.decode(zlib.gunzipSync(fs.readFileSync(path.join(root, 'src/data/anny.bin'))));
+  const { createCatalogScene } = await import('../src/volume/scene.mjs');
+  const { loadModel } = require('./biomechanics-audit'), m = loadModel(), cvd = m.get('catalogVolumeData'), ex = m.EX.find(e => e.id === 'squat');
+  const data = t => cvd(m.get('catalogAnimFor')(ex.anim, () => true), t, 0, () => true);
+  const prev = globalThis.AnnySkin, prevSk = globalThis.Skeleton, prevR = globalThis.mannequinRegionOf;
+  globalThis.mannequinRegionOf = m.get('mannequinRegionOf'); globalThis.Skeleton = require('../src/js/09bq-skeleton.js');
+  try {
+    globalThis.AnnySkin = { ...A, data: d, regions: dd => A.regions(dd, m.get('mannequinRegionOf')) };
+    const s = createCatalogScene(data(0)), col = () => s.anny.mesh.geometry.attributes.annyColor.array;
+    /* один цвет на все зоны: на краю оттенок тот же (не темнеет к чёрному), меняется только плотность */
+    const D1 = data(1);
+    const withV = (D, v) => { D.values = Object.fromEntries(Object.keys(D.values).map(k => [k, v])); D.sideValues = null; return D; };
+    s.apply(withV(D1, .86), { color: () => '#ff8000', muscles: true });
+    let c = col(), full = 0, edge = 0, wrongHue = 0;
+    for (let v = 0; v < d.nv; v++) { const a = c[v * 4 + 3]; if (!a) continue; if (a >= 250) full++; else edge++; if (Math.abs(c[v * 4] - 255) > 2 || Math.abs(c[v * 4 + 1] - 128) > 2 || c[v * 4 + 2] > 2) wrongHue++; }
+    assert(full > 100, `зоны закрашены (${full})`);
+    assert(edge > full * .15, `у зон есть мягкий край: ${edge} вершин с частичной плотностью при ${full} полных`);
+    assert.equal(wrongHue, 0, 'оттенок на краю тот же — серого шва нет');
+    /* плотность по участию: слабое — полупрозрачно, сильное — плотно */
+    const D0 = data(0), weak = Math.max(...Object.values(D0.values || {}).filter(x => x > 0));
+    s.apply(withV(data(0), .3), { color: () => '#ffe0a0', muscles: true });
+    let mxWeak = 0; c = col(); for (let v = 0; v < d.nv; v++) mxWeak = Math.max(mxWeak, c[v * 4 + 3]);
+    s.apply(withV(data(0), .86), { color: () => '#ff8000', muscles: true });
+    let mxStrong = 0; c = col(); for (let v = 0; v < d.nv; v++) mxStrong = Math.max(mxStrong, c[v * 4 + 3]);
+    assert(mxWeak > 100 && mxWeak < 165, `слабое участие — полупрозрачный оттенок (${mxWeak} из 255)`);
+    assert(mxStrong >= 250, `сильное участие — плотный цвет (${mxStrong})`);
+    assert(weak > 0);
+    /* мышцы выключены — чистая кожа */
+    s.apply(D0, { color: () => '#ff8000', muscles: false }); c = col(); let off = 0; for (let v = 0; v < d.nv; v++) if (c[v * 4 + 3]) off++; assert.equal(off, 0);
+    s.dispose && s.dispose();
+  } finally { globalThis.AnnySkin = prev; globalThis.Skeleton = prevSk; globalThis.mannequinRegionOf = prevR; }
+});
