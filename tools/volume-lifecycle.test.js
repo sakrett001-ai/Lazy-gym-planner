@@ -80,7 +80,7 @@ test('a closed figure lends its renderer to the next one; its materials live unt
   const again=r.create(r.options('bbbench','front'));figures.push(again);assert.equal(r.counters.constructors,5,'a spare renderer is reused');
  }finally{for(const f of figures)f.dispose();r.dom.window.close();}
 });
-test('3D joint-stress marks appear at the loaded joints, show through the body, and can be switched off',async()=>{
+test('3D joint-stress marks appear at the loaded joints, the bright disc is depth-tested over a faint see-through mark, and can be switched off',async()=>{
  const r=await runtime();let figure;
  try{
   figure=r.create(r.options('squat','side'));const group=r.counters.scene.getObjectByName('joint-stress'),visible=()=>group.children.filter(g=>g.visible);
@@ -90,7 +90,10 @@ test('3D joint-stress marks appear at the loaded joints, show through the body, 
   assert.equal(marks.length,3,'both knees and the lower back');
   const knee=[R.knL[0]/100,(186-R.knL[1])/100,R.knL[2]/100];
   assert(marks.some(g=>Math.hypot(g.position.x-knee[0],g.position.y-knee[1],g.position.z-knee[2])<1e-9),'a mark sits on the left knee');
-  assert(marks.every(g=>g.children.every(o=>o.material.depthTest===false)),'marks show through the body and the bar');
+  /* 4.129 (анатом, Н2): бледная метка видна сквозь тело и гриф, яркий диск на поверхности тела проверяет глубину —
+     рука, скамья или другая нога перед суставом его закрывают */
+  assert(marks.every(g=>g.children.filter(o=>o.isMesh).length===2&&g.children.filter(o=>o.isMesh).every(o=>o.material.depthTest===false&&o.material.opacity<=.3)),'the faint mark shows through the body and the bar');
+  assert(marks.every(g=>{const f=g.getObjectByName('stress-front');return f&&f.children.length===2&&f.children.every(o=>o.material.depthTest!==false);}),'the bright disc is hidden by what is nearer to the camera');
   figure.setStress(false);assert.equal(visible().length,0,'switched off');
  }finally{figure?.dispose();r.dom.window.close();}
 });

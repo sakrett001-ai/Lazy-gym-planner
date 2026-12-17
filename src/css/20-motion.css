@@ -43,7 +43,7 @@ html.motion-open{overflow:hidden}
 .mv-phase-line{position:absolute;bottom:12px;left:15px;right:15px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:var(--fs-12)}
 /* 4.129 (Галина Ивановна Н3): подписи — на своей подложке: при шрифте 200 % строка переносится и ложится на тёмную сцену
    (синий на тёмно-синем, ≈2,5 : 1) */
-#mv-phase,#mv-position{background:var(--surface);border-radius:8px;padding:1px 7px}
+#mv-phase,#mv-position{background:var(--surface);border-radius:var(--r-s);padding:1px 7px}
 #mv-phase{color:var(--accent);font-weight:600}
 #mv-position{color:var(--muted);font-variant-numeric:tabular-nums}
 .mv-cue{margin:12px 0;background:var(--accent-soft);border-radius:11px;padding:12px 14px;font-size:var(--fs-15);line-height:1.45;min-height:68px}
