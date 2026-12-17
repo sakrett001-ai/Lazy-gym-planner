@@ -183,7 +183,7 @@ const PHASE_TEXT={
  thruster:{labels:['Присед','Подъём из приседа','Жим над головой','Гантели у плеч']},
  plankup:{labels:['Подъём на руки','Упор на руках','Опускание на предплечья','Планка на предплечьях']},
  /* боковые выпады: поза t = 0 — внизу в выпаде, рабочая фаза — выталкивание в стойку */
- sidelunge:{labels:['Возврат в стойку','Стоя прямо','Выпад в сторону','Нижняя точка'],end:'Стойка: подготовьтесь к следующему повторению.',start:'Нижняя точка: сохраняйте контроль и опору.',ecc:'Мышцы контролируют выпад в сторону.'}
+ sidelunge:{labels:['Возврат в стойку','Стоя прямо','Выпад в сторону','Нижняя точка'],end:'Стоя прямо: подготовьтесь к следующему повторению.',start:'Нижняя точка: сохраняйте контроль и опору.',ecc:'Мышцы контролируют выпад в сторону.'}
 };
 const PHASE_OF={farmer:'step',treadmill:'step',elliptical:'step',stairs:'step',bike:'pedal',mountain:'knee',deadbug:'sides',birddog:'sides',bicycle:'sides',jumpingjack:'jack',jumpsquat:'jump',thruster:'thruster',plankup:'plankup',sidelunge:'sidelunge',kbswing:'swing',kbswing1:'swing',nordic:'up',seatedcalf:'up',copenhagen:'up',copenhagenknee:'up',kbsnatch:'snatch',kbclean:'clean',kbtgu:'tgu',kbhalo:'halo',deadlift:'lift',kbdeadlift:'lift'};
 function phaseText(ex){return{...PHASE_TEXT.work,...PHASE_TEXT[PHASE_OF[ex.id]||(ex.anim&&ex.anim.eccFirst?'down':'work')]};}
@@ -225,7 +225,7 @@ for(const ex of EX){
     возврат» стояло на опускании и в верхней точке приседа). 4.124: пояснение берёт слова той же подписи фазы (PHASE_TEXT) —
     у становой наверху было «Верхняя точка» над рисунком и «Конечная точка: …» в «Мышцах по фазам» */
  const P=phaseText(ex);
- const notes=base?base.notes:{concentric:hold?'Удержание: мышцы сохраняют положение.':cyclic?'Движение по кругу: цвет примерно показывает, какие мышцы работают сильнее.':names+(many?' участвуют в рабочей фазе.':' участвует в рабочей фазе.'),eccentric:cyclic?'Дальше по кругу: участие мышц меняется плавно.':P.ecc,end:P.end,start:P.start};
+ const notes=base&&base.notes?base.notes:{concentric:hold?'Удержание: мышцы сохраняют положение.':cyclic?'Движение по кругу: цвет примерно показывает, какие мышцы работают сильнее.':names+(many?' участвуют в рабочей фазе.':' участвует в рабочей фазе.'),eccentric:cyclic?'Дальше по кругу: участие мышц меняется плавно.':P.ecc,end:P.end,start:P.start};
  ex.anim.catalogProfile={curveBasis:'illustrative',muscles,regions,notes,pair:ex.pri.some(id=>['lats','midback','lowback','glutes','hams','traps'].includes(id))?'back':'above',sources:[...(base?.sources||[]),...regionSources(ex.id,muscles),...REGION_ANATOMY_SOURCES],cyclic,hold,laterality:CATALOG_LATERALITY[ex.id]};
 }
 /* Мышечные зоны на манекене: те же учебные области, но на поверхности нового тела.

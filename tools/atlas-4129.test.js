@@ -109,3 +109,43 @@ test('the phase caption has its own surface (Timur)', () => {
   const css = fs.readFileSync(path.join(root, 'src/css/20-motion.css'), 'utf8');
   assert.match(css, /#mv-phase,#mv-position\{background:var\(--surface\)/);
 });
+
+/* ---------- 6. Цвет мышц по фазам: узлы яркости = расчёт усилия (момент в суставе ÷ кривая силы) ---------- */
+test('phase colours of ten exercises follow the effort curve, not the common template (anatomist 1)', () => {
+  const E = require('./muscles/effort.js'), out = E.run();
+  const MAIN = {latraise:'delt_s', bandlatraise:'delt_s', cablelat:'delt_s', calfraise:'calves', standcalf:'calves', legext:'quads', legcurl:'hams', abduction:'glutes', adduction:'adductors', hyper:'lowback'};
+  assert.deepEqual(Object.keys(out).sort(), Object.keys(MAIN).sort(), 'десять упражнений');
+  const near = (a, b, id) => a.forEach((v, i) => assert(Math.abs(v - b[i]) <= .011, `${id}: узел ${i} — ${b[i]}, расчёт ${v}`));
+  for (const [id, m] of Object.entries(MAIN)) {
+    const p = ru.json(`EXI.${id}.anim.catalogProfile`), want = E.nodes(out[id]);
+    near(want.concentric, p.muscles[m].concentric, id + ' ' + m); near(want.eccentric, p.muscles[m].eccentric, id + ' ' + m);
+    assert.notDeepEqual(p.muscles[m].concentric, [.42, .83, .62], `${id}: не общий шаблон`);
+    assert.equal(p.muscles[m].role, 'primary', id);
+    /* края общие у рабочей и уступающей фаз — без скачка на развороте; уступающая не ярче рабочей */
+    assert.equal(p.muscles[m].concentric[0], p.muscles[m].eccentric[0], id); assert.equal(p.muscles[m].concentric[2], p.muscles[m].eccentric[2], id);
+    assert(p.muscles[m].eccentric[1] <= p.muscles[m].concentric[1], id);
+    /* пик — «сильное участие», как у шаблона основной мышцы */
+    assert(Math.max(...p.muscles[m].concentric) >= .83 && Math.max(...p.muscles[m].concentric) <= .88, `${id}: пик`);
+    /* источник назван и в английской сборке переведён */
+    assert(p.sources.some(s => /^https:\/\//.test(s[1]) && /\d{4}/.test(s[0])), `${id}: источник`);
+    assert(en.json(`EXI.${id}.anim.catalogProfile.sources`).every(s => !/[а-яё]/i.test(s[0])), `${id}: источники по-английски`);
+    /* состав мышц не изменился: профиль = «Работающие мышцы» */
+    const ex = ru.json(`({pri:EXI.${id}.pri,sec:EXI.${id}.sec})`);
+    assert.deepEqual(Object.keys(p.muscles).sort(), [...new Set([...ex.pri, ...ex.sec])].sort(), id);
+  }
+  /* вспомогательные в махах — та же форма с меньшим размахом */
+  for (const id of ['latraise', 'bandlatraise', 'cablelat']) { const p = ru.json(`EXI.${id}.anim.catalogProfile.muscles`), w = E.nodes(out[id], E.SPAN_S); for (const m of ['traps', 'delt_f']) { near(w.concentric, p[m].concentric, id + ' ' + m); near(w.eccentric, p[m].eccentric, id + ' ' + m); } }
+  /* о чём говорят кривые: махи — труднее всего наверху, с лентой внизу легче, чем с гантелями, на блоке нагрузка есть уже внизу */
+  const c = id => ru.json(`EXI.${id}.anim.catalogProfile.muscles`)[MAIN[id]].concentric;
+  assert(c('latraise')[2] > c('latraise')[1] && c('latraise')[1] > c('latraise')[0]);
+  assert(c('bandlatraise')[0] < c('latraise')[0] && c('cablelat')[0] > c('latraise')[0] + .15);
+  /* подъём на носки — пик на носках; сгибание ног и сведение-разведение — ровно; разгибание ног — труднее у прямых ног */
+  assert(c('calfraise')[2] - c('calfraise')[1] > .2 && c('standcalf')[2] - c('standcalf')[1] > .2);
+  for (const id of ['legcurl', 'abduction', 'adduction']) assert(Math.max(...c(id)) - Math.min(...c(id)) <= .03, id);
+  assert(c('legext')[2] > c('legext')[1] && c('legext')[0] > c('legext')[1]);
+  /* гиперэкстензия: разгибатели спины под нагрузкой во всех точках, ягодичная — слабое участие ровно (De Ridder 2013: 28 % MVC) */
+  assert(Math.min(...c('hyper')) >= .68);
+  const g = ru.json('EXI.hyper.anim.catalogProfile.muscles.glutes'); assert(Math.max(...g.concentric) < .45 && g.role === 'support');
+  /* остальной каталог — прежний шаблон (менялись только десять) */
+  assert.deepEqual(ru.json('EXI.shrug.anim.catalogProfile.muscles.traps.concentric'), [.42, .83, .62]);
+});
