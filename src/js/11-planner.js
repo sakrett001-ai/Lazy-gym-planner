@@ -1023,7 +1023,7 @@ const DUP_MOVE = 8;
 /* 4.128: ровные дни недели новичка и «Бережно» (buildProgram). EVEN_MIN — насколько дни могут отличаться по времени: около одного
    упражнения на 3 подхода (у новичка подход с отдыхом — 2–2,5 мин, плюс минута на переход), то есть «близкие» дни отличаются не больше
    чем одним упражнением. CAP_SLACK — на сколько подходов дню до последнего можно выйти за свою долю потолка недели */
-const EVEN_MIN = 10, CAP_SLACK = 1, CAP_RES = 1;
+const EVEN_MIN = 10, CAP_SLACK = 1, CAP_RES = 1, UL_FILL = ['abs', 'calves'];
 /* тренажёр или блок: всё обязательное — тренажёры (EQUIP.cat 'mach') или блок */
 const machineLike = ex => ex.eq.length > 0 && ex.eq.every(g => g.every(id => MACH_EQ.has(id) || id === 'cable'));
 /* новичку тяжело: второй уровень, гиря, наклон на одной ноге с весом */
@@ -2022,7 +2022,11 @@ function buildProgram() {
   /* в днях «всё тело» подбор идёт по всем группам этих дней, а группы шаблона дня — с упором: иначе икры (только в дне В)
      или бицепс (только в дне А) набирали бы недельный объём за одну тренировку */
   const fullT = t => DAY_T[t].name === 'Всё тело', fullAll = [...new Set(tmpl.filter(fullT).flatMap(dayGroups))];
-  const pickGroups = t => fullT(t) ? dayGroups(t).concat(fullAll.filter(x => !dayGroups(t).includes(x)), wkG.filter(x => !dayGroups(t).includes(x) && !fullAll.includes(x))) : dayGroups(t);
+  /* 4.129: в неделе «верх / низ» с ровными днями (новичок и «Бережно» с заданным временем) дни верха добирают время корпусом и икрами
+     (UL_FILL): у групп верха потолок недели (12 подходов, попутные считаются), и два дня верха выходили вдвое короче дней низа —
+     ровные дни получались только укорачиванием низа (4.128: «Рельеф», 4 дня, 45 мин — 42 подхода и дни по 21–23 мин вместо 77) */
+  const ulFill = (S.level === 'beg' || S.goal === 'gentle') && !!durationOf() && (S.format === 'classic' || S.format === 'superset') && split === 'ul' && days === 4;
+  const pickGroups = t => fullT(t) ? dayGroups(t).concat(fullAll.filter(x => !dayGroups(t).includes(x)), wkG.filter(x => !dayGroups(t).includes(x) && !fullAll.includes(x))) : ulFill && t === 'up' ? dayGroups(t).concat(UL_FILL.filter(x => !dayGroups(t).includes(x))) : dayGroups(t);
   /* дни, где у мышцы с упором своё упражнение: сначала дни с ней в шаблоне, затем остальные, где она в подборе; не подряд, если можно */
   const wkDays = Object.fromEntries(wkG.map(x => {
     const el = tmpl.map((t, i) => i).filter(i => pickGroups(tmpl[i]).includes(x)), wd = SCHEDULE[days];
@@ -2146,7 +2150,7 @@ function buildProgram() {
      до двух пересборок с верхом времени дня (самый короткий день + EVEN_MIN). Берётся ровная неделя с наибольшим числом подходов;
      ровной нет — наименее неровная. Ровность стоит подходов: у новичка на 4 дня за неделю их до половины меньше, чем в 4.127.0 (дом,
      «Рельеф», «всё тело», 45 мин: 63 → 32, дни 17–20 мин вместо 22–43), но у групп — в пределах шкалы 4–12 (ACSM, Garber et al.
-     2011 — 2–4 подхода на группу 2–3 раза в неделю); вопрос владельцу — в заметках ревью 4.128 */
+     2011 — 2–4 подхода на группу 2–3 раза в неделю). С 4.129 в «верх / низ» дни верха добирают время корпусом и икрами (UL_FILL) */
   if (evenOn) {
     const spread = o => { const ms = o.filter(d => d.plan.items).map(d => Math.round(baseMin(d.plan))); return ms.length > 1 ? Math.max(...ms) - Math.min(...ms) : 0; };
     const shortest = o => Math.min(...o.filter(d => d.plan.items).map(d => Math.round(baseMin(d.plan))));
