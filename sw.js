@@ -3,7 +3,7 @@
    отметкам «язык открыт» за последние 30 дней (их присылает pwa.js). Второй язык скачивается целиком, когда его откроют
    с сетью; без сети вместо пустой страницы браузера — подсказка (здесь и в pwa.js). Общие файлы (объём, шрифты, иконки)
    кешируются всегда. Если о языках ничего не известно — оба, как раньше. */
-const VERSION = '4.129.0-de112c0b9311';
+const VERSION = '4.130.0-874230c3a85e';
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'podhod@' + SCOPE + ':';
 const CACHE = CACHE_PREFIX + VERSION;
@@ -15,7 +15,7 @@ const LANGS_CACHE = 'podhod-langs@' + SCOPE, LANGS_URL = SCOPE + '__podhod-langs
 const THUMBS = 'podhod-thumbs2@' + SCOPE, THUMBS_LEGACY = 'podhod-thumbs@' + SCOPE + ':';
 /* Иконки — адрес с хэшем содержимого (список подставляет build.js): файл по такому адресу не меняется, поэтому новая версия
    берёт иконки из кеша прежней, а не из сети (≈0,3 МБ на каждый выпуск; fillShell). В исходнике (проверки) — адреса с версией. */
-const ICON_LIST = '["./icon-192.png?v=42db7f25862d21f0","./icon-512.png?v=adbafad664c1ca76","./icon-maskable-512.png?v=40261215b14cd4a9","./apple-touch-icon.png?v=08ad6d11b9677126","./favicon-32.png?v=bf0f04092ae8ebd2"]';
+const ICON_LIST = '["./icon-192.png?v=42db7f25862d21f0","./icon-512.png?v=adbafad664c1ca76","./icon-maskable-512.png?v=40261215b14cd4a9","./apple-touch-icon.png?v=08ad6d11b9677126","./favicon-32.png?v=1611d06b3e38b4b9"]';
 const ICONS = ICON_LIST.startsWith('[') ? JSON.parse(ICON_LIST) : ['./icon-192.png?v=' + VERSION, './icon-512.png?v=' + VERSION,
   './icon-maskable-512.png?v=' + VERSION, './apple-touch-icon.png?v=' + VERSION, './favicon-32.png?v=' + VERSION];
 const COMMON = ['./volume.js?v=' + VERSION, ...ICONS,

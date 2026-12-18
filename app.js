@@ -1,4 +1,4 @@
-window.PODHOD_VERSION='4.129.0';window.PODHOD_BUILD='4.129.0-de112c0b9311';window.PODHOD_RENDER={"skin":"2f1f1aa5ee","skeleton":"45ed2e928d","anatomy":"44d8501fb2"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Push-up"],"diamond":["Close-grip push-up"],"dip":["Dip"],"bbbench":["Barbell bench press"],"dbbench":["Dumbbell bench press"],"dbincline":["Incline dumbbell press"],"smithincline":["Smith machine incline press"],"dbfly":["Dumbbell fly"],"cablefly":["Cable crossover"],"pecdeck":["Pec deck fly"],"pullup":["Pull-up"],"bbrow":["Barbell bent-over row"],"dbrow":["One-arm dumbbell row"],"dbrowst":["One-arm dumbbell row, staggered stance"],"latpull":["Lat pulldown"],"latpullv":["V-handle lat pulldown"],"latpulluh":["Underhand lat pulldown"],"cablerow":["Seated cable row"],"cablerowwide":["Wide-grip seated cable row"],"deadlift":["Deadlift"],"hyper":["Back extension"],"shrug":["Dumbbell shrug"],"bandrow":["Seated band row"],"dbpress":["Seated dumbbell press"],"ohp":["Barbell overhead press"],"latraise":["Dumbbell lateral raise"],"bandlatraise":["Band lateral raise"],"frontraise":["Dumbbell front raise"],"facepull":["Cable face pull"],"pikepush":["Pike push-up"],"bbcurl":["Barbell curl"],"dbcurl":["Dumbbell curl"],"hammer":["Hammer curl"],"cablecurl":["Cable curl"],"ropecurl":["Rope cable curl"],"bandcurl":["Band curl"],"chinup":["Chin-up"],"skull":["Lying triceps extension"],"pushdown":["Triceps pushdown"],"ropepushdown":["Rope triceps pushdown"],"bandpushdown":["Band pushdown"],"benchdip":["Bench dip"],"ohext":["Overhead dumbbell triceps extension"],"wristcurl":["Barbell wrist curl"],"farmer":["Farmer’s carry","Kettlebell farmer’s carry"],"hang":["Dead hang"],"crunch":["Crunch"],"plank":["Forearm plank"],"sideplank":["Side plank"],"legraise":["Hanging leg raise"],"lyinglegraise":["Lying leg raise"],"cablecrunch":["Kneeling cable crunch"],"hipthrust":["Barbell hip thrust"],"bridge":["Glute bridge"],"kbswing":["Kettlebell swing"],"kbdeadlift":["Kettlebell deadlift"],"kbswing1":["One-arm kettlebell swing"],"kbclean":["Kettlebell clean"],"kbpress":["One-arm kettlebell press"],"kbfrontsquat":["Kettlebell front squat"],"kbrow":["One-arm bent-over kettlebell row"],"kbfloorpress":["Kettlebell floor press"],"kbsnatch":["Kettlebell snatch"],"kbsllift":["Single-leg kettlebell Romanian deadlift"],"kbwindmill":["Kettlebell windmill"],"kbhalo":["Kettlebell halo"],"kbtgu":["Kettlebell Turkish get-up"],"bulgarian":["Bulgarian split squat"],"stepup":["Step-up"],"rdl":["Romanian deadlift","Barbell Romanian deadlift","Dumbbell Romanian deadlift"],"squat":["Barbell squat"],"goblet":["Goblet squat","Kettlebell goblet squat"],"airsquat":["Bodyweight squat"],"lunge":["Split squat"],"legpress":["Leg press"],"legpresshigh":["Leg press, feet high"],"legpresslow":["Leg press, feet low"],"legext":["Leg extension"],"smithsquat":["Smith machine squat"],"legcurl":["Lying leg curl"],"calfraise":["Standing calf raise"],"lpcalf":["Leg press calf raise"],"inclinebb":["Incline barbell bench press"],"declinebb":["Decline barbell bench press"],"closegrip":["Close-grip bench press"],"pullover":["Dumbbell pullover"],"declinepush":["Decline push-up"],"invrow":["Inverted row"],"straightpull":["Straight-arm cable pullover"],"goodmorning":["Barbell good morning"],"arnold":["Arnold press"],"cablelat":["Cable lateral raise"],"reversefly":["Reverse pec deck fly"],"bandfacepull":["Band face pull"],"cableextrot":["Cable external rotation"],"bandextrot":["Band external rotation"],"preacher":["Preacher curl"],"inclinecurl":["Incline bench curl"],"concentration":["Concentration curl"],"kickback":["Dumbbell triceps kickback"],"declinecrunch":["Decline crunch"],"captainraise":["Captain’s chair knee raise"],"hangknee":["Hanging knee raise"],"rollout":["Ab wheel rollout"],"sidebend":["Dumbbell side bend"],"glutekick":["Cable glute kickback"],"bandlatpull":["Band lat pulldown"],"bandlegext":["Seated band leg extension"],"bandadduct":["Band hip adduction"],"bandabduct":["Standing mini-band hip abduction"],"bandbridge":["Mini-band glute bridge"],"bandfloorpress":["Band floor press"],"bandfly":["Band chest fly"],"sissysquat":["Assisted sissy squat"],"jumpingjack":["Jumping jack"],"burpee":["Burpee"],"mountain":["Mountain climber"],"jumpsquat":["Jump squat"],"thruster":["Dumbbell thruster"],"wallpush":["Wall push-up"],"inclinepush":["Incline push-up"],"kneepush":["Knee push-up"],"widepush":["Wide push-up"],"archer":["Archer push-up"],"declinepike":["Feet-elevated pike push-up"],"superman":["Superman hold"],"ytw":["Prone Y-T-W raise"],"towelrow":["Door towel row"],"tablerow":["Under-table row"],"reversesnow":["Reverse snow angel"],"wallsit":["Wall sit"],"revlunge":["Reverse lunge"],"sidelunge":["Lateral lunge"],"copenhagen":["Copenhagen plank"],"copenhagenknee":["Short-lever Copenhagen plank"],"pistolbox":["Single-leg box squat"],"sllift":["Single-leg Romanian deadlift"],"glutebridge1":["Single-leg glute bridge"],"nordic":["Nordic curl"],"calf1":["Single-leg calf raise"],"deadbug":["Dead bug"],"birddog":["Bird dog"],"hollow":["Hollow hold"],"bicycle":["Bicycle crunch"],"plankup":["Plank up-down"],"chairdip":["Chair dip"],"towelcurl":["Towel curl"],"chestpressm":["Machine chest press"],"smithbench":["Smith machine bench press"],"cablelowfly":["Low-to-high cable crossover"],"leverrowm":["Chest-supported machine row"],"tbarrow":["T-bar row"],"assistpull":["Assisted pull-up"],"chestrowdb":["Chest-supported incline dumbbell row"],"shoulderpressm":["Machine shoulder press"],"smithohp":["Smith machine shoulder press"],"assistdip":["Assisted dip"],"cableohext":["Overhead rope triceps extension"],"cablewood":["Cable woodchopper"],"pullthrough":["Cable pull-through"],"cablekickback":["Straight-leg cable glute kickback"],"abduction":["Hip abduction machine"],"adduction":["Hip adduction machine"],"cableadduct":["Standing cable hip adduction"],"hacksquat":["Hack squat"],"seatedcalf":["Seated calf raise"],"standcalf":["Standing machine calf raise"],"treadmill":["Treadmill"],"bike":["Stationary bike"],"rower":["Rowing machine"],"elliptical":["Elliptical"],"stairs":["Stair climber"]},"groups":{"chest":["Chest"],"back":["Back"],"shoulders":["Shoulders"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs"],"glutes":["Glutes"],"quads":["Quads"],"adductors":["Adductors"],"hams":["Hamstrings"],"calves":["Calves"],"cardio":["Cardio"]},"muscles":{"chest":["Chest"],"delt_f":["Front delt"],"delt_s":["Side delt"],"delt_r":["Rear delt"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs (rectus abdominis)"],"obliques":["Obliques"],"traps":["Traps"],"midback":["Rhomboids & mid-back"],"lats":["Lats"],"lowback":["Spinal erectors"],"glutes":["Glutes"],"quads":["Quads"],"hams":["Hamstrings"],"calves":["Calves"],"adductors":["Adductors"],"hipflex":["Hip flexors"],"serratus":["Serratus anterior"],"cuff":["Rotator cuff"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"inclinecurl":["сгибание рук с гантелями на наклонной скамье","incline dumbbell curl"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","grip"],"abs":["кор","core"],"glutes":["ягодичные"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"],"adductors":["внутренняя поверхность бедра","внутренняя часть бедра","inner thigh","inner thighs","groin"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='ru';window.PODHOD_LOCALE={"dec":",","plural":"ru","dates":"ru","units":"kg"};
+window.PODHOD_VERSION='4.130.0';window.PODHOD_BUILD='4.130.0-874230c3a85e';window.PODHOD_RENDER={"skin":"2f1f1aa5ee","skeleton":"45ed2e928d","anatomy":"44d8501fb2"};window.PODHOD_SEARCH={"alt":{"ex":{"pushup":["Push-up"],"diamond":["Close-grip push-up"],"dip":["Dip"],"bbbench":["Barbell bench press"],"dbbench":["Dumbbell bench press"],"dbincline":["Incline dumbbell press"],"smithincline":["Smith machine incline press"],"dbfly":["Dumbbell fly"],"cablefly":["Cable crossover"],"pecdeck":["Pec deck fly"],"pullup":["Pull-up"],"bbrow":["Barbell bent-over row"],"dbrow":["One-arm dumbbell row"],"dbrowst":["One-arm dumbbell row, staggered stance"],"latpull":["Lat pulldown"],"latpullv":["V-handle lat pulldown"],"latpulluh":["Underhand lat pulldown"],"cablerow":["Seated cable row"],"cablerowwide":["Wide-grip seated cable row"],"deadlift":["Deadlift"],"hyper":["Back extension"],"shrug":["Dumbbell shrug"],"bandrow":["Seated band row"],"dbpress":["Seated dumbbell press"],"ohp":["Barbell overhead press"],"latraise":["Dumbbell lateral raise"],"bandlatraise":["Band lateral raise"],"frontraise":["Dumbbell front raise"],"facepull":["Cable face pull"],"pikepush":["Pike push-up"],"bbcurl":["Barbell curl"],"dbcurl":["Dumbbell curl"],"hammer":["Hammer curl"],"cablecurl":["Cable curl"],"ropecurl":["Rope cable curl"],"bandcurl":["Band curl"],"chinup":["Chin-up"],"skull":["Lying triceps extension"],"pushdown":["Triceps pushdown"],"ropepushdown":["Rope triceps pushdown"],"bandpushdown":["Band pushdown"],"benchdip":["Bench dip"],"ohext":["Overhead dumbbell triceps extension"],"wristcurl":["Barbell wrist curl"],"farmer":["Farmer’s carry","Kettlebell farmer’s carry"],"hang":["Dead hang"],"crunch":["Crunch"],"plank":["Forearm plank"],"sideplank":["Side plank"],"legraise":["Hanging leg raise"],"lyinglegraise":["Lying leg raise"],"cablecrunch":["Kneeling cable crunch"],"hipthrust":["Barbell hip thrust"],"bridge":["Glute bridge"],"kbswing":["Kettlebell swing"],"kbdeadlift":["Kettlebell deadlift"],"kbswing1":["One-arm kettlebell swing"],"kbclean":["Kettlebell clean"],"kbpress":["One-arm kettlebell press"],"kbfrontsquat":["Kettlebell front squat"],"kbrow":["One-arm bent-over kettlebell row"],"kbfloorpress":["Kettlebell floor press"],"kbsnatch":["Kettlebell snatch"],"kbsllift":["Single-leg kettlebell Romanian deadlift"],"kbwindmill":["Kettlebell windmill"],"kbhalo":["Kettlebell halo"],"kbtgu":["Kettlebell Turkish get-up"],"bulgarian":["Bulgarian split squat"],"stepup":["Step-up"],"rdl":["Romanian deadlift","Barbell Romanian deadlift","Dumbbell Romanian deadlift"],"squat":["Barbell squat"],"goblet":["Goblet squat","Kettlebell goblet squat"],"airsquat":["Bodyweight squat"],"lunge":["Split squat"],"legpress":["Leg press"],"legpresshigh":["Leg press, feet high"],"legpresslow":["Leg press, feet low"],"legext":["Leg extension"],"smithsquat":["Smith machine squat"],"legcurl":["Lying leg curl"],"calfraise":["Standing calf raise"],"lpcalf":["Leg press calf raise"],"inclinebb":["Incline barbell bench press"],"declinebb":["Decline barbell bench press"],"closegrip":["Close-grip bench press"],"pullover":["Dumbbell pullover"],"declinepush":["Decline push-up"],"invrow":["Inverted row"],"straightpull":["Straight-arm cable pullover"],"goodmorning":["Barbell good morning"],"arnold":["Arnold press"],"cablelat":["Cable lateral raise"],"reversefly":["Reverse pec deck fly"],"bandfacepull":["Band face pull"],"cableextrot":["Cable external rotation"],"bandextrot":["Band external rotation"],"preacher":["Preacher curl"],"inclinecurl":["Incline bench curl"],"concentration":["Concentration curl"],"kickback":["Dumbbell triceps kickback"],"declinecrunch":["Decline crunch"],"captainraise":["Captain’s chair knee raise"],"hangknee":["Hanging knee raise"],"rollout":["Ab wheel rollout"],"sidebend":["Dumbbell side bend"],"glutekick":["Cable glute kickback"],"bandlatpull":["Band lat pulldown"],"bandlegext":["Seated band leg extension"],"bandadduct":["Band hip adduction"],"bandabduct":["Standing mini-band hip abduction"],"bandbridge":["Mini-band glute bridge"],"bandfloorpress":["Band floor press"],"bandfly":["Band chest fly"],"sissysquat":["Assisted sissy squat"],"jumpingjack":["Jumping jack"],"burpee":["Burpee"],"mountain":["Mountain climber"],"jumpsquat":["Jump squat"],"thruster":["Dumbbell thruster"],"wallpush":["Wall push-up"],"inclinepush":["Incline push-up"],"kneepush":["Knee push-up"],"widepush":["Wide push-up"],"archer":["Archer push-up"],"declinepike":["Feet-elevated pike push-up"],"superman":["Superman hold"],"ytw":["Prone Y-T-W raise"],"towelrow":["Door towel row"],"tablerow":["Under-table row"],"reversesnow":["Reverse snow angel"],"wallsit":["Wall sit"],"revlunge":["Reverse lunge"],"sidelunge":["Lateral lunge"],"copenhagen":["Copenhagen plank"],"copenhagenknee":["Short-lever Copenhagen plank"],"pistolbox":["Single-leg box squat"],"sllift":["Single-leg Romanian deadlift"],"glutebridge1":["Single-leg glute bridge"],"nordic":["Nordic curl"],"calf1":["Single-leg calf raise"],"deadbug":["Dead bug"],"birddog":["Bird dog"],"hollow":["Hollow hold"],"bicycle":["Bicycle crunch"],"plankup":["Plank up-down"],"chairdip":["Chair dip"],"towelcurl":["Towel curl"],"chestpressm":["Machine chest press"],"smithbench":["Smith machine bench press"],"cablelowfly":["Low-to-high cable crossover"],"leverrowm":["Chest-supported machine row"],"tbarrow":["T-bar row"],"assistpull":["Assisted pull-up"],"chestrowdb":["Chest-supported incline dumbbell row"],"shoulderpressm":["Machine shoulder press"],"smithohp":["Smith machine shoulder press"],"assistdip":["Assisted dip"],"cableohext":["Overhead rope triceps extension"],"cablewood":["Cable woodchopper"],"pullthrough":["Cable pull-through"],"cablekickback":["Straight-leg cable glute kickback"],"abduction":["Hip abduction machine"],"adduction":["Hip adduction machine"],"cableadduct":["Standing cable hip adduction"],"hacksquat":["Hack squat"],"seatedcalf":["Seated calf raise"],"standcalf":["Standing machine calf raise"],"treadmill":["Treadmill"],"bike":["Stationary bike"],"rower":["Rowing machine"],"elliptical":["Elliptical"],"stairs":["Stair climber"]},"groups":{"chest":["Chest"],"back":["Back"],"shoulders":["Shoulders"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs"],"glutes":["Glutes"],"quads":["Quads"],"adductors":["Adductors"],"hams":["Hamstrings"],"calves":["Calves"],"cardio":["Cardio"]},"muscles":{"chest":["Chest"],"delt_f":["Front delt"],"delt_s":["Side delt"],"delt_r":["Rear delt"],"biceps":["Biceps"],"triceps":["Triceps"],"forearms":["Forearms"],"abs":["Abs (rectus abdominis)"],"obliques":["Obliques"],"traps":["Traps"],"midback":["Rhomboids & mid-back"],"lats":["Lats"],"lowback":["Spinal erectors"],"glutes":["Glutes"],"quads":["Quads"],"hams":["Hamstrings"],"calves":["Calves"],"adductors":["Adductors"],"hipflex":["Hip flexors"],"serratus":["Serratus anterior"],"cuff":["Rotator cuff"]}},"syn":{"ex":{"pushup":["press-up"],"plank":["plank","front plank","elbow plank"],"diamond":["алмазные отжимания","отжимания узким хватом","diamond push-up","triangle push-up"],"widepush":["отжимания широким хватом"],"dip":["брусья","parallel bar dip","chest dip"],"bbbench":["жим лёжа","бенч","бенч-пресс","bench press","bench","flat bench press"],"dbincline":["наклонный жим гантелей"],"smithincline":["наклонный жим в Смите","incline Smith press"],"inclinebb":["наклонный жим","жим на наклонной","incline bench press","incline bench"],"declinebb":["жим головой вниз","decline bench press","decline bench"],"dbfly":["dumbbell flye","pec fly","chest fly"],"cablefly":["cable fly","cable crossover fly","pec fly","chest fly"],"cablelowfly":["low cable fly","pec fly","chest fly"],"closegrip":["JM press"],"pecdeck":["пек-дек","butterfly","machine fly"],"bbrow":["тяга штанги к поясу","barbell row"],"dbrow":["тяга гантели в наклоне","dumbbell row","single-arm dumbbell row"],"latpull":["вертикальная тяга","тяга верхнего блока к груди","lat pull-down","lat pull down"],"latpullv":["lat pull down"],"latpulluh":["lat pull down"],"bandlatpull":["lat pull down","kneeling band lat pulldown"],"cablerow":["горизонтальная тяга","тяга нижнего блока","seated row","cable row","low row"],"hyper":["hyperextension"],"dbpress":["жим гантелей над головой","dumbbell shoulder press"],"ohp":["армейский жим","жим над головой","жим стоя","OHP","military press","standing press"],"latraise":["разведения в стороны","разведения гантелей в стороны","side raise","side lateral raise"],"facepull":["фейс-пул"],"bbcurl":["сгибание рук со штангой","barbell biceps curl"],"dbcurl":["сгибание рук с гантелями","dumbbell biceps curl"],"hammer":["молотки","хаммер"],"inclinecurl":["сгибание рук с гантелями на наклонной скамье","incline dumbbell curl"],"skull":["skull crusher","French press","JM press"],"pushdown":["трицепс на блоке","pressdown","cable triceps pushdown"],"ohext":["французский жим сидя","французский жим стоя"],"farmer":["фермерская прогулка","farmer’s walk"],"cablecrunch":["молитва"],"hipthrust":["хип-траст"],"kbswing":["свинг"],"kbswing1":["свинг одной рукой"],"kbtgu":["TGU","get-up"],"bulgarian":["болгарские сплит-приседания","Bulgarian squat","rear-foot-elevated split squat","RFESS","BSS"],"stepup":["степ-ап"],"rdl":["румынка","RDL"],"squat":["присед","squat","back squat"],"airsquat":["приседания без веса","air squat"],"lunge":["выпады на месте","static lunge"],"legcurl":["hamstring curl"],"invrow":["горизонтальные подтягивания","Australian pull-up","body row"],"straightpull":["straight-arm pulldown"],"goodmorning":["гуд морнинг"],"cablelat":["махи на нижнем блоке","cable side raise"],"reversefly":["обратная бабочка","rear delt fly"],"rollout":["ролик для пресса","ab wheel","ab roller","kneeling ab wheel rollout"],"glutekick":["кикбэк"],"cablekickback":["кикбэк","cable kickback"],"jumpingjack":["джампинг джек","star jump"],"burpee":["бурпи"],"mountain":["альпинист"],"superman":["супермен"],"revlunge":["выпады назад"],"sidelunge":["выпады в сторону","side lunge"],"nordic":["нордические сгибания","Nordic hamstring curl"],"chestpressm":["жим в хаммере"],"bandcurl":["resistance band curl"],"bandpushdown":["resistance band pushdown"],"bandfacepull":["resistance band face pull"],"bandextrot":["resistance band shoulder external rotation"],"cableextrot":["cable shoulder external rotation"],"declinecrunch":["ab bench crunch","sit-up","sit up","decline sit-up"],"cableohext":["overhead cable triceps extension"],"kbpress":["standing kettlebell press"],"smithohp":["seated Smith machine press"],"sissysquat":["door-frame sissy squat"],"declinepush":["feet on bench push-up"],"bandfly":["door band fly"],"leverrowm":["тяга в хаммере","machine row","lever row","chest-supported lever row"],"cablewood":["wood chop"],"abduction":["абдуктор","abductor machine","hip abductor","outer thigh","outer thighs"],"adduction":["аддуктор","adductor machine","hip adductor"],"hacksquat":["гакк-приседания"],"treadmill":["бег","running"],"rower":["гребля","rowing","erg"],"elliptical":["орбитрек","эллипс","cross trainer"],"stairs":["stepper"],"bandabduct":["outer thigh","outer thighs"],"crunch":["sit-up","sit up"]},"groups":{"chest":["грудные","pecs"],"shoulders":["дельты","delts","deltoids"],"forearms":["хват","руки","grip","arms"],"abs":["кор","core"],"glutes":["ягодичные","butt","booty","bum","glute"],"quads":["квадры","передняя поверхность бедра","quadriceps"],"hams":["бицепс бедра","задняя группа бедра"],"calves":["икроножные","calf"],"adductors":["внутренняя поверхность бедра","внутренняя часть бедра","inner thigh","inner thighs","groin"],"biceps":["руки","arms"],"triceps":["руки","arms"]},"muscles":{"obliques":["косые"],"lowback":["поясница"],"midback":["ромбовидные","rhomboids"],"adductors":["приводящие","adductors"],"serratus":["зубчатая","serratus"],"cuff":["ротаторы","ротаторная манжета"]}},"stop":["в","во","на","с","со","и","для","к","ко","по","из","от","у","за","упражнение","упражнения","упражнений","the","a","an","of","on","with","for","and","in","to","at","exercise","exercises"],"words":{"db":["dumbbell"],"bb":["barbell"],"kb":["kettlebell"]},"layout":{"en":"`qwertyuiop[]asdfghjkl;'zxcvbnm,./","ru":"ёйцукенгшщзхъфывапролджэячсмитьбю."}};window.PODHOD_LANG='ru';window.PODHOD_LOCALE={"dec":",","plural":"ru","dates":"ru","units":"kg"};
 /* ===================== SVG-ФИГУРА: общие помощники ===================== */
 const D2R = Math.PI / 180;
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -13404,7 +13404,7 @@ function eqName(id) {
   return EQN[id];
 }
 /* ---------- недельная программа ---------- */
-const MODES = {single:{name:'Тренировку', hint:'на один день'}, program:{name:'Программу', hint:'на неделю'}, custom:{name:'Свой план', hint:'из избранного'}};
+const MODES = {single:{name:'Тренировку', hint:'на один день'}, program:{name:'Программу', hint:'на неделю'}, custom:{name:'Свой план', hint:'вручную' /* 4.130 (Вера Н8): было «из избранного» — свой план собирают и из списка по мышцам, и из атласа */}};
 const DAY_T = {
   fa:{name:'Всё тело', g:['quads', 'chest', 'back', 'shoulders', 'biceps', 'abs']},
   fb:{name:'Всё тело', g:['hams', 'glutes', 'back', 'chest', 'triceps', 'abs']},
@@ -15612,6 +15612,8 @@ function weekKinds(tmpl, dayG, twice = null, wd = null) {
 const $ = (sel, root = document) => root.querySelector(sel);
 /* 4.123 (Тимур 15): одна толщина линии у значков поля 20 × 20 — 1,8 (было 1,7, 1,8 и 2) */
 const ICON = {
+  /* 4.130 (Вера Н6): лупа — знак «Разобрать технику» (тот же, что на экране подхода) вместо стрелки «↗», знака внешней ссылки */
+  zoom:'<svg viewBox="0 0 20 20" aria-hidden="true" class="ui-i"><circle cx="8.5" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.2 12.2 16.5 16.5M8.5 6.3v4.4M6.3 8.5h4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   swap:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h10l-3-3M16 13H6l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   dice:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.2" cy="7.2" r="1.3" fill="currentColor"/><circle cx="12.8" cy="12.8" r="1.3" fill="currentColor"/><circle cx="10" cy="10" r="1.3" fill="currentColor"/></svg>',
   copy:'<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
@@ -15808,7 +15810,7 @@ function volRow(g, val, max, extra = '', cls = '', target = true, soft = false, 
   const pct = v => (v / max * 100).toFixed(1), sc = volScaleOf(g);
   const v = Math.round(val * 2) / 2;
   const st = v > sc.hi ? 'hi' : !target ? 'side' : v < sc.lo ? 'lo' : 'ok';
-  const lab = st === 'lo' ? (soft ? 'ещё {n}'.replace('{n}', fmtNum(Math.round((sc.lo - v) * 2) / 2)) : deload ? 'разгрузка' : 'мало') : st === 'hi' ? 'много' : st === 'side' ? 'попутно' : 'в норме';
+  const lab = st === 'lo' ? (soft ? /* 4.130 (Майк Н5): «0 ещё 10» читалось как два числа без подписи */ 'не хватает {n}'.replace('{n}', fmtNum(Math.round((sc.lo - v) * 2) / 2)) : deload ? 'разгрузка' : 'мало') : st === 'hi' ? 'много' : st === 'side' ? 'попутно' : 'в норме';
   return `<li class="${st}${cls ? ' ' + cls : ''}"${cls ? ` data-lg="${g}"` : ''}><span class="vb-n">${GN[g]}</span><span class="vb-v">${fmtNum(v)}<em>${lab}</em></span><span class="vb-t"><b style="left:${pct(sc.lo)}%;width:${pct(sc.hi - sc.lo)}%"></b><i style="width:${Math.max(1.5, +pct(v))}%"></i></span>${extra}</li>`;
 }
 /* «Полоса — ориентир …: 10–20 подходов в неделю» — по уровню; новичку и в «Бережно» — с пояснением */
@@ -15904,12 +15906,14 @@ function cardHtml(it, idx) {
   if (r.load) meta.push(`<span>${r.load}</span>`);
   /* подпись миниатюры: что даст нажатие. «Изометрия» в фитнесе — статика (замечание тестера); «3D-вид · 5 ракурсов» — слова
      для знающих (4.118, Галина 10, Кира 12) */
-  const view = 'Крупно, со всех сторон';
+  /* 4.130 (Вера Н6): у окна разбора одно название — «Разобрать технику»: в карточке плана, на вкладке «Мышцы», в своём плане и на
+     экране подхода (было ещё «Увеличить ↗», «Крупно, со всех сторон», «Разобрать движение») */
+  const view = 'Разобрать технику';
   /* 4.122: «Подробнее» — мышцы, метки, «История», «↑ ↓» (11f-fold.js: cardMoreHtml) */
   const joints = jointsLine(ex, idx), moves = S.mode === 'custom' ? '' : moveButtons(it);
   return `<li class="card${cardFoldClass(ex.id)}" data-ex="${ex.id}" data-slot="${it.slot}">
   <div class="c-top">
-    <div class="motion-tile"><button type="button" class="illus" data-fig="${idx}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Увеличить: ${esc(it.name)}, разбор движения — ${view}"><span class="illus-v">${view}</span><span class="illus-zoom" aria-hidden="true">Увеличить ↗</span></button><div class="motion-bar"><span class="motion-caption">Исходное положение</span><button type="button" data-motion-pause="${idx}" aria-label="Пауза: ${esc(it.name)}">Пауза</button></div></div>
+    <div class="motion-tile"><button type="button" class="illus" data-fig="${idx}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="${view}: ${esc(it.name)}"><span class="illus-v">${view}</span><span class="illus-zoom" aria-hidden="true">${ICON.zoom}</span></button><div class="motion-bar"><span class="motion-caption">Исходное положение</span><button type="button" data-motion-pause="${idx}" aria-label="Пауза: ${esc(it.name)}">Пауза</button></div></div>
     <div class="c-info">
       <div class="c-head"><span class="c-idx">${it.label}</span><span class="c-type">${ex.type === 'c' ? 'много мышц' : 'прицельное'}</span>${favButton(ex.id)}</div>
       <h3 class="c-name">${esc(it.name)}</h3>
@@ -17047,7 +17051,7 @@ function customRowHtml(ex, E) {
     : inPlan ? `<button type="button" class="cp-addb in" disabled>✓ В плане</button>`
     : full ? `<button type="button" class="cp-addb" disabled>Не больше ${CUSTOM_MAX}</button>`
     : `<button type="button" class="cp-addb" data-cp-add="${ex.id}" aria-label="Добавить в план: ${esc(name)}">+ В план</button>`;
-  return `<li class="cp-row${here ? '' : ' away'}">${favButton(ex.id)}<button type="button" class="cp-open" data-cp-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Разобрать движение: ${esc(name)}"><b>${esc(name)}</b><small>${esc([here ? equipLine(ex, E) : 'здесь нет инвентаря — в плане будет замена', ex.pri.slice(0, 2).map(m => MUSCLE_NAMES[m].toLowerCase()).join(', ')].filter(Boolean).join(' · '))}${ex.lvl >= 3 ? ' · сложное' : ''}${unfitHtml(ex, true)}</small></button>${add}</li>`;
+  return `<li class="cp-row${here ? '' : ' away'}">${favButton(ex.id)}<button type="button" class="cp-open" data-cp-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="${'Разобрать технику'}: ${esc(name)}"><b>${esc(name)}</b><small>${esc([here ? equipLine(ex, E) : 'здесь нет инвентаря — в плане будет замена', ex.pri.slice(0, 2).map(m => MUSCLE_NAMES[m].toLowerCase()).join(', ')].filter(Boolean).join(' · '))}${ex.lvl >= 3 ? ' · сложное' : ''}${unfitHtml(ex, true)}</small></button>${add}</li>`;
 }
 /* найденное поиском «Добавить упражнение»: весь каталог (и то, чего здесь нет, — в плане будет замена), по 8, остальное —
    по кнопке; ничего — ближайшие по написанию */
@@ -17181,7 +17185,7 @@ function cpKgSwapHtml(o) {
 function cpKgRead(slot) {
   const ins = [...document.querySelectorAll(`[data-cp-kg="${slot}"]`)].sort((a, b) => a.dataset.k - b.dataset.k);
   /* потолок — одно правило с журналом (kgMaxOf, 13-log.js): 500 кг, у жима ногами и гакк-машины — 1000 */
-  const it = plan && plan.items && plan.items.find(x => x.slot === slot), lt = it ? loadType(it.ex) : 'kg', max = it ? kgMaxShown(it) : isLb() ? Math.floor(500 / LB_KG) : 500;
+  const it = plan && plan.items && plan.items.find(x => x.slot === slot), lt = it ? loadType(it.ex) : 'kg', max = it ? kgMaxShown(it) : isLb() ? Math.floor(500 / LB_KG / 100) * 100 : 500;
   if (ins.every(i => i.value.trim() === '')) return {clear:true};
   const out = [];
   for (const inp of ins) {
@@ -18583,6 +18587,9 @@ const SEARCH_START = 0, SEARCH_IN = 1, SEARCH_TYPO = 2;
    level: 3 — точно, 2 — по началу, 1 — внутри слова, 0,4–0,5 — с опечаткой, 0 — нет */
 function searchWord(q, f, t, ts, level, tm = -1) {
   if (t === f.w || ts === f.s) return 3;
+  /* 4.130 (Майк Н2): множественное число короткого английского слова — «pull ups», «chin-ups», «sit ups»: основа
+     короче трёх букв не отрезается (searchStem), и «ups» не находило «up» */
+  if (f.w.length === 3 && f.w[2] === 's' && t.length === 2 && f.w.startsWith(t) && /^[a-z]+$/.test(t)) return 3;
   /* по началу — слово запроса или его основа от 4 букв: «lats» (основа «lat») — не «lateral» */
   if ((q.last || f.w.length > 2) && (t.startsWith(f.w) || (f.s.length >= 4 && t.startsWith(f.s)))) return 2;
   if (level >= SEARCH_IN && f.s.length >= 4 && t.includes(f.s)) return 1;
@@ -18643,7 +18650,9 @@ const searchBest = (qs, sc, texts, full) => texts.reduce((m, T) => Math.max(m, s
    квадрицепсом); группы нет — упражнения, где мышца основная */
 function searchRank(qs, level) {
   const I = searchIndex(), sc = searchScores(qs, I.words, I.stems, level, I.masks), g = {}, m = {};
-  for (const x of I.groups) { const v = searchBest(qs, sc, x.texts, true); if (v) g[x.id] = v * .6; }
+  /* 4.130 (Майк Н2): запрос — в точности название или синоним группы («butt», «arms») — её упражнения выше тех, где слово
+     запроса совпало с частью названия («butterfly», «One-arm …»): точное совпадение группы весит 0,9, прочее — прежние 0,6 */
+  for (const x of I.groups) { const v = searchBest(qs, sc, x.texts, true); if (v) g[x.id] = v * (v >= 34 ? .9 : .6); }
   if (!Object.keys(g).length) for (const x of I.muscles) { const v = searchBest(qs, sc, x.texts, true); if (v) m[x.id] = v * .55; }
   const out = [];
   for (const e of I.ex) {
@@ -18700,16 +18709,31 @@ function searchExercises(query) {
     if (!list.length && ls) { list = searchRank(ls, SEARCH_IN); mode = 'layout'; as = lq; }
     if (!list.length) { list = searchRank(qs, SEARCH_TYPO); mode = 'typo'; as = null; }
     if (!list.length && ls) { list = searchRank(ls, SEARCH_TYPO); as = lq; }
+    /* 4.130 (Майк Н9): со всеми словами ничего нет («seated leg curl» — в каталоге только «Lying leg curl») — поиск без
+       одного из слов: берётся вариант с самым коротким списком (самый точный), запрос без слова — в пояснении */
+    if (!list.length) { const part = searchPart(q, qs); if (part) { list = part.list; mode = 'part'; as = part.as; } }
     if (!list.length) { mode = 'none'; as = null; }
     r = {list, mode, as, near:mode === 'none' ? searchNear(qs) : []};
   }
   searchMemo = {q, r};
   return r;
 }
+function searchPart(q, qs) {
+  const words = searchTokens(q).base, real = qs.filter(x => !x.opt).length;
+  if (real < 2 || words.length !== qs.length) return null;
+  let best = null;
+  words.forEach((w, k) => {
+    if (qs[k].opt) return;
+    const rest = words.filter((x, i) => i !== k).join(' '), list = searchRank(searchQuery(rest), SEARCH_IN);
+    if (list.length && (!best || list.length < best.list.length)) best = {list, as:rest};
+  });
+  return best;
+}
 /* пояснение над найденным (витрина атласа, «Добавить упражнение»): запрос в другой раскладке или с опечатками */
 function searchNoteText(R) {
   if (R.mode === 'layout') return `Показано для «${R.as}» — запрос в другой раскладке клавиатуры.`;
   if (R.mode === 'typo') return R.as ? `Точных совпадений нет — показаны похожие на «${R.as}» (другая раскладка).` : 'Точных совпадений нет — показаны похожие по написанию.';
+  if (R.mode === 'part') return `Точных совпадений нет — показано для «${R.as}».`;
   return '';
 }
 /* Совпадение одного текста со всем запросом (по словам, и внутри слова, без опечаток): searchMatcher(q)(название) — true или false */
@@ -19100,7 +19124,7 @@ function frHrInput(inp, A) {
 function frMarksHtml(A = {}, open = {}, over = '', hr = false) {
   const on = new Set(A.protect || []), hl = new Set(A.health || []);
   const fold = (kind, inner, note) => { const m = FR_MARKS[kind], o = !!open[kind];
-    return `<section class="fr-q fr-fq" role="group" aria-labelledby="${m.q}"><h3 class="fr-fh"><button type="button" class="fr-fold" data-fr-fold="${kind}" aria-expanded="${o}" aria-controls="fr-fp-${kind}"><span class="fr-fold-t"><span id="${m.q}">${m.title}</span> <em>${'Необязательно'}</em></span><small class="fr-fold-s" id="fr-fs-${kind}">${esc(frMarksSum(kind, A, over))}</small>${chev}</button></h3>`
+    return `<section class="fr-q fr-fq" role="group" aria-labelledby="${m.q}"><h3 class="fr-fh"><button type="button" class="fr-fold" data-fr-fold="${kind}" aria-expanded="${o}" aria-controls="fr-fp-${kind}"><span class="fr-fold-t"><span id="${m.q}">${m.title}</span> <em>${'Необязательно'}</em></span><small class="fr-fold-s${(kind === 'joint' ? (A.protect || []) : (A.health || [])).length ? '' : ' fr-none'}" id="fr-fs-${kind}">${esc(frMarksSum(kind, A, over))}</small>${chev}</button></h3>`
       + `<div class="fr-fp" id="fr-fp-${kind}"${o ? '' : ' hidden'}>${inner}<p class="fr-note">${note}</p></div></section>`; };
   return `<div class="fr-marks">` + fold('joint', `<div class="chips">${FIRST_PROTECT.map(id => PROTECT_BY[id]).map(p => `<button type="button" class="chip${on.has(p.id) ? ' on' : ''}" data-fr-protect="${p.id}" aria-pressed="${on.has(p.id)}">${ICON.check}<span>${p.name}</span></button>`).join('')}</div>`,
       (over ? 'Отметьте, что болит или восстанавливается: в план не попадут упражнения с сильной нагрузкой на эти места. После операции на колене и при грыже диска перед добавлением спросим, разрешил ли врач нагрузку этого плана.'
@@ -19137,7 +19161,7 @@ function frMarksTap(t, A, open, root) {
     const hr = root.querySelector('#fr-hr'); if (hr) hr.hidden = !frHrOn(A);
   } else return false;
   const over = root && root.id === 'plan-in' && typeof planInGoalNames === 'function' ? planInGoalNames() : '';
-  for (const k of Object.keys(FR_MARKS)) { const s = root.querySelector('#fr-fs-' + k); if (s) s.textContent = frMarksSum(k, A, over); }
+  for (const k of Object.keys(FR_MARKS)) { const s = root.querySelector('#fr-fs-' + k); if (s) { s.textContent = frMarksSum(k, A, over); s.classList.toggle('fr-none', !(k === 'joint' ? (A.protect || []) : (A.health || [])).length); } }
   return true;
 }
 
@@ -23637,7 +23661,8 @@ function kgMaxOf(it) {
   return ids.some(i => i === 'legpress' || i === 'hack') ? 1000 : 500;
 }
 /* потолок в выбранной единице, целым числом (500 кг — 1102 фунта) */
-const kgMaxShown = it => isLb() ? Math.floor(kgMaxOf(it) / LB_KG) : kgMaxOf(it);
+/* 4.130 (Майк Н8): предел в фунтах — круглый, до сотни вниз («до 1100 фунтов», а не «до 1102»: 500 кг ÷ 0,4536) */
+const kgMaxShown = it => isLb() ? Math.floor(kgMaxOf(it) / LB_KG / 100) * 100 : kgMaxOf(it);
 /* 4.114 (Руслан 10): вес на штанге, который не набрать блинами («200,25»), — подсказка, не запрет. Гриф и блины дают шаг
    2,5 кг (5 фунтов), с маленькими блинами по 0,25 на сторону — 0,5; дробнее не набрать. Гантели, тренажёры, доп. вес —
    без подсказки (у них свой шаг).
@@ -24084,7 +24109,7 @@ function renderJournal() {
       return `<li class="j-row">
         <details data-jex="${id}"${open ? ' open' : ''}>
           <summary>
-            <span class="j-name">${esc(ex.name)}<small>${GN[ex.g]} · ${ss.length} ${plural(ss.length, 'запись', 'записи', 'записей')}${lastS ? ' · ' + fmtDay(lastS.d, true) : ''}</small></span>
+            <span class="j-name">${esc(typeof exNameHere === 'function' ? exNameHere(ex) : ex.name) /* 4.130 (Вера Н7): то же название, что в списке по дням выше — «Румынская тяга со штангой», а не «Румынская тяга» */}<small>${GN[ex.g]} · ${ss.length} ${plural(ss.length, 'запись', 'записи', 'записей')}${lastS ? ' · ' + fmtDay(lastS.d, true) : ''}</small></span>
             ${ss.length ? journalVal(ex, ss) : ''}
           </summary>
           <div class="j-body">${histHtml(ex).replace(/<p class="h-more">.*?<\/p>/, '')}${list.length > 6 ? `<details class="j-all"${open && list.slice(0, -6).some(s => s.gone) ? ' open' : ''}><summary>Все записи (${ss.length})</summary><ul class="h-list">${list.slice(0, -6).reverse().map(s => histRowHtml(ex, s)).join('')}</ul></details>` : ''}</div>
@@ -24121,8 +24146,8 @@ function tonnageExample() {
    а шаблон советует открывать вкладку при фокусе, только если она показывается без заметной задержки */
 function viewTabs() {
   const n = journalDays(), v = ['atlas', 'journal'].includes(S.view) ? S.view : 'plan';
-  const tab = (id, label, extra = '') => `<button type="button" role="tab" data-view="${id}" aria-selected="${v === id}"${v === id ? '' : ' tabindex="-1"'} class="${v === id ? 'on' : ''}">${label}${extra}</button>`;
-  return tab('plan', 'План') + tab('atlas', 'Мышцы') + tab('journal', 'Журнал', journalTabExtra(n));
+  const tab = (id, label, extra = '', name = '') => `<button type="button" role="tab" data-view="${id}" aria-selected="${v === id}"${v === id ? '' : ' tabindex="-1"'}${name ? ` aria-label="${esc(name)}"` : ''} class="${v === id ? 'on' : ''}">${label}${extra}</button>`;
+  return tab('plan', 'План') + tab('atlas', 'Мышцы') + tab('journal', 'Журнал', journalTabExtra(n), journalTabName(n));
 }
 document.addEventListener('keydown', e => {
   const t = e.target && e.target.closest && e.target.closest('#views [role="tab"]');
@@ -24134,12 +24159,17 @@ document.addEventListener('keydown', e => {
 /* число тренировок у вкладки «Журнал»: цифра, всплывающая подпись и слова для диктора — одним куском (4.118, Галина 4: после
    нового подхода менялась только цифра, а диктору оставалось «Журнал, 1 тренировка» до перезагрузки) */
 function journalTabExtra(n) {
-  return n ? ` <small aria-hidden="true" title="${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')} ${'в журнале'}">${n}</small><span class="vh">, ${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')}</span>` : ' <small></small>';
+  return n ? ` <small aria-hidden="true">${n}</small>` : ' <small></small>';
 }
+/* 4.130 (Галина Ивановна Н9): диктор читал вкладку «Журнал 1, 1 тренировка» — число дважды (счётчик со скрытым от диктора
+   числом и подсказкой рядом со скрытой подписью). Имя вкладки для диктора — одно, целиком: «Журнал, 1 тренировка»
+   (aria-label; видимое слово «Журнал» в нём — первым, для голосового управления) */
+function journalTabName(n) { return n ? `${'Журнал'}, ${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')}` : ''; }
 function journalTabPaint() {
   const b = document.querySelector('[data-view="journal"]'); if (!b) return;
   const label = b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.textContent.trim() : '', html = esc(label) + journalTabExtra(journalDays());
   if (b.innerHTML !== html) b.innerHTML = html;
+  const name = journalTabName(journalDays()); if (name) b.setAttribute('aria-label', name); else b.removeAttribute('aria-label');
 }
 
 /* ---------- экспорт и восстановление ---------- */
@@ -24650,6 +24680,8 @@ function deleteSession(btn) {
   logTouch(id, true);
   histRepaint(id);
   focusUndo(`[data-hist-undo="${id}"]`);
+  /* 4.130 (Галина Ивановна Н7): диктор слышал только «Вернуть, кнопка» — что запись удалена, не говорилось */
+  keepSay('Запись за {d} удалена. Кнопка «Вернуть» — 10 секунд.'.replace('{d}', when));
   undoExpire(() => { if (LOG.undo && LOG.undo.s === s) { LOG.undo = null; undoRepaint(`[data-hist-undo="${id}"]`, S.view === 'journal' ? `[data-jex="${id}"] > summary` : `.card[data-ex="${id}"] [data-hist]`); } }, `[data-hist-undo="${id}"]`, LOG.undo);
 }
 function histUndo(id) {
@@ -24660,6 +24692,7 @@ function histUndo(id) {
   histRepaint(id);
   focusUndo(`[data-del="${id}"][data-d="${u.s.d}"]`);
   const m = $('#j-msg'); if (m && S.view === 'journal') m.textContent = `Запись за ${fmtDay(u.s.d, true)} возвращена.`;
+  else keepSay(`Запись за ${fmtDay(u.s.d, true)} возвращена.`); /* 4.130 (Галина Ивановна Н7): и в карточке плана, где строки #j-msg нет */
 }
 /* история упражнения после удаления или возврата: в журнале — с раскрытым упражнением, в карточке — открытая история.
    4.120 (Галина Ивановна 3): и число тренировок у вкладки «Журнал» — цифра и слова для диктора (удалили единственную запись
@@ -25178,7 +25211,7 @@ function atlasRow(r, m, sel) {
   const others = ex.pri.filter(x => x !== m).map(x => MUSCLE_NAMES[x].toLowerCase());
   const how = r.role === 'pri' ? (others.length ? 'вместе с: ' + others.slice(0, 2).join(', ') : 'главная цель') : 'основная работа: ' + ex.pri.slice(0, 2).map(x => MUSCLE_NAMES[x].toLowerCase()).join(', ');
   return `<li class="at-row${sel ? ' on' : ''}">${favButton(ex.id)}<button type="button" class="at-ex" data-atlas-ex="${ex.id}" aria-pressed="${sel}"><span class="at-sw" style="background:${muscleColor(r.v)}" title="${MUSCLE_BANDS[muscleBand(r.v)]}"></span><span class="at-n"><b>${esc(name)}</b><small>${esc([equipLine(ex, E), how].filter(Boolean).join(' · '))}${ex.lvl >= 3 ? ' · сложное' : ''}${unfitHtml(ex)}</small></span></button>`
-    + `<button type="button" class="at-open" data-atlas-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Разобрать движение: ${esc(name)}">↗</button></li>`;
+    + `<button type="button" class="at-open" data-atlas-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="${'Разобрать технику'}: ${esc(name)}">${ICON.zoom}</button></li>`;
 }
 /* избранное и свой план для упражнения в превью (выбор плана — 11d-custom.js) */
 function atlasKeepHtml(id) { return cpKeepHtml(id, 'at'); }
@@ -25219,7 +25252,7 @@ function renderAtlas() {
   if (first) {
     const it = previewItem(atlasEx);
     html += `<div class="motion-tile at-tile" id="at-preview">
-        <button type="button" class="illus" data-fig="0" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Разобрать движение: ${esc(it.name)}"><span class="at-stage"></span><span class="illus-zoom" aria-hidden="true">Разобрать технику ↗</span></button>
+        <button type="button" class="illus" data-fig="0" aria-haspopup="dialog" aria-controls="motion-view" aria-label="${'Разобрать технику'}: ${esc(it.name)}"><span class="at-stage"></span><span class="illus-zoom" aria-hidden="true">${'Разобрать технику'}</span></button>
         <div class="motion-bar"><span class="motion-caption">Исходное положение</span><button type="button" data-motion-pause="0">Пауза</button></div>
       </div>
       <div class="at-under"><p class="at-pv"><b id="at-pv-name">${esc(it.name)}</b></p><div class="at-cams" role="group" aria-label="Ракурс">${Object.entries(ATLAS_CAMS).map(([c, label]) => `<button type="button" data-atlas-cam="${c}" aria-pressed="false">${label}</button>`).join('')}</div></div>
@@ -25254,7 +25287,7 @@ function mountAtlasPreview(m = S.atlasM) {
     const pause = tile.querySelector('[data-motion-pause]');
     pause.textContent = F.paused ? 'Пуск' : 'Пауза';
   } catch (e) { console.error('Атлас', it.ex.id, e); }
-  btn.setAttribute('aria-label', 'Разобрать движение: ' + it.name);
+  btn.setAttribute('aria-label', 'Разобрать технику' + ': ' + it.name);
   $('#at-pv-name').textContent = it.name;
   /* плоский вид спереди или сзади отмечается на ближайшей кнопке */
   const near = {front:'angle', back:'rear'}[cam] || cam;
@@ -25378,6 +25411,19 @@ function galleryHtml() {
     + (note ? `<p class="mv-gsnote">${esc(note)}</p>` : '')
     + (sections || galleryEmptyHtml());
 }
+/* 4.130 (Галина Ивановна Н5): поиск атласа объявляет итог диктору. Строка «172 упражнения» перерисовывается вместе с витриной
+   на каждую букву — новый aria-live диктор не читает. Объявление — в постоянной строке #mv-gsay (внутри окна: фон под
+   модальным окном для диктора закрыт), через 0,7 с после последней буквы, чтобы не перебивать набор */
+let gallerySayT = 0;
+function gallerySayText(n, filtered) { return n ? 'Найдено: {n}'.replace('{n}', n + ' ' + plural(n, 'упражнение', 'упражнения', 'упражнений')) : filtered ? 'С этими фильтрами ничего не нашлось.' : 'Ничего не нашлось.'; }
+function gallerySay() {
+  clearTimeout(gallerySayT);
+  gallerySayT = setTimeout(() => {
+    const el = $('#mv-gsay'), c = $('#mv-gallery .mv-gcount'); if (!el || !c) return;
+    const n = document.querySelectorAll('#mv-gallery [data-gallery-open]').length;
+    el.textContent = ''; setTimeout(() => { el.textContent = n ? gallerySayText(n) : c.textContent; }, 30);
+  }, 700);
+}
 /* «+» на плитках — заново по плану, который в списке первым (после добавления им становится выбранный) */
 function galleryAddRefresh() {
   const E = effEquip(S.equip), all = effEquip(EQUIP.map(e => e.id));
@@ -25496,6 +25542,9 @@ function showDetail() {
   $('#motion-view').classList.remove('mv-mode-gallery');
   $('#mv-gallery').hidden = true; $('#mv-detail').hidden = false;
   $('#mv-close').setAttribute('aria-label', 'Закрыть разбор');
+  /* 4.130 (Вера Н6): стрелка «←» у «Все упражнения» — только когда из витрины и пришли; в разборе, открытом из плана, кнопка
+     ведёт в витрину впервые, а не назад */
+  { const back = $('#mv-back'); if (back) back.textContent = was ? '← Все упражнения' : 'Все упражнения'; }
   if (galleryIO) galleryIO.disconnect(); cancelAnimationFrame(galleryRaf); galleryRaf = 0; galleryQueue = [];
   if (was) galleryAnatStop();
 }
@@ -25528,11 +25577,11 @@ function setupGallery() {
     /* карточка упражнения из витрины — своя запись истории: «Назад» возвращает к витрине, как «← Все упражнения» */
     if (t) { showDetail(); selectMotion(previewItem(t.dataset.galleryOpen)); OverlayBack.open('motion-detail', () => showGallery(detailMotion?.it.ex.id)); $('#mv-back').focus(); }
   });
-  $('#mv-gallery').addEventListener('change', e => { if (e.target.id === 'mv-ghere') { gallery.here = e.target.checked; renderGallery(); $('#mv-ghere').focus(); } });
+  $('#mv-gallery').addEventListener('change', e => { if (e.target.id === 'mv-ghere') { gallery.here = e.target.checked; renderGallery(); $('#mv-ghere').focus(); gallerySay(); } });
   $('#mv-gallery').addEventListener('input', e => {
     if (e.target.id !== 'mv-gq') return;
     gallery.q = e.target.value; const at = e.target.selectionStart;
-    renderGallery(); const q = $('#mv-gq'); q.focus(); q.setSelectionRange(at, at);
+    renderGallery(); const q = $('#mv-gq'); q.focus(); q.setSelectionRange(at, at); gallerySay();
   });
   $('#mv-back').addEventListener('click', () => { OverlayBack.closed('motion-detail'); showGallery(detailMotion?.it.ex.id); });
   /* выбор плана для «+» на плитке */
@@ -27245,7 +27294,7 @@ function workoutEndTap(t){
   if(how==='ask'){
     const c=workoutCount();if(!(c.done<c.total)){workoutFinish();return;}
     box.querySelector('.wv-ask-t').textContent=workoutEndAsk(c.done,c.total);t.hidden=true;box.querySelector('.wv-ask').hidden=false;
-    TapGuard.mark('moved');box.querySelector('[data-wv-end="no"]').focus();wvSay(workoutEndAsk(c.done,c.total));return;
+    TapGuard.mark('moved');box.querySelector('[data-wv-end="no"]').focus();box.querySelector('.wv-ask').scrollIntoView({block:'nearest'});wvSay(workoutEndAsk(c.done,c.total));return;
   }
   if(how==='no'){paintWorkoutEnd();box.querySelector('[data-wv-end="ask"]').focus();return;}
   if(how==='yes'){holdStop();workoutCapture();workoutFinish();}
@@ -27591,7 +27640,7 @@ function setupWorkout(){
     const t=e.target.closest&&e.target.closest('[data-wip]');if(!t)return;
     if(t.dataset.wip==='go'){startWorkout(null,{cont:true});return;}
     /* 4.122 (п. 3): «Завершить тренировку» под кнопкой плана — переспрос на месте строки, «Завершить» открывает итог */
-    if(t.dataset.wip==='endask'||t.dataset.wip==='endno'){const w=workoutPlanState(),box=$('#wip-end');if(!box)return;const ask=t.dataset.wip==='endask';box.outerHTML=workoutEndPlanHtml(w,ask);TapGuard.mark('moved');$(ask?'#wip-end [data-wip="endno"]':'#wip-end [data-wip="endask"]')?.focus();if(ask&&typeof keepSay==='function')keepSay(workoutEndAsk(w.done,w.total));return;}
+    if(t.dataset.wip==='endask'||t.dataset.wip==='endno'){const w=workoutPlanState(),box=$('#wip-end');if(!box)return;const ask=t.dataset.wip==='endask';box.outerHTML=workoutEndPlanHtml(w,ask);TapGuard.mark('moved');$(ask?'#wip-end [data-wip="endno"]':'#wip-end [data-wip="endask"]')?.focus();if(ask)$('#wip-end .wv-ask')?.scrollIntoView({block:'nearest'});if(ask&&typeof keepSay==='function')keepSay(workoutEndAsk(w.done,w.total));return;}
     if(t.dataset.wip==='endyes'){startWorkout(null,{end:true});return;}
     if(t.dataset.wip==='ok'){TapGuard.mark('moved');workoutEndSaved();paintStartButtons();$('#start-workout')?.focus();return;}
     const w=workoutPlanState(),y=w.day&&yesterdayKey()===w.day;TapGuard.mark('moved');workoutEndSaved();paintStartButtons(); /* вопрос исчезает — под палец подъезжает план (Артём 8) */
@@ -28778,20 +28827,23 @@ function cardTiles(sum) {
   const tiles = [];
   if (sum.min > 0) tiles.push([String(sum.min), plural(sum.min, 'минута', 'минуты', 'минут')]);
   tiles.push([String(sum.n), sum.of > sum.n ? `${'из'} ${sum.of} ${plural(sum.of, 'подхода', 'подходов', 'подходов')}` : plural(sum.n, 'подход', 'подхода', 'подходов')], [String(sum.worked), plural(sum.worked, 'упражнение', 'упражнения', 'упражнений')]);
-  if (sum.total > 0) tiles.push([fmtTon(sum.total), `${'объём'}, ${wUnit()}`]);
+  /* 4.130: объём в фунтах на картинке — до целых («12 345,68 фунт» в плитке мельчил число) */
+  if (sum.total > 0) tiles.push([fmtTon(typeof isLb === 'function' && isLb() ? Math.round(toU(sum.total)) * LB_KG : sum.total), `${'объём'}, ${wUnit()}`]);
   return tiles;
 }
 async function cardFonts() {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) return;
   const sample = 'Тренировка Lazy Gym 0123456789';
-  try { await Promise.all(["400 60px 'Russo One'", "600 40px 'Golos Text'", "500 36px 'Golos Text'", "500 28px 'Golos Text'"].map(f => document.fonts.load(f, sample))); } catch (e) {}
+  try { await Promise.all(["400 60px 'Russo One'", "700 60px 'JetBrains Mono'", "600 40px 'Golos Text'", "500 36px 'Golos Text'", "500 28px 'Golos Text'"].map(f => document.fonts.load(f, sample))); } catch (e) {}
 }
 async function shareCardBlob(sum) {
   await cardFonts();
   const cv = document.createElement('canvas'); cv.width = CARD_W; cv.height = CARD_H;
   const g = cv.getContext('2d'); if (!g) return null;
   const C = {bg:'#ECEFF3', card:'#FFFFFF', ink:'#141A23', muted:'#5B6574', line:'#DCE1E8', cat:'#B24B00', accent:'#2347C8', good:'#1B7749', soft:'#E2F4EA'};
-  const DISP = "'Russo One', 'Arial Black', sans-serif", BODY = "'Golos Text', system-ui, sans-serif";
+  const DISP = "'Russo One', 'Arial Black', sans-serif", BODY = "'Golos Text', system-ui, sans-serif",
+    /* 4.130 (Тимур Н13): числа плиток итога — тем же шрифтом, что числа в приложении (JetBrains Mono 700, .stats dd) */
+    NUM = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
   const X = 72, W = CARD_W - 2 * X;
   g.fillStyle = C.bg; g.fillRect(0, 0, CARD_W, CARD_H);
   /* карточка */
@@ -28809,11 +28861,11 @@ async function shareCardBlob(sum) {
   const tiles = cardTiles(sum);
   const gap = 20, tw = (W - gap * (tiles.length - 1)) / tiles.length, ty = 430, th = 170, pad = tiles.length > 3 ? 20 : 24;
   /* числа плиток — одним размером: самым крупным, при котором помещается каждое */
-  const vpx = Math.min(...tiles.map(([v]) => cardSize(g, v, tw - 2 * pad, `400 {px}px ${DISP}`, 84, 36)));
+  const vpx = Math.min(...tiles.map(([v]) => cardSize(g, v, tw - 2 * pad, `700 {px}px ${NUM}`, 84, 36)));
   tiles.forEach(([v, l], i) => {
     const tx = X + i * (tw + gap);
     g.fillStyle = C.soft; round(tx, ty, tw, th, 24); g.fill();
-    g.fillStyle = C.good; g.font = `400 ${vpx}px ${DISP}`; g.fillText(v, tx + pad, ty + 100);
+    g.fillStyle = C.good; g.font = `700 ${vpx}px ${NUM}`; g.fillText(v, tx + pad, ty + 100);
     g.fillStyle = C.ink; cardSize(g, l, tw - 2 * pad, `500 {px}px ${BODY}`, 30, 22); g.fillText(cardFit(g, l, tw - 2 * pad), tx + pad, ty + 146);
   });
   /* 4.118 (Кира 8): QR-код плана этой тренировки — в правом нижнем углу, если он читается (14d-qr.js: qrCardPlace); строки
