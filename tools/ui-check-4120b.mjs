@@ -95,13 +95,13 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     const p = await open(390, 844);
     /* (3) удалили единственную запись за сегодня — у вкладки «Журнал» и цифра, и слова: 1 тренировка; «Вернуть» — снова 2 */
     await p.evaluate(([a, b]) => { LOG.data = { squat: [{ d: a, s: [[60, 8], [60, 8]] }], dbcurl: [{ d: b, s: [[10, 10]] }] }; logSaveLocal(); S.view = 'journal'; renderSetup(); renderPlan(); LOG.openId = 'dbcurl'; renderJournal(); }, [d(2), d(0)]);
-    const tab = () => p.evaluate(() => { const b = document.querySelector('[data-view="journal"]'); return [b.querySelector('small').textContent, b.querySelector('.vh')?.textContent || ''].join('|'); });
+    const tab = () => p.evaluate(() => { const b = document.querySelector('[data-view="journal"]'); return [b.querySelector('small').textContent, b.getAttribute('aria-label') || ''].join('|'); });   /* 4.130: слова для диктора — в имени вкладки */
     const t0 = await tab();
     await p.click('[data-del="dbcurl"]'); await tick(100); await p.click('[data-del="dbcurl"]'); await tick(300);
     const t1 = await tab(), focus1 = await p.evaluate(() => document.activeElement?.dataset?.histUndo || '');
     await p.click('[data-hist-undo="dbcurl"]'); await tick(300);
     const t2 = await tab();
-    check(t0 === '2|, 2 тренировки' && t1 === '1|, 1 тренировка' && t2 === '2|, 2 тренировки' && focus1 === 'dbcurl',
+    check(t0 === '2|Журнал, 2 тренировки' && t1 === '1|Журнал, 1 тренировка' && t2 === '2|Журнал, 2 тренировки' && focus1 === 'dbcurl',
       `удалили единственную запись дня — у вкладки «Журнал» 1 тренировка (цифра и для диктора), «Вернуть» — снова 2 (${JSON.stringify({ t0, t1, t2, focus1 })})`);
 
     /* (7) вкладки: стрелки — к соседней по кругу, Home и End; Enter открывает; Tab приводит на выбранную (tabindex) */

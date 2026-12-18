@@ -78,8 +78,9 @@ export default async function run({ browser, open, check, fakeFigures, file, err
     /* вкладка «Журнал»: цифра и слова для диктора — вместе (Галина 4) */
     await w.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 1); LOG.data = { bbbench: [{ d: dayKey(d), s: [[60, 8]] }] }; logSaveLocal(); regen(); });
     await w.evaluate(() => { LOG.data.squat = [{ d: todayKey(), s: [[80, 5]] }]; logTouch('squat'); logRefresh(['squat']); });
-    const tab = await w.evaluate(() => { const b = document.querySelector('[data-view="journal"]'); return [b.querySelector('small').textContent, b.querySelector('.vh').textContent, b.querySelector('small').title]; });
-    check(tab.join('|') === '2|, 2 тренировки|2 тренировки в журнале', `вкладка «Журнал» после нового подхода: «2», диктору «2 тренировки» (${tab.join('|')})`);
+    const tab = await w.evaluate(() => { const b = document.querySelector('[data-view="journal"]'); return [b.querySelector('small').textContent, b.getAttribute('aria-label'), b.querySelector('small').getAttribute('aria-hidden'), !!b.querySelector('.vh')]; });
+    /* 4.130 (Галина Ивановна Н9): имя вкладки для диктора — одно, целиком («Журнал 2, 2 тренировки» читалось с числом дважды) */
+    check(tab.join('|') === '2|Журнал, 2 тренировки|true|false', `вкладка «Журнал» после нового подхода: «2», диктору «Журнал, 2 тренировки» (${tab.join('|')})`);
     /* начало тренировки: фокус на названии, диктору — «Тренировка началась. …, подход 1 из N. Задание: …» (Галина 7) */
     await w.click('#start-workout');
     await w.waitForFunction(() => /^Тренировка началась\. /.test($('#wv-say').textContent), null, { timeout: 5000 }).catch(() => {});

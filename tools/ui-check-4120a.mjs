@@ -118,14 +118,25 @@ export default async function run({ browser, open, check, fakeFigures, file, err
 
   /* ---------- п.7: двойное касание «Подход выполнен» не выключает звук (Галина 1) ---------- */
   {
-    const p = await phone(390, 844, 200);
-    await plan(p, [{ id: 'dbbench', sets: 4, reps: '10' }]);
-    await start(p);
-    await p.evaluate(() => { $('#wv-kg').value = '20'; $('#wv-reps').value = '10'; RestAlarm.setOn(true); });
-    /* кнопку докрутили к верху окна — после записи на её месте «Звук таймеров» */
-    await p.evaluate(() => { const v = $('#workout-view'); v.scrollTop += $('#wv-done').getBoundingClientRect().top - 70; }); await tick(200);
-    const at = await p.evaluate(() => { const r = $('#wv-done').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-    await p.mouse.click(at.x, at.y); await tick(900);
+    /* 4.130: значки растут вместе со шрифтом, и при 200 % «Звук таймеров» встал в один ряд с «+15 сек.», правее середины.
+       Место касания — то место кнопки «Подход выполнен», где после записи окажется «Звук таймеров»: первым проходом оно
+       замеряется, вторым — проверяется само двойное касание. Правило защиты то же */
+    const box = (p, sel) => p.evaluate(s => { const r = $(s).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }, sel);
+    const go = async pick => {
+      const p = await phone(390, 844, 200);
+      await plan(p, [{ id: 'dbbench', sets: 4, reps: '10' }]);
+      await start(p);
+      await p.evaluate(() => { $('#wv-kg').value = '20'; $('#wv-reps').value = '10'; RestAlarm.setOn(true); });
+      /* кнопку докрутили к верху окна — после записи на её месте «Звук таймеров» */
+      await p.evaluate(() => { const v = $('#workout-view'); v.scrollTop += $('#wv-done').getBoundingClientRect().top - 70; }); await tick(200);
+      const done = await box(p, '#wv-done'), at = pick(done);
+      await p.mouse.click(at.x, at.y); await tick(900);
+      return { p, at, done, sound: await box(p, '#wv-sound') };
+    };
+    const mid = r => ({ x: (r.l + r.r) / 2, y: (r.t + r.b) / 2 });
+    const m = await go(mid); await m.p.close();
+    const both = { l: Math.max(m.done.l, m.sound.l), t: Math.max(m.done.t, m.sound.t), r: Math.min(m.done.r, m.sound.r), b: Math.min(m.done.b, m.sound.b) };
+    const { p, at } = await go(d => both.r - both.l > 8 && both.b - both.t > 8 ? mid(both) : mid(d));
     const under = await p.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id || '', at);
     await p.mouse.click(at.x, at.y); await tick(200);
     const s1 = await p.evaluate(() => ({ rest: !$('#wv-rest').hidden, pressed: $('#wv-sound').getAttribute('aria-pressed'), on: RestAlarm.on }));

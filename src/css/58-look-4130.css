@@ -43,11 +43,12 @@ details[open] > summary::after, .health-box .hb-more[open] > summary::after { tr
 .top .lang { display:inline-flex; align-items:center; justify-content:center; text-indent:.08em; }
 /* «½×» не под стрелкой списка скорости */
 .mv-controls select { padding:0 24px 0 8px !important; background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position:calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size:5px 5px, 5px 5px; background-repeat:no-repeat; }
-@media (max-width:420px) { .mv-controls { grid-template-columns:43px minmax(0, 1fr) 43px 68px; } }
+/* только пока разбор шире 17rem: уже — раскладки в две и три строки из 39-big-text.css и 45-ui-4117.css, как были */
+@media (max-width:420px) { @container mvdemo (min-width:17.01rem) { .mv-controls { grid-template-columns:43px minmax(0, 1fr) 43px 68px; } } }
 /* соседние второстепенные кнопки — одного веса (было 600 рядом с 400): «В избранное» и «+ В свой план», «← Все
    упражнения» и «Закрыть ×», «Начать отсюда» и «Заменить» */
 .btn-ghost, .fav.fav-t, .mv-head #mv-back, .mv-head #mv-close { font-weight:500; }
-.fav.fav-t { min-height:37px; }
+@media (pointer:fine) { .fav.fav-t { min-height:37px; } }   /* на сенсорном экране — 44 px, как было */
 /* наведение мышью на компьютере — у всех кнопок один отклик: фон темнее на шаг (главная — светлее) */
 @media (hover:hover) {
   .btn-2:hover, .btn-ghost:hover, .chip:not(.on):hover, .pre:not(.on):hover, .place:not(.on):hover, .fav.fav-t:hover, #mv-back:hover, #mv-close:hover,
@@ -101,3 +102,17 @@ img.bs-cat { border-radius:22%; background:#2347C8; object-fit:cover; }
 .illus-zoom .ui-i, .at-open .ui-i { width:1rem; height:1rem; }
 .at-open { display:inline-grid; place-items:center; }
 @media (max-width:699px) { .c-top .motion-tile .illus-zoom { font-size:var(--fs-12); } .c-top .motion-tile .illus-zoom::after { content:none; } }
+
+/* Узкие экраны, масштаб 200 % и шрифт 200 % (проверка доступности 4.130: слова не рвутся посреди). У юридических ссылок
+   журнала в узкой колонке стрелки и поля под неё нет: «конфиденциальности» занимает всю ширину строки */
+.j-legal { container:jlegal / inline-size; }
+@container jlegal (max-width:19rem) {
+  .j-legal details > summary { padding-inline-end:0 !important; }
+  .j-legal details > summary::after { content:none; }
+}
+/* «Подходов на группу мышц» в журнале: «не хватает 6» длиннее прежнего «ещё 6» — число уходит строкой ниже раньше (было 11rem) */
+@container mllist (max-width:14.5rem) {
+  .ml-list li { grid-template-columns:minmax(0, 1fr); }
+  .ml-list .vb-v { grid-row:2; grid-column:1; }
+  .ml-list .vb-t { grid-row:3; }
+}

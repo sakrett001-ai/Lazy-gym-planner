@@ -18,7 +18,7 @@
 .fr-opt svg { width:1.25rem; height:1.25rem; }
 .wv-figure .wv-figure-one .ui-i { width:1rem; height:1rem; }
 .cg-chev, details > summary::after, .health-box .hb-more > summary::after { width:.5rem; height:.5rem; }
-.mv-toggles input, .muscle-tools input { width:1.0625rem; height:1.0625rem; }
+.mv-toggles input, .muscle-tools input { width:1.125rem; height:1.125rem; }
 .wv-warn input, .gear .po-opt input, .mv-ghere input, .j-restore .po-opt input, .gear .pi-split input { width:1.125rem; height:1.125rem; }
 .cp-ss input { width:1.25rem; height:1.25rem; }
 
@@ -26,7 +26,7 @@
    На низком телефоне (360 × 640) прилипшая кнопка «Показать план» закрывала обе кнопки: вопросы о здоровье оставались под
    ней, и план показывался без них. На низком экране шаг плотнее: варианты опыта ниже, две кнопки — в одну строку,
    слово «Необязательно» и строка «Ничего не отмечено» спрятаны, пока кнопка не раскрыта (отмеченное показывается всегда). */
-@media (max-width:700px) and (max-height:700px) {
+@media (min-width:340px) and (max-width:700px) and (max-height:700px) {
   #first-run[data-step="more"] .fr-q h3 { font-size:var(--fs-16); }
   #first-run[data-step="more"] .fr-opts .fr-opt { min-height:44px; padding-block:6px; }
   /* две кнопки — в одну строку, без слова «Необязательно»; раскрытая — во всю ширину */

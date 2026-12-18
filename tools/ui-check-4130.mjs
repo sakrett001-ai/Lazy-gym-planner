@@ -91,7 +91,7 @@ export default async function run({ browser, open, check, file, errors }) {
   } finally { await p.close(); }
 
   /* ---------- первый запуск, шаг 4 на маленьком телефоне: кнопка «Дальше» ниже отметок ---------- */
-  const c2 = await browser.newContext({ viewport: { width: 360, height: 640 } });
+  const c2 = await browser.newContext({ viewport: { width: 360, height: 640 }, firstRun: true });
   try {
     const q = await c2.newPage(); q.on('pageerror', e => errors.push(String(e)));
     await q.goto('file://' + file); await q.waitForFunction(() => document.querySelector('#first-run[open]'), null, { timeout: 60000 });
