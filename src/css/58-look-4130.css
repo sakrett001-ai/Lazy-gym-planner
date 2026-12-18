@@ -46,7 +46,7 @@ details[open] > summary::after, .health-box .hb-more[open] > summary::after { tr
 @media (max-width:420px) { .mv-controls { grid-template-columns:43px minmax(0, 1fr) 43px 68px; } }
 /* соседние второстепенные кнопки — одного веса (было 600 рядом с 400): «В избранное» и «+ В свой план», «← Все
    упражнения» и «Закрыть ×», «Начать отсюда» и «Заменить» */
-.btn-ghost, .fav.fav-t, #mv-back, #mv-close { font-weight:500; }
+.btn-ghost, .fav.fav-t, .mv-head #mv-back, .mv-head #mv-close { font-weight:500; }
 .fav.fav-t { min-height:37px; }
 /* наведение мышью на компьютере — у всех кнопок один отклик: фон темнее на шаг (главная — светлее) */
 @media (hover:hover) {
@@ -94,3 +94,10 @@ details[open] > summary::after, .health-box .hb-more[open] > summary::after { tr
    Кот на заставке загрузки — та же картинка, что иконка приложения (был похожий, но другой векторный рисунок):
    скруглённый квадрат, как иконка на экране телефона. */
 img.bs-cat { border-radius:22%; background:#2347C8; object-fit:cover; }
+
+/* ---------- 7. Одно название окна разбора, без «↗» (Вера Н6) ----------
+   Вместо стрелки «↗» (знак внешней ссылки) — лупа, как у «Разобрать технику» на экране подхода */
+.illus-zoom { display:inline-flex; align-items:center; }
+.illus-zoom .ui-i, .at-open .ui-i { width:1rem; height:1rem; }
+.at-open { display:inline-grid; place-items:center; }
+@media (max-width:699px) { .c-top .motion-tile .illus-zoom { font-size:var(--fs-12); } .c-top .motion-tile .illus-zoom::after { content:none; } }

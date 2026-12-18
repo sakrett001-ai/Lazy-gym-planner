@@ -263,7 +263,7 @@ test('one set count: the plan bars, the journal 7 days and «today, N sets» agr
   assert.match(strip(r.bars), new RegExp(`Ягодицы ${String(r.gvol).replace('.', ',')}`));
   /* ниже ориентира в журнале — «ещё N» (до нижней границы), а не «мало» */
   const row = a.get(`volRow('chest', 4, 22, '', 'st-ready', true, true)`);
-  assert.match(row, /ещё 6/); assert.doesNotMatch(row, /мало/);
+  assert.match(row, /не хватает 6/); assert.doesNotMatch(row, /мало/);
   assert.match(a.get(`volRow('chest', 4, 22)`), /мало/, 'the plan keeps «мало»');
 });
 

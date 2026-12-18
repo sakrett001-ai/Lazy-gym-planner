@@ -57,7 +57,7 @@ test('phrases with a number: suggestions, warm-up, the rest note, the plan butto
   assert.match(sp(a.get(`suggest(${item('squat', ['bb', 'rack'])}).text`)), /^Подходы с 275 фунтами: 5, 5/);
   assert.match(sp(a.get(`warmupHtml(${item('squat', ['bb', 'rack'])}, ${L(225)})`)), /Разминка к 225 фунтам/);
   assert.match(sp(a.get(`warmupHtml(${item('squat', ['bb', 'rack'])}, ${L(225)})`)), /Гриф 45 фунтов, блины/);
-  assert.match(sp(a.get(`readSetInput('5000','3',EXI.squat).msg`)), /^Вес не принят: в журнале — до 1102 фунтов\.$/);
+  assert.match(sp(a.get(`readSetInput('5000','3',EXI.squat).msg`)), /^Вес не принят: в журнале — до 1100 фунтов\.$/);
   /* значение в журнале: дистанция в ярдах — «25 ярдов» (было «25 ярд»), вес — «фунтов» */
   a.get(`LOG.data.farmer=[{d:'${day(2)}',u:'lb',eq:'db',s:[[${L(100)},ydToM(25)]]}]`);
   assert.match(sp(a.get(`journalVal(EXI.farmer, LOG.data.farmer)`)), /25<small>ярдов<\/small>/);

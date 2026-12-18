@@ -139,8 +139,8 @@ test('моноширинный — только числа: числа — мо�
   assert.deepEqual(caps.map(r => r.sel), []);
   /* подсказка в поле числа («цель 6–10») — основным шрифтом */
   assert(RULES.some(r => r.sel === '.wv-fields input::placeholder' && r.decl.some(([p, v]) => p === 'font-family' && v === 'var(--f-body)')));
-  /* картинка итога: адрес сайта — основным шрифтом */
-  assert.doesNotMatch(read('src/js/14c-share-card.js'), /JetBrains Mono/);
+  /* картинка итога: адрес сайта — основным шрифтом; числа плиток с 4.130 — шрифтом чисел приложения (Тимур Н13, tools/look-4130.test.js) */
+  { const card = read('src/js/14c-share-card.js'); assert.match(card, /g\.font = `500 28px \$\{BODY\}`[^\n]*CARD_SITE/); assert.deepEqual([...new Set(card.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => /JetBrains Mono/.test(l)).map(l => /NUM|cardFonts|700 60px/.test(l)))], [true]); }
 });
 
 /* ---------- 4. красный — только опасное ---------- */
@@ -249,16 +249,14 @@ test('лицо: один фирменный синий — фон иконок, 
   assert.doesNotMatch(read('build.js'), /'icon\.svg'/); assert.doesNotMatch(read('src/sw.js'), /icon\.svg/);
 });
 
-test('лицо: кот с гирей на заставке загрузки — векторный рисунок (без растровой картинки), до логотипа, для диктора скрыт', () => {
+/* 4.130 (Тимур Н4): на заставке был свой векторный кот, непохожий на кота иконки; теперь это сама иконка приложения */
+test('лицо: кот с гирей на заставке загрузки — иконка приложения, до логотипа, для диктора скрыт', () => {
   const body = read('src/body.html');
   const splash = body.slice(body.indexOf('<div id="boot-splash"'), body.indexOf('<script>'));
-  const svg = splash.match(/<svg class="bs-cat"[^>]*>[\s\S]*?<\/svg>/);
-  assert(svg, 'кот на заставке');
-  assert.match(svg[0], /aria-hidden="true"/);
-  assert.doesNotMatch(svg[0], /<image|data:image|href=/, 'вектор, а не картинка внутри');
-  assert(svg[0].length < 6000, 'рисунок лёгкий: ' + svg[0].length);
+  const img = splash.match(/<img class="bs-cat"[^>]*>/);
+  assert(img, 'кот на заставке');
+  assert.match(img[0], /aria-hidden="true"/); assert.match(img[0], /alt=""/);
+  assert.match(img[0], /src="__ICON_192__"/, 'та же картинка, что иконка приложения');
   assert(splash.indexOf('bs-cat') < splash.indexOf('bs-logo'));
-  assert.match(svg[0], /fill="#2347C8"/, 'фон — фирменный синий');
-  /* id градиентов — с приставкой: в странице они не совпадут с другими */
-  for (const [, id] of svg[0].matchAll(/id="([^"]+)"/g)) assert.match(id, /^bs-/);
+  assert.doesNotMatch(splash, /<svg class="bs-cat"/);
 });

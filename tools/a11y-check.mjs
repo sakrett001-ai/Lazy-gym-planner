@@ -249,7 +249,7 @@ for (const theme of ['light', 'dark']) {
   for (const k of ['start', 'hist', 'swap', 'zoom', 'pause']) check(new Set(cards.map(c => c[k])).size === cards.length, `одинаковые кнопки карточек различаются для диктора: ${k} (${cards.map(c => c[k]).join(' | ')})`);
   /* 4.112 (Ольга 17): кнопка карточки — «Начать отсюда — начать тренировку с упражнения: …» (было «Начать тренировку: …») */
   check(cards.every(c => c.start.startsWith('Начать отсюда') && c.start.includes(c.nm) && c.hist.startsWith('История') && c.hist.includes(c.nm) && c.swap.startsWith('Заменить') && c.swap.includes(c.nm)
-    && c.zoom.startsWith('Увеличить: ') && c.zoom.includes(c.nm) && /^(Пауза|Пуск): /.test(c.pause) && c.pause.includes(c.nm)), `кнопки карточки: имя начинается с надписи и называет упражнение (${JSON.stringify(cards[0])})`);
+    && c.zoom.startsWith('Разобрать технику: ') && c.zoom.includes(c.nm) && /^(Пауза|Пуск): /.test(c.pause) && c.pause.includes(c.nm)), `кнопки карточки: имя начинается с надписи и называет упражнение (${JSON.stringify(cards[0])})`);
   check(await page.evaluate(() => !document.querySelector('[data-motion-pause][aria-pressed], #mv-play[aria-pressed], #wv-motion[aria-pressed]')), '«Пауза» и «Пуск» меняют надпись — без aria-pressed (WCAG 4.1.2)');
 
   /* «Пиковая нагрузка»: кнопка раскрывает пояснение из разбора движения. 4.122 (Вера 5): метки — в «Подробно» и по «Подробнее»

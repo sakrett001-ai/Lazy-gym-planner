@@ -135,7 +135,7 @@ function atlasRow(r, m, sel) {
   const others = ex.pri.filter(x => x !== m).map(x => MUSCLE_NAMES[x].toLowerCase());
   const how = r.role === 'pri' ? (others.length ? 'вместе с: ' + others.slice(0, 2).join(', ') : 'главная цель') : 'основная работа: ' + ex.pri.slice(0, 2).map(x => MUSCLE_NAMES[x].toLowerCase()).join(', ');
   return `<li class="at-row${sel ? ' on' : ''}">${favButton(ex.id)}<button type="button" class="at-ex" data-atlas-ex="${ex.id}" aria-pressed="${sel}"><span class="at-sw" style="background:${muscleColor(r.v)}" title="${MUSCLE_BANDS[muscleBand(r.v)]}"></span><span class="at-n"><b>${esc(name)}</b><small>${esc([equipLine(ex, E), how].filter(Boolean).join(' · '))}${ex.lvl >= 3 ? ' · сложное' : ''}${unfitHtml(ex)}</small></span></button>`
-    + `<button type="button" class="at-open" data-atlas-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Разобрать движение: ${esc(name)}">↗</button></li>`;
+    + `<button type="button" class="at-open" data-atlas-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="${'Разобрать технику'}: ${esc(name)}">${ICON.zoom}</button></li>`;
 }
 /* избранное и свой план для упражнения в превью (выбор плана — 11d-custom.js) */
 function atlasKeepHtml(id) { return cpKeepHtml(id, 'at'); }
@@ -176,7 +176,7 @@ function renderAtlas() {
   if (first) {
     const it = previewItem(atlasEx);
     html += `<div class="motion-tile at-tile" id="at-preview">
-        <button type="button" class="illus" data-fig="0" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Разобрать движение: ${esc(it.name)}"><span class="at-stage"></span><span class="illus-zoom" aria-hidden="true">Разобрать технику ↗</span></button>
+        <button type="button" class="illus" data-fig="0" aria-haspopup="dialog" aria-controls="motion-view" aria-label="${'Разобрать технику'}: ${esc(it.name)}"><span class="at-stage"></span><span class="illus-zoom" aria-hidden="true">${'Разобрать технику'}</span></button>
         <div class="motion-bar"><span class="motion-caption">Исходное положение</span><button type="button" data-motion-pause="0">Пауза</button></div>
       </div>
       <div class="at-under"><p class="at-pv"><b id="at-pv-name">${esc(it.name)}</b></p><div class="at-cams" role="group" aria-label="Ракурс">${Object.entries(ATLAS_CAMS).map(([c, label]) => `<button type="button" data-atlas-cam="${c}" aria-pressed="false">${label}</button>`).join('')}</div></div>
@@ -211,7 +211,7 @@ function mountAtlasPreview(m = S.atlasM) {
     const pause = tile.querySelector('[data-motion-pause]');
     pause.textContent = F.paused ? 'Пуск' : 'Пауза';
   } catch (e) { console.error('Атлас', it.ex.id, e); }
-  btn.setAttribute('aria-label', 'Разобрать движение: ' + it.name);
+  btn.setAttribute('aria-label', 'Разобрать технику' + ': ' + it.name);
   $('#at-pv-name').textContent = it.name;
   /* плоский вид спереди или сзади отмечается на ближайшей кнопке */
   const near = {front:'angle', back:'rear'}[cam] || cam;

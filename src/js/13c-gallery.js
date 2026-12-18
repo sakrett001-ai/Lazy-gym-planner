@@ -219,6 +219,9 @@ function showDetail() {
   $('#motion-view').classList.remove('mv-mode-gallery');
   $('#mv-gallery').hidden = true; $('#mv-detail').hidden = false;
   $('#mv-close').setAttribute('aria-label', 'Закрыть разбор');
+  /* 4.130 (Вера Н6): стрелка «←» у «Все упражнения» — только когда из витрины и пришли; в разборе, открытом из плана, кнопка
+     ведёт в витрину впервые, а не назад */
+  { const back = $('#mv-back'); if (back) back.textContent = was ? '← Все упражнения' : 'Все упражнения'; }
   if (galleryIO) galleryIO.disconnect(); cancelAnimationFrame(galleryRaf); galleryRaf = 0; galleryQueue = [];
   if (was) galleryAnatStop();
 }

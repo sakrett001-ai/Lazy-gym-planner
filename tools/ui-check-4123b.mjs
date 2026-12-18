@@ -244,7 +244,7 @@ export default async function run({ browser, open, check, fakeFigures, file, err
       const r = await p.evaluate(() => [...document.querySelectorAll('#wv-motion, #wv-technique')].map(b => { const r = b.getBoundingClientRect(), t = b.querySelector('.wv-tool-t'), i = b.querySelector('.ui-i');
         return { w: Math.round(r.width), h: Math.round(r.height), text: t.textContent, textShown: t.getBoundingClientRect().width > 2, icon: getComputedStyle(i).display !== 'none', title: b.title, name: b.getAttribute('aria-label') }; }));
       const ok = r.length === 2 && r.every(x => x.text && x.title && x.name === x.text && (icons ? x.w <= 46 && x.h >= 44 && x.icon && !x.textShown : x.textShown && !x.icon));
-      check(ok && r[0].text === 'Пауза' && r[1].text === 'Разобрать технику ↗', `экран подхода ${w} × ${h}: «Пауза» и «Разобрать технику» — ${icons ? 'значками 44 × 44, подпись — для диктора и подсказкой' : 'подписью, как раньше'} (${JSON.stringify(r)})`);
+      check(ok && r[0].text === 'Пауза' && r[1].text === 'Разобрать технику', `экран подхода ${w} × ${h}: «Пауза» и «Разобрать технику» — ${icons ? 'значками 44 × 44, подпись — для диктора и подсказкой' : 'подписью, как раньше'} (${JSON.stringify(r)})`);
       if (icons) {
         await p.click('#wv-motion');
         const s = await p.evaluate(() => ({ text: document.querySelector('#wv-motion .wv-tool-t').textContent, title: document.querySelector('#wv-motion').title, name: document.querySelector('#wv-motion').getAttribute('aria-label'), pressed: document.querySelector('#wv-motion').hasAttribute('aria-pressed') }));

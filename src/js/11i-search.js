@@ -81,6 +81,9 @@ const SEARCH_START = 0, SEARCH_IN = 1, SEARCH_TYPO = 2;
    level: 3 — точно, 2 — по началу, 1 — внутри слова, 0,4–0,5 — с опечаткой, 0 — нет */
 function searchWord(q, f, t, ts, level, tm = -1) {
   if (t === f.w || ts === f.s) return 3;
+  /* 4.130 (Майк Н2): множественное число короткого английского слова — «pull ups», «chin-ups», «sit ups»: основа
+     короче трёх букв не отрезается (searchStem), и «ups» не находило «up» */
+  if (f.w.length === 3 && f.w[2] === 's' && t.length === 2 && f.w.startsWith(t) && /^[a-z]+$/.test(t)) return 3;
   /* по началу — слово запроса или его основа от 4 букв: «lats» (основа «lat») — не «lateral» */
   if ((q.last || f.w.length > 2) && (t.startsWith(f.w) || (f.s.length >= 4 && t.startsWith(f.s)))) return 2;
   if (level >= SEARCH_IN && f.s.length >= 4 && t.includes(f.s)) return 1;
@@ -141,7 +144,9 @@ const searchBest = (qs, sc, texts, full) => texts.reduce((m, T) => Math.max(m, s
    квадрицепсом); группы нет — упражнения, где мышца основная */
 function searchRank(qs, level) {
   const I = searchIndex(), sc = searchScores(qs, I.words, I.stems, level, I.masks), g = {}, m = {};
-  for (const x of I.groups) { const v = searchBest(qs, sc, x.texts, true); if (v) g[x.id] = v * .6; }
+  /* 4.130 (Майк Н2): запрос — в точности название или синоним группы («butt», «arms») — её упражнения выше тех, где слово
+     запроса совпало с частью названия («butterfly», «One-arm …»): точное совпадение группы весит 0,9, прочее — прежние 0,6 */
+  for (const x of I.groups) { const v = searchBest(qs, sc, x.texts, true); if (v) g[x.id] = v * (v >= 34 ? .9 : .6); }
   if (!Object.keys(g).length) for (const x of I.muscles) { const v = searchBest(qs, sc, x.texts, true); if (v) m[x.id] = v * .55; }
   const out = [];
   for (const e of I.ex) {
@@ -198,16 +203,31 @@ function searchExercises(query) {
     if (!list.length && ls) { list = searchRank(ls, SEARCH_IN); mode = 'layout'; as = lq; }
     if (!list.length) { list = searchRank(qs, SEARCH_TYPO); mode = 'typo'; as = null; }
     if (!list.length && ls) { list = searchRank(ls, SEARCH_TYPO); as = lq; }
+    /* 4.130 (Майк Н9): со всеми словами ничего нет («seated leg curl» — в каталоге только «Lying leg curl») — поиск без
+       одного из слов: берётся вариант с самым коротким списком (самый точный), запрос без слова — в пояснении */
+    if (!list.length) { const part = searchPart(q, qs); if (part) { list = part.list; mode = 'part'; as = part.as; } }
     if (!list.length) { mode = 'none'; as = null; }
     r = {list, mode, as, near:mode === 'none' ? searchNear(qs) : []};
   }
   searchMemo = {q, r};
   return r;
 }
+function searchPart(q, qs) {
+  const words = searchTokens(q).base, real = qs.filter(x => !x.opt).length;
+  if (real < 2 || words.length !== qs.length) return null;
+  let best = null;
+  words.forEach((w, k) => {
+    if (qs[k].opt) return;
+    const rest = words.filter((x, i) => i !== k).join(' '), list = searchRank(searchQuery(rest), SEARCH_IN);
+    if (list.length && (!best || list.length < best.list.length)) best = {list, as:rest};
+  });
+  return best;
+}
 /* пояснение над найденным (витрина атласа, «Добавить упражнение»): запрос в другой раскладке или с опечатками */
 function searchNoteText(R) {
   if (R.mode === 'layout') return `Показано для «${R.as}» — запрос в другой раскладке клавиатуры.`;
   if (R.mode === 'typo') return R.as ? `Точных совпадений нет — показаны похожие на «${R.as}» (другая раскладка).` : 'Точных совпадений нет — показаны похожие по написанию.';
+  if (R.mode === 'part') return `Точных совпадений нет — показано для «${R.as}».`;
   return '';
 }
 /* Совпадение одного текста со всем запросом (по словам, и внутри слова, без опечаток): searchMatcher(q)(название) — true или false */

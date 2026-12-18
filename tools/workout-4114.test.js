@@ -38,7 +38,7 @@ test('one ceiling for the log and the plan: 500 kg (1000 kg for leg press and ha
   assert.equal(a.get(`kgMaxOf(${item('squat', ['bb', 'rack'])})`), 500);
   assert.equal(a.json(`readSetInput('1e308','3',EXI.squat).bad`), 'kg', '«1e308» is not a weight');
   const en = loadApp({lang:'en', nav:['en-US']});
-  assert.match(sp(en.json(`readSetInput('2000','3',EXI.squat).msg`)), /up to 1102 lb\.$/);
+  assert.match(sp(en.json(`readSetInput('2000','3',EXI.squat).msg`)), /up to 1100 lb\.$/);
   /* редактор плана — тот же потолок (cleanKg на чтении плана) */
   assert.deepEqual(a.json(`cleanCustomItem({id:'legpress',kg:[800]}).kg`), [800]);
   assert.equal(a.get(`cleanCustomItem({id:'squat',kg:[800]}).kg === undefined`), true);

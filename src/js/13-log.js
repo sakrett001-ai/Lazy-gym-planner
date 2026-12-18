@@ -984,7 +984,8 @@ function kgMaxOf(it) {
   return ids.some(i => i === 'legpress' || i === 'hack') ? 1000 : 500;
 }
 /* потолок в выбранной единице, целым числом (500 кг — 1102 фунта) */
-const kgMaxShown = it => isLb() ? Math.floor(kgMaxOf(it) / LB_KG) : kgMaxOf(it);
+/* 4.130 (Майк Н8): предел в фунтах — круглый, до сотни вниз («до 1100 фунтов», а не «до 1102»: 500 кг ÷ 0,4536) */
+const kgMaxShown = it => isLb() ? Math.floor(kgMaxOf(it) / LB_KG / 100) * 100 : kgMaxOf(it);
 /* 4.114 (Руслан 10): вес на штанге, который не набрать блинами («200,25»), — подсказка, не запрет. Гриф и блины дают шаг
    2,5 кг (5 фунтов), с маленькими блинами по 0,25 на сторону — 0,5; дробнее не набрать. Гантели, тренажёры, доп. вес —
    без подсказки (у них свой шаг).
@@ -1431,7 +1432,7 @@ function renderJournal() {
       return `<li class="j-row">
         <details data-jex="${id}"${open ? ' open' : ''}>
           <summary>
-            <span class="j-name">${esc(ex.name)}<small>${GN[ex.g]} · ${ss.length} ${plural(ss.length, 'запись', 'записи', 'записей')}${lastS ? ' · ' + fmtDay(lastS.d, true) : ''}</small></span>
+            <span class="j-name">${esc(typeof exNameHere === 'function' ? exNameHere(ex) : ex.name) /* 4.130 (Вера Н7): то же название, что в списке по дням выше — «Румынская тяга со штангой», а не «Румынская тяга» */}<small>${GN[ex.g]} · ${ss.length} ${plural(ss.length, 'запись', 'записи', 'записей')}${lastS ? ' · ' + fmtDay(lastS.d, true) : ''}</small></span>
             ${ss.length ? journalVal(ex, ss) : ''}
           </summary>
           <div class="j-body">${histHtml(ex).replace(/<p class="h-more">.*?<\/p>/, '')}${list.length > 6 ? `<details class="j-all"${open && list.slice(0, -6).some(s => s.gone) ? ' open' : ''}><summary>Все записи (${ss.length})</summary><ul class="h-list">${list.slice(0, -6).reverse().map(s => histRowHtml(ex, s)).join('')}</ul></details>` : ''}</div>
@@ -1468,8 +1469,8 @@ function tonnageExample() {
    а шаблон советует открывать вкладку при фокусе, только если она показывается без заметной задержки */
 function viewTabs() {
   const n = journalDays(), v = ['atlas', 'journal'].includes(S.view) ? S.view : 'plan';
-  const tab = (id, label, extra = '') => `<button type="button" role="tab" data-view="${id}" aria-selected="${v === id}"${v === id ? '' : ' tabindex="-1"'} class="${v === id ? 'on' : ''}">${label}${extra}</button>`;
-  return tab('plan', 'План') + tab('atlas', 'Мышцы') + tab('journal', 'Журнал', journalTabExtra(n));
+  const tab = (id, label, extra = '', name = '') => `<button type="button" role="tab" data-view="${id}" aria-selected="${v === id}"${v === id ? '' : ' tabindex="-1"'}${name ? ` aria-label="${esc(name)}"` : ''} class="${v === id ? 'on' : ''}">${label}${extra}</button>`;
+  return tab('plan', 'План') + tab('atlas', 'Мышцы') + tab('journal', 'Журнал', journalTabExtra(n), journalTabName(n));
 }
 document.addEventListener('keydown', e => {
   const t = e.target && e.target.closest && e.target.closest('#views [role="tab"]');
@@ -1481,12 +1482,17 @@ document.addEventListener('keydown', e => {
 /* число тренировок у вкладки «Журнал»: цифра, всплывающая подпись и слова для диктора — одним куском (4.118, Галина 4: после
    нового подхода менялась только цифра, а диктору оставалось «Журнал, 1 тренировка» до перезагрузки) */
 function journalTabExtra(n) {
-  return n ? ` <small aria-hidden="true" title="${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')} ${'в журнале'}">${n}</small><span class="vh">, ${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')}</span>` : ' <small></small>';
+  return n ? ` <small aria-hidden="true">${n}</small>` : ' <small></small>';
 }
+/* 4.130 (Галина Ивановна Н9): диктор читал вкладку «Журнал 1, 1 тренировка» — число дважды (счётчик со скрытым от диктора
+   числом и подсказкой рядом со скрытой подписью). Имя вкладки для диктора — одно, целиком: «Журнал, 1 тренировка»
+   (aria-label; видимое слово «Журнал» в нём — первым, для голосового управления) */
+function journalTabName(n) { return n ? `${'Журнал'}, ${n} ${plural(n, 'тренировка', 'тренировки', 'тренировок')}` : ''; }
 function journalTabPaint() {
   const b = document.querySelector('[data-view="journal"]'); if (!b) return;
   const label = b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.textContent.trim() : '', html = esc(label) + journalTabExtra(journalDays());
   if (b.innerHTML !== html) b.innerHTML = html;
+  const name = journalTabName(journalDays()); if (name) b.setAttribute('aria-label', name); else b.removeAttribute('aria-label');
 }
 
 /* ---------- экспорт и восстановление ---------- */
@@ -1997,6 +2003,8 @@ function deleteSession(btn) {
   logTouch(id, true);
   histRepaint(id);
   focusUndo(`[data-hist-undo="${id}"]`);
+  /* 4.130 (Галина Ивановна Н7): диктор слышал только «Вернуть, кнопка» — что запись удалена, не говорилось */
+  keepSay('Запись за {d} удалена. Кнопка «Вернуть» — 10 секунд.'.replace('{d}', when));
   undoExpire(() => { if (LOG.undo && LOG.undo.s === s) { LOG.undo = null; undoRepaint(`[data-hist-undo="${id}"]`, S.view === 'journal' ? `[data-jex="${id}"] > summary` : `.card[data-ex="${id}"] [data-hist]`); } }, `[data-hist-undo="${id}"]`, LOG.undo);
 }
 function histUndo(id) {
@@ -2007,6 +2015,7 @@ function histUndo(id) {
   histRepaint(id);
   focusUndo(`[data-del="${id}"][data-d="${u.s.d}"]`);
   const m = $('#j-msg'); if (m && S.view === 'journal') m.textContent = `Запись за ${fmtDay(u.s.d, true)} возвращена.`;
+  else keepSay(`Запись за ${fmtDay(u.s.d, true)} возвращена.`); /* 4.130 (Галина Ивановна Н7): и в карточке плана, где строки #j-msg нет */
 }
 /* история упражнения после удаления или возврата: в журнале — с раскрытым упражнением, в карточке — открытая история.
    4.120 (Галина Ивановна 3): и число тренировок у вкладки «Журнал» — цифра и слова для диктора (удалили единственную запись

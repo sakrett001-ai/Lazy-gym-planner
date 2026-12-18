@@ -36,3 +36,8 @@
   #first-run[data-step="more"] .fr-fold[aria-expanded="false"] .fr-fold-t em { display:none; }
   #first-run[data-step="more"] .fr-fold[aria-expanded="false"] > .fr-fold-s.fr-none { display:none; }
 }
+
+/* ---------- 5. Текст в капсулах не заходит за рамку (Н8) ----------
+   «+» на плитке атласа: кружок был 34 px при знаке в rem — при шрифте 200 % знак выходил за кружок. Кружок растёт со шрифтом */
+.mv-tadd { width:max(44px, 2.75rem); height:max(44px, 2.75rem); }
+.mv-tadd > span { width:2.125rem; height:2.125rem; }

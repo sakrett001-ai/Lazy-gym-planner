@@ -15,7 +15,9 @@ const JARGON = {
   /* 4.112 (Mike 6, план 4.112 «Кальки»): значок типа упражнения в английской версии — compound / isolation, как говорят
      в зале (NSCA’s Guide to Program Design); «multi-muscle / targeted» носитель читает как кальку. Из списка жаргона убраны
      только эти два слова */
-  en: /1RM|failure|\bEMG\b|regional emphasis|isometr|in reserve|reserve of|educational|double progression/i
+  /* 4.130 (Майк Н3, план 4.130 п. 6): «not to your limit» носитель читает как кальку; в зале говорят «not to failure» —
+     эти слова разрешены («to failure»), остальное со словом «failure» («failure point», «muscle failure») — по-прежнему жаргон */
+  en: /1RM|(?<!\bto )failure|\bEMG\b|regional emphasis|isometr|in reserve|reserve of|educational|double progression/i
 };
 /* темп числами — только в подсказке (title) и в поле «Темп» своего плана */
 const TEMPO_CODE = /\b\d{1,2}-\d{1,2}-[\dX]{1,2}-\d{1,2}\b/;
@@ -92,7 +94,7 @@ test('ru: card badges, thumbnail caption and the muscle panel', () => {
   assert.match(html, /<span class="c-type">много мышц<\/span>/);
   assert.match(html, /<span class="c-type">прицельное<\/span>/);
   /* 4.118 (Галина 10, Кира 12): «3D-вид · 5 ракурсов» — слова для знающих; подпись говорит, что даст нажатие */
-  assert.match(html, /<span class="illus-v">Крупно, со всех сторон<\/span>/);
+  assert.match(html, /<span class="illus-v">Разобрать технику<\/span>/);
   const body = fs.readFileSync(path.join(__dirname, '../src/body.html'), 'utf8');
   assert.doesNotMatch(body, JARGON.ru, 'body.html: подписи разбора и тренировки');
 });
@@ -101,7 +103,9 @@ test('en: no calques from the tester’s list anywhere in the English dictionary
   const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../i18n/en.json'), 'utf8'));
   const CALQUES = ['Another option', 'Fill in:', 'LOAD BY MUSCLE', 'Assisting work', 'educational illustration', 'Load cue', 'Signal at the end of rest', 'Go to set',
     'total weight of the set', 'Sets in 7 days', 'no main work', 'More: ', 'Show all: ', 'a messenger', 'can’t keep up', 'In 1 h', 'twin of', 'To target',
-    'Illustrative regional', 'Educational diagram', 'Shared group profile', 'Prescribed tempo', 'close to failure', 'reps in reserve', 'of 1RM', 'not to failure'];
+    'Illustrative regional', 'Educational diagram', 'Shared group profile', 'Prescribed tempo', 'close to failure', 'reps in reserve', 'of 1RM',
+    /* 4.130 (Майк Н3): «not to failure» из списка убрано — так говорят в зале; кальки этого прогона */
+    'to your limit', 'in brackets', 'increment rule', 'Short signal'];
   const bad = [];
   for (const [k, v] of Object.entries(d)) for (const c of CALQUES) if (v.includes(c)) bad.push(`«${c}»: ${v.slice(0, 100)}`);
   assert.deepEqual(bad, []);
