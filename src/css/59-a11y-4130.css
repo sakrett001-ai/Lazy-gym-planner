@@ -1,0 +1,38 @@
+/* 4.130 «Вид и слова», часть Б — крупный шрифт и диктор (пятый прогон тестеров, Галина Ивановна; план — docs/roadmap.md).
+   Проверки — tools/look-4130.test.js и tools/ui-check-4130.mjs. */
+
+/* ---------- 5. Таблица подходов в карточке при шрифте 200 % (Н4) ----------
+   В узкой карточке «Прошлый раз» занимает строку над полями, а подписи столбцов «Вес, кг» и «Повторы» уезжали под «№»
+   и обрезались многоточием. «№» — на две строки, подписи — над своими полями, обычными буквами, с переносом. */
+@container card (max-width:15rem) {
+  .lt-h > :first-child { grid-row:span 2; align-self:start; }
+  .lt-h span { text-transform:none; letter-spacing:0; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+}
+
+/* ---------- 5. Значки и флажки растут со шрифтом (Н10) ----------
+   Размеры были в px: при шрифте 200 % галочка «✓», стрелки раскрытия и флажки оставались прежними рядом с вдвое большим
+   текстом. Те же размеры в rem (при шрифте 100 % ничего не меняется). */
+.chip svg { width:.875rem; height:.875rem; }
+.btn svg, .b-letter svg, .ui-i { width:1.125rem; height:1.125rem; }
+.btn-ghost svg, .lt-ok svg { width:1.0625rem; height:1.0625rem; }
+.fr-opt svg { width:1.25rem; height:1.25rem; }
+.wv-figure .wv-figure-one .ui-i { width:1rem; height:1rem; }
+.cg-chev, details > summary::after, .health-box .hb-more > summary::after { width:.5rem; height:.5rem; }
+.mv-toggles input, .muscle-tools input { width:1.0625rem; height:1.0625rem; }
+.wv-warn input, .gear .po-opt input, .mv-ghere input, .j-restore .po-opt input, .gear .pi-split input { width:1.125rem; height:1.125rem; }
+.cp-ss input { width:1.25rem; height:1.25rem; }
+
+/* ---------- 5. Шаг 4 первых вопросов: «Что беречь?» и «Здоровье» видны до «Показать план» (Н6) ----------
+   На низком телефоне (360 × 640) прилипшая кнопка «Показать план» закрывала обе кнопки: вопросы о здоровье оставались под
+   ней, и план показывался без них. На низком экране шаг плотнее: варианты опыта ниже, две кнопки — в одну строку,
+   слово «Необязательно» и строка «Ничего не отмечено» спрятаны, пока кнопка не раскрыта (отмеченное показывается всегда). */
+@media (max-width:700px) and (max-height:700px) {
+  #first-run[data-step="more"] .fr-q h3 { font-size:var(--fs-16); }
+  #first-run[data-step="more"] .fr-opts .fr-opt { min-height:44px; padding-block:6px; }
+  /* две кнопки — в одну строку, без слова «Необязательно»; раскрытая — во всю ширину */
+  #first-run[data-step="more"] .fr-marks { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; align-items:start; }
+  #first-run[data-step="more"] .fr-fq:has(.fr-fold[aria-expanded="true"]) { grid-column:1 / -1; }
+  #first-run[data-step="more"] .fr-fold { min-height:44px; padding:6px 12px; }
+  #first-run[data-step="more"] .fr-fold[aria-expanded="false"] .fr-fold-t em { display:none; }
+  #first-run[data-step="more"] .fr-fold[aria-expanded="false"] > .fr-fold-s.fr-none { display:none; }
+}

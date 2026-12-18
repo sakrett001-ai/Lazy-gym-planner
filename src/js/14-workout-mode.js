@@ -983,7 +983,7 @@ function workoutEndTap(t){
   if(how==='ask'){
     const c=workoutCount();if(!(c.done<c.total)){workoutFinish();return;}
     box.querySelector('.wv-ask-t').textContent=workoutEndAsk(c.done,c.total);t.hidden=true;box.querySelector('.wv-ask').hidden=false;
-    TapGuard.mark('moved');box.querySelector('[data-wv-end="no"]').focus();wvSay(workoutEndAsk(c.done,c.total));return;
+    TapGuard.mark('moved');box.querySelector('[data-wv-end="no"]').focus();box.querySelector('.wv-ask').scrollIntoView({block:'nearest'});wvSay(workoutEndAsk(c.done,c.total));return;
   }
   if(how==='no'){paintWorkoutEnd();box.querySelector('[data-wv-end="ask"]').focus();return;}
   if(how==='yes'){holdStop();workoutCapture();workoutFinish();}
@@ -1329,7 +1329,7 @@ function setupWorkout(){
     const t=e.target.closest&&e.target.closest('[data-wip]');if(!t)return;
     if(t.dataset.wip==='go'){startWorkout(null,{cont:true});return;}
     /* 4.122 (п. 3): «Завершить тренировку» под кнопкой плана — переспрос на месте строки, «Завершить» открывает итог */
-    if(t.dataset.wip==='endask'||t.dataset.wip==='endno'){const w=workoutPlanState(),box=$('#wip-end');if(!box)return;const ask=t.dataset.wip==='endask';box.outerHTML=workoutEndPlanHtml(w,ask);TapGuard.mark('moved');$(ask?'#wip-end [data-wip="endno"]':'#wip-end [data-wip="endask"]')?.focus();if(ask&&typeof keepSay==='function')keepSay(workoutEndAsk(w.done,w.total));return;}
+    if(t.dataset.wip==='endask'||t.dataset.wip==='endno'){const w=workoutPlanState(),box=$('#wip-end');if(!box)return;const ask=t.dataset.wip==='endask';box.outerHTML=workoutEndPlanHtml(w,ask);TapGuard.mark('moved');$(ask?'#wip-end [data-wip="endno"]':'#wip-end [data-wip="endask"]')?.focus();if(ask)$('#wip-end .wv-ask')?.scrollIntoView({block:'nearest'});if(ask&&typeof keepSay==='function')keepSay(workoutEndAsk(w.done,w.total));return;}
     if(t.dataset.wip==='endyes'){startWorkout(null,{end:true});return;}
     if(t.dataset.wip==='ok'){TapGuard.mark('moved');workoutEndSaved();paintStartButtons();$('#start-workout')?.focus();return;}
     const w=workoutPlanState(),y=w.day&&yesterdayKey()===w.day;TapGuard.mark('moved');workoutEndSaved();paintStartButtons(); /* вопрос исчезает — под палец подъезжает план (Артём 8) */

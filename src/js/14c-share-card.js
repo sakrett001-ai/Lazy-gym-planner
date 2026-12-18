@@ -196,20 +196,23 @@ function cardTiles(sum) {
   const tiles = [];
   if (sum.min > 0) tiles.push([String(sum.min), plural(sum.min, 'минута', 'минуты', 'минут')]);
   tiles.push([String(sum.n), sum.of > sum.n ? `${'из'} ${sum.of} ${plural(sum.of, 'подхода', 'подходов', 'подходов')}` : plural(sum.n, 'подход', 'подхода', 'подходов')], [String(sum.worked), plural(sum.worked, 'упражнение', 'упражнения', 'упражнений')]);
-  if (sum.total > 0) tiles.push([fmtTon(sum.total), `${'объём'}, ${wUnit()}`]);
+  /* 4.130: объём в фунтах на картинке — до целых («12 345,68 фунт» в плитке мельчил число) */
+  if (sum.total > 0) tiles.push([fmtTon(typeof isLb === 'function' && isLb() ? Math.round(toU(sum.total)) * LB_KG : sum.total), `${'объём'}, ${wUnit()}`]);
   return tiles;
 }
 async function cardFonts() {
   if (typeof document === 'undefined' || !document.fonts || !document.fonts.load) return;
   const sample = 'Тренировка Lazy Gym 0123456789';
-  try { await Promise.all(["400 60px 'Russo One'", "600 40px 'Golos Text'", "500 36px 'Golos Text'", "500 28px 'Golos Text'"].map(f => document.fonts.load(f, sample))); } catch (e) {}
+  try { await Promise.all(["400 60px 'Russo One'", "700 60px 'JetBrains Mono'", "600 40px 'Golos Text'", "500 36px 'Golos Text'", "500 28px 'Golos Text'"].map(f => document.fonts.load(f, sample))); } catch (e) {}
 }
 async function shareCardBlob(sum) {
   await cardFonts();
   const cv = document.createElement('canvas'); cv.width = CARD_W; cv.height = CARD_H;
   const g = cv.getContext('2d'); if (!g) return null;
   const C = {bg:'#ECEFF3', card:'#FFFFFF', ink:'#141A23', muted:'#5B6574', line:'#DCE1E8', cat:'#B24B00', accent:'#2347C8', good:'#1B7749', soft:'#E2F4EA'};
-  const DISP = "'Russo One', 'Arial Black', sans-serif", BODY = "'Golos Text', system-ui, sans-serif";
+  const DISP = "'Russo One', 'Arial Black', sans-serif", BODY = "'Golos Text', system-ui, sans-serif",
+    /* 4.130 (Тимур Н13): числа плиток итога — тем же шрифтом, что числа в приложении (JetBrains Mono 700, .stats dd) */
+    NUM = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
   const X = 72, W = CARD_W - 2 * X;
   g.fillStyle = C.bg; g.fillRect(0, 0, CARD_W, CARD_H);
   /* карточка */
@@ -227,11 +230,11 @@ async function shareCardBlob(sum) {
   const tiles = cardTiles(sum);
   const gap = 20, tw = (W - gap * (tiles.length - 1)) / tiles.length, ty = 430, th = 170, pad = tiles.length > 3 ? 20 : 24;
   /* числа плиток — одним размером: самым крупным, при котором помещается каждое */
-  const vpx = Math.min(...tiles.map(([v]) => cardSize(g, v, tw - 2 * pad, `400 {px}px ${DISP}`, 84, 36)));
+  const vpx = Math.min(...tiles.map(([v]) => cardSize(g, v, tw - 2 * pad, `700 {px}px ${NUM}`, 84, 36)));
   tiles.forEach(([v, l], i) => {
     const tx = X + i * (tw + gap);
     g.fillStyle = C.soft; round(tx, ty, tw, th, 24); g.fill();
-    g.fillStyle = C.good; g.font = `400 ${vpx}px ${DISP}`; g.fillText(v, tx + pad, ty + 100);
+    g.fillStyle = C.good; g.font = `700 ${vpx}px ${NUM}`; g.fillText(v, tx + pad, ty + 100);
     g.fillStyle = C.ink; cardSize(g, l, tw - 2 * pad, `500 {px}px ${BODY}`, 30, 22); g.fillText(cardFit(g, l, tw - 2 * pad), tx + pad, ty + 146);
   });
   /* 4.118 (Кира 8): QR-код плана этой тренировки — в правом нижнем углу, если он читается (14d-qr.js: qrCardPlace); строки

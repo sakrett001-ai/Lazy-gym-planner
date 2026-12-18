@@ -88,6 +88,19 @@ function galleryHtml() {
     + (note ? `<p class="mv-gsnote">${esc(note)}</p>` : '')
     + (sections || galleryEmptyHtml());
 }
+/* 4.130 (Галина Ивановна Н5): поиск атласа объявляет итог диктору. Строка «172 упражнения» перерисовывается вместе с витриной
+   на каждую букву — новый aria-live диктор не читает. Объявление — в постоянной строке #mv-gsay (внутри окна: фон под
+   модальным окном для диктора закрыт), через 0,7 с после последней буквы, чтобы не перебивать набор */
+let gallerySayT = 0;
+function gallerySayText(n, filtered) { return n ? 'Найдено: {n}'.replace('{n}', n + ' ' + plural(n, 'упражнение', 'упражнения', 'упражнений')) : filtered ? 'С этими фильтрами ничего не нашлось.' : 'Ничего не нашлось.'; }
+function gallerySay() {
+  clearTimeout(gallerySayT);
+  gallerySayT = setTimeout(() => {
+    const el = $('#mv-gsay'), c = $('#mv-gallery .mv-gcount'); if (!el || !c) return;
+    const n = document.querySelectorAll('#mv-gallery [data-gallery-open]').length;
+    el.textContent = ''; setTimeout(() => { el.textContent = n ? gallerySayText(n) : c.textContent; }, 30);
+  }, 700);
+}
 /* «+» на плитках — заново по плану, который в списке первым (после добавления им становится выбранный) */
 function galleryAddRefresh() {
   const E = effEquip(S.equip), all = effEquip(EQUIP.map(e => e.id));
@@ -238,11 +251,11 @@ function setupGallery() {
     /* карточка упражнения из витрины — своя запись истории: «Назад» возвращает к витрине, как «← Все упражнения» */
     if (t) { showDetail(); selectMotion(previewItem(t.dataset.galleryOpen)); OverlayBack.open('motion-detail', () => showGallery(detailMotion?.it.ex.id)); $('#mv-back').focus(); }
   });
-  $('#mv-gallery').addEventListener('change', e => { if (e.target.id === 'mv-ghere') { gallery.here = e.target.checked; renderGallery(); $('#mv-ghere').focus(); } });
+  $('#mv-gallery').addEventListener('change', e => { if (e.target.id === 'mv-ghere') { gallery.here = e.target.checked; renderGallery(); $('#mv-ghere').focus(); gallerySay(); } });
   $('#mv-gallery').addEventListener('input', e => {
     if (e.target.id !== 'mv-gq') return;
     gallery.q = e.target.value; const at = e.target.selectionStart;
-    renderGallery(); const q = $('#mv-gq'); q.focus(); q.setSelectionRange(at, at);
+    renderGallery(); const q = $('#mv-gq'); q.focus(); q.setSelectionRange(at, at); gallerySay();
   });
   $('#mv-back').addEventListener('click', () => { OverlayBack.closed('motion-detail'); showGallery(detailMotion?.it.ex.id); });
   /* выбор плана для «+» на плитке */

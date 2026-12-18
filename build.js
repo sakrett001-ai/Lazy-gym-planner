@@ -203,6 +203,9 @@ for (const [lang, L] of Object.entries(LANGS)) {
   js = `window.PODHOD_VERSION='${VERSION}';window.PODHOD_BUILD='${ASSET_VERSION}';window.PODHOD_RENDER=${JSON.stringify(RENDER)};window.PODHOD_SEARCH=${JSON.stringify(search)};window.PODHOD_LANG='${lang}';window.PODHOD_LOCALE=${JSON.stringify(L.locale)};\n` + js;
   const head = js.slice(0, js.length - code.length);
   body = body.replace(/__VERSION__/g, VERSION).replace(/__LANG_CODE__/g, L.other.lang).replace(/__LANG_HREF__/g, L.other.href).replace(/__LANG_LABEL__/g, L.other.label).replace(/__LANG_TITLE__/g, L.other.title);
+  /* 4.130: кот на заставке загрузки — та же картинка, что иконка приложения (src/icon-192.png); в офлайн-файле встроена */
+  const splashIcon = up + iconUrl['icon-192.png'];
+  body = body.replace(/__ICON_192__/g, splashIcon);
   const manifest = {...manifestSrc, name:L.manifestName, description:L.manifestDesc, lang, scope:up || './', icons:manifestSrc.icons.map(i => ({...i, src:up + iconUrl[i.src]}))};
 
   /* 1. PWA */
@@ -249,7 +252,7 @@ ${body}
   const singleJs = head + require('esbuild').transformSync(code, {minifyWhitespace:true, charset:'utf8', legalComments:'none'}).code;
   /* заголовок и стили — в <head>, разметка и код — в <body>: один <head> и один <body> (Кира 17: «</head><body>» стоял дважды) */
   const singleHead = `<title>${L.title}</title>\n<style>\n${inlineFonts(css)}\n</style>\n`;
-  const singleBody = `${body.replace(`href="${L.other.href}"`, `href="${L.other.offline}"`)}\n<script>\n${volumeSrc}\n</script>\n<script>window.SKELETON_BIN='${skeletonB64}';window.MUSCLES_BIN='${musclesB64}';window.ANNY_BIN='${annyB64}';</script>\n<script>\n${singleJs}\n</script>\n`;
+  const singleBody = `${body.replace(`href="${L.other.href}"`, `href="${L.other.offline}"`).replace(`src="${splashIcon}"`, `src="data:image/png;base64,${fs.readFileSync(path.join(SRC, 'icon-192.png')).toString('base64')}"`)}\n<script>\n${volumeSrc}\n</script>\n<script>window.SKELETON_BIN='${skeletonB64}';window.MUSCLES_BIN='${musclesB64}';window.ANNY_BIN='${annyB64}';</script>\n<script>\n${singleJs}\n</script>\n`;
   fs.writeFileSync(path.join(DIST, `lazy-gym-planner-offline-${lang}.html`), `<!doctype html>
 <html lang="${L.html}">
 <head>
