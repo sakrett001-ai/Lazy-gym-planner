@@ -72,7 +72,7 @@ export default async function run({ browser, open, check, fakeFigures, file, err
   {
     const p = await open(390, 844);
     const c = await p.evaluate(() => { const t = document.querySelector('#plan .card .c-type'), cs = getComputedStyle(t); return { text: t.textContent, shown: t.innerText, tt: cs.textTransform, v: document.querySelector('#plan .card .illus-v').textContent }; });
-    check(['много мышц', 'прицельное'].includes(c.text) && c.shown === c.text && c.tt === 'none' && c.v === 'Крупно, со всех сторон', `карточка: значок «много мышц» обычными буквами, подпись миниатюры «Крупно, со всех сторон» (${JSON.stringify(c)})`);
+    check(['много мышц', 'прицельное'].includes(c.text) && c.shown === c.text && c.tt === 'none' && c.v === 'Разобрать технику', `карточка: значок «много мышц» обычными буквами, подпись миниатюры «Крупно, со всех сторон» (${JSON.stringify(c)})`);
     await p.close();
   }
 

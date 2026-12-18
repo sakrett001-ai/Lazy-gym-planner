@@ -1,0 +1,118 @@
+/* 4.130 «Вид и слова», часть А — вид (пятый прогон тестеров, Тимур; план — docs/roadmap.md).
+   Проверки — tools/look-4130.test.js и tools/ui-check-4130.mjs. */
+
+/* ---------- 1. Красный — только опасное (Тимур Н2) ----------
+   Панель «Нагрузка на суставы» — справка, а не тревога: нейтральная подложка и рамка, красная — только точка-метка.
+   Переспрос «Завершить тренировку?» — обычный вопрос: закончить раньше не опасно, поэтому «Завершить» — обычная кнопка
+   (красная рамка остаётся у вопросов о подозрительном весе, .wv-ask вне .wv-end и .wip-end). */
+.stress-panel { border-color:var(--line); background:var(--surface-2); }
+.stress-panel h3 { color:var(--faint); }
+.wv-end .wv-ask, .wip-end .wv-ask { background:var(--surface-2); border:1px solid var(--line); }
+.wv-end .wv-ask-yes, .wip-end .wv-ask-yes { border:1px solid var(--line); color:var(--ink); }
+/* панель вопроса не прижата к нижнему краю экрана (её показывает scrollIntoView, 14-workout-mode.js) */
+.wv-end .wv-ask, .wip-end .wv-ask { scroll-margin-bottom:16px; }
+
+/* ---------- 2. Пунктир — одно значение: «пусто, можно добавить» (Тимур Н3) ----------
+   Пунктирной рамкой остаются «+ Место», пустые списки и место убранного упражнения. Заготовки мышц и мест — действия,
+   поэтому выглядят как обычные малые кнопки; строгие отметки «Что беречь?», «Показать ещё» в атласе и недоступная
+   «Записать следующий подход» — со сплошной рамкой. */
+.pre { border-style:solid; background:var(--surface-2); color:var(--ink); }
+.chip-strict, .at-show { border-style:solid; }
+.wv-quick[aria-disabled="true"] { border-style:solid; }
+
+/* ---------- 3. Один вид раскрывающихся блоков (Тимур Н5) ----------
+   Было пять: галочка справа (.cg-h), красная строка с галочкой у текста (.c-joints-b), галочка слева (.tech, .wu, дни
+   журнала), родной треугольник (.wv-guide, .mv-extra, правила, «О плане»…), своя галочка «Ещё» в «Здоровье».
+   Стало: текст слева, одна и та же галочка 8 × 8 справа, раскрыто — повёрнута вверх. */
+summary { list-style:none; position:relative; cursor:pointer; padding-inline-end:26px !important; }
+summary::-webkit-details-marker { display:none; }
+summary::marker { content:''; }
+details > summary::after, .health-box .hb-more > summary::after { content:''; position:absolute; right:6px; top:50%; width:8px; height:8px; margin:-7px 0 0; border:0; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); transition:transform .15s; }
+details[open] > summary::after, .health-box .hb-more[open] > summary::after { transform:rotate(-135deg); margin:-2px 0 0; }
+@media (prefers-reduced-motion:reduce) { details > summary::after { transition:none; } }
+.tech summary::before, .wu summary::before, .j-day > summary > .j-dd::before { content:none; display:none; }
+/* «Пиковая нагрузка: …» в карточке — тот же вид: текст обычного цвета (красная — только точка), галочка справа */
+.c-joints-b { justify-self:stretch; width:100%; color:var(--ink); }
+.c-joints-b .cg-chev, .c-joints-b[aria-expanded="true"] > .cg-chev { margin:0 4px 3px auto; border-color:var(--muted); }
+.c-joints-b[aria-expanded="true"] > .cg-chev { margin-bottom:-3px; }
+
+/* ---------- 3. Кнопки (Тимур Н6, Н8) ----------
+   «Записать следующий подход» — второстепенная кнопка, а не «выбрано»: рамка обычная, не синяя. */
+.wv-quick { border:1px solid var(--line); background:var(--surface-2); }
+/* «EN» / «RU» — по центру круга: буквы с разрядкой сдвинуты на её половину */
+.top .lang { display:inline-flex; align-items:center; justify-content:center; text-indent:.08em; }
+/* «½×» не под стрелкой списка скорости */
+.mv-controls select { padding:0 24px 0 8px !important; background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position:calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size:5px 5px, 5px 5px; background-repeat:no-repeat; }
+/* только пока разбор шире 17rem: уже — раскладки в две и три строки из 39-big-text.css и 45-ui-4117.css, как были */
+@media (max-width:420px) { @container mvdemo (min-width:17.01rem) { .mv-controls { grid-template-columns:43px minmax(0, 1fr) 43px 68px; } } }
+/* соседние второстепенные кнопки — одного веса (было 600 рядом с 400): «В избранное» и «+ В свой план», «← Все
+   упражнения» и «Закрыть ×», «Начать отсюда» и «Заменить» */
+.btn-ghost, .fav.fav-t, .mv-head #mv-back, .mv-head #mv-close { font-weight:500; }
+@media (pointer:fine) { .fav.fav-t { min-height:37px; } }   /* на сенсорном экране — 44 px, как было */
+/* наведение мышью на компьютере — у всех кнопок один отклик: фон темнее на шаг (главная — светлее) */
+@media (hover:hover) {
+  .btn-2:hover, .btn-ghost:hover, .chip:not(.on):hover, .pre:not(.on):hover, .place:not(.on):hover, .fav.fav-t:hover, #mv-back:hover, #mv-close:hover,
+  .wv-quick:not([aria-disabled="true"]):hover, .wv-tool:hover, .wv-head button:hover, .wv-figure-tools button:hover, .wv-rest-adjust button:hover,
+  .mv-controls button:not(.mv-primary):hover, .mv-poses button:hover, .top .atlas-button:hover { background:var(--surface-2); border-color:color-mix(in srgb, var(--ink) 30%, var(--line)); }
+  .btn:not(.btn-2):not(.btn-ghost):hover, .mv-controls .mv-primary:hover, .wv-primary:hover { filter:brightness(1.1); }
+}
+
+/* ---------- 3. Кнопки по краям картинки (Тимур Н7) ----------
+   «+» на плитке атласа — целиком внутри картинки, а не на её углу */
+.mv-tadd { top:9px; right:9px; }
+/* Экран подхода: переключатель вида, «Пауза» и «Разобрать технику» лежали наполовину на тёмной картинке, наполовину на
+   светлой рамке. Рамка объёмной сцены — того же тёмного цвета, что края её фона (STUDIO.background в src/volume/scene.mjs):
+   кнопки целиком на картинке. Плоская запасная фигура (без WebGL) — на прежней светлой рамке. */
+.wv-stage-wrap:has(#wv-stage canvas) { background:#0b1119; border-color:#0b1119; }
+.wv-stage-wrap:has(#wv-stage canvas) > #wv-angle { color:#C9D2DF; }
+/* то же в окне разбора: подписи фазы и «% повторения» лежали на нижнем крае картинки — рамка сцены тёмная */
+.mv-canvas:has(.volume-figure) { background:#0b1119; border-color:#0b1119; }
+.mv-canvas:has(.volume-figure) > .mv-view-label { color:#C9D2DF; }
+
+/* ---------- 3. Переносы (Тимур Н11) ----------
+   «Поделиться планом» рядом с «Другой вариант» на телефоне рвалась на две строки: две подписи со значками в 390 px не
+   помещаются. На узком экране кнопки — по ширине своих подписей и без значков, в одну строку; не помещаются и так
+   (уже 350 px, крупный шрифт) — встают друг под другом во всю ширину. Подпись не рвётся. */
+@media (max-width:700px) {
+  .p-sum > .p-btns { display:flex; flex-wrap:wrap; }
+  .p-sum > .p-btns > #start-workout { flex:1 1 100%; }
+  .p-sum > .p-btns > .btn-2 { flex:1 1 auto; display:inline-flex; align-items:center; justify-content:center; max-width:100%; }
+  .p-sum > .p-btns > .btn-2 > span { white-space:nowrap; }
+  .p-sum > .p-btns > .btn-2 > svg { margin-right:0; flex:none; }
+}
+@media (max-width:430px) {
+  .p-sum > .p-btns > .btn-2 { padding-inline:6px; }
+  .p-sum > .p-btns > .btn-2 > svg { display:none; }
+}
+@media (max-width:330px) { .p-sum > .p-btns > .btn-2 > span { white-space:normal; } }
+
+/* ---------- 3. Оранжевое «выбрано» на «Мышцах» (план 4.124, п. 7–8) — закреплено ----------
+   Выбранная капсула мышцы (.at-chip.on, 24-atlas.css) остаётся оранжевой: это подпись к мышце, закрашенной тем же
+   оранжевым на карте тела над ней, а не настройка. Синее «выбрано» — у настроек и переключателей. Галочка ✓ — только там,
+   где можно выбрать несколько (капсулы мышц и снарядов в плане); на «Мышцах» выбор один, галочки нет. */
+
+/* ---------- 4. Лицо продукта (Тимур Н4) ----------
+   Кот на заставке загрузки — та же картинка, что иконка приложения (был похожий, но другой векторный рисунок):
+   скруглённый квадрат, как иконка на экране телефона. */
+img.bs-cat { border-radius:22%; background:#2347C8; object-fit:cover; }
+
+/* ---------- 7. Одно название окна разбора, без «↗» (Вера Н6) ----------
+   Вместо стрелки «↗» (знак внешней ссылки) — лупа, как у «Разобрать технику» на экране подхода */
+.illus-zoom { display:inline-flex; align-items:center; }
+.illus-zoom .ui-i, .at-open .ui-i { width:1rem; height:1rem; }
+.at-open { display:inline-grid; place-items:center; }
+@media (max-width:699px) { .c-top .motion-tile .illus-zoom { font-size:var(--fs-12); } .c-top .motion-tile .illus-zoom::after { content:none; } }
+
+/* Узкие экраны, масштаб 200 % и шрифт 200 % (проверка доступности 4.130: слова не рвутся посреди). У юридических ссылок
+   журнала в узкой колонке стрелки и поля под неё нет: «конфиденциальности» занимает всю ширину строки */
+.j-legal { container:jlegal / inline-size; }
+@container jlegal (max-width:19rem) {
+  .j-legal details > summary { padding-inline-end:0 !important; }
+  .j-legal details > summary::after { content:none; }
+}
+/* «Подходов на группу мышц» в журнале: «не хватает 6» длиннее прежнего «ещё 6» — число уходит строкой ниже раньше (было 11rem) */
+@container mllist (max-width:14.5rem) {
+  .ml-list li { grid-template-columns:minmax(0, 1fr); }
+  .ml-list .vb-v { grid-row:2; grid-column:1; }
+  .ml-list .vb-t { grid-row:3; }
+}

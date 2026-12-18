@@ -303,7 +303,7 @@ test('текст плана: «Нагрузка в подходе» — одно
     const top = lines.slice(0, head).filter(l => l.startsWith(loadL));
     assert.equal(top.length, 1, t);
     assert.equal(top[0], lang === 'ru' ? 'Нагрузка в подходе: оставляйте силы ещё на 1–2 повтора; в скобках у упражнения — % от максимума на 1 повтор'
-      : 'Effort: leave 1–2 reps in the tank; in brackets after each exercise: % of your one-rep max');
+      : 'Effort: leave 1–2 reps in the tank; in parentheses after each exercise: % of your one-rep max');
     const ex = lines.slice(head + 1).filter(l => /^\d+\. /.test(l));
     assert(ex.filter(l => /\(≈ \d+(–\d+)?%\)$/.test(l)).length >= 3, ex.join('\n'));
     /* под упражнением — только своё правило (не общее) */

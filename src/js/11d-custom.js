@@ -431,7 +431,7 @@ function customRowHtml(ex, E) {
     : inPlan ? `<button type="button" class="cp-addb in" disabled>✓ В плане</button>`
     : full ? `<button type="button" class="cp-addb" disabled>Не больше ${CUSTOM_MAX}</button>`
     : `<button type="button" class="cp-addb" data-cp-add="${ex.id}" aria-label="Добавить в план: ${esc(name)}">+ В план</button>`;
-  return `<li class="cp-row${here ? '' : ' away'}">${favButton(ex.id)}<button type="button" class="cp-open" data-cp-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="Разобрать движение: ${esc(name)}"><b>${esc(name)}</b><small>${esc([here ? equipLine(ex, E) : 'здесь нет инвентаря — в плане будет замена', ex.pri.slice(0, 2).map(m => MUSCLE_NAMES[m].toLowerCase()).join(', ')].filter(Boolean).join(' · '))}${ex.lvl >= 3 ? ' · сложное' : ''}${unfitHtml(ex, true)}</small></button>${add}</li>`;
+  return `<li class="cp-row${here ? '' : ' away'}">${favButton(ex.id)}<button type="button" class="cp-open" data-cp-open="${ex.id}" aria-haspopup="dialog" aria-controls="motion-view" aria-label="${'Разобрать технику'}: ${esc(name)}"><b>${esc(name)}</b><small>${esc([here ? equipLine(ex, E) : 'здесь нет инвентаря — в плане будет замена', ex.pri.slice(0, 2).map(m => MUSCLE_NAMES[m].toLowerCase()).join(', ')].filter(Boolean).join(' · '))}${ex.lvl >= 3 ? ' · сложное' : ''}${unfitHtml(ex, true)}</small></button>${add}</li>`;
 }
 /* найденное поиском «Добавить упражнение»: весь каталог (и то, чего здесь нет, — в плане будет замена), по 8, остальное —
    по кнопке; ничего — ближайшие по написанию */
@@ -565,7 +565,7 @@ function cpKgSwapHtml(o) {
 function cpKgRead(slot) {
   const ins = [...document.querySelectorAll(`[data-cp-kg="${slot}"]`)].sort((a, b) => a.dataset.k - b.dataset.k);
   /* потолок — одно правило с журналом (kgMaxOf, 13-log.js): 500 кг, у жима ногами и гакк-машины — 1000 */
-  const it = plan && plan.items && plan.items.find(x => x.slot === slot), lt = it ? loadType(it.ex) : 'kg', max = it ? kgMaxShown(it) : isLb() ? Math.floor(500 / LB_KG) : 500;
+  const it = plan && plan.items && plan.items.find(x => x.slot === slot), lt = it ? loadType(it.ex) : 'kg', max = it ? kgMaxShown(it) : isLb() ? Math.floor(500 / LB_KG / 100) * 100 : 500;
   if (ins.every(i => i.value.trim() === '')) return {clear:true};
   const out = [];
   for (const inp of ins) {

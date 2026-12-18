@@ -48,7 +48,7 @@ test('шаг 4: отметки работают как в 4.113 — строга
   /* окно вопросов без браузера: кнопки — объекты с dataset, корень находит их по селекторам */
   a.get(`(() => {
     const mk = (attr, id) => ({dataset:{[attr]:id}, cls:new Set(), classList:{toggle(c, on) {}}, setAttribute(k, v) { this[k] = v; }});
-    const joints = FIRST_PROTECT.map(id => mk('frProtect', id)), el = {'#fr-held':{textContent:''}, '#fr-fs-joint':{textContent:''}, '#fr-fs-health':{textContent:''}, '#fr-fp-joint':{hidden:true}};
+    const joints = FIRST_PROTECT.map(id => mk('frProtect', id)), el = {'#fr-held':{textContent:''}, '#fr-fs-joint':{textContent:'', classList:{toggle() {}}}, '#fr-fs-health':{textContent:'', classList:{toggle() {}}}, '#fr-fp-joint':{hidden:true}};
     globalThis.__root = {querySelector:s => el[s] || null, querySelectorAll:s => s === '[data-fr-protect]' ? joints : []};
     globalThis.__btn = id => joints.find(b => b.dataset.frProtect === id); globalThis.__el = el; globalThis.__A = {}; globalThis.__open = {};
   })()`);

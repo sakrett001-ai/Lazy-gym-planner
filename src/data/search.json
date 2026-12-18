@@ -72,7 +72,7 @@
   "bandfacepull": {"en": ["resistance band face pull"]},
   "bandextrot": {"en": ["resistance band shoulder external rotation"]},
   "cableextrot": {"en": ["cable shoulder external rotation"]},
-  "declinecrunch": {"en": ["ab bench crunch"]},
+  "declinecrunch": {"en": ["ab bench crunch", "sit-up", "sit up", "decline sit-up"]},
   "cableohext": {"en": ["overhead cable triceps extension"]},
   "kbpress": {"en": ["standing kettlebell press"]},
   "smithohp": {"en": ["seated Smith machine press"]},
@@ -81,24 +81,28 @@
   "bandfly": {"en": ["door band fly"]},
   "leverrowm": {"ru": ["тяга в хаммере"], "en": ["machine row", "lever row", "chest-supported lever row"]},
   "cablewood": {"en": ["wood chop"]},
-  "abduction": {"ru": ["абдуктор"], "en": ["abductor machine", "hip abductor"]},
+  "abduction": {"ru": ["абдуктор"], "en": ["abductor machine", "hip abductor", "outer thigh", "outer thighs"]},
   "adduction": {"ru": ["аддуктор"], "en": ["adductor machine", "hip adductor"]},
   "hacksquat": {"ru": ["гакк-приседания"]},
   "treadmill": {"ru": ["бег"], "en": ["running"]},
   "rower": {"ru": ["гребля"], "en": ["rowing", "erg"]},
   "elliptical": {"ru": ["орбитрек", "эллипс"], "en": ["cross trainer"]},
-  "stairs": {"en": ["stepper"]}
+  "stairs": {"en": ["stepper"]},
+  "bandabduct": {"en": ["outer thigh", "outer thighs"]},
+  "crunch": {"en": ["sit-up", "sit up"]}
  },
  "groups": {
   "chest": {"ru": ["грудные"], "en": ["pecs"]},
   "shoulders": {"ru": ["дельты"], "en": ["delts", "deltoids"]},
-  "forearms": {"ru": ["хват"], "en": ["grip"]},
+  "forearms": {"ru": ["хват", "руки"], "en": ["grip", "arms"]},
   "abs": {"ru": ["кор"], "en": ["core"]},
-  "glutes": {"ru": ["ягодичные"]},
+  "glutes": {"ru": ["ягодичные"], "en": ["butt", "booty", "bum", "glute"]},
   "quads": {"ru": ["квадры", "передняя поверхность бедра"], "en": ["quadriceps"]},
   "hams": {"ru": ["бицепс бедра", "задняя группа бедра"]},
   "calves": {"ru": ["икроножные"], "en": ["calf"]},
-  "adductors": {"ru": ["внутренняя поверхность бедра", "внутренняя часть бедра"], "en": ["inner thigh", "inner thighs", "groin"]}
+  "adductors": {"ru": ["внутренняя поверхность бедра", "внутренняя часть бедра"], "en": ["inner thigh", "inner thighs", "groin"]},
+  "biceps": {"ru": ["руки"], "en": ["arms"]},
+  "triceps": {"ru": ["руки"], "en": ["arms"]}
  },
  "muscles": {
   "obliques": {"ru": ["косые"]},

@@ -1816,7 +1816,8 @@ for (const lang of ['ru', 'en']) {
 {
   const JARGON = { ru: /1ПМ|отказ|базов|изолирующ|ЭМГ|региональн|изометри|в запасе|с запасом \d|выраженного жжения|двойной прогресс/i,
     /* 4.112 (Mike 6, план 4.112): compound / isolation — принятые слова зала (NSCA), из списка жаргона убраны; см. tools/plain-words.test.js */
-    en: /1RM|failure|\bEMG\b|regional emphasis|isometr|in reserve|reserve of|educational|double progression|Another option|Load cue|Go to set|no main work/i };
+    /* 4.130 (Майк Н3): «not to failure» — слова зала, разрешены; остальное со словом «failure» — жаргон (tools/plain-words.test.js) */
+    en: /1RM|(?<!\bto )failure|\bEMG\b|regional emphasis|isometr|in reserve|reserve of|educational|double progression|Another option|Load cue|Go to set|no main work/i };
   const CODE = /\b\d{1,2}-\d{1,2}-[\dX]{1,2}-\d{1,2}\b/;
   for (const lang of ['ru', 'en']) {
     const g = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -2450,6 +2451,9 @@ await (await import('./ui-check-4128b.mjs')).default({ browser, check, fakeFigur
 /* 4.129: атлас — одна кнопка «Удержание» у статики, свои слова у циклов, ракурс по умолчанию у движений в стороны,
    подпись фазы на подложке при шрифте 200 % */
 await (await import('./ui-check-4129.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+/* 4.130: вид и слова — нейтральный вопрос о завершении, пунктир только у «пусто», один вид раскрывающихся блоков, кот заставки,
+   «Разобрать технику» без «↗», имя вкладки «Журнал», значки при шрифте 200 %, шаг 4 на маленьком телефоне, английский поиск */
+await (await import('./ui-check-4130.mjs')).default({ browser, open, check, fakeFigures, file, errors });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);
