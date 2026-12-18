@@ -169,9 +169,23 @@ const PHASE_TEXT={
  clean:{labels:['Взятие на грудь','Стойка','Сброс в замах','Замах']},
  tgu:{labels:['Подъём с пола','Стоя','Опускание на пол','Лёжа'],end:'Стоя: сохраняйте контроль и опору.',start:'Лёжа: подготовьтесь к следующему повторению.',ecc:'Мышцы контролируют опускание.'},
  /* гало — замкнутый круг (loop): крайних точек и уступающей фазы у него нет, пояснения — общие */
- halo:{labels:['Вокруг головы вправо','За головой','Вокруг головы влево','Перед грудью']}
+ halo:{labels:['Вокруг головы вправо','За головой','Вокруг головы влево','Перед грудью']},
+ /* 4.129 (замечание анатома Н5 пятого прогона): у замкнутых циклов и боковых выпадов — свои слова вместо «Рабочая фаза» и «Возврат».
+    У цикла подпись над рисунком — первая или вторая половина круга (labels[0], labels[2]); точки (labels[1], labels[3]) — кнопки
+    положения в разборе, пустая строка — кнопки нет (шаг, педали: у круга нет крайних точек). Слова сверены с позами по кадрам
+    0, ¼, ½, ¾ круга (tools/atlas-4129.test.js) */
+ step:{labels:['Шаг одной ногой','','Шаг другой ногой','']},
+ pedal:{labels:['Нажим одной ногой','','Нажим другой ногой','']},
+ knee:{labels:['Колено к груди','','Другое колено к груди','']},
+ sides:{labels:['Одна сторона','','Другая сторона','']},
+ jack:{labels:['Прыжок: ноги врозь','Руки над головой','Прыжок: ноги вместе','Стойка']},
+ jump:{labels:['Выпрыгивание','В воздухе','Приземление и присед','Присед']},
+ thruster:{labels:['Присед','Подъём из приседа','Жим над головой','Гантели у плеч']},
+ plankup:{labels:['Подъём на руки','Упор на руках','Опускание на предплечья','Планка на предплечьях'],ecc:'Мышцы контролируют опускание.'},
+ /* боковые выпады: поза t = 0 — внизу в выпаде, рабочая фаза — выталкивание в стойку */
+ sidelunge:{labels:['Возврат в стойку','Стоя прямо','Выпад в сторону','Нижняя точка'],end:'Стоя прямо: подготовьтесь к следующему повторению.',start:'Нижняя точка: сохраняйте контроль и опору.',ecc:'Мышцы контролируют выпад в сторону.'}
 };
-const PHASE_OF={kbswing:'swing',kbswing1:'swing',nordic:'up',seatedcalf:'up',copenhagen:'up',copenhagenknee:'up',kbsnatch:'snatch',kbclean:'clean',kbtgu:'tgu',kbhalo:'halo',deadlift:'lift',kbdeadlift:'lift'};
+const PHASE_OF={farmer:'step',treadmill:'step',elliptical:'step',stairs:'step',bike:'pedal',mountain:'knee',deadbug:'sides',birddog:'sides',bicycle:'sides',jumpingjack:'jack',jumpsquat:'jump',thruster:'thruster',plankup:'plankup',sidelunge:'sidelunge',kbswing:'swing',kbswing1:'swing',nordic:'up',seatedcalf:'up',copenhagen:'up',copenhagenknee:'up',kbsnatch:'snatch',kbclean:'clean',kbtgu:'tgu',kbhalo:'halo',deadlift:'lift',kbdeadlift:'lift'};
 function phaseText(ex){return{...PHASE_TEXT.work,...PHASE_TEXT[PHASE_OF[ex.id]||(ex.anim&&ex.anim.eccFirst?'down':'work')]};}
 /* «Мышцы по фазам» и «Работающие мышцы» — один список (4.124, замечание анатома 2: у тяг сверху и подтягиваний трапециевидная
    горела в «Мышцах по фазам», а в «Работающих мышцах» её не было; у тяги верхнего блока — ещё и прямая мышца живота). Профиль
@@ -211,7 +225,7 @@ for(const ex of EX){
     возврат» стояло на опускании и в верхней точке приседа). 4.124: пояснение берёт слова той же подписи фазы (PHASE_TEXT) —
     у становой наверху было «Верхняя точка» над рисунком и «Конечная точка: …» в «Мышцах по фазам» */
  const P=phaseText(ex);
- const notes=base?base.notes:{concentric:hold?'Удержание: мышцы сохраняют положение.':cyclic?'Движение по кругу: цвет примерно показывает, какие мышцы работают сильнее.':names+(many?' участвуют в рабочей фазе.':' участвует в рабочей фазе.'),eccentric:cyclic?'Дальше по кругу: участие мышц меняется плавно.':P.ecc,end:P.end,start:P.start};
+ const notes=base&&base.notes?base.notes:{concentric:hold?'Удержание: мышцы сохраняют положение.':cyclic?'Движение по кругу: цвет примерно показывает, какие мышцы работают сильнее.':names+(many?' участвуют в рабочей фазе.':' участвует в рабочей фазе.'),eccentric:cyclic?'Дальше по кругу: участие мышц меняется плавно.':P.ecc,end:P.end,start:P.start};
  ex.anim.catalogProfile={curveBasis:'illustrative',muscles,regions,notes,pair:ex.pri.some(id=>['lats','midback','lowback','glutes','hams','traps'].includes(id))?'back':'above',sources:[...(base?.sources||[]),...regionSources(ex.id,muscles),...REGION_ANATOMY_SOURCES],cyclic,hold,laterality:CATALOG_LATERALITY[ex.id]};
 }
 /* Мышечные зоны на манекене: те же учебные области, но на поверхности нового тела.

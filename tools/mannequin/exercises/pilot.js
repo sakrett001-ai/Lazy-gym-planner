@@ -5,6 +5,7 @@ const { ctx, fromCat } = require('../compose.js');
 const EQ = require('../../../src/js/09bn-equipment.js');
 const { BK, benchKneelRoot, benchKneel } = require('../bench-kneel.js');
 const S = ['L', 'R'];
+const NECK_TUCK = 12;
 const once = f => { let v; return () => v ?? (v = f()); };
 
 /* ---------- Раскладки, от которых зависит инвентарь (оси рычагов, направляющие) ---------- */
@@ -225,6 +226,9 @@ module.exports = {
       }));
       const e = C.ease(t), q = body(C.lerp(L.th0, L.th1, e), L.Zh);
       arms(q, e, false);
+      /* 4.129 (анатом, пятый прогон, Н4): голова — продолжение позвоночника, подбородок слегка подобран, взгляд вверх на гриф.
+         При шее 0° на коже «Манекена» подбородок задран и затылок свисает ниже линии спины */
+      q.neck = [NECK_TUCK, 0, 0];
       return q;
     }
   },

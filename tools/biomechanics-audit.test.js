@@ -35,8 +35,8 @@ test('all 3D poses satisfy declared supports, grips, bars and pads', () => {
   assert.equal(r.stats.contactPoses,contactRigs*101);
   /* три исходных профиля ригов, пять профилей прицельных упражнений на приводящие и манжету, уступающий акцент
      скандинавских сгибаний и махи гирей двумя и одной рукой по ЭМГ (4.110; 09b-muscle-profiles.js); подъём на носки сидя,
-     рывок и взятие гири (4.117) */
-  assert.equal(r.stats.muscleProfiles,14);
+     рывок и взятие гири (4.117); десять профилей по усилию «момент ÷ кривая силы» (4.129) */
+  assert.equal(r.stats.muscleProfiles,24);
   /* области мышц на манекене — у всех 172 упражнений, каждый десятый кадр */
   assert.equal(r.stats.musclePoses,172*11);
   assert.equal(r.stats.cameraChecks,172*5);

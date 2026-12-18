@@ -203,17 +203,37 @@ export function createCatalogScene(first){
   for(const[m,list]of byMaterial){const o=mesh(staticMerged,mergeMeshes(list),m,'static-'+list.length);o.userData.merged=true;o.userData.sources=list;}
   mergedFrom=props.map(s=>isStaticProp(s)?s:null);
  }
- /* метки нагрузки на суставы: красный ореол с ядром, видны сквозь тело и снаряд */
+ /* метки нагрузки на суставы: красный ореол с ядром. 4.129 (Андрей Викторович Н2 пятого прогона: «метка поясницы у шрагов — на локте
+    или животе, метка колена у тяги гантели — на кисти или спине»): яркая метка — диск на поверхности тела со стороны камеры (точка
+    сустава, сдвинутая к камере на толщину тела у этого сустава, STRESS_DEPTH) и с проверкой глубины: то, что ближе к камере (рука
+    перед корпусом, скамья, другая нога), её закрывает. У меток позвоночника яркий диск виден только со спины и сбоку. Под ней — бледная метка без проверки глубины: закрытый сустав виден
+    бледным пятном, а не ярким пятном на чужой части тела. Толщины — половины сечений манекена у сустава с запасом на кожу */
+ const STRESS_DEPTH={lumbar:.15,neck:.085,th:.105,kn:.08,an:.06,sh:.085,el:.065,wr:.05,hip:.13},stressDepth=key=>STRESS_DEPTH[key]||STRESS_DEPTH[String(key).slice(0,-1)]||.08;
  const stressGroup=new THREE.Group();stressGroup.name='joint-stress';scene.add(stressGroup);
- const stressGeo=new THREE.SphereGeometry(1,18,12),stressHalo=new THREE.MeshBasicMaterial({color:'#ff3b30',transparent:true,opacity:.36,depthTest:false,depthWrite:false,toneMapped:false}),stressCore=new THREE.MeshBasicMaterial({color:'#ff453a',depthTest:false,depthWrite:false,toneMapped:false});
- const stressMarks=[],calm=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const inStress=o=>{for(let p=o.parent;p;p=p.parent)if(p===stressGroup)return true;return false;};
+ const stressGeo=new THREE.SphereGeometry(1,18,12),stressBase={color:'#ff3b30',transparent:true,depthWrite:false,toneMapped:false};
+ const stressHalo=new THREE.MeshBasicMaterial({...stressBase,opacity:.36}),stressCore=new THREE.MeshBasicMaterial({...stressBase,color:'#ff453a',opacity:1}),
+  stressFaintHalo=new THREE.MeshBasicMaterial({...stressBase,opacity:.13,depthTest:false}),stressFaintCore=new THREE.MeshBasicMaterial({...stressBase,color:'#ff453a',opacity:.3,depthTest:false});
+ const stressMarks=[],calm=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches,stressDir=new THREE.Vector3();
  function stressMark(i){
-  while(stressMarks.length<=i){const g=new THREE.Group();g.name='stress-mark';const halo=new THREE.Mesh(stressGeo,stressHalo),core=new THREE.Mesh(stressGeo,stressCore);halo.renderOrder=20;core.renderOrder=21;core.scale.setScalar(.03);g.add(halo,core);stressGroup.add(g);stressMarks.push(g);}
+  while(stressMarks.length<=i){
+   const g=new THREE.Group();g.name='stress-mark';
+   const faintHalo=new THREE.Mesh(stressGeo,stressFaintHalo),faintCore=new THREE.Mesh(stressGeo,stressFaintCore),front=new THREE.Group(),halo=new THREE.Mesh(stressGeo,stressHalo),core=new THREE.Mesh(stressGeo,stressCore);
+   faintHalo.frustumCulled=faintCore.frustumCulled=halo.frustumCulled=core.frustumCulled=false;faintHalo.renderOrder=18;faintCore.renderOrder=19;halo.renderOrder=20;core.renderOrder=21;faintCore.scale.setScalar(.03);core.scale.setScalar(.03);front.name='stress-front';front.add(halo,core);
+   /* диск лицом к камере на поверхности тела: положение и поворот — по камере этого кадра (у свободной камеры — каждый кадр) */
+   faintHalo.onBeforeRender=(renderer,sc,camera)=>{
+    if(camera.isOrthographicCamera)camera.getWorldDirection(stressDir).negate();else stressDir.copy(camera.position).sub(g.position).normalize();
+    /* позвоночник (userData.back — «назад» в мире): камера спереди — яркого диска нет, остаётся бледная метка сквозь корпус */
+    const b=g.userData.back,d=b?stressDir.dot(b):1,u=Math.max(0,Math.min(1,(d+.45)/.45)),k=Math.max(.001,u*u*(3-2*u));
+    front.position.copy(stressDir).multiplyScalar(g.userData.depth||.08);front.quaternion.copy(camera.quaternion);front.scale.set(k,k,.02);front.updateMatrixWorld(true);
+   };
+   g.add(faintHalo,faintCore,front);stressGroup.add(g);stressMarks.push(g);
+  }
   return stressMarks[i];
  }
  function applyStress(marks){
   const pulse=calm?1:1+.18*Math.sin((typeof performance!=='undefined'?performance.now():0)/170);
-  marks.forEach((m,i)=>{const g=stressMark(i);g.visible=true;g.position.fromArray(world(m.p));g.children[0].scale.setScalar(.078*pulse);});
+  marks.forEach((m,i)=>{const g=stressMark(i);g.visible=true;g.userData.depth=stressDepth(m.key);g.userData.key=m.key;g.userData.back=m.n?(g.userData.back||new THREE.Vector3()).set(m.n[0],-m.n[1],m.n[2]).normalize():null;g.position.fromArray(world(m.p));g.children[0].scale.setScalar(.078*pulse);g.children[2].children[0].scale.setScalar(.078*pulse);});
   for(let i=marks.length;i<stressMarks.length;i++)stressMarks[i].visible=false;
  }
  function propNode(s,i){
@@ -308,7 +328,7 @@ export function createCatalogScene(first){
   const root=only==='body'?(annyShown?anny.group:mannequin.group):scene;
   let pass=true;
   const add=p=>{if(pass)visit?.(p.x,p.y,p.z);else rest?.(p.x,p.y,p.z);for(const[id,c]of Object.entries(cameras)){const q=p.clone().applyMatrix4(c.matrixWorldInverse),e=bounds[id];e.minX=Math.min(e.minX,q.x);e.maxX=Math.max(e.maxX,q.x);e.minY=Math.min(e.minY,q.y);e.maxY=Math.max(e.maxY,q.y);}};
-  root.traverse(o=>{if(!o.isMesh||!o.visible||o===floor||o.name==='dot-ring'||o.parent?.name==='joint-dots'||o.parent?.parent===stressGroup||o.userData.merged||o.userData.ghostTwin||offBody(o))return;
+  root.traverse(o=>{if(!o.isMesh||!o.visible||o===floor||o.name==='dot-ring'||o.parent?.name==='joint-dots'||inStress(o)||o.userData.merged||o.userData.ghostTwin||offBody(o))return;
    pass=pick!=='held'||heldMesh(o);
    /* кожа Anny — сетка в стойке, скиннинг на видеокарте: её место в кадре — по точкам выборки (сцена, м) */
    if(o.userData.boundsPoints){for(const p of o.userData.boundsPoints)add(p);return;}
@@ -352,7 +372,7 @@ export function createCatalogScene(first){
  }
  /* теневая камера ключевого света охватывает всю сцену со всеми фазами (по рамке камер) с запасом */
  function fitShadow(){
-  const box=new THREE.Box3();scene.traverse(o=>{if(!o.isMesh||!o.visible||o===floor||o.name==='dot-ring'||o.parent?.name==='joint-dots'||o.parent?.parent===stressGroup||o.userData.merged||offBody(o))return;if(o.userData.boundsPoints){for(const p of o.userData.boundsPoints)box.expandByPoint(p);return;}box.expandByObject(o);});
+  const box=new THREE.Box3();scene.traverse(o=>{if(!o.isMesh||!o.visible||o===floor||o.name==='dot-ring'||o.parent?.name==='joint-dots'||inStress(o)||o.userData.merged||offBody(o))return;if(o.userData.boundsPoints){for(const p of o.userData.boundsPoints)box.expandByPoint(p);return;}box.expandByObject(o);});
   if(box.isEmpty())box.set(new THREE.Vector3(-1,0,-1),new THREE.Vector3(1,2,2));
   box.expandByScalar(.7);const center=box.getCenter(new THREE.Vector3()),r=box.getSize(new THREE.Vector3()).length()/2;
   for(const l of [key,fill,rim]){l.target.position.copy(center);l.position.copy(center).add(l.userData.dir||(l.userData.dir=l.position.clone().normalize().multiplyScalar(8)));l.target.updateMatrixWorld();}

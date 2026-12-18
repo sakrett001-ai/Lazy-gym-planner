@@ -4,10 +4,12 @@ const {loadModel}=require('./biomechanics-audit');
 const model=loadModel({fullApp:true});
 const {muscleFrame,mannequinMuscleSurfaces,camera3,motionFrame,muscleColor}=model.get('({muscleFrame,mannequinMuscleSurfaces,camera3,motionFrame,muscleColor})');
 /* три исходных профиля ригов и профили прицельных упражнений каталога; области мышц — на поверхности манекена (catalogProfile) */
-const ORIGINAL=['bbbench','latpull','squat'],TARGETED=['bandextrot','cableadduct','cableextrot','copenhagen','copenhagenknee'],ECCENTRIC=['nordic'],SWING=['kbswing','kbswing1'],FROM_SWING=['kbsnatch','kbclean'],CALF=['seatedcalf'];
+const ORIGINAL=['bbbench','latpull','squat'],TARGETED=['bandextrot','cableadduct','cableextrot','copenhagen','copenhagenknee'],ECCENTRIC=['nordic'],SWING=['kbswing','kbswing1'],FROM_SWING=['kbsnatch','kbclean'],CALF=['seatedcalf'],
+ /* 4.129: цвет по усилию «момент ÷ кривая силы» у десяти упражнений (09b-muscle-profiles.js, tools/muscles/effort.js) */
+ EFFORT=['latraise','bandlatraise','cablelat','calfraise','standcalf','legext','legcurl','abduction','adduction','hyper'];
 const authored=model.EX.filter(ex=>ex.anim.muscleProfile),pilot=authored.filter(ex=>ORIGINAL.includes(ex.id));
 test('three original hand-authored profiles remain intact alongside the catalog',()=>{
- assert.deepEqual(Array.from(authored,ex=>ex.id).sort(),[...ORIGINAL,...TARGETED,...ECCENTRIC,...SWING,...FROM_SWING,...CALF].sort());
+ assert.deepEqual(Array.from(authored,ex=>ex.id).sort(),[...ORIGINAL,...TARGETED,...ECCENTRIC,...SWING,...FROM_SWING,...CALF,...EFFORT].sort());
  assert.deepEqual(Array.from(pilot,ex=>ex.id).sort(),ORIGINAL);
  for(const ex of pilot){
   const p=ex.anim.muscleProfile;
@@ -193,7 +195,8 @@ test('labels and notes agree: profile vs working muscles, phrase case, lowering 
   if(e.anim.eccFirst){assert.equal(p(e.id).notes.eccentric,'Мышцы контролируют опускание.',e.id);assert.match(p(e.id).notes.start,/^Верхняя точка/,e.id);assert.match(p(e.id).notes.end,/^Нижняя точка/,e.id);}
   /* 4.124 (замечание анатома 5): у упражнений с подписью фазы возврата «Опускание…» (становая, турецкий подъём) — и пояснение
      про опускание; у остальных — прежнее «возврат» */
-  else assert.equal(p(e.id).notes.eccentric,/^Опускание/.test(model.get('phaseText')(e).labels[2])?'Мышцы контролируют опускание.':'Мышцы контролируют возврат.',e.id);
+  /* 4.129: у боковых выпадов подпись фазы возврата — «Выпад в сторону», пояснение — теми же словами */
+  else assert.equal(p(e.id).notes.eccentric,e.id==='sidelunge'?'Мышцы контролируют выпад в сторону.':/^Опускание/.test(model.get('phaseText')(e).labels[2])?'Мышцы контролируют опускание.':'Мышцы контролируют возврат.',e.id);
  }
  for(const id of ['deadlift','kbdeadlift','kbtgu'])assert.equal(p(id).notes.eccentric,'Мышцы контролируют опускание.',id);
  for(const id of ['bbcurl','latpullv','legext'])assert.equal(p(id).notes.eccentric,'Мышцы контролируют возврат.',id);
