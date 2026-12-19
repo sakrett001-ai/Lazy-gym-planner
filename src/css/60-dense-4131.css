@@ -1,0 +1,26 @@
+/* 4.131 (Вера п. 5, пятый прогон; 4.130 — «плотная компактная карточка, отдельным выпуском»): «Компактно» на телефоне — два
+   упражнения на экран 390 × 844 вместо одного (карточка 604 → ≈ 400 px). Что осталось на виду: рисунок (кнопка разбора), номер,
+   название, снаряжение, подходы × повторы, отдых, подсказка по весу, «Подходы», «Начать отсюда»,
+   «Заменить», «Подробнее», «Техника выполнения». В «Подробнее» ушли темп и запас повторов с процентом от максимума (строка под
+   отдыхом; о весе говорит подсказка под карточкой), вид упражнения («много мышц» / «прицельное»), подпись фазы под рисунком
+   и «Цвет мышц — примерный» (оба есть в разборе); «Пауза» осталась — движение можно остановить в карточке (WCAG 2.2.2).
+   Карточка с раскрытым «Подробнее» и вид «Подробно» — прежние. Крупный шрифт (39-big-text.css) — прежняя раскладка в столбец. */
+@media (max-width:699px) {
+  .card:not(.open-more) { gap:8px; padding:10px 12px; }
+  .card:not(.open-more) .c-top { grid-template-columns:clamp(92px, 26vw, 120px) minmax(0, 1fr); gap:10px; }
+  .card:not(.open-more) .c-top .motion-tile .illus-v { display:none; }
+  .card:not(.open-more) .c-top .motion-tile .illus-zoom { grid-column:1 / 3; justify-content:flex-end; }
+  .card:not(.open-more) .c-top .motion-caption { display:none; }
+  .card:not(.open-more) .c-top .motion-bar button { min-height:28px; padding-block:2px; font-size:var(--fs-12); }
+  .card:not(.open-more) .muscle-tile-note, .card:not(.open-more) .c-type, .card:not(.open-more) .c-meta { display:none; }
+  .card:not(.open-more) .c-more .cg-s { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card:not(.open-more) .c-info { gap:2px; }
+  .card:not(.open-more) .c-head { min-height:28px; }
+  .card:not(.open-more) .c-head .c-idx { font-size:var(--fs-18); }
+  .card:not(.open-more) .rx { margin-top:2px; }
+  .card:not(.open-more) .c-log { gap:6px; }
+  .card:not(.open-more) .sug { padding:6px 8px; font-size:var(--fs-14); line-height:1.35; }
+  .card:not(.open-more) .c-more { min-height:36px; padding-top:4px; }
+  .card:not(.open-more) .cg-h { min-height:36px; padding-block:4px; }
+  .card:not(.open-more) .tech > summary { min-height:36px; padding-block:6px; }
+}
