@@ -1,11 +1,11 @@
 /* Сворачиваемые блоки: заголовок-кнопка со сводкой и шевроном (11f-fold.js). */
 .cg-h { display:flex; align-items:center; gap:10px; width:100%; min-height:40px; border:0; background:transparent; padding:6px 4px; margin:0; text-align:left; color:var(--ink); font:inherit; cursor:pointer; border-radius:8px; }
 .cg-h:hover { background:var(--surface-2); }
-.cg-x { flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 12px; }
+.cg-x { flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
 .cg-t { flex:0 1 auto; font:600 var(--fs-12)/1.2 var(--f-body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
 .cg-s { flex:1 1 9.375rem; min-width:0; font-size:var(--fs-14); line-height:1.35; color:var(--ink); }
-.cg-chev { flex:none; width:8px; height:8px; margin:0 4px 3px auto; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); transition:transform .15s; }
-[aria-expanded="true"] > .cg-chev { transform:rotate(-135deg); margin-bottom:-3px; }
+.cg-chev { flex:none; width:8px; height:8px; margin:0 4px 2px auto; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); transition:transform .15s; }
+[aria-expanded="true"] > .cg-chev { transform:rotate(-135deg); margin-bottom:-2px; }
 @media (prefers-reduced-motion:reduce) { .cg-chev { transition:none; } }
 
 /* карточка: мышцы одной строкой — основные (заливка) и помогающие (кольцо), как в чипах */
@@ -30,7 +30,7 @@
 /* вид карточек */
 .fold-bar { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; margin:0 0 12px; }
 .fold-bar > span { font:600 var(--fs-12)/1.2 var(--f-body); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.fold-seg { display:flex; gap:3px; background:var(--surface-2); padding:3px; border-radius:10px; }
+.fold-seg { display:flex; gap:2px; background:var(--surface-2); padding:2px; border-radius:10px; }
 .fold-seg button { border:0; background:transparent; border-radius:8px; padding:6px 12px; min-height:36px; font-size:var(--fs-14); font-weight:600; color:var(--ink); }
 .fold-seg button.on { background:var(--accent); color:var(--accent-ink); }
 
@@ -52,7 +52,7 @@ details.rule p { margin:6px 0 0; }
   .setup-bar { display:block; padding-top:12px; }
   .sb-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .sb-head .lbl { margin:0; color:var(--ink); font-size:var(--fs-12); }
-  .sb-tog, .setup-fold-end { align-items:center; justify-content:center; gap:10px; border:1px solid var(--line); background:transparent; border-radius:9px; padding:7px 12px; min-height:40px; font:inherit; font-weight:600; font-size:var(--fs-14); color:var(--accent); }
+  .sb-tog, .setup-fold-end { align-items:center; justify-content:center; gap:10px; border:1px solid var(--line); background:transparent; border-radius:9px; padding:6px 12px; min-height:40px; font:inherit; font-weight:600; font-size:var(--fs-14); color:var(--accent); }
   .sb-tog { display:inline-flex; }
   .sb-tog .cg-chev, .setup-fold-end .cg-chev { border-color:currentColor; }
   .sb-chips { display:flex; flex-wrap:wrap; gap:6px; padding:10px 0 2px; }
@@ -62,7 +62,7 @@ details.rule p { margin:6px 0 0; }
   .setup.folded > .field { display:none; }
   .setup.folded { padding-bottom:12px; }
   .setup:not(.folded) > .setup-fold-end { display:flex; width:100%; margin-top:16px; }
-  .setup-fold-end .cg-chev { transform:rotate(-135deg); margin:3px 0 0; }
+  .setup-fold-end .cg-chev { transform:rotate(-135deg); margin:2px 0 0; }
 }
 .lt-tog .cg-x { flex-wrap:nowrap; align-items:center; }
 .lt-tog .cg-s { flex:0 1 auto; white-space:nowrap; }

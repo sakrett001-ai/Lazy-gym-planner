@@ -12,7 +12,7 @@
      подсказка о весе и разминка — под «Подход выполнен» (у полей они остаются в описании для диктора) */
   .wv-shell { padding-top:10px; }
   .wv-head .wv-eyebrow { display:none; }
-  .wv-head .wv-progress-line { margin-top:3px; }
+  .wv-head .wv-progress-line { margin-top:2px; }
   #wv-progress { margin-top:6px; }
   .wv-grid { gap:8px; margin-top:8px; }
   #wv-form > .wv-primary { margin-top:10px; }

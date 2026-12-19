@@ -23,10 +23,10 @@
   #first-run[data-step="more"] .fr-q { gap:6px; }
   #first-run[data-step="more"] .fr-seg button { min-height:46px; padding:4px 6px; }
   #first-run[data-step="more"] .fr-opts { gap:6px; }
-  #first-run[data-step="more"] .fr-opt { min-height:48px; padding:7px 14px; }
+  #first-run[data-step="more"] .fr-opt { min-height:48px; padding:6px 14px; }
   #first-run[data-step="more"] .fr-opt small { font-size:var(--fs-14); line-height:1.3; }
   #first-run[data-step="more"] .fr-marks { gap:6px; }
-  #first-run[data-step="more"] .fr-fold { min-height:48px; padding-block:5px; }
+  #first-run[data-step="more"] .fr-fold { min-height:48px; padding-block:4px; }
 }
 
 /* Плашка бережного режима свёрнута — стоп-сигналы сердца под её заголовком, вне свёрнутой части (11g-gentle.js: gentle-stop-out):

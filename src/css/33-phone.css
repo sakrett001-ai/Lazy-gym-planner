@@ -10,8 +10,8 @@
   .top .atlas-button { order:2; margin-left:0; min-height:40px; }
   /* разделы не помещаются рядом с логотипом и уходят во вторую строку, язык — справа от них */
   .views { order:3; flex:1 1 calc(100% - 60px); min-width:0; }
-  .views button { flex:1 1 0; justify-content:center; padding:7px 6px; min-height:36px; }
-  .lang { order:4; padding:9px 10px; }
+  .views button { flex:1 1 0; justify-content:center; padding:6px 6px; min-height:36px; }
+  .lang { order:4; padding:8px 10px; }
   .tag { display:none; }
 }
 
@@ -25,7 +25,7 @@
   .c-top .motion-tile .illus-v { grid-column:1; padding:4px 0 4px 6px; font:500 var(--fs-12)/1.25 var(--f-body); letter-spacing:0; text-align:left; text-wrap:balance; color:var(--muted); }
   .c-top .motion-tile .illus-zoom { grid-column:2; justify-content:center; min-width:24px; padding:4px 6px 4px 4px; font-size:0; } /* 0 — текст кнопки спрятан, видна стрелка ::after (не размер шрифта; исключение шкалы 4.123) */
   .c-top .motion-tile .illus-zoom::after { content:'\2197'; font-size:var(--fs-12); line-height:1; }
-  .c-top .motion-bar { flex-wrap:wrap; row-gap:3px; }
+  .c-top .motion-bar { flex-wrap:wrap; row-gap:2px; }
   .c-top .motion-caption { flex:1 1 100%; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .c-top .motion-bar button { flex:1 1 100%; min-height:34px; }
 }
@@ -56,11 +56,11 @@
   .mv-demo:has(#mv-camera-controls:not([hidden])) #mv-projections:not(.is-dual) #mv-stage:has(.volume-figure) { padding-top:0; }
   /* сцену повернули вручную (свободная камера, src/volume/orbit.mjs): кнопки ракурсов без нажатой, а подпись «Свободный
      ракурс» — поверх сцены, не мешая жестам */
-  .mv-demo:has(#mv-camera-controls:not([hidden])) #mv-projections:not(.is-dual):has(#mv-stage .volume-figure[data-free="1"]) #mv-view { display:block; z-index:1; top:8px; left:8px; padding:3px 8px; border-radius:7px; background:rgba(11,17,25,.66); color:#d9e3f0; pointer-events:none; }
+  .mv-demo:has(#mv-camera-controls:not([hidden])) #mv-projections:not(.is-dual):has(#mv-stage .volume-figure[data-free="1"]) #mv-view { display:block; z-index:1; top:8px; left:8px; padding:2px 8px; border-radius:7px; background:rgba(11,17,25,.66); color:#d9e3f0; pointer-events:none; }
   #mv-camera-controls { margin:10px 0 0; gap:2px 10px; }
-  #mv-cameras { flex:1 1 100%; min-width:0; flex-wrap:nowrap; gap:1px; overflow-x:auto; padding:3px; border-radius:11px; background:var(--surface-2); scrollbar-width:none; }
+  #mv-cameras { flex:1 1 100%; min-width:0; flex-wrap:nowrap; gap:1px; overflow-x:auto; padding:2px; border-radius:11px; background:var(--surface-2); scrollbar-width:none; }
   #mv-cameras::-webkit-scrollbar { display:none; }
-  #mv-cameras button { flex:1 0 auto; min-height:36px; padding:6px 5px; border:0; border-radius:8px; background:transparent; white-space:nowrap; font-size:var(--fs-12); }
+  #mv-cameras button { flex:1 0 auto; min-height:36px; padding:6px 4px; border:0; border-radius:8px; background:transparent; white-space:nowrap; font-size:var(--fs-12); }
   #mv-cameras button[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); }
   #mv-camera-controls > label { min-height:36px; margin-left:auto; }
 }

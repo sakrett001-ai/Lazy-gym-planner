@@ -27,14 +27,14 @@
 summary { list-style:none; position:relative; cursor:pointer; padding-inline-end:26px !important; }
 summary::-webkit-details-marker { display:none; }
 summary::marker { content:''; }
-details > summary::after, .health-box .hb-more > summary::after { content:''; position:absolute; right:6px; top:50%; width:8px; height:8px; margin:-7px 0 0; border:0; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); transition:transform .15s; }
+details > summary::after, .health-box .hb-more > summary::after { content:''; position:absolute; right:6px; top:50%; width:8px; height:8px; margin:-6px 0 0; border:0; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg); transition:transform .15s; }
 details[open] > summary::after, .health-box .hb-more[open] > summary::after { transform:rotate(-135deg); margin:-2px 0 0; }
 @media (prefers-reduced-motion:reduce) { details > summary::after { transition:none; } }
 .tech summary::before, .wu summary::before, .j-day > summary > .j-dd::before { content:none; display:none; }
 /* «Пиковая нагрузка: …» в карточке — тот же вид: текст обычного цвета (красная — только точка), галочка справа */
 .c-joints-b { justify-self:stretch; width:100%; color:var(--ink); }
-.c-joints-b .cg-chev, .c-joints-b[aria-expanded="true"] > .cg-chev { margin:0 4px 3px auto; border-color:var(--muted); }
-.c-joints-b[aria-expanded="true"] > .cg-chev { margin-bottom:-3px; }
+.c-joints-b .cg-chev, .c-joints-b[aria-expanded="true"] > .cg-chev { margin:0 4px 2px auto; border-color:var(--muted); }
+.c-joints-b[aria-expanded="true"] > .cg-chev { margin-bottom:-2px; }
 
 /* ---------- 3. Кнопки (Тимур Н6, Н8) ----------
    «Записать следующий подход» — второстепенная кнопка, а не «выбрано»: рамка обычная, не синяя. */

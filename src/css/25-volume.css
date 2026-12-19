@@ -1,6 +1,6 @@
 .volume-figure{width:100%;height:100%;min-width:0;overflow:hidden;border-radius:12px;background:#0b1119;display:grid;place-items:center}
 .volume-figure canvas,.volume-figure>svg{width:100%!important;height:100%!important;object-fit:contain;display:block}
-.muscle-region-select{display:grid;gap:5px;margin:10px 0;font-size:var(--fs-12);color:var(--muted)}
+.muscle-region-select{display:grid;gap:4px;margin:10px 0;font-size:var(--fs-12);color:var(--muted)}
 .muscle-region-select select{max-width:100%;min-width:0;min-height:42px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
 .muscle-region-row{padding-left:14px;font-size:var(--fs-12)}.muscle-region-row small{font-size:var(--fs-12);color:var(--muted)}
 .muscle-list{max-height:360px;overflow:auto;overscroll-behavior:contain}
@@ -13,4 +13,4 @@
 .volume-figure[data-orbit][data-drag]{cursor:grabbing}
 .volume-figure[data-orbit]:focus{outline:none}
 .volume-figure[data-orbit]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.mv-orbit-hint{margin:7px 3px 0;font-size:var(--fs-12);line-height:1.45;color:var(--muted)}
+.mv-orbit-hint{margin:6px 2px 0;font-size:var(--fs-12);line-height:1.45;color:var(--muted)}
