@@ -30,7 +30,8 @@ export default function Planner({lang='ru',className=''}:{lang?:'ru'|'en';classN
   useEffect(()=>{
     const receive=(event:MessageEvent)=>{
       if(event.source!==frame.current?.contentWindow || event.origin!==window.location.origin)return;
-      if(event.data?.type==='lazy-gym:ready' && event.data.lang===lang && event.data.version===release?.version)setReady(true);
+      /* планировщик ответил позже 20 с: ошибка ожидания снимается, иначе её плашка закрывает уже рабочий планировщик */
+      if(event.data?.type==='lazy-gym:ready' && event.data.lang===lang && event.data.version===release?.version){setReady(true);setError('');}
       if(event.data?.type==='lazy-gym:language' && (event.data.lang==='ru'||event.data.lang==='en'))navigate(event.data.lang==='en'?'/en':'/');
     };
     window.addEventListener('message',receive);
