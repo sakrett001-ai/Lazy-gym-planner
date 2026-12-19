@@ -2024,9 +2024,11 @@ function buildProgram() {
   const fullT = t => DAY_T[t].name === 'Всё тело', fullAll = [...new Set(tmpl.filter(fullT).flatMap(dayGroups))];
   /* 4.129: в неделе «верх / низ» с ровными днями (новичок и «Бережно» с заданным временем) дни верха добирают время корпусом и икрами
      (UL_FILL): у групп верха потолок недели (12 подходов, попутные считаются), и два дня верха выходили вдвое короче дней низа —
-     ровные дни получались только укорачиванием низа (4.128: «Рельеф», 4 дня, 45 мин — 42 подхода и дни по 21–23 мин вместо 77) */
-  const ulFill = (S.level === 'beg' || S.goal === 'gentle') && !!durationOf() && (S.format === 'classic' || S.format === 'superset') && split === 'ul' && days === 4;
-  const pickGroups = t => fullT(t) ? dayGroups(t).concat(fullAll.filter(x => !dayGroups(t).includes(x)), wkG.filter(x => !dayGroups(t).includes(x) && !fullAll.includes(x))) : ulFill && t === 'up' ? dayGroups(t).concat(UL_FILL.filter(x => !dayGroups(t).includes(x))) : dayGroups(t);
+     ровные дни получались только укорачиванием низа (4.128: «Рельеф», 4 дня, 45 мин — 42 подхода и дни по 21–23 мин вместо 77).
+     4.131: так же — дни «Жим» и «Тяга» недели на 5 дней («жим / тяга / ноги» + «верх / низ»): «Тяга» новичка была 13 мин из 6 подходов
+     при «Ногах» 43 мин (зал, «Рельеф», 45 мин) */
+  const ulFill = (S.level === 'beg' || S.goal === 'gentle') && !!durationOf() && (S.format === 'classic' || S.format === 'superset') && split !== 'full';
+  const pickGroups = t => fullT(t) ? dayGroups(t).concat(fullAll.filter(x => !dayGroups(t).includes(x)), wkG.filter(x => !dayGroups(t).includes(x) && !fullAll.includes(x))) : ulFill && (t === 'up' || t === 'push' || t === 'pull') ? dayGroups(t).concat(UL_FILL.filter(x => !dayGroups(t).includes(x))) : dayGroups(t);
   /* дни, где у мышцы с упором своё упражнение: сначала дни с ней в шаблоне, затем остальные, где она в подборе; не подряд, если можно */
   const wkDays = Object.fromEntries(wkG.map(x => {
     const el = tmpl.map((t, i) => i).filter(i => pickGroups(tmpl[i]).includes(x)), wd = SCHEDULE[days];
@@ -2056,8 +2058,10 @@ function buildProgram() {
   const capOn = (S.level === 'beg' || S.goal === 'gentle') && !!durationOf();
   /* 4.128: ровные дни (ниже) — в неделях «всё тело» и «верх / низ» на 4 дня, в классике и суперсетах: в «жим / тяга / ноги» дни разные
      по составу (в «Тяге» три группы мышц, в «Ногах» — шесть), и ровнять их по самому короткому — терять подходы недели; в круговой
-     дни ровняет число кругов (circuitEven) */
-  const evenOn = capOn && (S.format === 'classic' || S.format === 'superset') && tmpl.every(t => fullT(t) || t === 'up' || t === 'lo') && (split !== 'ul' || days === 4);
+     дни ровняет число кругов (circuitEven). 4.131: и неделя на 5 дней новичка («жим / тяга / ноги» + «верх / низ») — дни «Жим» и «Тяга»
+     добирают корпусом и икрами (UL_FILL), и ровнять их уже не значит терять подходы: было 13–43 мин, стало 20–34 мин в пределах
+     EVEN_MIN, подходов за неделю 63 → 60 (зал, «Рельеф», 45 мин; верх шкалы 12 подходов на группу — тот же) */
+  const evenOn = capOn && (S.format === 'classic' || S.format === 'superset') && (tmpl.every(t => fullT(t) || t === 'up' || t === 'lo') && (split !== 'ul' || days === 4) || split === 'ppl' && days === 5);
   /* дни недели; ceil — верх времени дня в минутах (ровные дни, ниже) */
   /* inc — попутные подходы дней прошлой сборки этой недели (ровные дни, ниже): {группа: подходов} на день, для групп не своего дня */
   const runDays = (ceil, inc = null) => { avoid = new Set(); seen = {}; have = {}; pp = {push:0, pull:0}; metN = {}; metO = {}; chain = new Map(); return tmpl.map((tid, i) => {
