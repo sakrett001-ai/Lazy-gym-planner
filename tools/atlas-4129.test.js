@@ -112,8 +112,9 @@ test('the phase caption has its own surface (Timur)', () => {
 
 /* ---------- 6. Цвет мышц по фазам: узлы яркости = расчёт усилия (момент в суставе ÷ кривая силы) ---------- */
 test('phase colours of ten exercises follow the effort curve, not the common template (anatomist 1)', () => {
-  const E = require('./muscles/effort.js'), out = E.run();
+  /* 4.131: к расчёту добавлены мост, мостик и боковые выпады (tools/atlas-4131.test.js) — здесь прежние десять */
   const MAIN = {latraise:'delt_s', bandlatraise:'delt_s', cablelat:'delt_s', calfraise:'calves', standcalf:'calves', legext:'quads', legcurl:'hams', abduction:'glutes', adduction:'adductors', hyper:'lowback'};
+  const E = require('./muscles/effort.js'), out = E.run(Object.keys(MAIN));
   assert.deepEqual(Object.keys(out).sort(), Object.keys(MAIN).sort(), 'десять упражнений');
   const near = (a, b, id) => a.forEach((v, i) => assert(Math.abs(v - b[i]) <= .011, `${id}: узел ${i} — ${b[i]}, расчёт ${v}`));
   for (const [id, m] of Object.entries(MAIN)) {

@@ -28,6 +28,27 @@ const lineAt = (R, s) => { let best = null;
     const d = V.dist(a, R['grip' + s]); if (!best || d < best.d) best = { d, lever: V.len(V.cross(V.sub(a, R['sh' + s]), V.unit(V.sub(c, a)))), lam: null }; }
   const b = R.props.find(q => q.band); if (b) best.lam = Math.max(...b.band.pieces.filter(x => x.loaded).map(x => x.lam));
   return best; };
+/* 4.131: ягодичный мост — момент разгибания в тазобедренных суставах. Тело лежит на двух опорах: стопы (середина пятки и плюсны)
+   и верх спины (середина плечевых суставов — скамья или коврик под лопатками). Реакция под спиной — из равновесия всего тела
+   (сегменты de Leva и гриф на тазе); момент в тазобедренных суставах держит верх тела (upper) против этой реакции:
+   M = Fb·(xB − xH) − mверха·(xверха − xH), x — по горизонтали от стоп к спине. Гриф — 60 кг (масса только у моста со штангой). */
+const along = (p, o, d) => (p[0] - o[0]) * d[0] + (p[2] - o[2]) * d[2];
+const bridgeMoment = bar => R => {
+  const all = M.centerOfMass(R), F = V.mix(V.mix(R.heelL, R.ballL, .5), V.mix(R.heelR, R.ballR, .5), .5), B = V.mix(R.shL, R.shR, .5), H = V.mix(R.hipL, R.hipR, .5);
+  const dx = B[0] - F[0], dz = B[2] - F[2], dl = Math.hypot(dx, dz), d = [dx / dl, 0, dz / dl];
+  const W = BODY + bar, Fb = (BODY * along(all.c, F, d) + bar * along(H, F, d)) / along(B, F, d);
+  const [cu, mu] = upper(R);
+  return Fb * along(B, H, d) - mu * along(cu, H, d);
+};
+/* боковой выпад (рабочая нога — правая, CATALOG_LATERALITY): вес тела делится между стопами по положению центра масс на линии
+   между ними (рычаг), момент разгибания рабочего колена — доля веса на правой стопе на плече вперёд (ось z манекена) от опоры стопы
+   до колена: сгибает колено только та часть плеча, что лежит в плоскости сгибания; плечо в сторону — отводящий момент, не разгибание */
+const sideLungeMoment = R => {
+  const all = M.centerOfMass(R), fL = V.mix(R.heelL, R.ballL, .5), fR = V.mix(R.heelR, R.ballR, .5);
+  const dx = fR[0] - fL[0], dz = fR[2] - fL[2], dl = Math.hypot(dx, dz), d = [dx / dl, 0, dz / dl];
+  const share = Math.min(1, Math.max(0, along(all.c, fL, d) / dl));
+  return share * BODY * Math.max(0, R.knR[2] - fR[2]);
+};
 const SPEC = {
   /* махи с эспандером: сила ленты ∝ λ − 1 (латекс до 200 % удлинения почти линеен — модель ленты, 09bo-band.js) на плече
      линии ленты до сустава; вес руки добавляет момент той же растущей формы и здесь не учтён (жёсткость ленты не задана) */
@@ -42,6 +63,11 @@ const SPEC = {
   /* рычажные тренажёры с кулачком: момент тренажёра ÷ кривая силы — из аудита передачи (cable-audit.js, auditLever) */
   legext: { joint: 'колено', cam: true }, legcurl: { joint: 'колено', cam: true }, abduction: { joint: 'таз', cam: true }, adduction: { joint: 'таз', cam: true },
   /* гиперэкстензия: вес верха тела на плече до тазобедренных суставов; кривой силы разгибания корпуса в таблице нет */
+  /* 4.131: ягодичный мост со штангой и мостик — кривая разгибания бедра (Bazett-Jones и др., 2017) */
+  hipthrust: { joint: 'таз', curve: 'hipExtension', moment: bridgeMoment(60) },
+  bridge: { joint: 'таз', curve: 'hipExtension', moment: bridgeMoment(0) },
+  /* 4.131: боковые выпады — рабочее колено, кривая разгибания колена (сидя; у выпада бедро тоже согнуто — допущение «та же форма») */
+  sidelunge: { joint: 'колено', curve: 'kneeExtension', side: 'R', angle: a => a.R.knee, moment: sideLungeMoment },
   hyper: { joint: 'таз', curve: null, moment: R => { const [c, m] = upper(R), h = V.mix(R.hipL, R.hipR, .5); return m * horiz(c, h); } }
 };
 function run(ids = Object.keys(SPEC)) {
@@ -54,7 +80,7 @@ function run(ids = Object.keys(SPEC)) {
       continue;
     }
     const ev = EQ.variantEntry(en[id]), rig = EQ.rig(ev), c = sp.curve && CURVES[sp.curve], rows = [];
-    for (let i = 0; i < FR; i++) { const t = i / (FR - 1), R = rig(t), mo = sp.moment(R), th = c ? (sp.side ? M.jointAngles(R)[sp.side].elevation : CURVES.angleOf(c, R)) : null, f = c ? c.f(th) : 1; rows.push({ t, th, mo, f, e: mo / f }); }
+    for (let i = 0; i < FR; i++) { const t = i / (FR - 1), R = rig(t), mo = sp.moment(R), th = c ? (sp.angle ? sp.angle(M.jointAngles(R)) : sp.side ? M.jointAngles(R)[sp.side].elevation : CURVES.angleOf(c, R)) : null, f = c ? c.f(th) : 1; rows.push({ t, th, mo, f, e: mo / f }); }
     const mm = Math.max(...rows.map(r => r.mo)), me = Math.max(...rows.map(r => r.e));
     out[id] = rows.map(r => ({ t: r.t, th: r.th, moment: r.mo / mm, strength: r.f, effort: r.e / me }));
   }
