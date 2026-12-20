@@ -1,11 +1,11 @@
 {
   "stats": {
-    "exercises": 172,
-    "poses": 17372,
-    "cameraPoses": 86860,
-    "regionFrames": 69488,
+    "exercises": 173,
+    "poses": 17473,
+    "cameraPoses": 87365,
+    "regionFrames": 69892,
     "reconstructed": 0,
-    "authored": 172
+    "authored": 173
   },
   "failures": []
 }
