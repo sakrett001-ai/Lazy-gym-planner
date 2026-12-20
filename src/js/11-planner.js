@@ -2024,9 +2024,11 @@ function buildProgram() {
   const fullT = t => DAY_T[t].name === 'Всё тело', fullAll = [...new Set(tmpl.filter(fullT).flatMap(dayGroups))];
   /* 4.129: в неделе «верх / низ» с ровными днями (новичок и «Бережно» с заданным временем) дни верха добирают время корпусом и икрами
      (UL_FILL): у групп верха потолок недели (12 подходов, попутные считаются), и два дня верха выходили вдвое короче дней низа —
-     ровные дни получались только укорачиванием низа (4.128: «Рельеф», 4 дня, 45 мин — 42 подхода и дни по 21–23 мин вместо 77) */
-  const ulFill = (S.level === 'beg' || S.goal === 'gentle') && !!durationOf() && (S.format === 'classic' || S.format === 'superset') && split === 'ul' && days === 4;
-  const pickGroups = t => fullT(t) ? dayGroups(t).concat(fullAll.filter(x => !dayGroups(t).includes(x)), wkG.filter(x => !dayGroups(t).includes(x) && !fullAll.includes(x))) : ulFill && t === 'up' ? dayGroups(t).concat(UL_FILL.filter(x => !dayGroups(t).includes(x))) : dayGroups(t);
+     ровные дни получались только укорачиванием низа (4.128: «Рельеф», 4 дня, 45 мин — 42 подхода и дни по 21–23 мин вместо 77).
+     4.131: так же — дни «Жим» и «Тяга» недели на 5 дней («жим / тяга / ноги» + «верх / низ»): «Тяга» новичка была 13 мин из 6 подходов
+     при «Ногах» 43 мин (зал, «Рельеф», 45 мин) */
+  const ulFill = (S.level === 'beg' || S.goal === 'gentle') && !!durationOf() && (S.format === 'classic' || S.format === 'superset') && split !== 'full';
+  const pickGroups = t => fullT(t) ? dayGroups(t).concat(fullAll.filter(x => !dayGroups(t).includes(x)), wkG.filter(x => !dayGroups(t).includes(x) && !fullAll.includes(x))) : ulFill && (t === 'up' || t === 'push' || t === 'pull') ? dayGroups(t).concat(UL_FILL.filter(x => !dayGroups(t).includes(x))) : dayGroups(t);
   /* дни, где у мышцы с упором своё упражнение: сначала дни с ней в шаблоне, затем остальные, где она в подборе; не подряд, если можно */
   const wkDays = Object.fromEntries(wkG.map(x => {
     const el = tmpl.map((t, i) => i).filter(i => pickGroups(tmpl[i]).includes(x)), wd = SCHEDULE[days];
@@ -2056,8 +2058,10 @@ function buildProgram() {
   const capOn = (S.level === 'beg' || S.goal === 'gentle') && !!durationOf();
   /* 4.128: ровные дни (ниже) — в неделях «всё тело» и «верх / низ» на 4 дня, в классике и суперсетах: в «жим / тяга / ноги» дни разные
      по составу (в «Тяге» три группы мышц, в «Ногах» — шесть), и ровнять их по самому короткому — терять подходы недели; в круговой
-     дни ровняет число кругов (circuitEven) */
-  const evenOn = capOn && (S.format === 'classic' || S.format === 'superset') && tmpl.every(t => fullT(t) || t === 'up' || t === 'lo') && (split !== 'ul' || days === 4);
+     дни ровняет число кругов (circuitEven). 4.131: и неделя на 5 дней новичка («жим / тяга / ноги» + «верх / низ») — дни «Жим» и «Тяга»
+     добирают корпусом и икрами (UL_FILL), и ровнять их уже не значит терять подходы: было 13–43 мин, стало 20–34 мин в пределах
+     EVEN_MIN, подходов за неделю 63 → 60 (зал, «Рельеф», 45 мин; верх шкалы 12 подходов на группу — тот же) */
+  const evenOn = capOn && (S.format === 'classic' || S.format === 'superset') && (tmpl.every(t => fullT(t) || t === 'up' || t === 'lo') && (split !== 'ul' || days === 4) || split === 'ppl' && days === 5);
   /* дни недели; ceil — верх времени дня в минутах (ровные дни, ниже) */
   /* inc — попутные подходы дней прошлой сборки этой недели (ровные дни, ниже): {группа: подходов} на день, для групп не своего дня */
   const runDays = (ceil, inc = null) => { avoid = new Set(); seen = {}; have = {}; pp = {push:0, pull:0}; metN = {}; metO = {}; chain = new Map(); return tmpl.map((tid, i) => {
@@ -2351,15 +2355,18 @@ function weekAddTrim(days, hi) {
     for (const b of p.blocks) for (const it of b.items) if (!it.rx.static) items.push({p, b, it});
   }
   const gv = () => { const v = {}; for (const x of items) for (const [g, s] of Object.entries(groupShare(x.it.ex))) if (g !== 'cardio') v[g] = (v[g] || 0) + s * x.it.rx.sets; return v; };
-  const touched = new Set();
+  const touched = new Set(), stuck = new Set();
   for (let n = 0; n < 60; n++) {
     /* как на полосе: выше «много» — то, что после округления до полуподхода больше верхней границы; последняя прибавка недели
        остаётся (неделя «Нагрузка» тяжелее «Входа») */
-    const v = gv(), g = Object.keys(v).filter(h => Math.round(v[h] * 2) / 2 > volScaleOf(h).hi).sort((a, b) => v[b] - v[a])[0]; if (!g) break;
+    const v = gv(), g = Object.keys(v).filter(h => Math.round(v[h] * 2) / 2 > volScaleOf(h).hi && !stuck.has(h)).sort((a, b) => v[b] - v[a])[0]; if (!g) break;
     const sh = x => groupShare(x.it.ex)[g] || 0, added = items.filter(y => y.it.rx.sets > y.it.rx.sets0);
     const x = added.filter(y => sh(y) > 0 && (!SMALL_G.has(g) || sh(y) >= 1)).sort((a, b) => sh(b) - sh(a) || b.it.rx.sets - a.it.rx.sets)[0];
+    /* 4.131: у группы выше «много» без прибавок этой недели (спина уже в обычной неделе на нижней границе подходов) — дальше
+       следующая группа. Было: на ней правка кончалась, и в 5-дневном «верх/низ» ноги оставались с прибавкой 23 при верхе 20 */
+    if (!x) { stuck.add(g); continue; }
     /* прибавка пары суперсета — одна на пару */
-    if (!x || new Set(added.map(y => y.b.kind === 'pair' ? y.b : y.it)).size <= 1) break;
+    if (new Set(added.map(y => y.b.kind === 'pair' ? y.b : y.it)).size <= 1) break;
     x.it.rx.sets--; touched.add(x.p);
     /* пара суперсета: подходов поровну — снимается и у партнёра, если у него тоже прибавка */
     if (x.b.kind === 'pair') { for (const it of x.b.items) if (it !== x.it && it.rx.sets > x.it.rx.sets && it.rx.sets > it.rx.sets0) it.rx.sets--; x.b.sets = Math.max(...x.b.items.map(it => it.rx.sets)); }
@@ -2737,7 +2744,7 @@ function cardHtml(it, idx) {
   for (const m of seenList) cardSeen.add(m);
   /* темп — словами (запись числами — в подсказке, опытным), за ним нагрузка — как и раньше, в одной строке */
   const meta = [];
-  if (r.tempo) meta.push(`<span title="${esc(r.tempo)}: опускание – пауза – подъём – пауза, секунды; X — быстро">темп: ${tempoWords(r.tempo).replace(/(\d) /g, '$1\u00a0')}</span>`); /* число и «с» не разрываются (Артём 10) */
+  if (r.tempo) meta.push(`<span class="c-tempo" title="${esc(r.tempo)}: опускание – пауза – подъём – пауза, секунды; X — быстро">темп: ${tempoWords(r.tempo).replace(/(\d) /g, '$1\u00a0')}</span>`); /* число и «с» не разрываются (Артём 10) */
   if (r.load) meta.push(`<span>${r.load}</span>`);
   /* подпись миниатюры: что даст нажатие. «Изометрия» в фитнесе — статика (замечание тестера); «3D-вид · 5 ракурсов» — слова
      для знающих (4.118, Галина 10, Кира 12) */

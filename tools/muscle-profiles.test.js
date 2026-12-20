@@ -6,7 +6,8 @@ const {muscleFrame,mannequinMuscleSurfaces,camera3,motionFrame,muscleColor}=mode
 /* три исходных профиля ригов и профили прицельных упражнений каталога; области мышц — на поверхности манекена (catalogProfile) */
 const ORIGINAL=['bbbench','latpull','squat'],TARGETED=['bandextrot','cableadduct','cableextrot','copenhagen','copenhagenknee'],ECCENTRIC=['nordic'],SWING=['kbswing','kbswing1'],FROM_SWING=['kbsnatch','kbclean'],CALF=['seatedcalf'],
  /* 4.129: цвет по усилию «момент ÷ кривая силы» у десяти упражнений (09b-muscle-profiles.js, tools/muscles/effort.js) */
- EFFORT=['latraise','bandlatraise','cablelat','calfraise','standcalf','legext','legcurl','abduction','adduction','hyper'];
+ EFFORT=['latraise','bandlatraise','cablelat','calfraise','standcalf','legext','legcurl','abduction','adduction','hyper',
+  /* 4.131: мост, мостик, боковые выпады, сгибание ног сидя */ 'hipthrust','bridge','sidelunge','seatlegcurl'];
 const authored=model.EX.filter(ex=>ex.anim.muscleProfile),pilot=authored.filter(ex=>ORIGINAL.includes(ex.id));
 test('three original hand-authored profiles remain intact alongside the catalog',()=>{
  assert.deepEqual(Array.from(authored,ex=>ex.id).sort(),[...ORIGINAL,...TARGETED,...ECCENTRIC,...SWING,...FROM_SWING,...CALF,...EFFORT].sort());

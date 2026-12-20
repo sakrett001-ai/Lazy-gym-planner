@@ -127,10 +127,10 @@ body { overflow-wrap:break-word; }
 /* подпись ракурса и переключатель «Анатомия · Скелет · Манекен» над рисунком: при крупном тексте — строкой над сценой */
 .wv-visual { container:wvvisual / inline-size; }
 @container wvvisual (max-width:20rem) {
-  .wv-stage-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:7px 7px 0; }
+  .wv-stage-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:6px 6px 0; }
   .wv-stage-wrap > #wv-angle { position:static; flex:1 1 auto; margin-left:8px; }
   .wv-stage-wrap > .wv-figure { position:static; margin-left:auto; max-width:100%; flex-wrap:wrap; }
-  .wv-stage-wrap > #wv-stage { flex:1 1 100%; margin:0 -7px; }
+  .wv-stage-wrap > #wv-stage { flex:1 1 100%; margin:0 -6px; }
 }
 .wv-figure-tools { flex-wrap:wrap; }
 

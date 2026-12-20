@@ -1,6 +1,6 @@
 /* пульсометр на экране тренировки (src/js/14b-heart.js): плашка под полосой прогресса, пульс на отдыхе, «Конец отдыха» */
 .wv-hr{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:12px;min-height:42px}
-.wv-hr-btn{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:42px;padding:6px 15px 6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink);font:600 var(--fs-14)/1 var(--f-body);cursor:pointer;font-variant-numeric:tabular-nums}
+.wv-hr-btn{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:42px;padding:6px 14px 6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink);font:600 var(--fs-14)/1 var(--f-body);cursor:pointer;font-variant-numeric:tabular-nums}
 .wv-hr-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wv-hr-heart{display:inline-block;color:var(--ink);font-size:var(--fs-16);line-height:1}
 .wv-hr-unit{font:500 var(--fs-12)/1 var(--f-body);color:var(--muted)}
@@ -42,4 +42,4 @@
 .wv-hr-finish{margin:10px 0 0;font-size:var(--fs-14);line-height:1.45;color:var(--ink)}.wv-hr-finish[hidden],.wv-hr-line[hidden]{display:none}
 .j-hr{display:block;margin-top:2px;font-size:var(--fs-12);color:var(--muted);font-variant-numeric:tabular-nums}.j-hr i{font-style:normal;color:inherit}
 .wv-hr-heart,.j-hr i{font-variant-emoji:text}
-@media(max-width:380px){.wv-hr-set .wv-seg button{padding:6px 9px;font-size:var(--fs-12)}}
+@media(max-width:380px){.wv-hr-set .wv-seg button{padding:6px 8px;font-size:var(--fs-12)}}

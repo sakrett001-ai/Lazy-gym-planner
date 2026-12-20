@@ -117,7 +117,9 @@ test('English search: everyday words find the right exercises (Mike N2, N9)', ()
   r = find(en, 'arms'); assert(r.g.every(g => ['biceps', 'triceps', 'forearms'].includes(g)), 'arms — руки, а не «One-arm …»: ' + r.ids.slice(0, 5));
   r = find(en, 'push ups'); assert.equal(r.ids[0], 'pushup');
   /* запасной поиск без одного слова */
-  r = find(en, 'seated leg curl'); assert.equal(r.mode, 'part'); assert.equal(r.as, 'leg curl'); assert.deepEqual(r.ids, ['legcurl']);
+  /* 4.131: «seated leg curl» — теперь своё упражнение (Майк Н9); запасной поиск — на «standing leg curl» */
+  r = find(en, 'seated leg curl'); assert.equal(r.ids[0], 'seatlegcurl');
+  r = find(en, 'standing leg curl'); assert.equal(r.mode, 'part'); assert.equal(r.as, 'leg curl'); assert.deepEqual(r.ids.slice().sort(), ['legcurl', 'seatlegcurl']);
   assert.equal(en.get(`searchNoteText({mode:'part',as:'leg curl'})`), 'No exact matches — showing results for “leg curl”.');
   assert.equal(ru.get(`searchNoteText({mode:'part',as:'тяга'})`), 'Точных совпадений нет — показано для «тяга».');
   /* русская версия — те же правила: «руки», короткое множественное число не ломает прежнее */

@@ -30,10 +30,12 @@ export default async function run({ browser, open, check, file, errors }) {
       const add = [...document.querySelectorAll('.place-add')].filter(vis).map(e => getComputedStyle(e).borderTopStyle);
       const sums = [...document.querySelectorAll('details > summary')].filter(vis).slice(0, 40).map(s => { const c = getComputedStyle(s), a = getComputedStyle(s, '::after'); return { t: s.textContent.trim().slice(0, 24), list: c.listStyleType, w: parseFloat(a.width), right: a.right, pos: a.position }; });
       const tab = [...document.querySelectorAll('#views button')].map(b => ({ t: b.textContent.trim(), a: b.getAttribute('aria-label'), vh: !!b.querySelector('.vh') }));
-      return { arrows, zoom, cap, pre, add, sums, tab };
+      /* 4.131: в «Компактно» на телефоне подписи под рисунком нет (60-dense-4131.css) — остаётся имя кнопки-лупы */
+      const compact = innerWidth < 700 && [...document.querySelectorAll('.card[data-ex]')].some(c => !c.classList.contains('open-more'));
+      return { arrows, zoom, cap, pre, add, sums, tab, compact };
     });
     check(r.arrows.length === 0, `план: стрелок «↗» нет (${JSON.stringify(r.arrows)})`);
-    check(r.cap.length > 0 && r.cap.every(t => t === 'Разобрать технику') && r.zoom.every(t => /^Разобрать технику: /.test(t)), `карточка: подпись и имя рисунка — «Разобрать технику» (${JSON.stringify({ cap: r.cap, zoom: r.zoom })})`);
+    check((r.cap.length > 0 || r.compact) && r.zoom.length > 0 && r.cap.every(t => t === 'Разобрать технику') && r.zoom.every(t => /^Разобрать технику: /.test(t)), `карточка: подпись и имя рисунка — «Разобрать технику» (${JSON.stringify({ cap: r.cap, zoom: r.zoom })})`);
     check(r.pre.every(s => s === 'solid') && r.add.every(s => s === 'dashed'), `пунктир: заготовки — сплошная рамка, «+ Место» — пунктир (${JSON.stringify({ pre: r.pre, add: r.add })})`);
     check(r.sums.length > 0 && r.sums.every(s => s.list === 'none' && s.pos === 'absolute' && s.w > 5 && s.w < 12), `раскрывающиеся блоки: без треугольника, стрелка справа (${JSON.stringify(r.sums.filter(s => !(s.list === 'none' && s.pos === 'absolute' && s.w > 5 && s.w < 12)))})`);
     check(r.tab.every(t => !t.vh), `вкладки: скрытых дублей названия нет (${JSON.stringify(r.tab)})`);
@@ -112,8 +114,8 @@ export default async function run({ browser, open, check, file, errors }) {
     try {
       const e = await c3.newPage(); e.on('pageerror', x => errors.push(String(x)));
       await e.goto('file://' + enFile); await e.waitForFunction(() => typeof S === 'object' && typeof regen === 'function'); await e.waitForTimeout(400);
-      const r = await e.evaluate(() => { try { firstRunClose(); } catch (x) {} const f = q => { searchMemo = null; const r = searchExercises(q); return { mode: r.mode, first: r.list[0] && r.list[0].id, g: r.list[0] && r.list[0].g, n: r.list.length }; }; return { butt: f('butt'), thigh: f('outer thigh'), pull: f('pull ups'), chin: f('chin-ups'), arms: f('arms'), sit: f('sit-ups'), part: f('seated leg curl') }; });
-      check(r.butt.g === 'glutes' && r.thigh.n === 2 && r.pull.first === 'pullup' && r.chin.first === 'chinup' && ['biceps', 'triceps', 'forearms'].includes(r.arms.g) && r.sit.n > 0 && r.part.mode === 'part' && r.part.first === 'legcurl', `en: поиск обиходными словами (${JSON.stringify(r)})`);
+      const r = await e.evaluate(() => { try { firstRunClose(); } catch (x) {} const f = q => { searchMemo = null; const r = searchExercises(q); return { mode: r.mode, first: r.list[0] && r.list[0].id, g: r.list[0] && r.list[0].g, n: r.list.length }; }; return { butt: f('butt'), thigh: f('outer thigh'), pull: f('pull ups'), chin: f('chin-ups'), arms: f('arms'), sit: f('sit-ups'), part: f('standing leg curl'), seat: f('seated leg curl') }; });
+      check(r.butt.g === 'glutes' && r.thigh.n === 2 && r.pull.first === 'pullup' && r.chin.first === 'chinup' && ['biceps', 'triceps', 'forearms'].includes(r.arms.g) && r.sit.n > 0 && r.part.mode === 'part' && ['legcurl', 'seatlegcurl'].includes(r.part.first) && r.seat.first === 'seatlegcurl', `en: поиск обиходными словами (${JSON.stringify(r)})`);
     } finally { await c3.close(); }
   }
 }

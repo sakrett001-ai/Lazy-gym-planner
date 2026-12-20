@@ -31,7 +31,7 @@
 .j-dt { font:600 var(--fs-14) var(--f-body); font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap; }
 /* подход с Л/П в истории не переносится посередине */
 .h-lr { white-space:nowrap; }
-.j-dt small { font:500 var(--fs-12) var(--f-body); color:var(--muted); margin-left:3px; }
+.j-dt small { font:500 var(--fs-12) var(--f-body); color:var(--muted); margin-left:2px; }
 
 /* режим тренировки */
 .wv-lr-bar { display:flex; justify-content:flex-end; margin-top:16px; }

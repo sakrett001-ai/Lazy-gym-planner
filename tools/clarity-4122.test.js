@@ -211,7 +211,8 @@ test('карточка: «Подробнее» — мышцы, метки, ис�
   const a = loadApp();
   const card = cards => a.get(`(() => { Object.assign(S, {mode:'single', goal:'mass', groups:['chest', 'back'], count:4, seed:3, fold:{cards:'${cards}'}}); ensureFold(S); cardFold.clear(); const p = buildPlan(); return {html:cardHtml(p.items[0], 0), cls:cardFoldClass(p.items[0].ex.id)}; })()`);
   const c = card('compact'), f = card('full');
-  assert.match(c.html, /<button type="button" class="cg-h c-more" data-cfold="more" aria-expanded="false"><span class="cg-x"><span class="cg-t">Подробнее<\/span><span class="cg-s">мышцы(, нагрузка на суставы)?, история(, порядок)?<\/span>/);
+  /* 4.131: в «Компактно» на телефоне темп и запас повторов — тоже в «Подробнее» (60-dense-4131.css) */
+  assert.match(c.html, /<button type="button" class="cg-h c-more" data-cfold="more" aria-expanded="false"><span class="cg-x"><span class="cg-t">Подробнее<\/span><span class="cg-s">(темп и вес, )?мышцы(, нагрузка на суставы)?, история(, порядок)?<\/span>/);
   assert.doesNotMatch(c.cls, /open-more/); assert.match(f.cls, /open-more/); assert.match(f.html, /data-cfold="more" aria-expanded="true"/);
   /* «Заменить» и «Начать отсюда» — в карточке всегда; мышцы и запись — на месте (раскрываются) */
   for (const s of ['data-swap=', 'data-workout=', 'class="c-mus"', 'data-cfold="log"', 'data-hist=']) assert(c.html.includes(s), s);
@@ -221,7 +222,7 @@ test('карточка: «Подробнее» — мышцы, метки, ис�
   /* английская версия */
   const en = loadApp({lang:'en'});
   const e = en.get(`(() => { Object.assign(S, {mode:'single', goal:'mass', groups:['chest'], count:3, seed:3, fold:{cards:'compact'}}); ensureFold(S); return cardHtml(buildPlan().items[0], 0); })()`);
-  assert.match(e, /<span class="cg-t">Details<\/span><span class="cg-s">muscles(, joint load)?, history(, order)?<\/span>/);
+  assert.match(e, /<span class="cg-t">Details<\/span><span class="cg-s">(tempo and load, )?muscles(, joint load)?, history(, order)?<\/span>/);
 });
 
 /* ---------- 4. журнал: тренировка раскрывается, «Ещё 5», копия — под тренировками ---------- */

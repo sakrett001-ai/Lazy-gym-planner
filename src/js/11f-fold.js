@@ -44,7 +44,7 @@ const setupFoldsHere = () => typeof matchMedia === 'function' && matchMedia('(ma
 const FOLD_GROUPS = ['mus', 'log', 'more'];
 /* строка «Подробнее» карточки: что в ней раскроется */
 function cardMoreHtml(it, joints, moves) {
-  const what = ['мышцы'].concat(joints ? ['нагрузка на суставы'] : [], ['история'], moves ? ['порядок'] : []);
+  const what = (it.rx.tempo || it.rx.load ? ['темп и вес'] : []).concat(['мышцы']).concat(joints ? ['нагрузка на суставы'] : [], ['история'], moves ? ['порядок'] : []);
   return `<button type="button" class="cg-h c-more" data-cfold="more" aria-expanded="${cardOpen('more', it.ex.id)}"><span class="cg-x"><span class="cg-t">Подробнее</span><span class="cg-s">${what.join(', ')}</span></span>${chev}<span class="vh">: ${esc(it.name)}</span></button>`;
 }
 const cardFold = new Map(); /* «группа:упражнение» → раскрыт ли блок в этой карточке, если человек менял его сам */

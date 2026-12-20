@@ -7,26 +7,26 @@
 }
 @keyframes stress-pulse { 0%, 100% { transform:scale(1); fill-opacity:.32; } 50% { transform:scale(1.28); fill-opacity:.16; } }
 
-.stress-track { display:block; height:5px; border-radius:3px; margin:3px 8px 0; }
+.stress-track { display:block; height:5px; border-radius:3px; margin:2px 8px 0; }
 
 .stress-panel { border:1px solid color-mix(in srgb, var(--hot) 35%, var(--line)); background:var(--hot-soft); border-radius:12px; padding:10px 12px; display:grid; gap:6px; }
 .stress-panel h3 { margin:0; font:600 var(--fs-12)/1.2 var(--f-body); letter-spacing:.08em; text-transform:uppercase; color:color-mix(in srgb, var(--hot) 82%, var(--ink)); }
 .stress-explanation { margin:0; font-size:var(--fs-12); color:var(--muted); }
-.stress-list { list-style:none; margin:0; padding:0; display:grid; gap:7px; }
+.stress-list { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
 .stress-list li { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:8px; align-items:start; font-size:var(--fs-14); line-height:1.38; color:var(--muted); }
 .stress-list li b { color:var(--ink); }
 .stress-list li em { font-style:normal; }
 .stress-list li.on { color:var(--ink); }
 .stress-list li .stress-dot { opacity:.45; }
 .stress-list li.on .stress-dot { opacity:1; box-shadow:0 0 0 4px color-mix(in srgb, var(--hot) 28%, transparent); }
-.stress-dot { display:inline-block; flex:none; width:10px; height:10px; margin-top:5px; border-radius:50%; background:var(--hot); }
+.stress-dot { display:inline-block; flex:none; width:10px; height:10px; margin-top:4px; border-radius:50%; background:var(--hot); }
 
 /* строка в карточке — кнопка: нажатие (касание, клавиатура) раскрывает под ней то же пояснение, что в разборе движения.
    Поле нажатия выше строки (отрицательные поля по вертикали): раскладка карточки прежняя, цель — не меньше 24 px */
 .c-joints { margin:0; padding:0 2px; display:grid; gap:8px; }
-.c-joints-b { justify-self:start; display:flex; align-items:center; gap:7px; border:0; background:transparent; padding:3px 0; margin:-3px 0; text-align:left; font-size:var(--fs-14); font-weight:600; color:color-mix(in srgb, var(--hot) 82%, var(--ink)); }
+.c-joints-b { justify-self:start; display:flex; align-items:center; gap:6px; border:0; background:transparent; padding:2px 0; margin:-2px 0; text-align:left; font-size:var(--fs-14); font-weight:600; color:color-mix(in srgb, var(--hot) 82%, var(--ink)); }
 .c-joints .stress-dot { margin-top:0; }
-.c-joints-b .cg-chev { margin:0 0 3px 2px; border-color:currentColor; }
-.c-joints-b[aria-expanded="true"] > .cg-chev { margin:3px 0 0 2px; }
+.c-joints-b .cg-chev { margin:0 0 2px 2px; border-color:currentColor; }
+.c-joints-b[aria-expanded="true"] > .cg-chev { margin:2px 0 0 2px; }
 .c-joints-x { border:1px solid color-mix(in srgb, var(--hot) 35%, var(--line)); background:var(--hot-soft); border-radius:10px; padding:8px 10px; display:grid; gap:6px; }
 .c-joints-x[hidden] { display:none; }

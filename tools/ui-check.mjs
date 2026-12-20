@@ -895,7 +895,8 @@ await page.close();
   check(ok, 'карточки в «Анатомии»: кадры костей и мышц появляются у карточек рядом с экраном');
   const pic = await a.evaluate(() => {
     const F = figs.find(F => F.av?.on), c = F.av.canvas, g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data;
-    let lo = 255, hi = 0, warm = 0; for (let i = 0; i < d.length; i += 16) { const v = d[i] + d[i + 1] + d[i + 2]; lo = Math.min(lo, v); hi = Math.max(hi, v); if (d[i] > d[i + 2] + 60 && d[i] > 120) warm++; }
+    /* 4.131: каждый пиксель (было — каждый четвёртый): в «Компактно» на телефоне холст 107 px вместо 131 */
+    let lo = 255, hi = 0, warm = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; lo = Math.min(lo, v); hi = Math.max(hi, v); if (d[i] > d[i + 2] + 60 && d[i] > 120) warm++; }
     return { w: c.width, h: c.height, svgHidden: getComputedStyle(F.f.svg).visibility === 'hidden', range: hi - lo, warm, contexts: GymVolume.cards().stats() };
   });
   check(pic.w > 100 && pic.w === pic.h && pic.svgHidden && pic.range > 200 && pic.warm > 5, `в карточке — картинка анатомии (холст ${pic.w}×${pic.h}, мышцы цветом), SVG-манекен под ней скрыт`);
@@ -2337,7 +2338,9 @@ const fakeBluetooth = () => {
 {
   /* 412 px (Pixel 7): заголовок «ПОВТОРЫ» — в одну строку; точка-разделитель в строке темпа не висит отдельной строкой */
   const w = await open(412, 900);
-  await w.evaluate(() => { Object.assign(S, { goal: 'strength', level: 'mid', groups: ['chest', 'back', 'quads'], count: 5, seed: 3 }); regen(); document.querySelector('.card [data-cfold="log"]').click(); });
+  await w.evaluate(() => { Object.assign(S, { goal: 'strength', level: 'mid', groups: ['chest', 'back', 'quads'], count: 5, seed: 3 }); regen(); document.querySelector('.card [data-cfold="log"]').click();
+    /* 4.131: в «Компактно» на телефоне строка темпа — в «Подробнее»; она раскрыта, чтобы мерить ту же строку */
+    document.querySelectorAll('.card [data-cfold="more"]').forEach(b => b.click()); });
   const t = await w.evaluate(() => {
     const h = [...document.querySelector('.card .lt-h').querySelectorAll('span')].map(s => ({ t: s.textContent, lines: Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight)), cut: s.scrollWidth > s.clientWidth + 1 }));
     const dots = [...document.querySelectorAll('.c-meta i')].map(i => { const prev = i.previousElementSibling.getClientRects(), last = prev[prev.length - 1], r = i.getBoundingClientRect(); return Math.abs(r.top - last.top) < 6 && r.left >= last.right - 2; });
