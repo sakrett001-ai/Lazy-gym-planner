@@ -61,7 +61,7 @@ const SPEC = {
   calfraise: { joint: 'голеностоп', curve: 'plantarFlexion', moment: R => M.SIDES.reduce((a, s) => a + BODY / 2 * horiz(R['ball' + s], R['an' + s]), 0) / 2 },
   standcalf: { joint: 'голеностоп', curve: 'plantarFlexion', moment: R => M.SIDES.reduce((a, s) => a + BODY / 2 * horiz(R['ball' + s], R['an' + s]), 0) / 2 },
   /* рычажные тренажёры с кулачком: момент тренажёра ÷ кривая силы — из аудита передачи (cable-audit.js, auditLever) */
-  legext: { joint: 'колено', cam: true }, legcurl: { joint: 'колено', cam: true }, abduction: { joint: 'таз', cam: true }, adduction: { joint: 'таз', cam: true },
+  legext: { joint: 'колено', cam: true }, legcurl: { joint: 'колено', cam: true }, seatlegcurl: { joint: 'колено', cam: true }, abduction: { joint: 'таз', cam: true }, adduction: { joint: 'таз', cam: true },
   /* гиперэкстензия: вес верха тела на плече до тазобедренных суставов; кривой силы разгибания корпуса в таблице нет */
   /* 4.131: ягодичный мост со штангой и мостик — кривая разгибания бедра (Bazett-Jones и др., 2017) */
   hipthrust: { joint: 'таз', curve: 'hipExtension', moment: bridgeMoment(60) },

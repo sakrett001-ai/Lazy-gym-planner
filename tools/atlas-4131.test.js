@@ -15,7 +15,7 @@ test('кривая разгибания бедра: точки источник�
 });
 
 test('мост, мостик и боковые выпады: узлы яркости = расчёт, пик — где труднее', () => {
-  const MAIN = {hipthrust:['glutes', ['hams']], bridge:['glutes', ['hams']], sidelunge:['quads', ['hams', 'adductors']]};
+  const MAIN = {hipthrust:['glutes', ['hams']], bridge:['glutes', ['hams']], sidelunge:['quads', ['hams', 'adductors']], seatlegcurl:['hams', []]};
   const out = E.run(Object.keys(MAIN));
   const near = (a, b, id) => a.forEach((v, i) => assert(Math.abs(v - b[i]) <= .011, `${id}: узел ${i} — ${b[i]}, расчёт ${v}`));
   for (const [id, [m, sup]] of Object.entries(MAIN)) {

@@ -231,6 +231,9 @@ const MUSCLE_PROFILES={
      вперёд от опоры стопы до колена (в плоскости сгибания), кривая разгибания колена (Lanza и др., 2019; Folland и Morris,
      2008) — усилие 1 → 0,63 → 0,20: труднее всего внизу, в стойке почти отдыхают. Ягодичные — та же форма (у тазобедренного
      сустава внизу и момент, и сгибание наибольшие; допущение), задняя и приводящие — с меньшим размахом.
+   * 4.131. Сгибание ног сидя (новый тренажёр): кулачок подобран по кривой сгибания колена сидя (Šarabon и др., 2021: 1,03 / 1,39 /
+     1,25 Н·м/кг при 10–45°, 50–70°, 80–110°) и повторяет её с точностью 3–4 % — усилие почти ровное (0,89 → 0,89 → 0,91 пика,
+     пик 1 — при 22°, между узлами), как у сгибания лёжа.
    Не тронуты (кривой силы с числами по углу не нашёл): шраги (подъём лопатки), фиксация в рывке гири (удержание над головой —
      замеров активности в фиксации нет, McGill и Marshall, 2012 мерили разгон), обратные разведения (горизонтальное отведение
      плеча). */
@@ -243,6 +246,7 @@ const EFFORT_SRC={
  onishi:['Сила и активность задней поверхности бедра по углам колена — Onishi и др., 1999','https://www.jstage.jst.go.jp/article/jspfsm1949/48/4/48_4_485/_article/-char/en'],
  stotz:['Угол наибольшей силы отводящих бедра — Stotz и др., 2022','https://doi.org/10.1186/s13102-022-00401-9'],
  marusic:['Сила приводящих бедра при разных углах — Marušič и др., 2025','https://doi.org/10.1371/journal.pone.0336699'],
+ sarabon:['Сила сгибания колена сидя по углам: нормы для взрослых — Šarabon и др., 2021','https://pmc.ncbi.nlm.nih.gov/articles/PMC8554160/'],
  bazett:['Сила разгибания бедра при сгибании 0, 30 и 90° — Bazett-Jones и др., 2017','https://pmc.ncbi.nlm.nih.gov/articles/PMC5534143/'],
  deridder:['Разгибание корпуса: активность мышц спины и ягодичной по фазам — De Ridder и др., 2013','https://doi.org/10.1186/1471-2474-14-204']
 };
@@ -256,6 +260,7 @@ Object.assign(MUSCLE_PROFILES,{
  standcalf:effortProfile([EFFORT_SRC.maganaris],{calves:EFFORT_PRI([.58,.62,.86],[.58,.52,.86])}),
  legext:effortProfile([EFFORT_SRC.folland],{quads:EFFORT_PRI([.80,.64,.86],[.80,.54,.86])}),
  legcurl:effortProfile([EFFORT_SRC.onishi,EFFORT_SRC.folland],{hams:EFFORT_PRI([.86,.86,.86],[.86,.70,.86])}),
+ seatlegcurl:effortProfile([EFFORT_SRC.sarabon,EFFORT_SRC.folland],{hams:EFFORT_PRI([.79,.79,.80],[.79,.65,.80])}),
  abduction:effortProfile([EFFORT_SRC.stotz],{glutes:EFFORT_PRI([.86,.84,.86],[.86,.69,.86])}),
  adduction:effortProfile([EFFORT_SRC.marusic],{adductors:EFFORT_PRI([.86,.85,.86],[.86,.69,.86])}),
  hipthrust:effortProfile([EFFORT_SRC.bazett],{glutes:EFFORT_PRI([.57,.64,.86],[.57,.54,.86]),hams:EFFORT_SUP([.44,.48,.62],[.44,.42,.62]),quads:EFFORT_SUP([.30,.60,.44],[.30,.46,.44])}),

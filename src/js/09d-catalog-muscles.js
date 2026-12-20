@@ -94,7 +94,7 @@ const REGION_FACTORS={
  quad_rectus:id=>SQUAT_LIKE.has(id)?.65:1,
  /* короткая головка двуглавой бедра — односуставной сгибатель колена: разгибание бедра её не нагружает (фМРТ: Bourne и др.,
     2017), в приседаниях и тягах она удлиняется */
- ham_short:id=>id==='legcurl'||id==='nordic'?1:.3,
+ ham_short:id=>id==='legcurl'||id==='seatlegcurl'||id==='nordic'?1:.3,
  /* шраги поднимают лопатку верхняя часть трапециевидной и поднимающая лопатку, нижняя часть — опускатель (Neumann, 2017;
     ЭМГ — Pizzari и др., 2014); в тягах сверху и подтягиваниях лопатку опускает нижняя часть (ЭМГ — Youdas и др., 2010),
     верхняя при этом удлиняется */
@@ -143,7 +143,7 @@ const REGION_SOURCES={
  trapRatio:['Отношения частей трапециевидной в упражнениях для лопатки: обзор — Schory и др., 2016','https://pmc.ncbi.nlm.nih.gov/articles/PMC4886800/']
 };
 const regionSources=(id,muscles)=>[
- ...(SQUAT_LIKE.has(id)&&muscles.quads?[REGION_SOURCES.rectus]:[]),...(muscles.hams&&id!=='legcurl'&&id!=='nordic'?[REGION_SOURCES.hamShort]:[]),
+ ...(SQUAT_LIKE.has(id)&&muscles.quads?[REGION_SOURCES.rectus]:[]),...(muscles.hams&&id!=='legcurl'&&id!=='seatlegcurl'&&id!=='nordic'?[REGION_SOURCES.hamShort]:[]),
  ...(id==='shrug'?[REGION_SOURCES.shrug]:[]),...(PULL_DOWN.has(id)?[REGION_SOURCES.pull]:[]),...(id==='hammer'?[REGION_SOURCES.brd,REGION_SOURCES.bra,REGION_SOURCES.grip]:[]),
  ...(EXT_ROT.has(id)||id==='ytw'?[REGION_SOURCES.cuff]:[]),...(EXT_ROT.has(id)?[REGION_SOURCES.subsc]:[]),
  ...(FACE_PULL.has(id)?[REGION_SOURCES.trap,REGION_SOURCES.trapRatio]:[])];

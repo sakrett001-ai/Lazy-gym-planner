@@ -92,6 +92,11 @@ const HIP_ADD_MS = [['addbrev', 625.82, 10.31, 6.52], ['addlong', 916.8, 10.82, 
    к разогнутому бедру сила падает до 58 %. Между точками — монотонная интерполяция; выше 90° — постоянная (точек нет);
    разгибание бедра (отрицательный угол) — продолжение наклона на 5°. У мужчин кривую не мерили — допущение «та же форма». */
 const BAZ = [[0, .83], [30, 1.14], [90, 1.43]];
+/* 4.131. Сгибание колена сидя (бедро согнуто 75–110°, у 94 % работ — 90°): Šarabon, Kozinc, Perman 2021 (Front Physiol 12:767941,
+   обзор норм): взрослые мужчины 1,03 Н·м/кг при 10–45°, 1,39 — при 50–70°, 1,25 — при 80–110°; точки — середины интервалов
+   (27,5°, 60°, 95°), между ними — монотонная интерполяция. Сверка: Kellis и Blazevich 2022 (BMC Sports Sci Med Rehabil 14:166,
+   обзор) — при согнутом на 90° бедре пик смещается к ≈45° (Mohamed 2002), лёжа — к 15–30°. */
+const SAR_FL = [[27.5, 1.03], [60, 1.39], [95, 1.25]];
 const CURVES = {
   kneeExtension: {
     name: 'Разгибание колена (сидя)', joint: 'knee', peak: EXT_PEAK, w: [EXT_LOW, EXT_HIGH], f: half(EXT_PEAK, EXT_LOW, EXT_HIGH),
@@ -130,6 +135,11 @@ const CURVES = {
     name: 'Подошвенное сгибание', joint: 'plantar', peak: -15, f: pchip(MAG.map(([x, v]) => [x, v / 160])),
     anchors: MAG.map(([th, v]) => ({ th, v: v / 160, src: 'Maganaris 1998' })), checks: [],
     nm: 160, nmAt: -15, nmSrc: 'Maganaris et al. 1998: 160 Н·м при −15° (колено 90°, 6 человек)'
+  },
+  kneeFlexionSeated: {
+    name: 'Сгибание колена (сидя)', joint: 'knee', peak: 60, f: pchip(SAR_FL.map(([x, v]) => [x, v / 1.39])),
+    anchors: SAR_FL.map(([th, v]) => ({ th, v: v / 1.39, src: 'Šarabon 2021' })), checks: [],
+    nmPerKg: 1.39, nmSrc: 'Šarabon, Kozinc, Perman 2021: 1,39 Н·м/кг (мужчины, 50–70°)'
   },
   hipExtension: {
     name: 'Разгибание бедра', joint: 'hipFlex', peak: 90, f: pchip(BAZ.map(([x, v]) => [x, v / 1.43])),

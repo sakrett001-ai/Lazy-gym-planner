@@ -169,7 +169,7 @@ test('the same search in «Add an exercise» of a custom plan: results, close sp
   assert.doesNotMatch(a.get('customListHtml()'), /Найдено/, 'no query — the tabs as before');
 });
 
-test('speed: the whole catalog (172 exercises) is searched without a delay at typing', () => {
+test('speed: the whole catalog (173 exercises) is searched without a delay at typing', () => {
   const qs = [...Object.keys(FOUND), ...Object.keys(ALLOWED), 'ж', 'жи', 'жим л', 'жим лё', 'ghbctl', 'zzzz', 'xyzzy plugh'];
   const t = apps.ru.json(`(()=>{searchIdx=null;let t0=performance.now();searchIndex();const index=performance.now()-t0;const ms=[];for(const q of ${JSON.stringify(qs)}){searchMemo=null;t0=performance.now();searchExercises(q);ms.push(performance.now()-t0);}ms.sort((a,b)=>a-b);return {index,median:ms[ms.length>>1],max:ms[ms.length-1]};})()`);
   /* обычно: словарь ≈5 мс один раз, запрос ≈0,5 мс, с опечатками ≈3–5 мс, «ничего» ≈8–15 мс (компьютер); запас — на медленную машину */

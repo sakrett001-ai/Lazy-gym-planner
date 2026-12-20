@@ -58,6 +58,31 @@ const LC = once(() => {
   return { q, K, off, rR, hubX, machine };
 });
 
+/* ================= Сгибание ног сидя (4.131) =================
+   Сидя, спинка откинута на 15°, бёдра на сиденье, сверху — прижим над коленями. Ось рычага — через центры коленных суставов,
+   валик — за голенями над пятками (7 см над голеностопом, как у сгибания лёжа). Рама и передача — как у разгибания ног
+   (TYPES.legCurlSeated в 09bo-g4-machines.js). Техника: колени у оси, бёдра прижаты, таз не отрывается (NSCA Exercise
+   Technique Manual; ACE, Seated Leg Curl). */
+const LS = once(() => {
+  const C = ctx([]), { V } = C, q = C.base(), lean = 15;
+  const up = [0, Math.cos(lean * D2R), -Math.sin(lean * D2R)], nb = [0, Math.sin(lean * D2R), Math.cos(lean * D2R)];
+  C.root(q, [0, 62, 0], up, nb);
+  q.lumbar = [3, 0, 0]; q.thoracic = [2, 0, 0]; q.neck = [-4, 0, 0];
+  for (const s of S) { q[s].hip = [90 - lean, 0, 0]; q[s].knee = 8; q[s].ankle = [4, 0]; }
+  const seatH = 50, backZ = -24;
+  for (let i = 0; i < 3; i++) { C.restOn(q, 'buttocks', [0, seatH, 0], [0, 1, 0], -1.3); C.restOn(q, 'back', [0, seatH, backZ], nb, -1.0); }
+  const f = C.fk(q), K = V.mix(f.P.knL, f.P.knR, .5);
+  /* прижим: нижняя грань — на 1 см в верх бёдер (как подушки сгибания лёжа), середина — над передней поперечиной основания
+     (z1 − 10 = 19 см позади оси колен: стойка прижима стоит на ней) */
+  const tz = K[2] - 19, near = p => Math.abs(p[2] - tz) < 8;
+  const topY = Math.max(...['thL', 'thR'].flatMap(n => C.region(q, n).filter(near).map(p => p[1]))) - 1;
+  const off = [0, 7, -8.2], rR = Math.hypot(C.M.B.sk - off[1], off[2]);
+  const hubX = 27;
+  const machine = { type: 'legCurlSeated', id: 'ls', seatH, seatZ: [backZ - 4, K[2] - 9], back: { z0: backZ - 1.5, ang: lean, len: 60 }, pivot: [K[1], K[2]], hubX,
+    handle: { x: 23, y: seatH + 3, z: f.P.hipL[2] - 2 }, stack: { z: backZ - 38, H: 135 }, p1y: null, thigh: { y: topY, z: tz, len: 16 } };
+  return { q, K, off, rR, hubX, machine, f };
+});
+
 /* ================= Рычаг → кулачок → стек (разгибание и сгибание ног) =================
    Рычаг: ось — через центры коленных суставов, ступица на оси тренажёра (lx:axle, lc:axle), плечо до валика — по голени
    манекена (rR: 9 или 7 см над голеностопом, ANSUR II), с регулировкой как у серийных тренажёров: внешняя труба плеча,
@@ -1158,6 +1183,24 @@ module.exports = {
       for (const s of S) {
         const m = L.machine.handle, g = [C.M.SIGN[s] * m.x, m.y, m.z], lat = C.lat(q, s);
         C.grip(q, s, g, V.unit([0, ...m.ax]), V.unit(V.add([0, 0, -1], lat, .3)));
+      }
+      return q;
+    }
+  },
+  /* Сгибание ног сидя (4.131). t=0 — ноги почти прямые (колени 8°), валик за голенями над пятками; t=1 — колени согнуты
+     до 105°, пятки под сиденьем. */
+  seatlegcurl: {
+    keys: [0, .2, .4, .6, .8, 1],
+    /* кулачок по кривой сгибания колена сидя (пик 60°), плечо на пике 15 см */
+    get equipment() { const L = LS(); return leverStackEq(this, { L, lever: legLever('lsArm', L, 'ls:axle'), curve: 'kneeFlexionSeated', sense: 1, scale: 15, kg: 100, kgSrc: 'Life Fitness Signature Series Seated Leg Curl' }); },
+    contacts: [{ body: 'buttocks', prop: 'ls:seat' }, { body: 'back', prop: 'ls:back' }, { body: 'thL', prop: 'ls:thighPad' }, { body: 'thR', prop: 'ls:thighPad' },
+      { body: 'skL', prop: 'lsArm:roller' }, { body: 'skR', prop: 'lsArm:roller' }, { body: 'gripL', prop: 'ls:handleL' }, { body: 'gripR', prop: 'ls:handleR' }],
+    pose(t, C) {
+      const { V } = C, L = LS(), e = C.ease(t), q = C.M.clone(L.q);
+      for (const s of S) { q[s].knee = C.lerp(8, 105, e); q[s].ankle = [C.lerp(4, 0, e), 0]; q[s].girdle = [-2, -4]; }
+      for (const s of S) {
+        const m = L.machine.handle, g = [C.M.SIGN[s] * m.x, m.y, m.z + 5], lat = C.lat(q, s);
+        C.grip(q, s, g, [0, 0, 1], V.unit(V.add(V.add(lat, [0, 0, -1], .25), [0, -1, 0], .1)));
       }
       return q;
     }
