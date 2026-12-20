@@ -2355,15 +2355,18 @@ function weekAddTrim(days, hi) {
     for (const b of p.blocks) for (const it of b.items) if (!it.rx.static) items.push({p, b, it});
   }
   const gv = () => { const v = {}; for (const x of items) for (const [g, s] of Object.entries(groupShare(x.it.ex))) if (g !== 'cardio') v[g] = (v[g] || 0) + s * x.it.rx.sets; return v; };
-  const touched = new Set();
+  const touched = new Set(), stuck = new Set();
   for (let n = 0; n < 60; n++) {
     /* как на полосе: выше «много» — то, что после округления до полуподхода больше верхней границы; последняя прибавка недели
        остаётся (неделя «Нагрузка» тяжелее «Входа») */
-    const v = gv(), g = Object.keys(v).filter(h => Math.round(v[h] * 2) / 2 > volScaleOf(h).hi).sort((a, b) => v[b] - v[a])[0]; if (!g) break;
+    const v = gv(), g = Object.keys(v).filter(h => Math.round(v[h] * 2) / 2 > volScaleOf(h).hi && !stuck.has(h)).sort((a, b) => v[b] - v[a])[0]; if (!g) break;
     const sh = x => groupShare(x.it.ex)[g] || 0, added = items.filter(y => y.it.rx.sets > y.it.rx.sets0);
     const x = added.filter(y => sh(y) > 0 && (!SMALL_G.has(g) || sh(y) >= 1)).sort((a, b) => sh(b) - sh(a) || b.it.rx.sets - a.it.rx.sets)[0];
+    /* 4.131: у группы выше «много» без прибавок этой недели (спина уже в обычной неделе на нижней границе подходов) — дальше
+       следующая группа. Было: на ней правка кончалась, и в 5-дневном «верх/низ» ноги оставались с прибавкой 23 при верхе 20 */
+    if (!x) { stuck.add(g); continue; }
     /* прибавка пары суперсета — одна на пару */
-    if (!x || new Set(added.map(y => y.b.kind === 'pair' ? y.b : y.it)).size <= 1) break;
+    if (new Set(added.map(y => y.b.kind === 'pair' ? y.b : y.it)).size <= 1) break;
     x.it.rx.sets--; touched.add(x.p);
     /* пара суперсета: подходов поровну — снимается и у партнёра, если у него тоже прибавка */
     if (x.b.kind === 'pair') { for (const it of x.b.items) if (it !== x.it && it.rx.sets > x.it.rx.sets && it.rx.sets > it.rx.sets0) it.rx.sets--; x.b.sets = Math.max(...x.b.items.map(it => it.rx.sets)); }
