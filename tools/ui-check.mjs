@@ -2457,6 +2457,7 @@ await (await import('./ui-check-4129.mjs')).default({ browser, open, check, fake
 /* 4.130: вид и слова — нейтральный вопрос о завершении, пунктир только у «пусто», один вид раскрывающихся блоков, кот заставки,
    «Разобрать технику» без «↗», имя вкладки «Журнал», значки при шрифте 200 %, шаг 4 на маленьком телефоне, английский поиск */
 await (await import('./ui-check-4130.mjs')).default({ browser, open, check, fakeFigures, file, errors });
+await (await import('./ui-check-4132.mjs')).default({ browser, open, check });
 
 /* компьютер: параметры в боковой колонке не сворачиваются */
 const desk = await open(1280);

@@ -5,6 +5,7 @@
    и хватов той же карточки (они — в переключателе «Хват», 11h-variants.js); подбор — по тем же правилам, что план:
    инвентарь места, уровень, статодинамика, «Беречь суставы» и бережный режим (swapFits, 11g-gentle.js).
    Близких замен нет — так и сказано, и, если есть, одно-два упражнения на те же мышцы другим движением.
+   Под коротким списком — «Показать все: N»: все остальные подходящие замены (swapRest).
    После выбора в карточке строка «Заменено: … → …» с кнопкой «Вернуть»; «Убрать» в своём плане оставляет на месте
    карточки «Убрано: … Вернуть». Одно нажатие возвращает прежнее; строка держится до следующего изменения плана
    или перезагрузки (planUndo, 11-planner.js). Страница не прыгает: нажатая кнопка остаётся на том же месте экрана. */
@@ -76,23 +77,35 @@ function swapNote(a, b, E) {
   if (!now.length) return 'то же движение и те же мышцы';
   return (now.every(id => eq(id).cat === 'mach') ? 'другой тренажёр: ' : 'другой снаряд: ') + now.slice(0, 2).map(name).join(', ');
 }
+/* то же движение: тот же вид, разгибание бедра другим видом или тот же рисунок (swapTier); без рисунка — та же группа мышц */
+const swapSame = (cur, r) => PATTERN[cur.id] ? r.tier <= 2 : r.ex.g === cur.g;
+/* идёт замена после «Больно» на тренировке этого упражнения (14-workout-mode.js: workoutPainSwap) */
+const swapPain = cur => typeof workout !== 'undefined' && !!workout && workout.painFrom === cur.id;
 /* список на выбор: close — то же движение, до SWAP_LIMIT; far — другое движение на те же мышцы, только когда близких нет */
 function swapOptions(cur, p) {
-  const pat = PATTERN[cur.id], close = [], far = [];
+  const close = [], far = [];
   /* замена после «Больно» на тренировке (14-workout-mode.js: workoutPainSwap): то же движение с другим снарядом не предлагается
      (4.119, Елена 3: вместо мостика — мостик с мини-петлёй), и его тяжёлые варианты — тоже (4.125: painSame, 11g-gentle.js) */
-  const painNo = typeof workout !== 'undefined' && workout && workout.painFrom === cur.id && typeof painSame === 'function' ? new Set(painSame(cur.id)) : null;
+  const painNo = swapPain(cur) && typeof painSame === 'function' ? new Set(painSame(cur.id)) : null;
   for (const r of swapPool(cur, p)) {
     if (painNo && painNo.has(r.ex.id)) continue;
-    /* близкая замена — то же движение: тот же вид, разгибание бедра другим видом или тот же рисунок (swapTier) */
-    const same = pat ? r.tier <= 2 : r.ex.g === cur.g;
-    if (same) {
+    if (swapSame(cur, r)) {
       if (r.score < SWAP_CLOSE_MIN || !swapFits(r.ex)) continue;
       close.push({...r, note:swapNote(cur, r.ex, p.E)});
       if (close.length >= SWAP_LIMIT) break;
     } else if (!close.length && far.length < SWAP_FAR && r.score >= SWAP_FAR_MIN && swapFits(r.ex)) far.push({...r, note:swapNote(cur, r.ex, p.E)});
   }
   return {close, far:close.length ? [] : far};
+}
+/* «Показать все»: остальные замены, которые здесь можно поставить, — сверх короткого списка shown, в порядке подбора: same — то же
+   движение, other — другие упражнения на те же мышцы. Было: из двадцати с лишним подходящих в зале человек видел пять и выбрать
+   остальные не мог (владелец, 01.01.2027). После «Больно» полного списка нет: там — только осторожные замены (4.125) */
+function swapRest(cur, p, shown) {
+  const same = [], other = [];
+  if (swapPain(cur)) return {same, other};
+  const had = new Set(shown.map(r => r.ex.id));
+  for (const r of swapPool(cur, p)) if (!had.has(r.ex.id) && swapFits(r.ex)) (swapSame(cur, r) ? same : other).push({...r, note:swapNote(cur, r.ex, p.E)});
+  return {same, other};
 }
 
 /* ---------- отрисовка ---------- */
@@ -110,13 +123,26 @@ function swapPickHtml(it, {attr = 'data-swap-to', hid = `sw-pick-${it.slot}-h`} 
   const gentle = S.goal === 'gentle' || ensureProtect(S).length > 0;
   /* 4.125 (решение владельца 09.12.2026): после «Больно» — только облегчённый вариант или другое движение на те же мышцы; нет
      их — так и сказано, и на экране тренировки под строкой — «Убрать из плана» (workoutSwapToggle, 14-workout-mode.js) */
-  const pain = typeof workout !== 'undefined' && workout && workout.painFrom === it.ex.id;
+  const pain = swapPain(it.ex);
   const none = close.length ? '' : `<p class="sw-none">${far.length ? 'Близких замен нет. На те же мышцы — другое движение:'
     : pain ? 'После «Больно» замены нет: другие варианты этого движения тяжелее, уже в плане или здесь недоступны. Уберите упражнение из плана.'
     : gentle ? 'Близких замен нет: другие упражнения на эти мышцы уже в плане, здесь недоступны или не подходят бережному режиму.'
     : 'Близких замен нет: другие упражнения на эти мышцы уже в плане или здесь недоступны.'}</p>`;
   const head = 'Чем заменить';
-  return `<p class="cp-pick-h" id="${hid}">${head}</p>${none}${list.map(row).join('')}`;
+  const {same, other} = swapRest(it.ex, plan, list), n = list.length + same.length + other.length, all = hid + '-all';
+  const part = (title, rows, id) => rows.length ? `<div class="sw-part" role="group" aria-labelledby="${id}"><p class="cp-pick-h" id="${id}">${title}</p>${rows.map(row).join('')}</div>` : '';
+  const more = n > list.length ? `<button type="button" class="sw-more" data-swap-all="${all}">${'Показать все: {n}'.replace('{n}', n)}</button>`
+    + `<template id="${all}"><div class="sw-rest">${part('То же движение — ещё', same, all + '-s')}${part('Другие упражнения на те же мышцы', other, all + '-o')}</div></template>` : '';
+  return `<p class="cp-pick-h" id="${hid}">${head}</p>${none}${list.map(row).join('')}${more}`;
+}
+/* «Показать все» — ставит остальное (до нажатия оно в <template>, на странице его нет) на место кнопки; фокус — на первом добавленном упражнении */
+function swapShowAll(btn) {
+  const tpl = document.getElementById(btn.dataset.swapAll); if (!tpl) return;
+  const box = tpl.content.firstElementChild;
+  tpl.replaceWith(box); btn.remove();
+  /* под пальцем теперь строка списка — второе касание двойного нажатия её не выбирает (00b-tap-guard.js) */
+  if (typeof TapGuard !== 'undefined') TapGuard.mark('moved');
+  const first = box.querySelector('button'); if (first) first.focus({preventScroll:true});
 }
 /* «Вернуть»: подпись кнопки — строка рядом (aria-describedby) */
 const undoBtn = (attr, desc) => { const label = 'Вернуть'; return `<button type="button" class="sw-undo" ${attr} aria-describedby="${desc}">${label}</button>`; };
@@ -161,7 +187,7 @@ function swapToggle(btn, open = btn.getAttribute('aria-expanded') !== 'true') {
   /* список подъезжает под палец плавной прокруткой — второе касание двойного нажатия строку не выбирает (4.114, Артём 5;
      00b-tap-guard.js) */
   if (typeof TapGuard !== 'undefined') TapGuard.mark('moved');
-  const first = box.querySelector('[data-swap-to]');
+  const first = box.querySelector('[data-swap-to], [data-swap-all]');
   if (first) first.focus({preventScroll:true});
   box.scrollIntoView({block:'nearest', behavior:reduceMotion ? 'auto' : 'smooth'});
 }
@@ -216,7 +242,8 @@ function rmBack() {
 /* экран: после перерисовки нажатая кнопка (или то, что встало на её место) — там же, где была, и с фокусом */
 function swapApply(t) {
   const card = t.closest('.card'), slot = card ? +card.dataset.slot : -1;
-  const y0 = card ? card.querySelector('[data-swap]').getBoundingClientRect().top : 0;
+  /* выбор в конце полного списка: «Заменить» ушла вверх за экран — тогда карточка встаёт кнопкой на середину экрана */
+  const top = card ? card.querySelector('[data-swap]').getBoundingClientRect().top : 0, y0 = top < 80 ? Math.round(innerHeight / 2) : top;
   if (!swapSet(slot, t.dataset.swapTo)) return;
   renderPlan();
   const c = document.querySelector(`.card[data-slot="${slot}"]`); if (!c) return;
@@ -247,6 +274,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.swap !== undefined) return swapToggle(t);
   if (t.dataset.swapTo) return swapApply(t);
+  if (t.dataset.swapAll) return swapShowAll(t);
   if (t.dataset.swapUndo !== undefined) return swapRevert(t);
   if (t.dataset.rmUndo !== undefined) return rmRevert(t);
 });
@@ -350,7 +378,9 @@ function rerollText() {
   const first = !here ? 'Другой вариант: в этом дне упражнения те же.'
     : here.gone.length <= 2 ? 'Другой вариант: {list}.'.replace('{list}', `${here.gone.map(rerollName).join(', ') || '—'} → ${here.came.map(rerollName).join(', ') || '—'}`)
     : 'Другой вариант: новых упражнений {n} из {m} — {list}.'.replace('{n}', here.came.length).replace('{m}', total || here.came.length).replace('{list}', here.came.map(rerollName).join(', '));
-  return first + (here ? rerollCountWhy(u) : '') + (other ? ' ' + 'Поменялись и другие дни недели: {n}.'.replace('{n}', other) : '');
+  return first + (here ? rerollCountWhy(u) : '') + (other ? ' ' + 'Поменялись и другие дни недели: {n}.'.replace('{n}', other) : '')
+    /* подбор меняет план сам; одно упражнение на выбор — другая кнопка (владелец, 01.01.2027) */
+    + ' ' + 'Выбрать одно упражнение самому — «Заменить» в его карточке.';
 }
 function rerollHtml() {
   const t = rerollText(); if (!t) return '';

@@ -1277,7 +1277,7 @@ function workoutSwapToggle(open,fromBack){
   /* после «Больно» замены нет — «Убрать из плана» прямо здесь (4.125, решение владельца: нет облегчённого или другого — «Убрать») */
   if(workout.painFrom===cur.ex.id&&!box.querySelector('[data-wv-swap]'))box.insertAdjacentHTML('beforeend',`<button type="button" class="place cp-pick-i" data-wv-pain-rm="${cur.ex.id}">${esc('Убрать из плана: {name}'.replace('{name}',cur.name))}</button>`);
   OverlayBack.open('wv-swap',()=>{workoutSwapToggle(false,true);$('#wv-swap').focus();});
-  const first=box.querySelector('[data-wv-swap], [data-wv-pain-rm]');if(first)first.focus({preventScroll:true});
+  const first=box.querySelector('[data-wv-swap], [data-swap-all], [data-wv-pain-rm]');if(first)first.focus({preventScroll:true});
   box.scrollIntoView({block:'nearest',behavior:reduceMotion?'auto':'smooth'});
 }
 function workoutSwap(nextId){

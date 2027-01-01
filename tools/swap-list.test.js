@@ -11,7 +11,7 @@ const plain = x => JSON.parse(JSON.stringify(x));
 function app() {
   const m = loadModel({ fullApp: true });
   m.get('renderSetup=()=>{}; renderPlan=()=>{}; logRefresh=()=>{}; LOG.mode="local";');
-  const a = m.get(`({S,EX,EXI,PATTERN,PLACE_DEFAULTS,ensurePlaces,ensureCustoms,customOf,openCustom,swapOptions,swapCandidates,swapPickHtml,swapDoneHtml,rmGoneHtml,
+  const a = m.get(`({S,EX,EXI,PATTERN,PLACE_DEFAULTS,ensurePlaces,ensureCustoms,customOf,openCustom,swapOptions,swapRest,swapCandidates,swapPickHtml,swapDoneHtml,rmGoneHtml,
     swapSet,swapBack,rmItem,rmBack,swapFits,available,stressIdsOf,stressKneeDeep,PROTECT_BY,customSet,blocksHtml,cardHtml})`);
   a.m = m;
   a.place = id => { a.S.places = a.PLACE_DEFAULTS.map(p => ({ ...p, equip: p.equip.slice() })); a.S.place = id; a.S.adapt = null; a.ensurePlaces(a.S); };
@@ -224,4 +224,35 @@ test('«Убрать» → «Вернуть»: the card comes back to its place 
   a.S.customs[0].items = [{ id: 'ohp' }, { id: 'latpull' }]; a.render();
   assert(a.rmItem(0)); a.m.get(`customAddTo('ohp', 'up')`);
   assert.equal(a.rmBack(), -1); assert.deepEqual(plain(a.customOf().items.map(x => x.id)), ['latpull', 'ohp']);
+});
+
+test('«Show all»: every other exercise that can go here, same movement first; any of them can be put in the plan and taken back', () => {
+  for (const o of [{ place: 'gym' }, { place: 'home' }, { place: 'gym', mode: 'program' }, { place: 'gym', protect: ['knees', 'shoulders'] }]) {
+    const a = app(); a.reset(o);
+    const p = a.render();
+    for (const it of p.items) {
+      const short = a.swapOptions(it.ex, p), list = short.close.concat(short.far), rest = a.swapRest(it.ex, p, list), all = list.concat(rest.same, rest.other).map(r => r.ex.id);
+      assert.deepEqual(plain(all).sort(), plain(a.swapCandidates(it.ex, p).map(x => x.id)).sort(), `${it.ex.id}: short list and the rest are all candidates, without repeats`);
+      for (const r of rest.other) assert.equal(r.ex.g, it.ex.g, `${it.ex.id} → ${r.ex.id}: the same muscles`);
+      for (const r of rest.same.concat(rest.other)) assert(r.note.length > 3, `${it.ex.id} → ${r.ex.id}: says what changes`);
+      const html = a.swapPickHtml(it), n = all.length;
+      assert.equal((html.match(/data-swap-to="/g) || []).length, n);
+      if (n > list.length) assert.match(html, new RegExp(`data-swap-all="sw-pick-${it.slot}-h-all">Показать все: ${n}</button>`)); else assert.doesNotMatch(html, /data-swap-all/);
+    }
+    /* выбранное из полного списка встаёт в план на то же место, «Вернуть» возвращает прежнее */
+    const it = p.items.find(x => { const s = a.swapOptions(x.ex, p); return a.swapRest(x.ex, p, s.close.concat(s.far)).other.length; });
+    const s = a.swapOptions(it.ex, p), other = a.swapRest(it.ex, p, s.close.concat(s.far)).other;
+    for (const r of other) {
+      const q = put(a, it.slot, r.ex.id);
+      assert.equal(q.items.find(x => x.slot === it.slot)?.ex.id, r.ex.id, `${it.ex.id} → ${r.ex.id}`);
+      assert.equal(a.swapBack(), true); assert.deepEqual(ids(a.render()), ids(p));
+    }
+  }
+});
+
+test('«Show all» is not offered after «It hurts»: only the careful swaps stay', () => {
+  const a = app(); a.reset(); const p = a.render(), it = p.items[0];
+  a.m.get(`workout = {painFrom:${JSON.stringify(it.ex.id)}}`);
+  try { assert.doesNotMatch(a.swapPickHtml(it), /data-swap-all/); } finally { a.m.get('workout = null'); }
+  assert.match(a.swapPickHtml(it), /data-swap-all/);
 });
