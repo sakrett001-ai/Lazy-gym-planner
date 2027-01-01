@@ -20,4 +20,3 @@ div.sw-gone { margin-top:12px; }
 @media (hover:hover) { .sw-more:hover { background:var(--accent-soft); } }
 .sw-rest, .sw-part { display:grid; gap:6px; }
 .sw-rest { gap:12px; margin-top:6px; }
-.sw-rest[hidden] { display:none; }

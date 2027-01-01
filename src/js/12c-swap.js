@@ -132,13 +132,14 @@ function swapPickHtml(it, {attr = 'data-swap-to', hid = `sw-pick-${it.slot}-h`} 
   const {same, other} = swapRest(it.ex, plan, list), n = list.length + same.length + other.length, all = hid + '-all';
   const part = (title, rows, id) => rows.length ? `<div class="sw-part" role="group" aria-labelledby="${id}"><p class="cp-pick-h" id="${id}">${title}</p>${rows.map(row).join('')}</div>` : '';
   const more = n > list.length ? `<button type="button" class="sw-more" data-swap-all="${all}">${'Показать все: {n}'.replace('{n}', n)}</button>`
-    + `<div class="sw-rest" id="${all}" hidden>${part('То же движение — ещё', same, all + '-s')}${part('Другие упражнения на те же мышцы', other, all + '-o')}</div>` : '';
+    + `<template id="${all}"><div class="sw-rest">${part('То же движение — ещё', same, all + '-s')}${part('Другие упражнения на те же мышцы', other, all + '-o')}</div></template>` : '';
   return `<p class="cp-pick-h" id="${hid}">${head}</p>${none}${list.map(row).join('')}${more}`;
 }
-/* «Показать все» — раскрывает остальное на своём месте; фокус — на первом добавленном упражнении */
+/* «Показать все» — ставит остальное (до нажатия оно в <template>, на странице его нет) на место кнопки; фокус — на первом добавленном упражнении */
 function swapShowAll(btn) {
-  const box = document.getElementById(btn.dataset.swapAll); if (!box) return;
-  box.hidden = false; btn.remove();
+  const tpl = document.getElementById(btn.dataset.swapAll); if (!tpl) return;
+  const box = tpl.content.firstElementChild;
+  tpl.replaceWith(box); btn.remove();
   /* под пальцем теперь строка списка — второе касание двойного нажатия её не выбирает (00b-tap-guard.js) */
   if (typeof TapGuard !== 'undefined') TapGuard.mark('moved');
   const first = box.querySelector('button'); if (first) first.focus({preventScroll:true});
